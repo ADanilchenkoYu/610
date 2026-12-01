@@ -86,6 +86,8 @@ a{color:var(--lap)}
 ol.big li{margin:8px 0}
 pre{white-space:pre-wrap;background:#fffdf6;border:1px solid #e3d0a8;border-radius:10px;padding:10px;font-size:14px}
 .endc p{font-size:18px}
+.snd{border:0;background:none;font-size:20px;padding:0 4px;cursor:pointer}
+.listen{float:right;border:1px solid #d9c49a;background:#fff8e8;border-radius:16px;padding:4px 12px;font-size:14px;color:var(--ink);cursor:pointer;margin-left:8px}
 .warnbar{background:#fff1cf;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;margin:6px 0 12px;font-size:15px}
 .codebox{background:#f4ecda;border-radius:12px;padding:10px 12px;margin-top:10px}.codebox code,.endc code{word-break:break-all;font-size:13px;background:#fff;padding:4px 6px;border-radius:6px;display:block}
 @media (max-width:520px){h1{font-size:25px}.hero h1,.scene h1{font-size:27px}.daycard{grid-template-columns:1fr}.daycard img{height:150px;width:100%}.q{font-size:18px}}
@@ -407,6 +409,17 @@ function rank(){
  if(gatePassed(DAYS[0]))return 'Писец Дома Жизни';
  return 'Ученик писца';}
 
+// ====== ОЗВУЧКА ======
+if(S.sound===undefined)S.sound=true;
+const AU=new Audio();let AQ=[],NAV=false;
+AU.addEventListener('ended',()=>{if(AQ.length)playNext();});
+function playNext(){const k=AQ.shift();if(!k)return;AU.src='audio/'+k+'.mp3';const p=AU.play();if(p&&p.catch)p.catch(()=>{});}
+function say(ids){if(!S.sound)return;AU.pause();AQ=[].concat(ids);playNext();}
+function hush(){AQ=[];try{AU.pause();}catch(e){}}
+function auto(ids){if(NAV){NAV=false;say(ids);}}
+function toggleSound(){S.sound=!S.sound;save();if(!S.sound)hush();const b=document.getElementById('sndbtn');if(b)b.textContent=S.sound?'🔊':'🔇';}
+function listen(ids){return `<button class="listen" onclick='say(${JSON.stringify([].concat(ids))})'>🔊 Послушать</button>`;}
+
 // ====== РИСУНКИ ======
 function gridSVG(c,r,o={}){const s=o.s||34,p=6,W=c*s+2*p,H=r*s+2*p;let g='';
  for(let i=0;i<=c;i++)g+=`<line x1="${p+i*s}" y1="${p}" x2="${p+i*s}" y2="${p+r*s}" stroke="${o.stroke||'#b9a27a'}" stroke-width="${o.w||1}"/>`;
@@ -428,8 +441,8 @@ function SVG(name){
 
 // ====== ЭКРАНЫ ======
 function img(k,cls=''){return `<img class="${cls}" src="${IMG[k]}" alt="">`;}
-function topbar(back){return `<div class="top">${back?`<button class="back" onclick="${back}">← Назад</button>`:'<span></span>'}<span class="stats"><span title="Скарабеи">🪲 ${scarabs()}</span><span title="Око Гора — узнал свиток">👁 ${eyes()}</span></span></div>`;}
-function go(fn){window.scrollTo(0,0);fn();}
+function topbar(back){return `<div class="top">${back?`<button class="back" onclick="${back}">← Назад</button>`:'<span></span>'}<span class="stats"><button id="sndbtn" class="snd" onclick="toggleSound()" title="Озвучка">${S.sound?'🔊':'🔇'}</button><span title="Скарабеи">🪲 ${scarabs()}</span><span title="Око Гора — узнал свиток">👁 ${eyes()}</span></span></div>`;}
+function go(fn){window.scrollTo(0,0);hush();NAV=true;fn();NAV=false;}
 
 function home(){
  const cards=DAYS.map(d=>{const un=dayUnlocked(d);const done=gatePassed(d)&&barqueDone(d);
@@ -438,7 +451,7 @@ function home(){
  app().innerHTML=`${topbar('')}
  ${STORE?'':`<div class="warnbar">⚠️ На этом сайте браузер не запоминает прогресс после закрытия страницы. Не закрывайте вкладку до конца дня. В конце дня скопируйте «Отчёт для папы» — в нём есть код сохранения. Все дни открыты.</div>`}<header class="hero">${img('map')}<div class="htxt"><div class="kicker">Квест Саши · Новогодний «1-2-3»</div><h1>Свиток Маат</h1><p>Путь писца: три дня, девять свитков, одна Ладья Ра</p></div></header>
  <div class="rank">${img('sasha','ava')}<div><small>Звание</small><b>${rank()}</b></div></div>
- <section class="card"><h2>Пролог</h2>${img('prologue','wide')}<p>Ночью коварный змей <b>Апоп</b> пробрался в библиотеку Тота и разорвал <b>Свиток Маат</b> — свиток, в котором записан порядок мира. Девять золотых кусков разлетелись по Египту. Каждый кусок — это свиток одного тайного знания писцов.</p><p>Тот выбрал тебя, Саша. Путь длится три дня: <b>Дом Жизни</b>, <b>Долина пирамид</b> и <b>Царство Дуат</b>. В каждом месте ты пройдёшь <b>посвящения</b> в три свитка и тренировку, а потом <b>Врата</b> — 6 задач, как на олимпиаде. Сдашь <b>5 из 6</b> — тебя возьмут на <b>Ладью Ра</b>. Это Высшая лига.</p>
+ <section class="card"><h2>Пролог</h2><button class="btn" onclick="say(['intro_narr','intro_thoth','intro_apop'])">▶ Слушать пролог</button>${img('prologue','wide')}<p>Ночью коварный змей <b>Апоп</b> пробрался в библиотеку Тота и разорвал <b>Свиток Маат</b> — свиток, в котором записан порядок мира. Девять золотых кусков разлетелись по Египту. Каждый кусок — это свиток одного тайного знания писцов.</p><p>Тот выбрал тебя, Саша. Путь длится три дня: <b>Дом Жизни</b>, <b>Долина пирамид</b> и <b>Царство Дуат</b>. В каждом месте ты пройдёшь <b>посвящения</b> в три свитка и тренировку, а потом <b>Врата</b> — 6 задач, как на олимпиаде. Сдашь <b>5 из 6</b> — тебя возьмут на <b>Ладью Ра</b>. Это Высшая лига.</p>
  <div class="say">${img('thoth','mini')}<p><b>Тот:</b> «На олимпиаде всё так же: сначала 6 задач для всех, а кто решит 5 — получает задачи 7–9 Высшей лиги. Решай на листке, пиши ответ и только потом вводи. На каждую задачу — 3 попытки».</p></div></section>
  <section class="days">${cards}</section>
  <section class="card"><h2>Сокровищница свитков</h2><p class="muted">Свиток загорается, когда ты прошёл его посвящение. Нажми — и перечитай.</p><div class="scrolls">${scrolls}</div></section>
@@ -464,17 +477,18 @@ function day(id){const d=dayObj(id);
  const bOk=gatePassed(d);
  const barque=`<div class="step barque ${bOk?'':'locked'}"><div class="sh"><span class="ic">☀️</span><div><b>Ладья Ра — Высшая лига</b><small>${bOk?'Открыта! 3 задачи посложнее':'🔒 Откроется, когда сдашь 5 задач на Вратах'}</small></div></div>
   ${bOk?`<div class="row">${d.barque.map((t,i)=>`<button class="chip ${cls(t.id)}" onclick="go(()=>task('${t.id}'))">${mark(t.id)} Задача ${i+7}</button>`).join('')}</div>`:''}</div>`;
- const end=bOk&&barqueDone(d)?`<section class="card endc">${img(d.n===3?'finale':'barque','wide')}<p>${d.end}</p>${d.n<3?`<button class="btn" onclick="go(()=>day('${DAYS[d.n].id}'))">К следующему дню →</button>`:'<button class="btn" onclick="go(report)">📜 Отчёт для папы</button>'}<p class="small muted">Код сохранения: <code>${makeCode()}</code></p></section>`:'';
+ const end=bOk&&barqueDone(d)?`<section class="card endc">${img(d.n===3?'finale':'barque','wide')}${listen(d.n===3?['ra_final','d3_end']:[d.id+'_end'])}<p>${d.end}</p>${d.n<3?`<button class="btn" onclick="go(()=>day('${DAYS[d.n].id}'))">К следующему дню →</button>`:'<button class="btn" onclick="go(report)">📜 Отчёт для папы</button>'}<p class="small muted">Код сохранения: <code>${makeCode()}</code></p></section>`:'';
  app().innerHTML=`${topbar("go(home)")}
  <header class="scene">${img(d.img)}<div class="stx"><div class="kicker">${d.sub}</div><h1>${d.title}</h1></div></header>
- <section class="card"><p>${d.story}</p>${d.n===3?nannyBox():''}</section>
- <section class="path">${steps}${gate}${barque}</section>${end}`;}
+ <section class="card">${listen(d.id+'_story')}<p>${d.story}</p>${d.n===3?nannyBox():''}</section>
+ <section class="path">${steps}${gate}${barque}</section>${end}`;
+ const fin=bOk&&barqueDone(d);auto(fin?(d.n===3?['ra_final','d3_end']:[d.id+'_end']):[d.id+'_story']);}
 function cls(id){const s=st(id);return s==='solved'?'ok':s==='failed'?'bad':'';}
 function mark(id){const s=st(id);return s==='solved'?'✔':s==='failed'?'✘':'';}
 
 function initiation(tp,dayId){const T=TOPICS[tp],M=MENTOR[T.mentor];
  app().innerHTML=`${topbar(dayId?`go(()=>day('${dayId}'))`:'go(home)')}
- <section class="card init"><div class="kicker">Посвящение героя</div><h1>${T.icon} ${T.name}</h1><p class="muted">${T.short}</p>
+ <section class="card init"><div class="kicker">Посвящение героя</div><h1>${T.icon} ${T.name}</h1><p class="muted">${T.short}</p>${listen('init_'+tp)}
  <div class="say">${img(M.img,'mini')}<p><b>${M.name}:</b> «${T.intro}»</p></div>
  <h3>🔍 Как узнать такую задачу</h3><ul>${T.recog.map(x=>`<li>${x}</li>`).join('')}</ul>
  <h3>🗝 Главный ключ</h3><p class="keyp">${T.key}</p>
@@ -483,7 +497,7 @@ function initiation(tp,dayId){const T=TOPICS[tp],M=MENTOR[T.mentor];
  <h3>✨ Лайфхак</h3><p>${T.hack}</p>
  <h3>📣 Клятва писца (скажи вслух)</h3><p class="oath">${T.say}</p>
  ${dayId?`<button class="btn" onclick="S.init['${tp}']=true;save();go(()=>task('${dayObj(dayId).train[tp][0].id}'))">${S.init[tp]?'К задачам свитка →':'Принимаю посвящение! →'}</button>`:''}
- </section>`;}
+ </section>`;auto(['init_'+tp]);}
 
 function gateIntro(id){const d=dayObj(id);const n=gateSolved(d);
  const tm=S.timer[id];
@@ -498,7 +512,8 @@ function gateIntro(id){const d=dayObj(id);const n=gateSolved(d);
   <p>⏳ На олимпиаде на 6 задач дают 60 минут. ${tm?`Песочные часы запущены: осталось <b>${left(tm)}</b>.`:'Хочешь потренироваться со временем?'}</p>
   ${tm?'':`<button class="btn ghost" onclick="S.timer['${id}']=Date.now();save();gateIntro('${id}')">⏳ Запустить часы на 60 минут</button>`}
   <button class="btn" onclick="go(()=>task('${d.gate.find(t=>!resolved(t.id)).id}'))">${n||d.gate.some(t=>resolved(t.id))?'Продолжить':'Открыть первые Врата'} →</button>`;}
- app().innerHTML=`${topbar(`go(()=>day('${id}'))`)}<section class="card">${body}</section>`;}
+ const snd=gateDone(d)?(gatePassed(d)?['ra_welcome']:['gate_fail']):[id+'_gate'];
+ app().innerHTML=`${topbar(`go(()=>day('${id}'))`)}<section class="card">${listen(snd)}${body}</section>`;auto(snd);}
 function left(t0){const m=60-Math.floor((Date.now()-t0)/60000);return m>0?m+' мин':'время вышло (но решать можно)';}
 function regate(id){const d=dayObj(id);S.gateRuns[id]=(S.gateRuns[id]||1)+1;
  S.log.push({day:id,run:S.gateRuns[id]-1,res:d.gate.map(t=>({id:t.id,...S.t[t.id]}))});
@@ -518,12 +533,12 @@ function task(id){const t=TASKS[id],d=dayObj(t.day),x=ts(id),T=TOPICS[t.topic];
  const label=t.kind==='train'?`${T.icon} Тренировка · ${T.name}`:t.kind==='gate'?`🚪 Врата · задача ${t.idx+1} из 6`:`☀️ Ладья Ра · задача ${t.idx+7}`;
  const tm=t.kind==='gate'&&S.timer[d.id]?`<span class="timer">⏳ ${left(S.timer[d.id])}</span>`:'';
  let h=`${topbar(`go(()=>day('${d.id}'))`)}<section class="card task ${t.kind}"><div class="kicker">${label} ${tm}</div>
- <div class="q">${t.q}</div>${t.svg?`<div class="figwrap">${SVG(t.svg)}</div>`:''}`;
+ ${listen('q_'+id)}<div class="q">${t.q}</div>${t.svg?`<div class="figwrap">${SVG(t.svg)}</div>`:''}`;
  // шаг 1: выбор свитка
  if(exam&&x.topicPick===undefined){
   const opts=learnedTopics(d);
   h+=`<div class="pick"><h3>Шаг 1. Какой свиток откроет эту задачу?</h3><div class="tgrid">${opts.map(k=>`<button class="tbtn" onclick="pickTopic('${id}','${k}')"><span>${TOPICS[k].icon}</span>${TOPICS[k].name.replace('Свиток ','')}</button>`).join('')}</div></div></section>`;
-  app().innerHTML=h;return;}
+  app().innerHTML=h;auto(['q_'+id]);return;}
  if(exam){h+=x.topicOk?`<p class="fb ok">👁 Верно! Это <b>${T.name}</b>. +1 Око Гора</p>`:`<p class="fb warn">Тот поправляет: это <b>${T.icon} ${T.name}</b>. Подсказка: ${T.recog[0]}</p>`;}
  // шаг 2: решение
  if(x.status==='new'){
@@ -537,7 +552,7 @@ function task(id){const t=TASKS[id],d=dayObj(t.day),x=ts(id),T=TOPICS[t.topic];
   h+=`<div class="result ${ok?'ok':'bad'}">${ok?`<h3>✔ Верно${x.tries===1?' с первой попытки':''}! +${Math.max(1,4-x.tries)} 🪲</h3>`:`<h3>Апоп утащил эту задачу…</h3><p>Ответ: <b>${answerText(t)}</b></p>`}
   <div class="sol"><b>Как решал Тот:</b><br>${t.sol}</div></div>`;
   const nx=nextOf(t);h+=`<button class="btn" onclick="go(()=>${nx.fn})">${nx.lbl}</button>`;}
- h+='</section>';app().innerHTML=h;
+ h+='</section>';app().innerHTML=h;auto(['q_'+id]);
  const f=document.querySelector('.solve input');if(f&&window.innerWidth>700)f.focus();}
 
 function pickTopic(id,k){const t=TASKS[id],x=ts(id);x.topicPick=k;x.topicOk=(k===t.topic);save();task(id);}
@@ -588,9 +603,9 @@ const APOP=['Апоп хихикает: «Не то!» Проверь вычис
 function check(id){const t=TASKS[id],x=ts(id);const a=readAns(t);
  if(empty(t,a)){$('#msg').innerHTML='<p class="fb warn">Сначала впиши ответ во все поля.</p>';return;}
  x.tries++;
- if(correct(t,a)){x.status='solved';}
- else if(x.tries>=3){x.status='failed';}
- else{save();task(id);refill(t,a);$('#msg').innerHTML=`<p class="fb bad">${APOP[(x.tries-1)%3]} Осталось попыток: ${3-x.tries}.</p>`;return;}
+ if(correct(t,a)){x.status='solved';say(['ok'+Math.floor(Math.random()*3)]);}
+ else if(x.tries>=3){x.status='failed';say(['fail']);}
+ else{say(['bad'+((x.tries-1)%3)]);save();task(id);refill(t,a);$('#msg').innerHTML=`<p class="fb bad">${APOP[(x.tries-1)%3]} Осталось попыток: ${3-x.tries}.</p>`;return;}
  x.when=Date.now();save();task(id);}
 
 // ====== КОД СОХРАНЕНИЯ ======
