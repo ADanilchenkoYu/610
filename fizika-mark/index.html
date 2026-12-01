@@ -102,16 +102,22 @@ dialog{border:0;border-radius:16px;padding:22px;max-width:560px;width:calc(100% 
 dialog::backdrop{background:#0008}
 .note{font-size:13px;color:var(--mute);margin-top:22px}
 .pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.15)}}
+.sndbar{position:fixed;top:10px;right:10px;z-index:20;display:flex;gap:6px}
+.sndbar button{display:flex;align-items:center;gap:6px;font:600 13px "Golos Text";min-height:38px;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer}
+.sndbar button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+.sndbar button[aria-pressed=false] svg{opacity:.45}
+@media(max-width:760px){.sndbar span{display:none}.wrap{padding-top:54px}}
 @media(max-width:760px){header.hero{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:1fr 1fr}.mode.main{grid-column:span 2;flex-direction:column;align-items:stretch}.mode.main .go{text-align:center}.match{gap:6px}.match button{font-size:14px;padding:6px 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="sndbar" id="sndbar" role="group" aria-label="Звук"></div>
 <div class="wrap">
 <div id="home">
 <header class="hero">
  <div><h1>Квиз на тройку: 43 вопроса</h1>
- <p class="sub">Шесть способов запомнить: выбор ответа, вписать термин, верно/неверно, собрать пары формул, объяснить вслух и блиц на время. Слабые вопросы возвращаются чаще.</p>
+ <p class="sub">Со звуком и музыкой. Шесть способов запомнить: выбор ответа, вписать термин, верно/неверно, собрать пары формул, объяснить вслух и блиц на время. Слабые вопросы возвращаются чаще.</p>
  <div class="stats"><div class="stat"><div class="num" id="sXp">0</div><span>XP</span></div><div class="stat"><div class="num" id="sMast">0/43</div><span>освоено</span></div><div class="stat"><div class="num" id="sDays">0</div><span>дней подряд</span></div><div class="stat"><div class="num" id="sBlitz">0</div><span>рекорд блица</span></div></div></div>
  <div class="map" aria-label="Карта освоения"><h2>Карта освоения — нажми на вопрос, чтобы посмотреть ответ</h2><div class="tiles" id="tiles"></div>
  <div class="legend">новый <i class="t0"></i><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i><i class="t5"></i> освоен</div></div>
@@ -277,6 +283,28 @@ const PAIRS=[
 ["F⃗ = ma⃗","II закон Ньютона"],["F⃗₁₂ = −F⃗₂₁","III закон Ньютона"],["F = Gm₁m₂ / R²","всемирное тяготение"],["P = m(g + a)","вес, ускорение вверх"],
 ["a = √(aₓ² + a_y²)","длина вектора"],["v⃗ = v⃗′ + v⃗₀","сложение скоростей"],["φ = l / R","угол в радианах"]
 ];
+// ---------- sound design ----------
+const SND=(()=>{
+ const BASE="audio/";
+ const FILES={correct:"correct",wrong:"wrong",combo:"combo",jump:"jump",lock:"lock",click:"click",tick:"tick",timeup:"timeup",hint:"hint",reveal:"reveal",win:"fanfare_win",retry:"sting_retry",amb:"music_ambient",blitz:"music_blitz"};
+ const VOL={correct:.55,wrong:.45,combo:.5,jump:.5,lock:.4,click:.35,tick:.4,timeup:.55,hint:.4,reveal:.45,win:.7,retry:.6};
+ let ctx=null,master,musicBus,sfxBus,buf={},loading=null,cur=null,curName="";
+ let pref={music:true,sfx:true};try{Object.assign(pref,JSON.parse(localStorage.getItem("fiz-quiz3-snd")||"{}"))}catch(e){}
+ const savePref=()=>{try{localStorage.setItem("fiz-quiz3-snd",JSON.stringify(pref))}catch(e){}};
+ function init(){if(ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ctx=new C();
+  master=ctx.createGain();master.connect(ctx.destination);musicBus=ctx.createGain();musicBus.gain.value=pref.music?.32:0;musicBus.connect(master);sfxBus=ctx.createGain();sfxBus.gain.value=pref.sfx?1:0;sfxBus.connect(master);
+  loading=Promise.all(Object.entries(FILES).map(async([k,f])=>{try{const r=await fetch(BASE+f+".mp3");buf[k]=await ctx.decodeAudioData(await r.arrayBuffer())}catch(e){}}))}
+ function unlock(){init();if(ctx&&ctx.state==="suspended")ctx.resume();if(!cur&&pref.music)music("amb")}
+ function play(k,v=1){if(!ctx||!pref.sfx||!buf[k])return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[k];g.gain.value=(VOL[k]||.5)*v;s.connect(g);g.connect(sfxBus);s.start()}
+ async function music(name,{loop=name==="amb",fade=1.2}={}){if(!ctx)return;await loading;if(curName===name&&cur)return;stopMusic(.8);if(!buf[name])return;
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[name];s.loop=loop;if(loop){s.loopStart=.06;s.loopEnd=buf[name].duration-.03}
+  g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(name==="blitz"?1.15:1,ctx.currentTime+(name==="blitz"?.05:fade));s.connect(g);g.connect(musicBus);s.start(0,loop?.06:0);cur={s,g};curName=name;
+  s.onended=()=>{if(cur&&cur.s===s){cur=null;curName=""}}}
+ function stopMusic(t=.8){if(!cur||!ctx)return;const{s,g}=cur;g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setValueAtTime(g.gain.value,ctx.currentTime);g.gain.linearRampToValueAtTime(0,ctx.currentTime+t);try{s.stop(ctx.currentTime+t+.05)}catch(e){}cur=null;curName=""}
+ function duck(level,t=.6){if(!ctx)return;const v=pref.music?.32*level:0;musicBus.gain.cancelScheduledValues(ctx.currentTime);musicBus.gain.setValueAtTime(musicBus.gain.value,ctx.currentTime);musicBus.gain.linearRampToValueAtTime(v,ctx.currentTime+t)}
+ function setPref(k,v){pref[k]=v;savePref();init();if(ctx){if(ctx.state==="suspended")ctx.resume();if(k==="music"){duck(1,.4);if(v&&!cur)music("amb")}if(k==="sfx")sfxBus.gain.value=v?1:0}}
+ return{unlock,play,music,stopMusic,duck,setPref,pref,get ready(){return!!ctx}};
+})();
 {
 const $=s=>document.querySelector(s);
 const BN={A:"Основы",B:"Прямолинейное",V:"Векторы",G:"Относительность",D:"Окружность",E:"Динамика"};
@@ -315,7 +343,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(b)
  const tl=e.target.closest("#tiles [data-q]");if(tl){showQ(+tl.dataset.q)}});
 function showQ(n){const q=Q.find(x=>x[0]===n);const d=$("#dlg");
  d.innerHTML=`<div class="kind">Вопрос ${n} · ${BN[q[1]]}<span>уровень ${lvl(n)} из 5</span></div><p class="prompt">${vec(q[2])}</p><div class="ref">${vec(q[3])}</div><button class="next" id="dclose">Закрыть</button>`;
- d.showModal();$("#dclose").onclick=()=>d.close()}
+ d.showModal();SND.play("reveal");$("#dclose").onclick=()=>d.close()}
 // ---------- item pool ----------
 const inBlock=n=>block==="all"||BOF[n]===block;
 function pool(){return Q.map(q=>q[0]).filter(inBlock)}
@@ -339,11 +367,11 @@ function start(mode){
  else if(mode==="blitz"){blitz();return}
  if(!items.length){items=shuf(MCQ).slice(0,8).map(d=>({k:"mcq",n:d[0],d}))}
  G={items,i:0,ok:0,total:0,combo:0,xp:0,before:{...S.box},mode};
- $("#home").hidden=true;$("#game").hidden=false;window.scrollTo(0,0);step()}
+ $("#home").hidden=true;$("#game").hidden=false;window.scrollTo(0,0);SND.play("jump");SND.music("amb");SND.duck(.8);step()}
 function shell(inner,label){const p=G.i/G.items.length*100;
  $("#game").innerHTML=`<div class="bar"><button id="quit" aria-label="Выйти">✕</button><div class="prog"><i style="width:${p}%"></i></div><div class="combo">${G.combo>=3?"×"+G.combo:""}</div></div><div class="card">${inner}</div>`;
  $("#quit").onclick=()=>finish(true)}
-function award(ok,base){G.total++;if(ok){G.ok++;G.combo++;const x=Math.round(base*(1+Math.min(G.combo,10)/10));G.xp+=x;S.xp+=x}else G.combo=0}
+function award(ok,base){G.total++;if(ok){G.ok++;G.combo++;if([3,5,10,15,20].includes(G.combo))setTimeout(()=>SND.play("combo"),350);const x=Math.round(base*(1+Math.min(G.combo,10)/10));G.xp+=x;S.xp+=x}else G.combo=0}
 function nextBtn(){const b=document.createElement("button");b.className="next";b.textContent=G.i+1<G.items.length?"Дальше →":"Итоги";b.onclick=()=>{G.i++;G.i<G.items.length?step():finish()};$(".card").appendChild(b);b.focus()}
 function fbBox(ok,txt){const d=document.createElement("div");d.className="fb "+(ok?"ok":"bad");d.innerHTML=`<b>${ok?rnd(["Точно!","Верно!","Так и есть.","В яблочко."]):rnd(["Не совсем.","Мимо.","Почти — но нет."])}</b>${txt}`;$(".card").appendChild(d)}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -354,7 +382,7 @@ function mcq(it){const d=it.d;const opts=shuf([d[2],...d[3]]);
  shell(head("Выбор ответа",it.n)+`<p class="prompt">${t(d[1])}</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-o="${i}"><kbd>${i+1}</kbd>${t(o)}</button>`).join("")}</div>`);
  const bs=[...document.querySelectorAll(".opt")];
  const pick=i=>{if(bs[0].disabled)return;const ok=opts[i]===d[2];bs.forEach((b,j)=>{b.disabled=true;if(opts[j]===d[2])b.classList.add("ok")});if(!ok)bs[i].classList.add("bad");
-  award(ok,10);mark(it.n,ok);save();fbBox(ok,t(d[4]));nextBtn()};
+  SND.play(ok?"correct":"wrong");award(ok,10);mark(it.n,ok);save();fbBox(ok,t(d[4]));nextBtn()};
  bs.forEach((b,i)=>b.onclick=()=>pick(i));G.key=e=>{const k=+e.key;if(k>=1&&k<=4)pick(k-1)}}
 const norm=s=>String(s).toLowerCase().replace(/ё/g,"е").replace(/[^а-яa-z ]/g,"").replace(/\s+/g," ").trim();
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const c=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=c}}return m[b.length]}
@@ -363,50 +391,57 @@ function cloze(it){const d=it.d;const ans=d[2][0];let hints=0;
  shell(head("Впиши термин",it.n)+`<p class="prompt">${t(d[1]).replace("___",'<span style="border-bottom:3px solid var(--blue);padding:0 1.5em">&nbsp;</span>')}</p>
  <div class="cloze"><input id="ci" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ответ" placeholder="ответ…"><button class="chk" id="cc">Проверить</button><button id="ch">Подсказка</button></div><p class="small-h" id="hh" style="color:var(--mute);font-size:15px;margin:8px 0 0"></p>`);
  const inp=$("#ci");inp.focus();
- $("#ch").onclick=()=>{hints++;const n=Math.min(ans.length,hints*Math.max(1,Math.ceil(ans.length/4)));$("#hh").textContent="Начинается на: «"+ans.slice(0,n)+"…» ("+ans.length+" букв)"};
+ $("#ch").onclick=()=>{SND.play("hint");hints++;const n=Math.min(ans.length,hints*Math.max(1,Math.ceil(ans.length/4)));$("#hh").textContent="Начинается на: «"+ans.slice(0,n)+"…» ("+ans.length+" букв)"};
  const check=()=>{if(inp.disabled)return;const ok=clozeOk(inp.value,d[2]);inp.disabled=true;$("#cc").disabled=$("#ch").disabled=true;
-  inp.style.borderColor=ok?"var(--grn)":"var(--red)";award(ok,hints?6:14);mark(it.n,ok&&!hints,ok&&hints>0);save();fbBox(ok,"Ответ: <b style='display:inline'>"+esc(ans)+"</b>.");nextBtn()};
+  inp.style.borderColor=ok?"var(--grn)":"var(--red)";SND.play(ok?"correct":"wrong");award(ok,hints?6:14);mark(it.n,ok&&!hints,ok&&hints>0);save();fbBox(ok,"Ответ: <b style='display:inline'>"+esc(ans)+"</b>.");nextBtn()};
  $("#cc").onclick=check;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();check()}};G.key=null}
 function tf(it){const d=it.d;
  shell(head("Ловушка: верно или неверно?",it.n)+`<p class="prompt">${t(d[1])}</p><div class="tf"><button class="y" data-v="1">Верно</button><button class="n" data-v="0">Неверно</button></div><p style="color:var(--mute);font-size:13px;margin:10px 0 0">Клавиши: ← верно, → неверно</p>`);
  const bs=[...document.querySelectorAll(".tf button")];
  const pick=v=>{if(bs[0].disabled)return;const ok=v===d[2];bs.forEach(b=>{b.disabled=true;if(+b.dataset.v===d[2])b.style.borderColor="var(--grn)"});
-  award(ok,8);mark(it.n,ok);save();fbBox(ok,t(d[3]));nextBtn()};
+  SND.play(ok?"correct":"wrong");award(ok,8);mark(it.n,ok);save();fbBox(ok,t(d[3]));nextBtn()};
  bs.forEach(b=>b.onclick=()=>pick(+b.dataset.v));G.key=e=>{if(e.key==="ArrowLeft")pick(1);if(e.key==="ArrowRight")pick(0)}}
 function match(){const set=shuf(PAIRS).slice(0,5);const L=shuf(set.map((p,i)=>[i,p[0]])),R=shuf(set.map((p,i)=>[i,p[1]]));let sel=null,done=0,miss=0;
  shell(head("Пары: формула — смысл")+`<p class="prompt" style="font-size:18px">Нажми формулу, потом её смысл.</p><div class="match"><div class="col">${L.map(([i,s])=>`<button class="f" data-l="${i}">${t(s)}</button>`).join("")}</div><div class="col">${R.map(([i,s])=>`<button data-r="${i}">${esc(s)}</button>`).join("")}</div></div>`);
  G.key=null;
  $(".match").onclick=e=>{const b=e.target.closest("button");if(!b||b.classList.contains("done"))return;
-  if(b.dataset.l!==undefined){document.querySelectorAll("[data-l]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=b;return}
-  if(!sel)return;if(sel.dataset.l===b.dataset.r){sel.classList.replace("sel","done");b.classList.add("done");sel=null;done++;award(true,4);
+  if(b.dataset.l!==undefined){document.querySelectorAll("[data-l]").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sel=b;SND.play("click");return}
+  if(!sel)return;if(sel.dataset.l===b.dataset.r){sel.classList.replace("sel","done");b.classList.add("done");sel=null;done++;award(true,4);SND.play(done===5?"correct":"lock");
    if(done===5){save();fbBox(miss<2,miss?`Ошибок: ${miss}. Пары собраны.`:"Все пары с первого раза!");nextBtn()}}
-  else{miss++;G.combo=0;b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400)}}}
+  else{miss++;G.combo=0;SND.play("wrong",.6);b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400)}}}
 function say(it){const q=it.d;let left=60,timer=null;
  shell(head("Объясни вслух",it.n)+`<p class="prompt">${vec(q[2])}</p><div class="timer"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--l0)" stroke-width="4"/><circle id="arc" cx="20" cy="20" r="17" fill="none" stroke="var(--blue)" stroke-width="4" stroke-dasharray="106.8" stroke-dashoffset="0" transform="rotate(-90 20 20)" stroke-linecap="round"/><text id="sec" x="20" y="24.5" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">60</text></svg><span style="color:var(--mute);font-size:15px">Говори вслух, как экзаменатору. Если нужен рисунок — нарисуй на листке.</span></div><button class="next" id="reveal" style="margin-top:0">Готово — показать эталон</button>`);
- G.key=null;
- timer=setInterval(()=>{left--;const s=$("#sec");if(!s){clearInterval(timer);return}s.textContent=left;$("#arc").setAttribute("stroke-dashoffset",(106.8*(60-left)/60).toFixed(1));if(left<=0){clearInterval(timer);$("#reveal").click()}},1000);
- $("#reveal").onclick=()=>{clearInterval(timer);$("#reveal").remove();const c=$(".card");c.insertAdjacentHTML("beforeend",`<div class="ref">${vec(q[3])}</div><p style="margin:14px 0 0;font-weight:600">Честно: как ответил?</p><div class="grade"><button class="g3" data-g="3">Всё сказал</button><button data-g="2">Почти, без деталей</button><button class="g1" data-g="1">Не смог</button></div>`);
-  c.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;award(g===3,16);if(g===2){G.xp+=6;S.xp+=6}mark(it.n,g===3,g===2);save();c.querySelectorAll("[data-g]").forEach(x=>x.disabled=true);b.style.background=g===3?"var(--grnBg)":g===1?"var(--redBg)":"var(--blueBg)";nextBtn()})}}
+ G.key=null;SND.duck(.35);
+ timer=setInterval(()=>{left--;const s=$("#sec");if(!s){clearInterval(timer);return}if(left<=5&&left>0)SND.play("tick",.7);if(left===0)SND.play("timeup",.6);s.textContent=left;$("#arc").setAttribute("stroke-dashoffset",(106.8*(60-left)/60).toFixed(1));if(left<=0){clearInterval(timer);$("#reveal").click()}},1000);
+ $("#reveal").onclick=()=>{clearInterval(timer);SND.duck(.8);SND.play("reveal");$("#reveal").remove();const c=$(".card");c.insertAdjacentHTML("beforeend",`<div class="ref">${vec(q[3])}</div><p style="margin:14px 0 0;font-weight:600">Честно: как ответил?</p><div class="grade"><button class="g3" data-g="3">Всё сказал</button><button data-g="2">Почти, без деталей</button><button class="g1" data-g="1">Не смог</button></div>`);
+  c.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const g=+b.dataset.g;SND.play(g===3?"correct":g===1?"wrong":"click",g===1?.6:1);award(g===3,16);if(g===2){G.xp+=6;S.xp+=6}mark(it.n,g===3,g===2);save();c.querySelectorAll("[data-g]").forEach(x=>x.disabled=true);b.style.background=g===3?"var(--grnBg)":g===1?"var(--redBg)":"var(--blueBg)";nextBtn()})}}
 document.addEventListener("keydown",e=>{if(G&&G.key&&!$("#game").hidden&&!e.target.matches("input"))G.key(e)});
 function streak(){const d=today();if(S.last===d)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.days=S.last===y?S.days+1:1;S.last=d}
 function finish(quit){G.key=null;if(G.total){streak();S.sessions++;save()}
  const ups=Object.keys(S.box).filter(n=>(S.box[n]||0)!==(G.before[n]||0)).map(n=>[n,(S.box[n]||0)-(G.before[n]||0)]);
- if(quit&&!G.total){G=null;home();return}
+ if(quit&&!G.total){G=null;SND.duck(1);home();return}
  const pct=G.total?Math.round(G.ok/G.total*100):0;
+ if(G.mode!=="blitz"){SND.duck(.25,.3);setTimeout(()=>SND.play(pct>=70?"win":"retry"),250);setTimeout(()=>SND.duck(1,2),pct>=70?7000:5000)}
  $("#game").innerHTML=`<div class="card end"><p class="kind" style="justify-content:center">Итоги</p><div class="num pop">${pct}%</div><p>Верно ${G.ok} из ${G.total} · <b>+${G.xp} XP</b> · серия ${S.days} ${S.days%10===1&&S.days%100!==11?"день":S.days%10>=2&&S.days%10<=4&&(S.days%100<12||S.days%100>14)?"дня":"дней"}</p>
  ${ups.length?`<div class="ups">${ups.map(([n,d])=>`<span class="${d<0?"dn":""}">в.${n} ${d>0?"▲":"▼"}</span>`).join("")}</div>`:""}
  <p style="color:var(--mute)">${pct>=85?"Отлично. Завтра эти вопросы вернутся реже, а слабые — чаще.":pct>=60?"Неплохо. Вопросы с ▼ появятся в следующей тренировке первыми.":"Ничего страшного: открой карту и посмотри ответы на синие-серые клетки, потом повтори."}</p>
  <button class="next" id="again">Ещё тренировка</button><button class="next" id="tohome" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">На карту</button></div>`;
- $("#again").onclick=()=>start(G.mode==="blitz"?"mix":G.mode);$("#tohome").onclick=()=>{G=null;home()}}
+ $("#again").onclick=()=>start(G.mode==="blitz"?"mix":G.mode);$("#tohome").onclick=()=>{G=null;SND.duck(1);SND.music("amb");home()}}
 // ---------- blitz ----------
 function blitz(){const deck=shuf(TF);let i=0,score=0,miss=0,left=60;G={items:[],i:0,ok:0,total:0,combo:0,xp:0,before:{...S.box},mode:"blitz"};
- $("#home").hidden=true;$("#game").hidden=false;
+ $("#home").hidden=true;$("#game").hidden=false;SND.duck(1,.1);SND.play("jump");SND.music("blitz",{loop:false});
  const draw=()=>{const d=deck[i%deck.length];$("#game").innerHTML=`<div class="blitz-top"><div><div class="num">${score}</div><span style="color:var(--mute)">очков · рекорд ${S.blitz}</span></div><div class="num" id="bl" style="color:${left<=10?"var(--red)":"var(--ink)"}">${left}</div></div><div class="card"><div class="kind">Блиц: верно или неверно?<span>ошибка −1</span></div><p class="prompt">${t(d[1])}</p><div class="tf"><button class="y" data-v="1">Верно ←</button><button class="n" data-v="0">→ Неверно</button></div></div>`;
   document.querySelectorAll(".tf button").forEach(b=>b.onclick=()=>ans(+b.dataset.v))};
- const ans=v=>{if(left<=0)return;const d=deck[i%deck.length];const ok=v===d[2];G.total++;if(ok){score++;G.ok++;S.xp+=3;G.xp+=3}else{score=Math.max(0,score-1);miss++}mark(d[0],ok);i++;draw()};
+ const ans=v=>{if(left<=0)return;const d=deck[i%deck.length];const ok=v===d[2];SND.play(ok?"correct":"wrong",.6);G.total++;if(ok){score++;G.ok++;S.xp+=3;G.xp+=3}else{score=Math.max(0,score-1);miss++}mark(d[0],ok);i++;draw()};
  G.key=e=>{if(e.key==="ArrowLeft")ans(1);if(e.key==="ArrowRight")ans(0)};
- draw();const tm=setInterval(()=>{left--;const el=$("#bl");if(el){el.textContent=left;if(left<=10)el.style.color="var(--red)"}if(left<=0){clearInterval(tm);G.key=null;const rec=score>S.blitz;if(rec)S.blitz=score;finish();const c=$(".end .kind");if(c)c.textContent=rec?"Новый рекорд блица: "+score+"!":"Блиц: "+score+" очков"}},1000);
- $("#game").addEventListener("click",function q(e){if(e.target.id==="tohome"){clearInterval(tm)}},{once:false})}
+ draw();const tm=setInterval(()=>{left--;if(left<=10&&left>0)SND.play("tick",.8);const el=$("#bl");if(el){el.textContent=left;if(left<=10)el.style.color="var(--red)"}if(left<=0){clearInterval(tm);G.key=null;const rec=score>S.blitz;if(rec)S.blitz=score;SND.play("timeup");setTimeout(()=>{SND.music("amb",{fade:3});if(rec)SND.play("win")},1300);finish();const c=$(".end .kind");if(c)c.textContent=rec?"Новый рекорд блица: "+score+"!":"Блиц: "+score+" очков"}},1000);
+ $("#game").addEventListener("click",function q(e){if(e.target.id==="tohome"||e.target.id==="quit"){clearInterval(tm)}},{once:false})}
+function sndUI(){const b=document.getElementById("sndbar");if(!b)return;b.innerHTML=`<button data-snd="music" aria-pressed="${SND.pref.music}" title="Музыка">${ICON.music}<span>Музыка</span></button><button data-snd="sfx" aria-pressed="${SND.pref.sfx}" title="Звуки">${ICON.sfx}<span>Звуки</span></button>`}
+const ICON={music:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>',sfx:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
+document.addEventListener("pointerdown",()=>SND.unlock(),{capture:true});document.addEventListener("keydown",()=>SND.unlock(),{capture:true});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-snd]");if(b){const k=b.dataset.snd;SND.setPref(k,!SND.pref[k]);sndUI();if(k==="sfx"&&SND.pref.sfx)SND.play("click");return}
+ if(e.target.closest(".mode,.blocks button,#tiles button,.next,#quit,.bar button,.small-btn"))SND.play("click")},true);
+sndUI();
 home();
 // ---------- shared progress ----------
 (async()=>{try{const db=await claude.use("db"),user=await claude.use("user");if(!db||!user)return;const uid=await user.id();if(!uid)return;
