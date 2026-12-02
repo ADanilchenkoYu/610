@@ -44,7 +44,7 @@ let FAMILY = null;
   if (FAMILY && !m) history.replaceState(null, '', location.pathname + '#k=' + FAMILY); } catch (e) {} })();
 function connectFamily(text) {
   const m = String(text || '').match(/([A-Za-z0-9_-]{20,})/); if (!m) { toast('Не похоже на семейную ссылку'); return; }
-  FAMILY = m[1]; try { localStorage.setItem('museum-family', FAMILY); localStorage.removeItem('museum-img'); } catch (e) {}
+  FAMILY = m[1]; try { localStorage.setItem('museum-family', FAMILY); localStorage.removeItem('museum-img'); localStorage.removeItem('museum-fen'); FENP = {}; } catch (e) {}
   history.replaceState(null, '', location.pathname + '#k=' + FAMILY); setSync('подключаю…');
   loadPack().then(() => sync()).then(() => { toast('Семья подключена!'); render(); });
 }
@@ -93,7 +93,14 @@ function sync() {
 }
 function setSync(t) { const el = document.getElementById('sync'); if (el) el.textContent = t; }
 let PACK = {};
-function imgSrc(v) { if (!v) return ''; if (v.startsWith('pack:')) return PACK[v.slice(5)] || ''; return v; }
+let FENP = {}; try { FENP = JSON.parse(localStorage.getItem('museum-fen') || '{}'); } catch (e) {}
+function imgSrc(v) { if (!v) return ''; if (v.startsWith('pack:')) return PACK[v.slice(5)] || ''; if (v.startsWith('fenai:')) return 'fenestra/img/' + v.slice(6) + '.jpg'; if (v.startsWith('fen:')) return FENP[v.slice(4)] || ''; return v; }
+/* сканы карточек Fenestra — отдельная закрытая строка базы «код-fen» */
+async function loadFen() {
+  if (Object.keys(FENP).length || !FAMILY || !navigator.onLine) return;
+  try { const r = await fetch(SB_URL + '/rest/v1/rpc/museum_get', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: FAMILY + '-fen' }) });
+    const j = await r.json(); if (j && j.imgs) { FENP = j.imgs; try { localStorage.setItem('museum-fen', JSON.stringify(FENP)); } catch (e) {} } } catch (e) {}
+}
 async function loadPack() {
   try { const c = localStorage.getItem('museum-img'); if (c) { PACK = JSON.parse(c); return; } } catch (e) {}
   if (!FAMILY || !navigator.onLine) return;
@@ -105,7 +112,7 @@ function consumeResult() {
     if (Date.now() - r.at < 6 * 3600e3) { rateQuiz(r.q, r.rate, r.missed || []); setTimeout(() => toast('«' + QZM[r.q].title + '» записан в журнал: ' + { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate]), 300); } } catch (e) {}
 }
 async function initStore() {
-  lsLoad(); consumeResult(); render(); loadPack();
+  lsLoad(); consumeResult(); render(); loadPack(); loadFen();
   if (!FAMILY) { setSync('нет семейной ссылки'); return; }
   await sync(); if (!inSession && !document.querySelector('.ov')) render();
 }
@@ -214,6 +221,23 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Слово-ключ'; Q.typed = false; Q.prompt = 'Чей это ключ?'; Q.big = '«' + e.mkey + '»'; Q.options = pickDistr(e.name, [ms.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 4) { Q.kind = 'Формат 610: три улики'; Q.prompt = 'Улики: ' + e.clue3 + '. Кто это? Напиши имя.'; Q.keys = e.key; }
     else { Q.kind = 'Вспомни по ключу'; Q.prompt = 'Ключ — «' + e.mkey + '». ' + e.clue + ' Кто это? Напиши имя.'; Q.keys = e.key; }
+  } else if (e.t === 'art') {
+    const ms = others.filter(x => x.t === 'art'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
+    Q.reveal = tw; Q.fact = e.fact;
+    if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
+    else if (F <= 2 && e.auth) { Q.kind = 'Кто автор?'; Q.typed = false; Q.prompt = 'Кто автор?'; Q.big = '«' + e.name + '»'; Q.options = pickDistr(e.auth, [ms.map(x => x.auth).filter(Boolean)]); Q.answer = e.auth; }
+    else if (F <= 2 && e.city && hasImg) { Q.kind = 'Где это?'; Q.typed = false; Q.img = e.img; Q.prompt = 'В каком городе это?'; Q.options = pickDistr(e.city, [ms.map(x => x.city).filter(Boolean)]); Q.answer = e.city; }
+    else if (F <= 2) { Q.kind = 'Узнай сюжет'; Q.typed = false; Q.prompt = (e.story || e.fact.split('. ')[0] + '.') + ' Что это?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 4 && e.auth) { Q.kind = 'Формат 610: назови автора'; Q.prompt = 'Кто автор произведения «' + e.name + '»? Напиши фамилию.'; Q.keys = e.akey; }
+    else if (e.story) { Q.kind = 'Сюжет → название'; Q.prompt = e.story + ' Как называется произведение? Напиши.'; Q.img = F === 3 ? e.img : ''; Q.keys = e.key; }
+    else { Q.kind = 'Вспомни сам'; Q.img = e.img; Q.prompt = hasImg ? 'Что это? Напиши название.' : e.fact.split('. ')[0] + '. Что это? Напиши.'; Q.keys = e.key; }
+  } else if (e.t === 'term') {
+    const ts = others.filter(x => x.t === 'term');
+    Q.reveal = e.name + ' — ' + e.def; Q.fact = e.fact;
+    if (F === 1) { Q.kind = 'Понятие → определение'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что значит:'; Q.big = e.name; Q.options = pickDistr(e.def, [ts.map(x => x.def)]); Q.answer = e.def; }
+    else if (F === 2) { Q.kind = 'Определение → понятие'; Q.typed = false; Q.prompt = e.def + '. Кто это?'; Q.options = pickDistr(e.name, [ts.map(x => x.name)]); Q.answer = e.name; }
+    else { Q.kind = F === 4 ? 'Формат 610: назови' : 'Вспомни сам'; Q.prompt = e.def + '. Кто это? Напиши.'; Q.img = F === 3 ? e.img : ''; Q.keys = e.key; }
   } else if (e.t === 'phrase') {
     Q.reveal = e.phrase + ' — ' + e.mean; Q.fact = e.fact;
     if (F === 1) { Q.kind = 'Пойми выражение'; Q.prompt = 'Что значит:'; Q.big = '«' + e.phrase + '»'; Q.sub = e.sent; Q.options = pickDistr(e.mean, [others.map(x => x.mean)]); Q.answer = e.mean; }
