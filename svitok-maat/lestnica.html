@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Лестница Тота · прототип: бусины</title>
+<style>
+:root{--pap:#f6ecd6;--ink:#3b2a1a;--gold:#c8962e;--lap:#1f3b73;--tur:#2a9d8f;--red:#b5452f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pap) radial-gradient(circle at 20% 0,#fbf4e2,transparent 60%);color:var(--ink);font:17px/1.5 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#app{max-width:760px;margin:0 auto;padding:12px 12px 48px}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:.3em 0}
+h1{font-size:28px;color:var(--lap)}h2{font-size:22px}h3{font-size:18px;color:var(--lap)}
+.card{background:#fffaf0;border:1px solid #e3d0a8;border-radius:16px;padding:16px 18px;margin:14px 0;box-shadow:0 2px 8px #7a5a2a1a}
+.head{display:flex;gap:14px;align-items:center}
+.head img{width:84px;height:84px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;flex:none}
+.kicker{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.q{font-size:19px;line-height:1.55;background:#fffdf6;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px;margin:8px 0}
+.btn{display:block;width:100%;margin:10px 0 0;padding:14px;border:0;border-radius:14px;background:linear-gradient(#e0ad45,#c08422);color:#2a1a08;font-weight:700;font-size:18px;font-family:inherit;box-shadow:0 3px 0 #8a5d14;cursor:pointer}
+.btn:disabled{background:#e9dfc8;color:#7a6646;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:#fff8e8;border:1px solid #d9c49a;box-shadow:none;font-weight:600}
+.btn.blue{background:linear-gradient(#2e5aa8,#1f3b73);color:#fff;box-shadow:0 3px 0 #14284f}
+.btn.red{background:linear-gradient(#d0644b,#b5452f);color:#fff;box-shadow:0 3px 0 #7a2c1d}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.ans{width:100%;font-size:24px;padding:10px 12px;border:2px solid #d9c49a;border-radius:12px;background:#fff;margin:6px 0}
+.blank{width:64px;font-size:20px;padding:4px 6px;border:2px solid #d9c49a;border-radius:8px;text-align:center;margin:0 3px}
+.blank.ok{border-color:var(--tur);background:#dff3ec}.blank.bad{border-color:var(--red);background:#f8e1da}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #d9c49a;border-radius:12px;padding:10px 12px;font-size:17px;margin:6px 0;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt.ok{border-color:var(--tur);background:#dff3ec}.opt.bad{border-color:var(--red);background:#f8e1da;opacity:.8}
+.fb{padding:8px 12px;border-radius:10px;margin:8px 0}
+.fb.ok{background:#dff3ec}.fb.warn{background:#fff1cf}.fb.bad{background:#f8e1da}
+.ladder{display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap}
+.ladder span{flex:1;min-width:52px;text-align:center;font-size:12px;padding:6px 2px;border-radius:8px;background:#eee3c8;color:#7a6646}
+.ladder span.on{background:var(--gold);color:#2a1a08;font-weight:700}.ladder span.done{background:#dff3ec;color:#1d6b5f}
+.frame{font-size:19px;line-height:2.1;background:#fffdf6;border:1px dashed var(--gold);border-radius:12px;padding:8px 12px}
+.frame b{color:var(--lap)}
+.beads{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.bd{width:22px;height:22px;border-radius:50%;border:2px solid #0002}
+.chat{max-height:340px;overflow:auto;background:#fffdf6;border:1px solid #e3d0a8;border-radius:12px;padding:8px;margin:8px 0}
+.msg{margin:6px 0;padding:8px 10px;border-radius:12px;max-width:88%}
+.msg.ai{background:#eef3fb;border-left:4px solid var(--lap)}
+.msg.user{background:#fff3cf;margin-left:auto;border-right:4px solid var(--gold)}
+.status{font-weight:700;text-align:center;margin:6px 0}
+.pulse{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--red);margin-right:6px;animation:p 1.2s infinite}
+@keyframes p{0%{opacity:1}50%{opacity:.3}100%{opacity:1}}
+.verdict{border-radius:14px;padding:12px 14px;margin:10px 0}
+.verdict.ok{background:#dff3ec;border:1px solid var(--tur)}.verdict.re{background:#fff1cf;border:1px solid var(--gold)}
+.small{font-size:14px}.muted{color:#7a6646}
+pre{white-space:pre-wrap;background:#fffdf6;border:1px solid #e3d0a8;border-radius:10px;padding:10px;font-size:13px}
+.adult{background:#fde8f1;border:1px solid #e7a8c4;border-radius:12px;padding:10px 12px;font-size:15px}
+a{color:var(--lap)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="vendor/elevenlabs-client-1.39.0.js"></script>
+<script>
+// ===== Лестница Тота · прототип на одной задаче (бусины) =====
+const AGENT_ID='agent_0201m906hzfnfbkrnrsdnf98gps5';
+const KEY='lestnica_proto_beads_v1';
+const TASK={
+ q:'В мешке 7 красных, 5 синих и 3 зелёные бусины. Какое наименьшее число бусин надо вынуть не глядя, чтобы среди них <b>наверняка</b> были бусины двух разных цветов?',
+ ans:8,
+ twin:{q:'В сундуке 6 синих, 9 белых и 4 золотых амулета. Какое наименьшее число амулетов надо вынуть не глядя, чтобы среди них <b>наверняка</b> были амулеты двух разных цветов?',ans:10,
+  hint:'Подумай, как в бусинах: каких амулетов больше всего? Сколько их может выпасть подряд, если очень не везёт? И сколько нужно ещё?'},
+ dv:{task_text:'В мешке 7 красных, 5 синих и 3 зелёные бусины. Какое наименьшее число бусин надо вынуть не глядя, чтобы среди них наверняка были бусины двух разных цветов? Правильный ответ: 8.',
+  key_points:'1) «Наверняка» значит: даже при самом большом невезении (худший случай). 2) В худшем случае сначала подряд выпадут все бусины самого многочисленного цвета — 7 красных, они все одного цвета. 3) Тогда следующая, восьмая бусина точно другого цвета, поэтому ответ 8. 4) Семи бусин не хватит, потому что все семь могут оказаться красными.',
+  transfer_q:'А если бы в мешке было 10 красных, 5 синих и 3 зелёные бусины — сколько тогда нужно вынуть?',
+  transfer_answer:'11: в худшем случае первыми выпадут все 10 красных, а одиннадцатая будет другого цвета.'}
+};
+const STEPS=['Сам','Понять','Модель','Каркас','Ловушка','Близнец','Сдача Тоту'];
+let S=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function fresh(){return {stage:0,done:[],log:[],tries:{},talks:[],start:Date.now()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function log(step,what){S.log.push({t:Date.now(),step,what});save();}
+const $=s=>document.querySelector(s);const app=()=>$('#app');
+function go(stage){S.stage=stage;save();render();window.scrollTo(0,0);}
+function ladderBar(){return `<div class="ladder">${STEPS.map((n,i)=>`<span class="${i===S.stage?'on':S.done.includes(i)?'done':''}">${n}</span>`).join('')}</div>`;}
+function beads(r,b,g){const d=c=>`<span class="bd" style="background:${c}"></span>`;return `<div class="beads">${d('#d9534f').repeat(r)}${d('#3c6fd1').repeat(b)}${d('#3bab5a').repeat(g)}</div>`;}
+function head(){return `<div class="card head"><img src="img/thoth.webp" alt=""><div><div class="kicker">Лестница Тота · прототип</div><h1>Бусины Апопа</h1><div class="small muted">Тема кружка: разумный перебор — худший случай</div></div></div>${ladderBar()}`;}
+function cond(){return `<div class="q">${TASK.q}</div>${beads(7,5,3)}`;}
+function mark(i){if(!S.done.includes(i))S.done.push(i);save();}
+
+// ---- ступени ----
+function render(){const st=S.stage;let h=head();
+ if(st===0){h+=`<div class="card"><h2>Сначала — сам</h2>${cond()}<p>Реши на листке. Запиши, почему ответ именно такой.</p>
+  <input id="a0" class="ans" inputmode="numeric" placeholder="Ответ"><div id="m"></div>
+  <button class="btn" onclick="checkSelf()">Проверить</button>
+  <button class="btn ghost" onclick="log(0,'нажал «Не знаю, с чего начать»');S.honest=true;mark(0);go(1)">🙋 Не знаю, с чего начать</button></div>`;}
+ if(st===1){h+=`<div class="card"><h2>Ступень 1 · Понять</h2>${cond()}<p><b>Что значит «наверняка»?</b></p>
+  ${opt(1,'а','Скорее всего',false,'«Скорее всего» — это не наверняка. Апоп всегда подсовывает самое плохое!')}
+  ${opt(1,'б','Даже если ужасно не везёт',true,'Да! «Наверняка» — значит, даже при самом большом невезении.')}
+  ${opt(1,'в','Если повезёт',false,'Если повезёт, хватит и двух бусин. Но нам нужно — наверняка.')}<div id="m"></div></div>`;}
+ if(st===2){h+=`<div class="card"><h2>Ступень 2 · Модель</h2>${cond()}<p><b>Не везёт сильнее всего, когда подряд выпадают…</b></p>
+  ${opt(2,'а','все зелёные',false,'Зелёных всего 3 — после них невезение быстро кончится. Есть цвет, которого больше.')}
+  ${opt(2,'б','все красные',true,'Верно: красных больше всего — 7. Пока выпадают только они, двух цветов нет.')}
+  ${opt(2,'в','по одной каждого цвета',false,'Тогда уже после двух бусин будут два цвета — это везение, а не невезение.')}<div id="m"></div></div>`;}
+ if(st===3){h+=`<div class="card"><h2>Ступень 3 · Каркас решения</h2>${cond()}<p>Заполни пропуски — получится запись решения. Потом перепиши её на листок.</p>
+  <div class="frame"><b>Пусть</b> не везёт: первыми выпадают все <input class="blank" id="b1" inputmode="numeric"> красных — они одного цвета.<br>
+  <b>Тогда</b> следующая, <input class="blank" id="b2" inputmode="numeric">-я бусина точно другого цвета.<br>
+  <b>Значит</b>, нужно вынуть <input class="blank" id="b3" inputmode="numeric"> бусин.<br>
+  Меньше нельзя, <b>потому что</b> <input class="blank" id="b4" inputmode="numeric"> бусин могут оказаться все красными.</div>
+  <div id="m"></div><button class="btn" onclick="checkFrame()">Проверить каркас</button></div>`;}
+ if(st===4){h+=`<div class="card"><h2>Ступень 4 · Где ловушка?</h2><p>Взгляд назад: где в этой задаче легче всего ошибиться?</p>
+  ${opt(4,'а','Остановиться на 7 и забыть, что нужна ещё одна бусина',true,'Да! Семь — это все красные, один цвет. Нужна ещё одна. Запомни ловушку «+1».')}
+  ${opt(4,'б','Сложить все бусины: 7 + 5 + 3 = 15',false,'15 — это вынуть всё. Так тоже наверняка, но не наименьшее число.')}
+  ${opt(4,'в','Считать по самому маленькому цвету — зелёным',false,'Если считать по зелёным, Апоп подсунет красные — и ответ не будет «наверняка».')}<div id="m"></div></div>`;}
+ if(st===5){h+=`<div class="card"><h2>Близнец</h2><p>Та же идея, новые числа. Теперь — без лестницы.</p><div class="q">${TASK.twin.q}</div>
+  <input id="a5" class="ans" inputmode="numeric" placeholder="Ответ"><div id="m"></div><button class="btn" onclick="checkTwin()">Проверить</button></div>`;}
+ if(st===6){h+=sdacha();}
+ if(st===7){h+=finalCard();}
+ h+=adultBox();app().innerHTML=h;
+ if(st===6)renderChat();}
+function opt(step,k,t,ok,fb){return `<button class="opt" id="o${step}${k}" onclick='pick(${step},"${k}",${ok},${JSON.stringify(fb)})'>${k}) ${t}</button>`;}
+function pick(step,k,ok,fb){log(step,`выбрал «${k}»${ok?' ✔':' ✘'}`);$('#o'+step+k).classList.add(ok?'ok':'bad');
+ $('#m').innerHTML=`<p class="fb ${ok?'ok':'warn'}">${fb}</p>${ok?`<button class="btn" onclick="mark(${step});go(${step+1})">Дальше →</button>`:''}`;}
+function checkSelf(){const v=parseInt($('#a0').value);if(isNaN(v)){$('#m').innerHTML='<p class="fb warn">Впиши число.</p>';return;}
+ log(0,'ответ '+v);if(v===TASK.ans){S.self=true;mark(0);[1,2,3,4,5].forEach(mark);$('#m').innerHTML='<p class="fb ok">Верно — и сам! Теперь главное: расскажи Тоту, <b>почему</b> восемь.</p><button class="btn blue" onclick="go(6)">🎙 К сдаче Тоту →</button>';}
+ else{mark(0);$('#m').innerHTML=`<p class="fb warn">Пока не так. Тот открывает лестницу — пойдём по ступеням.</p><button class="btn" onclick="go(1)">На первую ступень →</button>`;}}
+function checkFrame(){const want={b1:7,b2:8,b3:8,b4:7};const hints={b1:'Сколько всего красных бусин в мешке?',b2:'Если вынули все красные, какая по счёту будет следующая бусина?',b3:'Сколько бусин всего придётся вынуть, считая и эту, другого цвета?',b4:'Какое число бусин ещё может оказаться целиком красным?'};
+ let firstBad=null,vals=[];for(const k in want){const el=$('#'+k);const v=parseInt(el.value);vals.push(isNaN(v)?'?':v);const ok=v===want[k];el.classList.toggle('ok',ok);el.classList.toggle('bad',!ok);if(!ok&&!firstBad)firstBad=k;}
+ log(3,'каркас: '+vals.join(', '));
+ if(!firstBad){$('#m').innerHTML='<p class="fb ok">Каркас собран! Перепиши его на листок — это и есть запись решения.</p><button class="btn" onclick="mark(3);go(4)">Дальше →</button>';}
+ else $('#m').innerHTML=`<p class="fb warn">🪶 ${hints[firstBad]}</p>`;}
+function checkTwin(){const v=parseInt($('#a5').value);if(isNaN(v)){$('#m').innerHTML='<p class="fb warn">Впиши число.</p>';return;}
+ S.tries.twin=(S.tries.twin||0)+1;log(5,'близнец: ответ '+v);
+ if(v===TASK.twin.ans){S.twinOk=S.tries.twin===1;mark(5);$('#m').innerHTML=`<p class="fb ok">Верно${S.tries.twin===1?' с первой попытки':''}! Идея перенесена. Теперь — расскажи Тоту, как ты решал бусины.</p><button class="btn blue" onclick="go(6)">🎙 К сдаче Тоту →</button>`;}
+ else $('#m').innerHTML=`<p class="fb warn">${TASK.twin.hint}</p>`;}
+
+// ---- сдача Тоту (голосовой агент ElevenLabs) ----
+let CONV=null,LIVE=null;
+function sdacha(){const t=S.talks[S.talks.length-1];
+ return `<div class="card"><h2>🎙 Сдача Тоту</h2>
+ <p>Тот выслушает твоё решение <b>голосом</b>. Расскажи, как в каркасе: <i>«Пусть… Тогда… Значит… Меньше нельзя, потому что…»</i>. Тот задаст вопрос — подумай и ответь. Листок держи перед собой.</p>
+ <div id="status" class="status muted">${CONV?'':'Разговор не начат'}</div>
+ <div id="chat" class="chat"></div>
+ ${CONV?`<button class="btn red" onclick="stopTalk()">Закончить разговор</button>`:`<button class="btn blue" onclick="startTalk()">🎙 Начать сдачу</button>`}
+ <div id="verd">${t&&t.verdict?verdictHtml(t.verdict):''}</div>
+ <p class="small muted">Нужен микрофон: браузер спросит разрешение. Говори в тишине, не торопись — Тот ждёт до 15 секунд.</p></div>`;}
+function renderChat(){const c=$('#chat');if(!c)return;const t=S.talks[S.talks.length-1];if(!t){c.innerHTML='<p class="small muted">Здесь появится расшифровка разговора.</p>';return;}
+ c.innerHTML=t.msgs.map(m=>`<div class="msg ${m.r}">${m.r==='ai'?'<b>Тот:</b> ':'<b>Саша:</b> '}${esc(m.x)}</div>`).join('');c.scrollTop=c.scrollHeight;}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function setStatus(h){const s=$('#status');if(s)s.innerHTML=h;}
+async function startTalk(){
+ try{await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){setStatus('❌ Нет доступа к микрофону. Разреши микрофон в настройках браузера.');return;}
+ const talk={start:Date.now(),msgs:[],verdict:null};S.talks.push(talk);save();setStatus('Соединяюсь с Тотом…');
+ const opts={agentId:AGENT_ID,dynamicVariables:TASK.dv,
+  clientTools:{submit_verdict:(p)=>{talk.verdict=p;talk.vt=Date.now();save();const v=$('#verd');if(v)v.innerHTML=verdictHtml(p);log(6,'вердикт Тота: '+p.verdict+(p.missing_step&&p.missing_step!=='none'?' (шаг: '+p.missing_step+')':''));return 'ok';}},
+  onConnect:()=>{setStatus('<span class="pulse"></span>Тот на связи');render();},
+  onDisconnect:()=>{CONV=null;talk.end=Date.now();save();setStatus('Разговор окончен');render();},
+  onError:(m)=>{setStatus('⚠️ '+esc(m));},
+  onModeChange:(m)=>{const md=m&&m.mode;setStatus(md==='speaking'?'🗣 Тот говорит…':'<span class="pulse"></span>Тот слушает — говори');},
+  onMessage:(m)=>{const r=(m.role||m.source)==='user'?'user':'ai';const x=(m.message||'').replace(/\[[a-z ]+\]\s*/gi,'');if(!x.trim())return;talk.msgs.push({r,x,t:Date.now()});save();renderChat();}};
+ try{CONV=await ElevenLabsClient.Conversation.startSession({...opts,connectionType:'webrtc'});}
+ catch(e){try{CONV=await ElevenLabsClient.Conversation.startSession({...opts,connectionType:'websocket'});}catch(e2){setStatus('⚠️ Не удалось связаться с Тотом: '+esc(e2.message||e2));S.talks.pop();save();}}}
+async function stopTalk(){if(CONV){try{await CONV.endSession();}catch(e){}CONV=null;}render();}
+const STEP_OF={understand:1,model:2,idea:2,calculation:3,check:4};
+function verdictHtml(p){if(p.verdict==='accepted')return `<div class="verdict ok"><h3>✔ Тот принял решение!</h3><p>${esc(p.praise||'')}</p><button class="btn" onclick="stopTalk().then(()=>go(7))">Записать в летопись →</button></div>`;
+ const back=STEP_OF[p.missing_step]||1;return `<div class="verdict re"><h3>Тот просит доработать</h3><p>${esc(p.praise||'')}</p><p class="small">Вернись к ступени «${STEPS[back]}» и приходи снова.</p><button class="btn" onclick="stopTalk().then(()=>go(${back}))">К ступени «${STEPS[back]}» →</button></div>`;}
+
+// ---- итог и отчёт ----
+function feathers(){const f=[];const t=S.talks.find(x=>x.verdict&&x.verdict.verdict==='accepted');
+ if(S.self&&t)f.push('🥇 Золотое перо — решил сам и сдал Тоту');
+ if(!S.self&&S.twinOk)f.push('🥈 Серебряное перо — решил близнеца с первой попытки');
+ if(!S.self&&S.done.includes(4))f.push('🪶 Перо лестницы — прошёл все ступени');
+ if(S.honest)f.push('🪶 Перо честности — сказал «не знаю», а не гадал');
+ if(t&&t.verdict.transfer_ok)f.push('👁 Око Тота — ответил на вопрос-перенос');return f;}
+function finalCard(){const f=feathers();return `<div class="card"><h2>📜 Записано в летопись</h2><ul>${f.map(x=>`<li>${x}</li>`).join('')}</ul>
+ <p>Покажи листок взрослому и отправь папе отчёт.</p><button class="btn" onclick="copyRep()">📋 Скопировать отчёт для папы</button><pre id="rep">${esc(report())}</pre></div>`;}
+function fmt(ms){const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function report(){const L=['Лестница Тота · прототип «Бусины»','Начато: '+new Date(S.start).toLocaleString('ru-RU'),''];
+ L.push('Ход по ступеням:');S.log.forEach(e=>L.push(`  +${fmt(e.t-S.start)} · ${STEPS[e.step]||e.step} · ${e.what}`));
+ S.talks.forEach((t,i)=>{L.push('',`Сдача Тоту №${i+1} (${new Date(t.start).toLocaleTimeString('ru-RU')}):`);t.msgs.forEach(m=>L.push(`  ${m.r==='ai'?'Тот':'Саша'}: ${m.x}`));
+  if(t.verdict){const v=t.verdict;L.push(`  Вердикт: ${v.verdict==='accepted'?'ПРИНЯТО':'доработать'} · шаг: ${v.missing_step} · перенос: ${v.transfer_ok?'да':'нет'}`,`  Что сказал (кратко): ${v.said_summary}`,`  Похвала: ${v.praise}`);}});
+ L.push('','Перья: '+(feathers().join('; ')||'—'));return L.join('\n');}
+function copyRep(){const t=report();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>alert2('Скопировано!'),()=>alert2('Выдели текст ниже и скопируй вручную.'));}
+function alert2(t){const p=$('#rep');if(p)p.insertAdjacentHTML('beforebegin',`<p class="fb ok">${t}</p>`);}
+function adultBox(){return `<div class="adult"><b>👩 Для взрослого.</b> Это прототип одной задачи. Ступени открываются только после ошибки или «не знаю». Тот — голосовой ИИ: он слушает объяснение, задаёт вопрос «почему» и вопрос на перенос, и решает «принято / доработать». Расшифровка попадает в отчёт.
+ <div class="row" style="margin-top:8px"><button class="btn ghost" style="width:auto;flex:1" onclick="go(6)">Сразу к сдаче Тоту (тест)</button><button class="btn ghost" style="width:auto;flex:1" onclick="go(7)">Отчёт</button><button class="btn ghost" style="width:auto;flex:1" onclick="confirmReset()">Начать заново</button></div></div>`;}
+function confirmReset(){S=fresh();save();render();return false;}
+render();
+</script>
+</body>
+</html>
