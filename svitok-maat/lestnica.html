@@ -151,8 +151,8 @@ async function startTalk(){
   onError:(m)=>{setStatus('⚠️ '+esc(m));},
   onModeChange:(m)=>{const md=m&&m.mode;setStatus(md==='speaking'?'🗣 Тот говорит…':'<span class="pulse"></span>Тот слушает — говори');},
   onMessage:(m)=>{const r=(m.role||m.source)==='user'?'user':'ai';const x=(m.message||'').replace(/\[[a-z ]+\]\s*/gi,'');if(!x.trim())return;talk.msgs.push({r,x,t:Date.now()});save();renderChat();}};
- try{CONV=await ElevenLabsClient.Conversation.startSession({...opts,connectionType:'webrtc'});}
- catch(e){try{CONV=await ElevenLabsClient.Conversation.startSession({...opts,connectionType:'websocket'});}catch(e2){setStatus('⚠️ Не удалось связаться с Тотом: '+esc(e2.message||e2));S.talks.pop();save();}}}
+ try{CONV=await ElevenLabsClient.Conversation.startSession({...opts,connectionType:'websocket'});}
+ catch(e){try{CONV=await ElevenLabsClient.Conversation.startSession({...opts,connectionType:'webrtc'});}catch(e2){setStatus('⚠️ Не удалось связаться с Тотом: '+esc(e2.message||e2));S.talks.pop();save();}}}
 async function stopTalk(){if(CONV){try{await CONV.endSession();}catch(e){}CONV=null;}render();}
 const STEP_OF={understand:1,model:2,idea:2,calculation:3,check:4};
 function verdictHtml(p){if(p.verdict==='accepted')return `<div class="verdict ok"><h3>✔ Тот принял решение!</h3><p>${esc(p.praise||'')}</p><button class="btn" onclick="stopTalk().then(()=>go(7))">Записать в летопись →</button></div>`;
