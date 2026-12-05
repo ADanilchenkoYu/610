@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Физика: тренажёр на пятёрку</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+/*
+VOICE: азартно и по-взрослому, как спортивный тренажёр; тон наставника, который верит в ученика.
+IDEA: лестница навыков — 31 тип задач и 10 тем «прокачиваются» до уровня «закреплено», кольцо готовности к «5».
+PICTURE: кольцо готовности и цель дня сверху, ниже карта навыков по четырём блокам.
+COLOUR and TYPE: как у квиза на тройку: бумага, чернила, электрический синий; золото — цель дня, достижения и пробный билет. Unbounded + Golos Text.
+LAYOUT: шапка с кольцом и картой, режимы карточками; игра — одна колонка до 720px.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#10131a);--card:light-dark(#fff,#181c25);--ink:light-dark(#141a26,#e8ecf3);--mute:light-dark(#5d6677,#9ba6b8);--line:light-dark(#e1e3e8,#2a3140);
+--blue:light-dark(#2350e6,#7d9dff);--blueBg:light-dark(#e9eeff,#1b2440);--grn:light-dark(#178a52,#5ad49a);--grnBg:light-dark(#e6f6ee,#142a20);--red:light-dark(#d9483b,#ff8a7d);--redBg:light-dark(#fdecea,#2e1a19);--gold:light-dark(#b97700,#ffc65a);
+--l0:light-dark(#e4e6eb,#262c38);--l1:light-dark(#c7d3fb,#2b3b6e);--l2:light-dark(#98aef7,#3a55a8);--l3:light-dark(#5f80ef,#5577e0);--l4:light-dark(#2f58e8,#7d9dff);--l5:light-dark(#1c3cb0,#b4c6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,.disp{font-family:"Unbounded","Golos Text",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(18px,3vw,36px) 16px 64px}
+header.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px;align-items:center}
+h1{font-size:clamp(28px,4.6vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800}
+.sub{color:var(--mute);margin:0 0 16px;max-width:46ch}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:96px}
+.stat .num{font-size:24px;font-weight:800;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.map{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.map h2{font-size:15px;margin:0 0 10px;font-weight:600;font-family:"Golos Text"}
+.tiles{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+.tiles button{aspect-ratio:1;border:0;border-radius:7px;font:600 13px "Golos Text";color:var(--ink);cursor:pointer;padding:0;transition:transform .15s}
+.tiles button:hover{transform:scale(1.08)}
+.t0{background:var(--l0)}.t1{background:var(--l1)}.t2{background:var(--l2)}.t3{background:var(--l3);color:#fff!important}.t4{background:var(--l4);color:#fff!important}.t5{background:var(--l5);color:light-dark(#fff,#10131a)!important}
+.legend{display:flex;gap:4px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend i{width:16px;height:10px;border-radius:3px;display:inline-block}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.mode{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px;min-height:120px}
+.mode:hover{border-color:var(--blue)}
+.mode b{font-size:18px}
+.mode small{color:var(--mute);font-size:14px}
+.mode.main{background:var(--blue);color:#fff;border-color:var(--blue);grid-column:span 3;min-height:0;flex-direction:row;align-items:center;justify-content:space-between;gap:16px}
+.mode.main small{color:#dfe6ff}
+.mode.main .go{font:800 18px Unbounded;background:#fff;color:var(--blue);border-radius:10px;padding:12px 18px;white-space:nowrap}
+.blocks{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;align-items:center;font-size:14px;color:var(--mute)}
+.blocks button{font:inherit;font-size:14px;min-height:38px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.blocks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#game{max-width:720px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.bar button{font:inherit;font-size:15px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;padding:6px 14px;cursor:pointer}
+.prog{flex:1;height:10px;background:var(--l0);border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.combo{font:800 15px Unbounded;color:var(--gold);min-width:3.2em;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.kind{font-size:13px;font-weight:600;color:var(--blue);margin-bottom:6px;display:flex;justify-content:space-between;gap:10px}
+.kind span{color:var(--mute);font-weight:500}
+.prompt{font-size:clamp(19px,2.6vw,23px);font-weight:600;line-height:1.35;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{font:inherit;font-size:17px;text-align:left;min-height:52px;padding:12px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.ok{border-color:var(--grn);background:var(--grnBg)}.opt.bad{border-color:var(--red);background:var(--redBg)}
+.opt kbd{font:600 12px "Golos Text";color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin-right:10px}
+.fb{margin-top:16px;padding:12px 14px;border-radius:12px;font-size:16px}
+.fb.ok{background:var(--grnBg)}.fb.bad{background:var(--redBg)}
+.fb b{display:block;margin-bottom:2px}
+.next{margin-top:14px;font:700 17px "Golos Text";min-height:52px;width:100%;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.cloze{display:flex;gap:8px;flex-wrap:wrap}
+.cloze input{flex:1;min-width:180px;font:inherit;font-size:18px;min-height:52px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.cloze button,.small-btn{font:inherit;min-height:52px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.cloze .chk{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tf button{font:800 20px Unbounded;min-height:72px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tf .y:hover{border-color:var(--grn)}.tf .n:hover{border-color:var(--red)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match .col{display:grid;gap:8px;align-content:start}
+.match button{font:inherit;font-size:16px;min-height:54px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-align:left}
+.match .f{font-family:"Golos Text";font-weight:600}
+.match .sel{border-color:var(--blue);background:var(--blueBg)}
+.match .done{border-color:var(--grn);background:var(--grnBg);opacity:.75;cursor:default}
+.match .shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.timer{display:flex;align-items:center;gap:14px;margin:4px 0 16px}
+.ring{width:64px;height:64px;flex:none}
+.ref{background:var(--blueBg);border-radius:12px;padding:14px 16px;margin-top:14px;font-size:16px}
+.ref p{margin:0 0 8px}.ref p:last-child{margin:0}
+.ref .f{font-weight:700;color:var(--blue)}.ref .draw{color:var(--gold)}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.grade button{font:inherit;font-weight:600;min-height:54px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.grade .g3{border-color:var(--grn)}.grade .g1{border-color:var(--red)}
+.blitz-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.blitz-top .num{font-size:40px;font-weight:800}
+.end{text-align:center}
+.end .num{font-size:56px;font-weight:800;color:var(--blue);line-height:1}
+.ups{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:14px 0}
+.ups span{font-size:14px;padding:4px 10px;border-radius:20px;background:var(--grnBg);color:var(--grn);font-weight:600}
+.ups span.dn{background:var(--redBg);color:var(--red)}
+.v{position:relative;display:inline-block;padding-top:.12em}.v::after{content:"";position:absolute;left:-.02em;right:-.12em;top:-.16em;height:.38em;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'%3E%3Cpath d='M1 4.5H17' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M14 1.2L19.5 4.5L14 7.8z'/%3E%3C/svg%3E") no-repeat center/100% 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 8'%3E%3Cpath d='M1 4.5H17' stroke='black' stroke-width='1.6'/%3E%3Cpath d='M14 1.2L19.5 4.5L14 7.8z'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+dialog{border:0;border-radius:16px;padding:22px;max-width:560px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0008}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.15)}}
+.sndbar{position:fixed;top:10px;right:10px;z-index:20;display:flex;gap:6px}
+.sndbar button{display:flex;align-items:center;gap:6px;font:600 13px "Golos Text";min-height:38px;padding:6px 10px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--mute);cursor:pointer}
+.sndbar button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+.sndbar button[aria-pressed=false] svg{opacity:.45}
+@media(max-width:760px){.sndbar span{display:none}.wrap{padding-top:54px}}
+@media(max-width:760px){header.hero{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:1fr 1fr}.mode.main{grid-column:span 2;flex-direction:column;align-items:stretch}.mode.main .go{text-align:center}.match{gap:6px}.match button{font-size:14px;padding:6px 8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}
+.top a{color:var(--blue);font-size:15px}
+.hero2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.rd{display:flex;gap:18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+#ready{flex:none}.rd .big{display:block;width:132px;height:132px;flex:none}
+.rd p{margin:0 0 8px;font-size:15px}
+#goal{display:grid;gap:6px;font-size:14px;color:var(--mute);margin-top:6px}
+.gbar{height:10px;background:var(--l0);border-radius:6px;overflow:hidden}.gbar i{display:block;height:100%;background:var(--gold)}
+.gch{display:flex;gap:6px;flex-wrap:wrap}.gch button{font:inherit;font-size:13px;min-height:34px;padding:4px 10px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.gch button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#fff}
+.map2{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:18px}
+.map2>h2{font:600 15px "Golos Text";margin:0 0 6px}
+.tg h3{font-size:13px;color:var(--mute);margin:10px 0 6px;font-weight:600}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.tl button{border:0;border-radius:8px;font:600 12.5px "Golos Text";min-height:40px;padding:4px 6px;color:var(--ink);cursor:pointer;line-height:1.2}
+.tl.tp{grid-template-columns:repeat(auto-fill,minmax(48px,1fr))}
+.achs{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.ach{font-size:12.5px;padding:4px 10px;border-radius:14px;border:1px dashed var(--line);color:var(--mute)}
+.ach.on{border:1px solid var(--gold);color:var(--gold);font-weight:600}
+.mode.boss{border-color:var(--gold)}
+.prompt.sm{font-size:clamp(17px,2.2vw,19px);font-weight:500}
+.idea{background:var(--blueBg);border-radius:10px;padding:10px 12px;font-size:15px}
+.twin{background:light-dark(#fff6e3,#2a2214);border-radius:10px;padding:10px 12px;font-size:15px;margin:0 0 12px}
+.flds{display:grid;gap:8px;margin:6px 0}
+.fld{display:grid;grid-template-columns:minmax(0,1fr) 9em 1.4em;gap:10px;align-items:center;font-size:16px}
+.fld input,.cloze input{font:inherit;font-size:18px;min-height:48px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.fld i{color:var(--grn);font-style:normal;font-weight:800}
+.okb{border-color:var(--grn)!important;background:var(--grnBg)!important}.badb{border-color:var(--red)!important}
+.small{font-size:13.5px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts button{font:inherit;min-height:48px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.acts .chk,.cloze .chk{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+#mic.rec{background:var(--red);border-color:var(--red);animation:pulse 1.2s infinite}@keyframes pulse{50%{opacity:.7}}
+.hint{margin-top:8px;padding:10px 12px;background:light-dark(#fff6e3,#2a2214);border-radius:10px;font-size:15px}
+.stp{border-top:1px solid var(--line);padding:14px 0 4px;margin-top:10px}
+.sq{font-weight:600;margin:0 0 10px}
+.fbx{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--blueBg);font-size:15px}.fbx.ok{background:var(--grnBg)}
+.fb details{margin-top:8px}.fb summary{cursor:pointer;font-weight:600}
+.opt.line{font-size:16px}.opt.pick{border-color:var(--gold)}
+.built{margin:0 0 12px;padding-left:1.4em;display:grid;gap:6px}.built li{background:var(--grnBg);border-radius:8px;padding:8px 10px}
+.opts .shake{animation:sh .35s}
+.graph{margin:0 0 14px;max-width:420px}.graph svg{width:100%;height:auto;font:11px "Golos Text";fill:var(--mute)}
+.graph .gl{stroke:var(--line);stroke-width:1}.graph .ax{stroke:var(--ink);stroke-width:1.5}.graph .ln{fill:none;stroke:var(--blue);stroke-width:3;stroke-linejoin:round}.graph .lb{fill:var(--ink);font-weight:600}
+.tchips{display:grid;gap:6px}.tchips button{font:inherit;font-size:15px;text-align:left;min-height:46px;padding:8px 12px;border:0;border-radius:10px;cursor:pointer;color:var(--ink)}
+.tchips .t3,.tchips .t4{color:#fff}
+.ai{margin-top:18px;padding:14px 16px;border:2px solid var(--gold);border-radius:14px}.ai h3{margin:0 0 4px;font-size:17px}.ai p{margin:0 0 10px;font-size:15px}.ai.sm{border-width:1px;padding:10px 14px}.ai.sm p{margin:0}
+.ai a{color:var(--blue)}
+.lnk{display:flex;align-items:center;justify-content:center;text-decoration:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.row2 .next{margin-top:8px}
+.next.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.trans{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--bg);min-height:3em;font-size:15px;color:var(--mute)}
+.chk2{display:grid;gap:8px;margin:8px 0}.chk2 label{display:flex;gap:10px;align-items:flex-start;font-size:15px}.chk2 input{width:22px;height:22px;flex:none;accent-color:var(--blue)}
+ol.plan{padding-left:1.3em;margin:0 0 8px}ol.plan li{margin:4px 0}
+.fixd{color:var(--grn);font-weight:600}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:40;max-width:min(92vw,560px);box-shadow:0 8px 24px #0004;animation:pop .35s}
+.how{margin-top:26px;font-size:14px;color:var(--mute)}.how summary{cursor:pointer;font-weight:600;color:var(--ink)}.how li{margin:4px 0}
+@media(max-width:760px){.hero2{grid-template-columns:minmax(0,1fr)}.fld{grid-template-columns:minmax(0,1fr) 7em 1.2em}.row2{grid-template-columns:1fr}#ready{flex:none}.rd .big{display:block;width:104px;height:104px}}
+@media(max-width:760px){.sndbar{top:auto;bottom:12px}}
+
+</style>
+</head>
+<body>
+<div class="sndbar" id="sndbar" role="group" aria-label="Звук"></div>
+<div class="wrap">
+<div id="home">
+<div class="top"><span class="small">Зачёт по физике · кинематика и начало динамики</span><a href="../">← Квиз на тройку</a></div>
+<header class="hero2">
+ <div><h1>Тренажёр на пятёрку</h1>
+ <p class="sub">Решаешь задачу — ответ проверяется сразу. Ошибся — разбираем по шагам наводящими вопросами, потом задача-близнец с другими числами, пока навык не закрепится. Темы — вслух, с распознаванием речи и голосовым ИИ-наставником.</p>
+ <div class="stats"><div class="stat"><div class="num" id="sXp">0</div><span>XP</span></div><div class="stat"><div class="num" id="sDays">0</div><span>дней подряд</span></div><div class="stat"><div class="num" id="sBlitz">0</div><span>рекорд блица</span></div></div></div>
+ <div class="rd"><div id="ready"></div><div><p id="nextgoal"></p><div id="goal"></div></div></div>
+</header>
+<div class="blocks" role="group" aria-label="Блок"><span>Блок:</span></div>
+<div class="modes" id="modes"></div>
+<section class="map2" aria-label="Карта навыков"><h2>Карта навыков — нажми, чтобы увидеть идею и пример</h2><div id="tiles"></div>
+<div class="legend">новый <i class="t0"></i><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i><i class="t5"></i> закреплён</div>
+<div class="achs" id="achs"></div></section>
+<details class="how"><summary>Как устроен тренажёр и почему так</summary><ul>
+<li><b>Попытка до подсказки.</b> Сначала решаешь сам и вводишь ответ: попытка вспомнить сильнее, чем перечитывание (эффект тестирования).</li>
+<li><b>Разбор по шагам.</b> При ошибке задача разбивается на шаги: идея, уравнение, промежуточные величины. На неверный шаг — наводящий вопрос, а не готовый ответ (сократический метод, «постепенное снятие опор»).</li>
+<li><b>Задача-близнец.</b> После разбора — та же задача с новыми числами. Навык засчитан, только когда решил её сам.</li>
+<li><b>Интервалы и чередование.</b> Слабые навыки возвращаются первыми, типы задач перемешаны — так на зачёте легче узнать, какую идею применять.</li>
+<li><b>Мотивация.</b> Ты выбираешь блок, режим и цель дня. Видишь рост: кольцо готовности, уровни навыков, достижения. Серия дней прощает один пропуск в неделю. Похвала — за ход мысли, ошибка — подсказка, где пробел.</li>
+<li><b>Прогресс</b> хранится в этом браузере. Занимайся с одного устройства.</li></ul></details>
+</div>
+<div id="game" hidden></div>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+// ===== problem types: each gen() returns a fresh variant with new numbers =====
+const P=a=>a[Math.floor(Math.random()*a.length)];
+const F=x=>{if(!isFinite(x))return"?";const ax=Math.abs(x);let r=ax>=100?Math.round(x*10)/10:ax>=1?Math.round(x*100)/100:Math.round(x*1000)/1000;return String(r).replace(".",",").replace("-","−")};
+const kmh=v=>F(v*3.6);
+const G=10;
+// m: intermediate numeric steps [question, value, guiding question, explanation]
+const TYPES=[
+{id:"meet",bl:"B",fam:"meet",name:"Встреча",idea:"Записать x(t) для обоих тел в одной системе координат и приравнять координаты",q:"Что одинаково у двух тел в момент встречи?",
+gen(){const v1=P([5,10,15,20]),v2=P([5,10,15]),t=P([10,12,15,20,25]),L=(v1+v2)*t;
+ return{t:`Из пунктов A и B, расстояние между которыми ${L} м, одновременно навстречу друг другу начали равномерно двигаться два тела: из A со скоростью ${v1} м/с, из B со скоростью ${v2} м/с. Через сколько секунд и на каком расстоянии от A они встретятся?`,
+ eq:`${v1}t = ${L} − ${v2}t`,eqW:[`${v1}t = ${L} + ${v2}t`,`${v1}t = ${v2}t`,`(${v1} − ${v2})t = ${L}`],
+ m:[["Ось OX направлена от A к B, начало в A. Какая начальная координата второго тела x₀₂, м?",L,"Где стоит второе тело в момент t = 0, если отсчитывать от A?","x₀₂ = "+L+" м: второе тело стартует из B."],
+    ["Какая проекция скорости второго тела v₂ₓ, м/с? (со знаком)",-v2,"Второе тело едет по оси или против неё?","v₂ₓ = −"+v2+" м/с: оно движется против оси, к A."]],
+ f:[["t, с",t],["x от A, м",v1*t]],
+ s:`x₁ = ${v1}t, x₂ = ${L} − ${v2}t. Встреча: ${v1}t = ${L} − ${v2}t ⇒ ${v1+v2}t = ${L} ⇒ t = ${t} с, x = ${v1}·${t} = ${v1*t} м.`}}},
+{id:"catch",bl:"B",fam:"meet",name:"Догонялки",idea:"Отсчитывать время от одного момента (учесть задержку) и приравнять координаты",q:"Сколько времени успел проехать первый к моменту старта второго?",
+gen(){let v1,v2,dt,t;do{v1=P([10,15,20]);v2=v1+P([5,10]);t=P([4,6,8,10,12,20]);dt=t*(v2-v1)/v1}while(dt%1||dt<2||dt>12);
+ return{t:`Автомобиль выехал из посёлка со скоростью ${v1} м/с. Через ${dt} с из того же места в ту же сторону выехал мотоцикл со скоростью ${v2} м/с. Через сколько секунд после своего старта мотоцикл догонит автомобиль? На каком расстоянии от посёлка?`,
+ eq:`${v1}(t + ${dt}) = ${v2}t`,eqW:[`${v1}t = ${v2}(t + ${dt})`,`${v1}t = ${v2}t`,`(${v2} + ${v1})t = ${v1}·${dt}`],
+ m:[["Какое расстояние успел проехать автомобиль до старта мотоцикла, м?",v1*dt,"Скорость × время задержки — сколько это?",`${v1}·${dt} = ${v1*dt} м — это «фора» автомобиля.`],
+    ["С какой скоростью мотоцикл сокращает расстояние до автомобиля, м/с?",v2-v1,"Если оба едут в одну сторону, скорости складываются или вычитаются?",`${v2} − ${v1} = ${v2-v1} м/с — скорость сближения.`]],
+ f:[["t, с",t],["x, м",v2*t]],
+ s:`Фора ${v1*dt} м, сближение ${v2-v1} м/с ⇒ t = ${v1*dt}/${v2-v1} = ${t} с. x = ${v2}·${t} = ${v2*t} м. То же из уравнения ${v1}(t + ${dt}) = ${v2}t.`}}},
+{id:"avg",bl:"B",fam:"avg",name:"Средняя скорость",idea:"Средняя скорость = весь путь / всё время; считать время (или путь) каждого участка отдельно",q:"Как определяется средняя путевая скорость — через что делить и что?",
+gen(){const k=P(["half","time","quarter"]);
+ if(k==="half"){const [a,b]=P([[60,40],[30,60],[120,30],[90,60],[20,30],[40,60],[36,72],[15,10]]),v=2*a*b/(a+b);
+  return{t:`Первую половину пути автомобиль ехал со скоростью ${a} км/ч, вторую половину пути — со скоростью ${b} км/ч. Найдите среднюю скорость на всём пути.`,
+  eq:"v_ср = 2s / (s/v₁ + s/v₂) = 2v₁v₂/(v₁ + v₂)",eqW:["v_ср = (v₁ + v₂)/2","v_ср = v₁v₂/(v₁ + v₂)","v_ср = √(v₁v₂)"],
+  m:[["Пусть каждая половина пути 1 км. Сколько всего часов ушло на весь путь? (с точностью до 0,001)",1/a+1/b,"Время на участке = путь / скорость. Сложите два времени.",`t = 1/${a} + 1/${b} = ${F(1/a+1/b)} ч.`]],
+  f:[["v_ср, км/ч",v]],s:`t = s/${a} + s/${b}; v_ср = 2s/t = 2·${a}·${b}/(${a}+${b}) = ${F(v)} км/ч — меньше среднего арифметического ${F((a+b)/2)}: медленный участок длится дольше.`}}
+ if(k==="time"){const a=P([40,50,60,70,80,90]),b=P([20,30,40,60,100]),v=(a+b)/2;
+  return{idea:"Средняя скорость = весь путь / всё время; считать путь каждого участка отдельно",t:`Первую половину времени поезд ехал со скоростью ${a} км/ч, вторую половину времени — со скоростью ${b} км/ч. Найдите среднюю скорость.`,
+  eq:"v_ср = (v₁t + v₂t)/(2t) = (v₁ + v₂)/2",eqW:["v_ср = 2v₁v₂/(v₁ + v₂)","v_ср = v₁v₂/(v₁ + v₂)","v_ср = (v₁ + v₂)/4"],
+  m:[["Пусть каждая половина времени 1 ч. Какой путь пройден за 2 часа, км?",a+b,"Путь на участке = скорость × время.",`${a} + ${b} = ${a+b} км.`]],
+  f:[["v_ср, км/ч",v]],s:`Здесь равны времена, а не пути: v_ср = (${a} + ${b})/2 = ${F(v)} км/ч.`}}
+ const [a,b]=P([[90,30],[20,60],[30,90],[15,45],[60,20]]),v=1/(0.25/a+0.75/b);
+ return{t:`Первую четверть пути велосипедист проехал со скоростью ${a} км/ч, а остальной путь — со скоростью ${b} км/ч. Найдите среднюю скорость на всём пути.`,
+ eq:"v_ср = 4s / (s/v₁ + 3s/v₂)",eqW:["v_ср = (v₁ + 3v₂)/4","v_ср = (v₁ + v₂)/2","v_ср = 4s / (s/v₁ + s/v₂)"],
+ m:[["Пусть весь путь 4 км. Сколько часов занял остальной путь (3 км)? (до 0,001)",3/b,"Остальной путь — это три четверти, а не одна.",`3/${b} = ${F(3/b)} ч.`],["Сколько часов занял весь путь 4 км? (до 0,001)",1/a+3/b,"Прибавьте время первой четверти 1/v₁.",`1/${a} + 3/${b} = ${F(1/a+3/b)} ч.`]],
+ f:[["v_ср, км/ч",v]],s:`t = s/${a} + 3s/${b}; v_ср = 4s/t = ${F(v)} км/ч.`}}},
+{id:"vgraph",bl:"B",fam:"graph",name:"График v(t)",idea:"Перемещение — площадь под графиком v(t), ускорение — наклон графика",q:"Какая геометрическая величина на графике v(t) равна перемещению?",
+gen(){const t1=P([2,4]),t2=P([2,4,6]),t3=P([2,4]),v0=P([0,2,4]),vm=v0+P([4,6,8]);const s1=(v0+vm)/2*t1,s2=vm*t2,s3=vm*t3/2,s=s1+s2+s3;
+ return{graph:[[0,v0],[t1,vm],[t1+t2,vm],[t1+t2+t3,0]],t:`По графику проекции скорости vₓ(t) (рисунок) найдите ускорение на первом участке и перемещение тела за всё время движения.`,
+ eq:"s = S₁ (трапеция) + S₂ (прямоугольник) + S₃ (треугольник)",eqW:["s = v_max · t_общ","s = (v₀ + v_кон)/2 · t_общ","s = v_max · t_общ / 2"],
+ m:[["Площадь первой фигуры (трапеции) под графиком, м?",s1,"Площадь трапеции = полусумма оснований × высоту. Основания — скорости, высота — время.",`(${v0} + ${vm})/2 · ${t1} = ${F(s1)} м.`],["Площадь второй фигуры (прямоугольника), м?",s2,"Высота прямоугольника — скорость, ширина — время.",`${vm}·${t2} = ${s2} м.`]],
+ f:[["a₁, м/с²",(vm-v0)/t1],["s, м",s]],s:`a₁ = (${vm} − ${v0})/${t1} = ${F((vm-v0)/t1)} м/с². s = ${F(s1)} + ${s2} + ${F(s3)} = ${F(s)} м.`}}},
+{id:"notime",bl:"B",fam:"rud",name:"Без времени",idea:"Время не дано и не нужно — взять формулу s = (v² − v₀²)/(2a)",q:"Есть ли в условии время? Нужно ли его искать?",
+gen(){const a=P([0.5,1,1.5,2,2.5]),v0=P([0,0,5,10]),v=v0+P([10,15,20]),s=(v*v-v0*v0)/(2*a);const ask=P(["a","s"]);
+ const st=v0?`увеличил скорость с ${kmh(v0)} до ${kmh(v)} км/ч`:`разогнался из состояния покоя до ${kmh(v)} км/ч`;
+ return{t:ask==="a"?`Автомобиль на пути ${F(s)} м ${st}. С каким ускорением он двигался?`:`Автомобиль, двигаясь с ускорением ${F(a)} м/с², ${st}. Какой путь он прошёл?`,
+ eq:"s = (v² − v₀²)/(2a)",eqW:["s = v·t","s = (v − v₀)²/(2a)","s = (v² + v₀²)/(2a)"],
+ m:[["Какая конечная скорость в м/с?",v,"Как перевести км/ч в м/с?",`${kmh(v)} : 3,6 = ${v} м/с.`]],
+ f:ask==="a"?[["a, м/с²",a]]:[["s, м",s]],s:ask==="a"?`a = (v² − v₀²)/(2s) = (${v*v} − ${v0*v0})/${F(2*s)} = ${F(a)} м/с².`:`s = (${v*v} − ${v0*v0})/(2·${F(a)}) = ${F(s)} м.`}}},
+{id:"rudt",bl:"B",fam:"rud",name:"Разгон и торможение",idea:"Записать s(t) и v(t) для равноускоренного движения и подставить время",q:"Какие две формулы описывают равноускоренное движение?",
+gen(){if(Math.random()<.5){const a=P([0.4,0.5,0.8,1,2]),t=P([10,20,30]);return{t:`Электропоезд разгоняется из состояния покоя с ускорением ${F(a)} м/с² в течение ${t===30?"0,5 мин":t+" с"}. Какой путь он прошёл и какую скорость набрал?`,
+ eq:"s = at²/2, v = at",eqW:["s = at², v = at","s = vt, v = at","s = at/2, v = at²"],
+ m:t===30?[["Время в секундах?",t,"В минуте 60 секунд.",`t = ${t} с.`]]:[["Какую скорость наберёт поезд, м/с?",a*t,"Из покоя: v = v₀ + at, а v₀ = 0.",`v = ${F(a)}·${t} = ${F(a*t)} м/с.`]],f:[["s, м",a*t*t/2],["v, м/с",a*t]],s:`s = ${F(a)}·${t*t}/2 = ${F(a*t*t/2)} м; v = ${F(a)}·${t} = ${F(a*t)} м/с.`}}
+ const v0=P([10,15,20,25]),a=P([2,2.5,4,5]),t=v0/a,s=v0*v0/(2*a);
+ return{idea:"Торможение до остановки: конечная скорость 0, t = v₀/a, путь — через среднюю скорость",t:`Автомобиль, ехавший со скоростью ${kmh(v0)} км/ч, тормозит с ускорением ${F(a)} м/с² до полной остановки. Сколько длится торможение и каков тормозной путь?`,
+ eq:"t = v₀/a, s = v₀t/2",eqW:["s = v₀t","t = a/v₀","s = v₀t + at²/2"],
+ m:[["Начальная скорость в м/с?",v0,"Делим км/ч на 3,6.",`${kmh(v0)} : 3,6 = ${v0} м/с.`]],f:[["t, с",t],["s, м",s]],s:`t = ${v0}/${F(a)} = ${F(t)} с; s = v₀t/2 = ${F(s)} м (или v₀²/2a).`}}},
+{id:"intv",bl:"B",fam:"rud2",name:"Δs = aτ²",idea:"Разность путей за соседние равные промежутки: Δs = aτ²",q:"Чем отличаются пути за два соседних одинаковых промежутка времени при РУД?",
+gen(){const a=P([0.2,0.4,0.5,1]),tau=P([2,3,4,5]),v0=P([0,0.5,1]);const s1=v0*tau+a*tau*tau/2,s2=s1+a*tau*tau;
+ return{t:`Тело движется равноускоренно. За первые ${tau} с оно прошло ${F(s1)} м, а за следующие ${tau} с — ${F(s2)} м. Найдите ускорение и начальную скорость.`,
+ eq:"s₂ − s₁ = aτ²",eqW:["s₂ − s₁ = aτ²/2","s₂ = 2s₁","s₂ + s₁ = aτ²"],
+ m:[["Чему равна разность путей s₂ − s₁, м?",s2-s1,"Просто вычтите.",`${F(s2)} − ${F(s1)} = ${F(s2-s1)} м.`]],
+ f:[["a, м/с²",a],["v₀, м/с",v0]],s:`a = (s₂ − s₁)/τ² = ${F(s2-s1)}/${tau*tau} = ${F(a)} м/с². Из s₁ = v₀τ + aτ²/2: v₀ = (${F(s1)} − ${F(a*tau*tau/2)})/${tau} = ${F(v0)} м/с.`}}},
+{id:"ratio",bl:"B",fam:"ratio",name:"Тормозной путь",idea:"Сравнить через отношение: при одинаковом ускорении s ∝ v²",q:"Как тормозной путь зависит от скорости — линейно или иначе?",
+gen(){const v1=P([36,54,60]),k=P([1.5,2,3]),s1=P([10,12,16,20,25]);return{t:`При скорости ${v1} км/ч тормозной путь автомобиля ${s1} м. Каким он будет при скорости ${F(v1*k)} км/ч, если ускорение при торможении то же?`,
+ eq:"s₂/s₁ = (v₂/v₁)²",eqW:["s₂/s₁ = v₂/v₁","s₂/s₁ = (v₁/v₂)²","s₂ − s₁ = v₂ − v₁"],
+ m:[["Во сколько раз увеличилась скорость?",k,"Поделите новую скорость на старую.",`${F(v1*k)}/${v1} = ${F(k)}.`]],
+ f:[["s₂, м",s1*k*k]],s:`s = v²/(2a) ⇒ s₂ = s₁·(v₂/v₁)² = ${s1}·${F(k*k)} = ${F(s1*k*k)} м. Км/ч в м/с переводить не нужно — в отношении единицы сокращаются.`}}},
+{id:"last",bl:"B",fam:"fall",name:"Последние секунды",idea:"Путь за последние τ секунд = путь за всё время − путь за (t − τ)",q:"Как выразить путь за последние секунды через пути от начала падения?",
+gen(){const T=P([3,4,5,6,7]),tau=P([1,2]);const hl=5*T*T-5*(T-tau)**2;return{t:`Тело свободно падает без начальной скорости и за последние ${tau} с падения проходит ${hl} м. Сколько времени оно падало и с какой высоты? (g = 10 м/с²)`,
+ eq:`gt²/2 − g(t − ${tau})²/2 = ${hl}`,eqW:[`g·${tau}²/2 = ${hl}`,`g(t − ${tau})²/2 = ${hl}`,`gt²/2 = ${hl}`],
+ m:[["Раскройте скобки: 5t² − 5(t − τ)² = A·t − B. Чему равно A?",10*tau,"(t − τ)² = t² − 2τt + τ². Умножьте на 5 и вычтите.",`5t² − 5t² + 10·${tau}t − 5·${tau*tau} ⇒ A = ${10*tau}.`]],
+ f:[["t, с",T],["H, м",5*T*T]],s:`${10*tau}t − ${5*tau*tau} = ${hl} ⇒ t = ${T} с; H = 5·${T*T} = ${5*T*T} м.`}}},
+{id:"up",bl:"B",fam:"fall",name:"Бросок вверх",idea:"Вверх и вниз симметрично: в верхней точке v = 0, время подъёма = времени падения",q:"Чему равна скорость в самой верхней точке?",
+gen(){if(Math.random()<.5){const v0=P([10,15,20,25,30]);return{t:`Мяч бросили вертикально вверх со скоростью ${v0} м/с. На какую максимальную высоту он поднимется и через сколько секунд вернётся в точку броска? (g = 10 м/с²)`,
+ eq:"h = v₀²/(2g), t_полёта = 2v₀/g",eqW:["h = v₀²/g, t_полёта = v₀/g","h = v₀t, t_полёта = v₀/g","h = gt², t_полёта = 2g/v₀"],
+ m:[["Сколько секунд длится подъём?",v0/10,"В верхней точке v = 0: 0 = v₀ − gt.",`t = ${v0}/10 = ${F(v0/10)} с.`]],f:[["h, м",v0*v0/20],["t, с",v0/5]],s:`t_под = ${F(v0/10)} с, h = ${v0*v0}/20 = ${F(v0*v0/20)} м, полёт вдвое дольше подъёма: ${F(v0/5)} с.`}}
+ const T=P([2,3,4,5]);return{t:`Мальчик подбросил мяч вертикально вверх и поймал его через ${T} с в той же точке. С какой скоростью он бросил мяч и на какую высоту тот поднялся? (g = 10 м/с²)`,
+ eq:"t_под = T/2, v₀ = g·T/2",eqW:["v₀ = gT","v₀ = gT/4","v₀ = T/g"],
+ m:[["Сколько секунд мяч поднимался?",T/2,"Подъём и падение длятся одинаково.",`${T}/2 = ${F(T/2)} с.`]],f:[["v₀, м/с",5*T],["h, м",1.25*T*T]],s:`v₀ = 10·${F(T/2)} = ${5*T} м/с, h = g(T/2)²/2 = ${F(1.25*T*T)} м.`}}},
+{id:"balloon",bl:"B",fam:"fall",name:"Аэростат",idea:"Предмет сохраняет скорость аэростата; записать y(t) от земли и решить квадратное уравнение",q:"Какая скорость у предмета в момент, когда он отделился от аэростата?",
+gen(){const a=P([1,2,2.5]),t0=P([4,5,6]);const h=a*t0*t0/2,v=a*t0,t=(v+Math.sqrt(v*v+20*h))/10;return{t:`Аэростат поднимается с земли вертикально вверх с ускорением ${F(a)} м/с². Через ${t0} с после старта из него выпал предмет. Через сколько секунд предмет упадёт на землю? (g = 10 м/с²)`,
+ eq:`0 = h + v·t − gt²/2`,eqW:["h = gt²/2","0 = h − v·t − gt²/2","h = v·t + gt²/2"],
+ m:[["На какой высоте выпал предмет, м?",h,"Аэростат стартовал из покоя: h = at₀²/2.",`h = ${F(a)}·${t0*t0}/2 = ${F(h)} м.`],["Какая скорость предмета в момент выпадения, м/с (вверх — плюс)?",v,"Предмет летел вместе с аэростатом: v = at₀.",`v = ${F(a)}·${t0} = ${F(v)} м/с, вверх.`]],
+ f:[["t, с",t]],s:`0 = ${F(h)} + ${F(v)}t − 5t² ⇒ 5t² − ${F(v)}t − ${F(h)} = 0 ⇒ t = (${F(v)} + √(${F(v*v)} + ${F(20*h)}))/10 ≈ ${F(t)} с. Сначала предмет ещё летит вверх!`}}},
+{id:"river",bl:"G",fam:"river",name:"Катер и плот",idea:"По течению скорость v + u, против — v − u; путь одинаковый — приравнять",q:"Какая скорость катера относительно берега, когда он плывёт по течению? Против?",
+gen(){const [k,t1]=P([[2,1],[2,2],[3,1],[3,2],[3,1.5],[5,2],[4,3]]);const t2=t1*(k+1)/(k-1);return{t:`Катер проходит путь между пристанями по течению за ${F(t1)} ч, а против течения — за ${F(t2)} ч. Во сколько раз скорость катера относительно воды больше скорости течения? За сколько часов этот путь проплывёт плот?`,
+ eq:`(v + u)·${F(t1)} = (v − u)·${F(t2)}`,eqW:[`(v + u)·${F(t2)} = (v − u)·${F(t1)}`,`v·${F(t1)} = v·${F(t2)}`,`(v + u)·${F(t1)} = u·${F(t2)}`],
+ m:[["Пусть u = 1. Тогда v = ? (решите уравнение)",k,`Раскройте скобки: ${F(t1)}v + ${F(t1)} = ${F(t2)}v − ${F(t2)}.`,`v = (${F(t2)} + ${F(t1)})/(${F(t2)} − ${F(t1)}) = ${k}.`]],
+ f:[["v/u",k],["t плота, ч",t1*(k+1)]],s:`v/u = (t₂ + t₁)/(t₂ − t₁) = ${k}. Путь L = (v + u)t₁ = ${k+1}u·${F(t1)}; плот плывёт со скоростью u: t = ${F(t1*(k+1))} ч.`}}},
+{id:"cross",bl:"G",fam:"river",name:"Переправа",idea:"Движения поперёк и вдоль реки независимы: время — по поперечной скорости, снос — по течению",q:"От какой скорости зависит время переправы, если лодку держат перпендикулярно берегу?",
+gen(){const d=P([60,80,100,120,150,200]),v=P([2,2.5,4,5]),u=P([1,1.5,2]);return{t:`Лодку направляют перпендикулярно берегу реки шириной ${d} м. Скорость лодки относительно воды ${F(v)} м/с, скорость течения ${F(u)} м/с. Сколько длится переправа и на сколько метров лодку снесёт вниз по течению?`,
+ eq:"t = d/v, снос = u·t",eqW:["t = d/√(v² + u²)","t = d/(v + u)","снос = d·v/u"],
+ m:[["Какова скорость лодки относительно берега, м/с?",Math.hypot(v,u),"Скорость лодки и течения перпендикулярны — по теореме Пифагора.",`√(${F(v*v)} + ${F(u*u)}) = ${F(Math.hypot(v,u))} м/с.`]],
+ f:[["t, с",d/v],["снос, м",u*d/v]],s:`Поперёк реки лодка движется только за счёт своей скорости: t = ${d}/${F(v)} = ${F(d/v)} с. Снос = ${F(u)}·${F(d/v)} = ${F(u*d/v)} м.`}}},
+{id:"escal",bl:"G",fam:"rel",name:"Эскалатор",idea:"Скорости человека и эскалатора складываются; длину лестницы сократить",q:"Если человек идёт по движущемуся эскалатору, что происходит с его скоростью относительно стен?",
+gen(){const [a,b]=P([[1,3],[2,3],[3,6],[2,6],[1.5,3],[1,1.5]]);const t=a*b/(a+b);return{t:`Эскалатор поднимает стоящего на нём пассажира за ${F(a)} мин. По неподвижному эскалатору пассажир поднимается за ${F(b)} мин. За сколько секунд он поднимется, идя по движущемуся эскалатору?`,
+ eq:"t = L/(L/t₁ + L/t₂) = t₁t₂/(t₁ + t₂)",eqW:["t = t₁ + t₂","t = (t₁ + t₂)/2","t = |t₂ − t₁|"],
+ m:[["Пусть длина эскалатора L = 1. Какая суммарная скорость (в «эскалаторах в минуту»)? (до 0,001)",1/a+1/b,"Скорость эскалатора 1/t₁, человека 1/t₂.",`1/${F(a)} + 1/${F(b)} = ${F(1/a+1/b)}.`]],
+ f:[["t, с",t*60]],s:`t = ${F(a)}·${F(b)}/(${F(a)} + ${F(b)}) = ${F(t)} мин = ${F(t*60)} с.`}}},
+{id:"trains",bl:"G",fam:"rel",name:"Электрички",idea:"Расстояние между электричками одно и то же в обеих системах отсчёта; для пассажира скорость сближения v + u",q:"Что не меняется, если смотреть на электрички с платформы и из поезда?",
+gen(){const v=P([40,60,80,100]),u=P([40,60]),tau=P([3,4,5,6]);const T=tau*(v+u)/u;return{t:`Пассажир поезда, идущего со скоростью ${v} км/ч, видит встречные электрички с интервалом ${tau} мин. Скорость электричек ${u} км/ч. С каким интервалом они проходят мимо станции?`,
+ eq:`${tau}·(${v} + ${u}) = T·${u}`,eqW:[`${tau}·${u} = T·(${v} + ${u})`,`${tau}·(${v} − ${u}) = T·${u}`,`${tau}·${v} = T·${u}`],
+ m:[["С какой скоростью электричка приближается к пассажиру, км/ч?",v+u,"Движение навстречу: скорости складываются.",`${v} + ${u} = ${v+u} км/ч.`]],
+ f:[["T, мин",T]],s:`Расстояние между электричками L = ${tau}·${v+u}/60 км. Мимо станции они идут со скоростью ${u}: T = ${tau}·${v+u}/${u} = ${F(T)} мин.`}}},
+{id:"overtake",bl:"G",fam:"rel",name:"Обгон",idea:"Расстояние между машинами постоянно; велосипедиста догоняют с относительной скоростью v_а − v_в",q:"С какой скоростью автомобиль догоняет велосипедиста в системе отсчёта велосипедиста?",
+gen(){const [t1,t2]=P([[12,14],[10,12],[15,20],[8,10],[20,24],[9,12]]);const r=t2/(t2-t1);return{t:`Два автомобиля выехали из города один за другим с интервалом ${t1} мин и с одинаковой скоростью. По дороге они обогнали велосипедиста с интервалом ${t2} мин. Во сколько раз скорость автомобилей больше скорости велосипедиста?`,
+ eq:`${t1}·v_а = ${t2}·(v_а − v_в)`,eqW:[`${t1}·v_а = ${t2}·(v_а + v_в)`,`${t1}·(v_а − v_в) = ${t2}·v_а`,`${t1}·v_в = ${t2}·v_а`],
+ m:[[`Пусть v_в = 1. Раскройте скобки: ${t1}v_а = ${t2}v_а − ${t2}. Чему равно v_а?`,r,"Перенесите всё с v_а в одну сторону.",`${t2-t1}v_а = ${t2} ⇒ v_а = ${F(r)}.`]],
+ f:[["v_а/v_в",r]],s:`Расстояние между автомобилями ${t1}·v_а; догоняют со скоростью v_а − v_в: ${t1}v_а = ${t2}(v_а − v_в) ⇒ v_а/v_в = ${t2}/${t2-t1} = ${F(r)}.`}}},
+{id:"wind",bl:"G",fam:"vec",name:"Ветер",idea:"Сложить векторы скоростей; они перпендикулярны — теорема Пифагора",q:"Под каким углом друг к другу направлены скорость самолёта и ветер?",
+gen(){const [v,u]=P([[40,30],[80,60],[12,5],[24,7],[20,15],[60,25],[36,15]]);const V=Math.hypot(v,u),ang=Math.atan(u/v)*180/Math.PI;return{t:`Вертолёт летит на север со скоростью ${v} м/с относительно воздуха. Дует западный ветер (с запада на восток) со скоростью ${u} м/с. Найдите скорость вертолёта относительно земли и угол, на который его курс отклоняется от севера.`,
+ eq:"v = √(v′² + u²), tg α = u/v′",eqW:["v = v′ + u, tg α = u/v′","v = v′ − u, tg α = v′/u","v = √(v′² − u²), tg α = v′/u"],
+ m:[["Чему равно v′² + u²?",v*v+u*u,"Возведите обе скорости в квадрат и сложите.",`${v*v} + ${u*u} = ${v*v+u*u}.`]],
+ f:[["v, м/с",V],["угол, °",ang,.04]],s:`v = √${v*v+u*u} = ${F(V)} м/с; tg α = ${u}/${v} ⇒ α ≈ ${F(ang)}° к востоку от севера.`}}},
+{id:"wheel",bl:"G",fam:"wheel",name:"Колесо",idea:"Качение = поступательное движение центра + вращение вокруг центра; без проскальзывания низ колеса покоится",q:"Какая точка катящегося колеса неподвижна относительно дороги?",
+gen(){const v=P([5,10,15,20]),R=P([0.25,0.3,0.4,0.5]);return{t:`Велосипед едет со скоростью ${kmh(v)} км/ч, радиус колеса ${F(R)} м, колесо катится без проскальзывания. Найдите скорость верхней точки колеса и точки обода на уровне оси относительно дороги, а также угловую скорость колеса.`,
+ eq:"v_верх = 2v, v_бок = √2·v, ω = v/R",eqW:["v_верх = v, v_бок = v, ω = vR","v_верх = 2v, v_бок = 2v, ω = v/R","v_верх = √2·v, v_бок = v, ω = R/v"],
+ m:[["Скорость велосипеда в м/с?",v,"км/ч : 3,6.",`${kmh(v)} : 3,6 = ${v} м/с.`],["Скорость точки обода относительно центра колеса, м/с?",v,"Нижняя точка покоится: v_центра − v_вращ = 0.",`Тоже ${v} м/с — иначе низ колеса скользил бы.`]],
+ f:[["верх, м/с",2*v],["бок, м/с",Math.SQRT2*v],["ω, рад/с",v/R]],s:`Верх: ${v} + ${v} = ${2*v} м/с. Бок: векторы ${v} вперёд и ${v} вертикально ⇒ ${F(Math.SQRT2*v)} м/с. ω = ${v}/${F(R)} = ${F(v/R)} рад/с.`}}},
+{id:"circ",bl:"D",fam:"circle",name:"Вращение",idea:"Найти частоту ν = N/t, затем ω = 2πν, v = ωR, a = ω²R",q:"Что означает частота и как найти её по числу оборотов?",
+gen(){const R=P([0.2,0.3,0.5,1,2]),N=P([10,20,30,60]),t=P([5,10,20,30]);const nu=N/t,w=2*3.14*nu,v=w*R,a=w*w*R;return{t:`Точка на краю диска радиусом ${F(R)} м совершает ${N} оборотов за ${t} с. Найдите её линейную скорость и центростремительное ускорение (π ≈ 3,14).`,
+ eq:"ν = N/t, ω = 2πν, v = ωR, a = ω²R",eqW:["ω = ν/(2π), v = ωR, a = ω²R","ω = 2πν, v = ω/R, a = v²R","ω = 2πν, v = ωR, a = ωR²"],
+ m:[["Частота ν, об/с?",nu,"Число оборотов делим на время.",`${N}/${t} = ${F(nu)} с⁻¹.`],["Угловая скорость ω, рад/с?",w,"За один оборот угол 2π.",`2·3,14·${F(nu)} = ${F(w)} рад/с.`]],
+ f:[["v, м/с",v,.02],["a, м/с²",a,.03]],s:`v = ${F(w)}·${F(R)} = ${F(v)} м/с; a = ω²R = ${F(a)} м/с² (или v²/R).`}}},
+{id:"turn",bl:"D",fam:"circle",name:"Поворот",idea:"На повороте ускорение центростремительное: a = v²/R (сначала км/ч → м/с)",q:"Куда направлено ускорение машины, которая едет по дуге с постоянной скоростью?",
+gen(){if(Math.random()<.6){const v=P([10,15,20,25]),R=P([50,100,125,200,250]);return{t:`Автомобиль едет по закруглению дороги радиусом ${R} м со скоростью ${kmh(v)} км/ч. Найдите его центростремительное ускорение.`,
+ eq:"a = v²/R",eqW:["a = v/R","a = vR","a = v²R"],m:[["Скорость в м/с?",v,"Делим на 3,6.",`${kmh(v)} : 3,6 = ${v} м/с.`]],f:[["a, м/с²",v*v/R]],s:`a = ${v*v}/${R} = ${F(v*v/R)} м/с².`}}
+ const a=P([2.5,4,5,6.4]),R=P([40,90,100,160]);const v=Math.sqrt(a*R);return{t:`Шины автомобиля выдерживают центростремительное ускорение не больше ${F(a)} м/с². С какой наибольшей скоростью (в км/ч) можно проходить поворот радиусом ${R} м?`,
+ eq:"a = v²/R ⇒ v = √(aR)",eqW:["v = aR","v = a/R","v = √(a/R)"],m:[["Чему равно aR?",a*R,"Перемножьте.",`${F(a)}·${R} = ${F(a*R)}.`]],f:[["v, км/ч",v*3.6]],s:`v = √${F(a*R)} = ${F(v)} м/с = ${F(v*3.6)} км/ч.`}}},
+{id:"pulley",bl:"D",fam:"circle2",name:"Шкивы",idea:"Точки одного тела — одинаковая ω; ремень — одинаковая линейная скорость v",q:"Что одинаково у двух точек одного вращающегося диска? А у ободов шкивов, связанных ремнём?",
+gen(){let r1=P([5,10,15,20]),r2=P([10,20,30,40]);while(r2===r1)r2=P([10,20,30,40]);if(Math.random()<.5){return{t:`Две точки одного вращающегося диска находятся на расстояниях ${r1} см и ${r2} см от оси. Во сколько раз центростремительное ускорение первой точки отличается от ускорения второй (найдите a₁/a₂)?`,
+ eq:"ω₁ = ω₂ ⇒ a₁/a₂ = R₁/R₂",eqW:["v₁ = v₂ ⇒ a₁/a₂ = R₂/R₁","a₁/a₂ = (R₁/R₂)²","a₁ = a₂"],m:[["Отношение радиусов R₁/R₂?",r1/r2,"Поделите.",`${r1}/${r2} = ${F(r1/r2)}.`]],f:[["a₁/a₂",r1/r2]],s:`Одинакова ω, a = ω²R ⇒ a₁/a₂ = ${r1}/${r2} = ${F(r1/r2)}.`}}
+ return{idea:"Точки одного тела — одинаковая ω; ремень — одинаковая линейная скорость v",t:`Два шкива радиусами ${r1} см и ${r2} см соединены ремнём (ремень не проскальзывает). Найдите отношение центростремительных ускорений точек их ободов a₁/a₂.`,
+ eq:"v₁ = v₂ ⇒ a₁/a₂ = R₂/R₁",eqW:["ω₁ = ω₂ ⇒ a₁/a₂ = R₁/R₂","a₁/a₂ = (R₂/R₁)²","a₁ = a₂"],m:[["Что одинаково у ободов: введите 1, если ω; 2, если линейная скорость v",2,"Ремень движется как одно целое — что это значит для точек на ободах?","Одинакова линейная скорость: ремень не проскальзывает."]],f:[["a₁/a₂",r2/r1]],s:`v одинакова, a = v²/R ⇒ a₁/a₂ = R₂/R₁ = ${r2}/${r1} = ${F(r2/r1)}.`}}},
+{id:"brakef",bl:"E",fam:"n2",name:"Сила торможения",idea:"Из кинематики найти ускорение, затем по II закону Ньютона — силу",q:"Что связывает силу и движение? Что нужно знать, кроме массы?",
+gen(){const m=P([60,80,1000,1200,1500]),v0=P([10,15,20]),s=P([20,25,40,50]);const a=v0*v0/(2*s);return{t:`Тело массой ${m} кг, двигаясь со скоростью ${kmh(v0)} км/ч, равнозамедленно останавливается на пути ${s} м. Найдите модуль ускорения и модуль равнодействующей силы.`,
+ eq:"a = v₀²/(2s), F = ma",eqW:["F = m·v₀/s","F = m·v₀²/s","F = mg"],m:[["v₀ в м/с?",v0,"Делим на 3,6.",`${v0} м/с.`]],f:[["a, м/с²",a],["F, Н",m*a]],s:`a = ${v0*v0}/(2·${s}) = ${F(a)} м/с²; F = ${m}·${F(a)} = ${F(m*a)} Н.`}}},
+{id:"lift",bl:"E",fam:"weight",name:"Лифт",idea:"Направить ось по ускорению, записать II закон для силы реакции N; вес P = N",q:"Куда направлено ускорение лифта: вверх или вниз? Как это определить по словам «разгоняется» и «тормозит»?",
+gen(){const m=P([50,60,70,80]),a=P([1,2,2.5,3]);const c=P([["начинает подниматься, разгоняясь",1],["поднимается и тормозит перед остановкой",-1],["начинает спускаться, разгоняясь",-1],["спускается и тормозит перед остановкой",1]]);const Pw=m*(G+c[1]*a);
+ return{t:`Человек массой ${m} кг стоит в лифте, который ${c[0]} с ускорением ${F(a)} м/с². Найдите вес человека и перегрузку n = P/(mg). (g = 10 м/с²)`,
+ eq:c[1]>0?"N − mg = ma ⇒ P = m(g + a)":"mg − N = ma ⇒ P = m(g − a)",eqW:c[1]>0?["P = m(g − a)","P = mg","P = ma"]:["P = m(g + a)","P = mg","P = ma"],
+ m:[["Направление ускорения: введите 1, если вверх, −1, если вниз",c[1],"Разгон — ускорение по скорости, торможение — против скорости.",c[1]>0?"Ускорение направлено вверх.":"Ускорение направлено вниз."]],
+ f:[["P, Н",Pw],["n",Pw/(m*G)]],s:`P = ${m}·(10 ${c[1]>0?"+":"−"} ${F(a)}) = ${F(Pw)} Н; n = ${F(Pw/(m*G))}.`}}},
+{id:"bridge",bl:"E",fam:"weight",name:"Мост",idea:"В верхней или нижней точке mg и N вместе дают центростремительное ускорение v²/R",q:"Куда направлено ускорение машины на вершине выпуклого моста?",
+gen(){const m=P([1000,1200,1500,2000]),R=P([40,50,90,100]),v=P([10,15,20].filter(x=>x*x<G*R*0.95));const cv=Math.random()<.65;const N=cv?m*(G-v*v/R):m*(G+v*v/R);
+ return{t:`Автомобиль массой ${m} кг проезжает со скоростью ${kmh(v)} км/ч ${cv?"середину выпуклого":"нижнюю точку вогнутого"} моста радиусом ${R} м. С какой силой он давит на мост? ${cv?"При какой скорости (м/с) он перестал бы давить на мост?":""}`,
+ eq:cv?"mg − N = mv²/R":"N − mg = mv²/R",eqW:cv?["N − mg = mv²/R","N = mg","N + mg = mv²/R"]:["mg − N = mv²/R","N = mg","N + mg = mv²/R"],
+ m:[["Центростремительное ускорение v²/R, м/с²?",v*v/R,"Переведите скорость в м/с и возведите в квадрат.",`${v*v}/${R} = ${F(v*v/R)} м/с².`]],
+ f:cv?[["P, Н",N],["v₀, м/с",Math.sqrt(G*R)]]:[["P, Н",N]],s:`${cv?"N = m(g − v²/R)":"N = m(g + v²/R)"} = ${m}·(10 ${cv?"−":"+"} ${F(v*v/R)}) = ${F(N)} Н; давление на мост равно N по III закону.${cv?` Невесомость при v = √(gR) = ${F(Math.sqrt(G*R))} м/с.`:""}`}}},
+{id:"loop",bl:"E",fam:"weight",name:"Мёртвая петля",idea:"В верхней точке при минимальной скорости N = 0: mg = mv²/R",q:"Какая сила прижимает тело к петле в верхней точке, если скорость минимальная?",
+gen(){if(Math.random()<.5){const R=P([2.5,4.9,6.4,8.1,10,16,40]);return{t:`Тележка проходит мёртвую петлю радиусом ${F(R)} м. С какой наименьшей скоростью она должна пройти верхнюю точку, чтобы не оторваться? (g = 10 м/с²)`,
+ eq:"mg = mv²/R (N = 0)",eqW:["v = √(2gR)","mg + N = 0","v = gR"],m:[["Чему равно gR?",G*R,"Перемножьте.",`10·${F(R)} = ${F(G*R)}.`]],f:[["v, м/с",Math.sqrt(G*R)]],s:`v = √(gR) = √${F(G*R)} = ${F(Math.sqrt(G*R))} м/с.`}}
+ const R=P([200,250,400,500]),v=P([100,150].filter(x=>x*x/(G*R)<=8));const n=1+v*v/(G*R);return{idea:"В нижней точке N − mg = mv²/R; перегрузка n = N/(mg)",t:`Самолёт выходит из пикирования по дуге радиусом ${R} м со скоростью ${v} м/с. Какую перегрузку испытывает лётчик в нижней точке? (g = 10 м/с²)`,
+ eq:"N − mg = mv²/R, n = N/(mg) = 1 + v²/(gR)",eqW:["mg − N = mv²/R","n = v²/(gR)","N = mg"],m:[["v²/R, м/с²?",v*v/R,"Центростремительное ускорение.",`${v*v}/${R} = ${F(v*v/R)} м/с².`]],f:[["n",n]],s:`n = 1 + ${F(v*v/R)}/10 = ${F(n)}.`}}},
+{id:"gh",bl:"E",fam:"grav",name:"g на высоте",idea:"g ∝ 1/r², где r = R + h — расстояние до центра Земли",q:"От чего отсчитывается расстояние в законе тяготения — от поверхности или от центра?",
+gen(){if(Math.random()<.5){const k=P([1,2,3,0.5]);const g=9.8/((1+k)**2);return{t:`Чему равно ускорение свободного падения на высоте h = ${F(k)}R над поверхностью Земли (R — радиус Земли)? У поверхности g₀ = 9,8 м/с².`,
+ eq:"g_h/g₀ = R²/(R + h)²",eqW:["g_h/g₀ = R/(R + h)","g_h/g₀ = (R + h)²/R²","g_h/g₀ = R²/h²"],m:[["Во сколько раз расстояние до центра больше R?",1+k,"r = R + h.",`r = R + ${F(k)}R = ${F(1+k)}R.`]],f:[["g, м/с²",g,.02]],s:`g = 9,8/${F(1+k)}² = ${F(g)} м/с².`}}
+ const n=P([4,9,16,2.25]);const h=6400*(Math.sqrt(n)-1);return{t:`На какой высоте над поверхностью Земли ускорение свободного падения в ${F(n)} раза меньше, чем у поверхности? Радиус Земли 6400 км.`,
+ eq:"g₀/g_h = (R + h)²/R² ⇒ R + h = R√n",eqW:["R + h = nR","h = R√n","h = R/√n"],m:[["Во сколько раз расстояние до центра больше R?",Math.sqrt(n),"g ∝ 1/r² — извлеките корень из отношения.",`√${F(n)} = ${F(Math.sqrt(n))}.`]],f:[["h, км",h]],s:`R + h = ${F(Math.sqrt(n))}R ⇒ h = ${F(Math.sqrt(n)-1)}·6400 = ${F(h)} км.`}}},
+{id:"planet",bl:"E",fam:"grav",name:"g на планетах",idea:"g = GM/R²: сравнить с Землёй через отношения масс и радиусов",q:"Как g зависит от массы планеты и от её радиуса?",
+gen(){const [nm,a,b]=P([["Марса",0.107,0.53],["Луны",0.0123,0.273],["Венеры",0.815,0.95],["планеты X",2,2],["планеты X",8,2],["планеты X",0.5,0.5],["планеты X",4,2]]);const g=9.8*a/(b*b);return{t:`Масса ${nm} составляет ${F(a)} массы Земли, а радиус — ${F(b)} радиуса Земли. Найдите ускорение свободного падения на поверхности ${nm} (g Земли = 9,8 м/с²).`,
+ eq:"g_п/g_З = (M_п/M_З)·(R_З/R_п)²",eqW:["g_п/g_З = (M_п/M_З)·(R_п/R_З)²","g_п/g_З = (M_п/M_З)·(R_З/R_п)","g_п/g_З = M_п/M_З"],m:[["Чему равно (R_п/R_З)²? (до 0,001)",b*b,"Возведите отношение радиусов в квадрат.",`${F(b)}² = ${F(b*b)}.`]],f:[["g, м/с²",g,.03]],s:`g = 9,8·${F(a)}/${F(b*b)} ≈ ${F(g)} м/с².`}}},
+{id:"mass",bl:"E",fam:"grav",name:"Масса планеты",idea:"Сила тяжести = сила тяготения: mg = GMm/R² ⇒ M = gR²/G",q:"Какие две формулы для одной и той же силы можно приравнять?",
+gen(){const [nm,g,R,e,es]=P([["Земли",9.8,6.4,24,"²⁴"],["Марса",3.7,3.4,23,"²³"],["Луны",1.6,1.74,22,"²²"]]);const M=g*(R*1e6)**2/6.67e-11/10**e;return{t:`Ускорение свободного падения на поверхности ${nm} ${F(g)} м/с², радиус ${F(R)}·10⁶ м, G = 6,67·10⁻¹¹ Н·м²/кг². Найдите массу ${nm}. Ответ дайте в единицах 10${es} кг.`,
+ eq:"mg = GMm/R² ⇒ M = gR²/G",eqW:["M = gR/G","M = GR²/g","M = g/(GR²)"],m:[["R² в единицах 10¹² м²?",R*R,"(a·10⁶)² = a²·10¹².",`${F(R)}² = ${F(R*R)}.`]],f:[["M, ×10"+es+" кг",M,.03]],s:`M = ${F(g)}·${F(R*R)}·10¹² / 6,67·10⁻¹¹ ≈ ${F(M)}·10${es} кг.`}}},
+{id:"n3",bl:"E",fam:"n3",name:"III закон",idea:"По III закону силы взаимодействия равны: m₁a₁ = m₂a₂",q:"Если два тела отталкиваются друг от друга, что у них одинаково?",
+gen(){const m1=P([40,50,60]),m2=P([60,75,80,100]),a1=P([0.5,1,1.5,2]);return{t:`Мальчик массой ${m1} кг и взрослый массой ${m2} кг стоят на коньках и отталкиваются друг от друга. Ускорение мальчика ${F(a1)} м/с². Найдите ускорение взрослого и силу, с которой они толкают друг друга.`,
+ eq:"m₁a₁ = m₂a₂",eqW:["a₁ = a₂","m₁a₂ = m₂a₁","F = (m₁ + m₂)a₁"],m:[["Сила, действующая на мальчика, Н?",m1*a1,"II закон: F = ma.",`${m1}·${F(a1)} = ${F(m1*a1)} Н.`]],f:[["a₂, м/с²",m1*a1/m2],["F, Н",m1*a1]],s:`Силы равны по III закону: ${F(m1*a1)} Н; a₂ = ${F(m1*a1)}/${m2} = ${F(m1*a1/m2)} м/с². Ускорения обратно пропорциональны массам.`}}},
+{id:"result",bl:"E",fam:"n2b",name:"Равнодействующая",idea:"Сложить силы как векторы (перпендикулярные — по Пифагору), затем a = F/m",q:"Как складываются силы, направленные под прямым углом?",
+gen(){const [a,b]=P([[3,4],[6,8],[5,12],[9,12],[8,15],[12,16]]),m=P([0.5,1,2,4]);const Fr=Math.hypot(a,b);return{t:`На тело массой ${F(m)} кг действуют две силы ${a} Н и ${b} Н, направленные под прямым углом друг к другу. Найдите равнодействующую и ускорение тела.`,
+ eq:"F = √(F₁² + F₂²), a = F/m",eqW:["F = F₁ + F₂, a = F/m","F = F₁ − F₂, a = F/m","F = √(F₁² + F₂²), a = Fm"],m:[["F₁² + F₂²?",a*a+b*b,"Сумма квадратов.",`${a*a} + ${b*b} = ${a*a+b*b}.`]],f:[["F, Н",Fr],["a, м/с²",Fr/m]],s:`F = √${a*a+b*b} = ${Fr} Н; a = ${Fr}/${F(m)} = ${F(Fr/m)} м/с².`}}},
+{id:"blocks",bl:"E",fam:"n2c",name:"Два бруска",idea:"Сначала вся система: a = F/(m₁ + m₂); затем отдельно второй брусок: T = m₂a",q:"Какая сила разгоняет второй брусок?",
+gen(){const m1=P([1,2,3]),m2=P([1,2,3,4]),Fx=P([6,12,18,24]);const a=Fx/(m1+m2);return{t:`Два бруска массами ${m1} кг и ${m2} кг, связанные нитью, лежат на гладком столе. К первому бруску приложили горизонтальную силу ${Fx} Н. Найдите ускорение брусков и силу натяжения нити. Трения нет.`,
+ eq:"a = F/(m₁ + m₂), T = m₂a",eqW:["a = F/m₁, T = F","a = F/(m₁ + m₂), T = m₁a","a = F/m₂, T = m₂a"],m:[["Общая масса системы, кг?",m1+m2,"Бруски движутся вместе.",`${m1} + ${m2} = ${m1+m2} кг.`]],f:[["a, м/с²",a],["T, Н",m2*a]],s:`a = ${Fx}/${m1+m2} = ${F(a)} м/с²; второй брусок разгоняет только нить: T = ${m2}·${F(a)} = ${F(m2*a)} Н.`}}}
+];
+//module.exports={TYPES,F};
+
+// ===== 10 тем на «4–5»: план ответа, ключевые слова для проверки устного ответа =====
+const TOPICS=[
+{id:"К1",name:"Основные понятия кинематики",pts:[["Механическое движение и основная задача механики — найти положение тела в любой момент",["механическ","основн","задач"]],["Система отсчёта: тело отсчёта, система координат, часы",["тело отсчет","систем","час"]],["Материальная точка и когда её можно применять",["материальн","точк"]],["Траектория, путь (скаляр) и перемещение (вектор)",["траектор","пут","перемещ"]],["Координатный и векторный способ: r⃗ = x·i⃗ + y·j⃗",["координат","радиус","вектор"]],["Три способа описания: словами, уравнениями, графиками",["график","уравнен","словесн"]]]},
+{id:"К2",name:"Равномерное прямолинейное движение",pts:[["Определение: за любые равные промежутки — равные перемещения",["равн","промежут","одинаков"]],["Средняя скорость перемещения, средняя путевая и мгновенная",["средн","мгновен"]],["Средняя скорость при неравномерном движении: весь путь / всё время, не среднее арифметическое",["весь пут","все время","арифметич"]],["x = x₀ + vₓt, sₓ = vₓt",["x0","икс ноль","уравнен"]],["График x(t): наклон = скорость; v(t): площадь = перемещение",["наклон","площад"]]]},
+{id:"К3",name:"Равнопеременное прямолинейное движение",pts:[["Ускорение a⃗ = Δv⃗/Δt, постоянно",["ускорен","постоян"]],["vₓ = v₀ₓ + aₓt",["скорост","v0","вэ ноль"]],["x = x₀ + v₀ₓt + aₓt²/2 — вывод через площадь трапеции под v(t)",["трапец","площад","квадрат"]],["s = (v² − v₀²)/(2a) и v_ср = (v₀ + v)/2",["без времени","средн","квадрат"]],["Графики: v(t) — прямая, x(t) — парабола; перемещение по графику",["парабол","прям","график"]]]},
+{id:"К4",name:"Криволинейное движение",pts:[["Радиус кривизны: траекторию разбиваем на дуги окружностей",["радиус кривизн","дуг","окружност"]],["Скорость направлена по касательной",["касательн"]],["Ускорение направлено внутрь изгиба",["внутр","вогнут","изгиб"]],["Нормальное ускорение меняет направление скорости, aₙ = v²/R",["нормальн","направлен"]],["Тангенциальное ускорение меняет модуль скорости",["тангенциальн","модул"]],["aₙ = 0 — прямая; aτ = 0 и aₙ = const — окружность",["прям","окружност"]]]},
+{id:"К5",name:"Движение по окружности с постоянной по модулю скоростью",pts:[["Ускорение направлено к центру (центростремительное)",["центр"]],["Вывод a = v²/R через подобные треугольники",["подобн","треугольник","вывод"]],["Период и частота: T = 1/ν",["период","частот"]],["Радиан: угол, дуга которого равна радиусу",["радиан","дуг"]],["Угловая скорость ω = 2π/T, связь v = ωR",["углов","омега"]],["a = ω²R",["омега квадрат","ω²"]]]},
+{id:"К6",name:"Относительность движения",pts:[["Абсолютные и относительные величины; что зависит от СО",["относительн","абсолютн","систем"]],["Закон сложения перемещений s⃗ = s⃗′ + s⃗₀",["сложен","перемещ"]],["Закон сложения скоростей v⃗ = v⃗′ + v⃗₀",["сложен","скорост"]],["Ускорение — инвариант; все ИСО равноправны",["инвариант","равноправ","ускорен"]],["Колесо без проскальзывания: низ 0, центр v, верх 2v, бок √2·v",["колес","2v","два v","проскальз"]]]},
+{id:"Д1",name:"Первый закон Ньютона",pts:[["Явление инерции, примеры",["инерц"]],["Формулировка: существуют СО, где тело без воздействий покоится или движется равномерно прямолинейно",["существ","равномерн","покоит"]],["Инерциальные СО; пример неинерциальной (тормозящий автобус)",["инерциальн","неинерциальн"]],["Земля — почти ИСО (вращение мало влияет)",["земл","почти","приближ"]],["ИСО бесконечно много; все равноправны",["бесконечн","равноправ"]]]},
+{id:"Д2",name:"Второй закон Ньютона",pts:[["Масса — мера инертности; опыт с тележками m₁a₁ = m₂a₂",["масс","инертн"]],["Сила — мера действия одного тела на другое, ньютон",["сил","ньютон","действ"]],["F⃗ = ma⃗, F — равнодействующая всех сил",["равнодейств","эф равно","ma"]],["Выполняется в инерциальных СО",["инерциальн"]],["Равнодействующая графически и по проекциям",["проекц","графич","параллелограмм"]]]},
+{id:"Д3",name:"Закон всемирного тяготения",pts:[["F = Gm₁m₂/r²; формулировка",["всемирн","тяготен","квадрат"]],["G ≈ 6,67·10⁻¹¹ Н·м²/кг²; опыт Кавендиша (крутильные весы)",["кавендиш","крутильн","гравитационн"]],["g = GM/R² — связь g с массой и радиусом Земли",["же равно","масс земл","радиус"]],["g(h) = GM/(R + h)²: на высоте R меньше в 4 раза",["высот","четыре","4"]],["g на других планетах",["планет","лун","марс"]],["Масса Земли M = gR²/G ≈ 6·10²⁴ кг",["масс земл","6"]]]},
+{id:"Д4",name:"Третий закон Ньютона",pts:[["F⃗₁₂ = −F⃗₂₁: равны, противоположны, на одной прямой",["равн","противоположн"]],["Приложены к разным телам, одной природы — не компенсируются",["разн","компенс"]],["Лошадь и телега: движет сила трения со стороны дороги",["лошад","телег","трени"]],["Банка с мухой на весах: летающая муха давит на дно через воздух",["мух","банк","весы"]],["Отдача при выстреле; замкнутая система — суммарная сила 0",["отдач","выстрел","замкнут"]]]}
+];
+// ===== выводы: собрать шаги по порядку =====
+const DERIV=[
+{t:"Вывод a = v²/R",tp:"К5",s:["За малое время Δt точка проходит дугу, почти равную хорде: |Δr⃗| ≈ vΔt","Вектор скорости поворачивается на тот же угол, что и радиус","Треугольник из двух радиусов и треугольник из двух векторов скорости подобны","Из подобия: |Δv⃗|/v = |Δr⃗|/R, значит |Δv⃗| = v²Δt/R","a = |Δv⃗|/Δt = v²/R, и Δv⃗ направлен к центру"]},
+{t:"Вывод x = x₀ + v₀t + at²/2",tp:"К3",s:["При РУД график vₓ(t) — прямая vₓ = v₀ₓ + aₓt","Перемещение равно площади под графиком vₓ(t)","Под графиком трапеция: основания v₀ₓ и vₓ, высота t","sₓ = (v₀ₓ + vₓ)/2 · t","Подставляем vₓ: sₓ = v₀ₓt + aₓt²/2, и x = x₀ + sₓ"]},
+{t:"Вывод s = (v² − v₀²)/(2a)",tp:"К3",s:["Перемещение через среднюю скорость: s = (v₀ + v)/2 · t","Из v = v₀ + at выражаем время: t = (v − v₀)/a","Подставляем: s = (v + v₀)(v − v₀)/(2a)","Произведение суммы на разность — разность квадратов: s = (v² − v₀²)/(2a)"]},
+{t:"Средняя скорость на двух половинах пути",tp:"К2",s:["Обозначаем каждую половину пути s, весь путь 2s","Время на половинах: t₁ = s/v₁, t₂ = s/v₂","v_ср = весь путь / всё время = 2s/(t₁ + t₂)","Сокращаем s: v_ср = 2v₁v₂/(v₁ + v₂)","Это меньше (v₁ + v₂)/2: на медленном участке тело проводит больше времени"]},
+{t:"g = GM/R² и масса Земли",tp:"Д3",s:["На тело у поверхности действует сила тяготения F = GMm/R²","Эта же сила сообщает телу ускорение g: mg = GMm/R²","Масса тела сокращается: g = GM/R² (не зависит от массы тела)","Выражаем массу Земли: M = gR²/G","g = 9,8 м/с², R = 6,4·10⁶ м, G из опыта Кавендиша ⇒ M ≈ 6·10²⁴ кг"]},
+{t:"Ускорение свободного падения на высоте h",tp:"Д3",s:["На высоте h расстояние до центра Земли r = R + h","g_h = GM/(R + h)²","Делим на g₀ = GM/R²: g_h/g₀ = R²/(R + h)²","При h = R расстояние удваивается — g меньше в 4 раза"]},
+{t:"Закон тяготения из законов Кеплера и Ньютона",tp:"Д3",s:["Считаем орбиту планеты окружностью: a = 4π²r/T²","III закон Кеплера: T² = k·r³, k одинаков для всех планет","Подставляем: a = 4π²/(k·r²) — ускорение ∝ 1/r²","По II закону сила F = ma ∝ m/r²","По III закону сила симметрична по массам: F = GMm/r²"]},
+{t:"Скорости точек катящегося колеса",tp:"К6",s:["Качение = поступательное движение со скоростью центра v + вращение вокруг центра","Без проскальзывания нижняя точка покоится ⇒ скорость вращения точек обода тоже v","Верхняя точка: v + v = 2v","Нижняя точка: v − v = 0","Точка на уровне центра: v вперёд и v вертикально, перпендикулярны ⇒ √2·v"]},
+{t:"Опыт Кавендиша",tp:"Д3",s:["Лёгкое коромысло с двумя маленькими шарами подвешено на тонкой нити","К маленьким шарам подносят большие свинцовые шары","Притяжение поворачивает коромысло и закручивает нить","По углу закручивания (зеркальце и луч света) находят силу притяжения","Из F = Gm₁m₂/r² вычисляют G ≈ 6,67·10⁻¹¹ Н·м²/кг²"]},
+{t:"Парадокс лошади и телеги",tp:"Д4",s:["Лошадь тянет телегу силой F, телега тянет лошадь назад силой −F (III закон)","Эти силы приложены к разным телам и не компенсируют друг друга","На лошадь действует ещё сила трения со стороны дороги — вперёд: лошадь отталкивается копытами","Если эта сила больше силы натяжения со стороны телеги, лошадь разгоняется","Систему «лошадь + телега» разгоняет внешняя сила — трение со стороны дороги"]},
+{t:"Почему тело 2m падает с тем же ускорением",tp:"Д2",s:["На тело массой m действует сила тяжести mg","На тело массой 2m — сила 2mg, вдвое больше","По II закону a = F/m","a = 2mg/2m = g — ускорение то же"]}
+];
+// ===== найди ошибку =====
+const ERRS=[
+{p:"Первую половину пути автомобиль ехал 60 км/ч, вторую — 40 км/ч. Найдите среднюю скорость.",l:["Скорости на двух половинах пути: 60 и 40 км/ч","v_ср = (60 + 40)/2","v_ср = 50 км/ч"],w:1,e:"Среднее арифметическое годится, только если равны времена. Здесь равны пути: v_ср = 2·60·40/100 = 48 км/ч.",ty:"avg"},
+{p:"Первую четверть пути — 90 км/ч, остальное — 30 км/ч. Средняя скорость?",l:["Весь путь 4s: первая четверть s, остальное 3s","t₁ = s/90, t₂ = s/30","t = s/90 + s/30 = 4s/90","v_ср = 4s/t = 90 км/ч"],w:1,e:"На втором участке путь 3s: t₂ = 3s/30 = s/10. Тогда t = 10s/90 и v_ср = 36 км/ч.",ty:"avg"},
+{p:"При 36 км/ч тормозной путь 10 м. Каков он при 72 км/ч при том же ускорении?",l:["s = v²/(2a), ускорение одинаковое","s₂/s₁ = v₁²/v₂²","s₂/s₁ = (10/20)² = 1/4","s₂ = 2,5 м"],w:1,e:"Отношение перевёрнуто: s₂/s₁ = v₂²/v₁² = 4, s₂ = 40 м. Проверка здравым смыслом: быстрее едешь — дольше тормозишь.",ty:"ratio"},
+{p:"Автомобиль на пути 200 м снизил скорость с 30 до 10 м/с. Найдите ускорение.",l:["s = (v² − v₀²)/(2a)","a = (v² − v₀²)/(2s)","a = (0 − 30²)/(2·200)","a = −2,25 м/с²"],w:2,e:"Конечная скорость 10 м/с, а не 0: a = (100 − 900)/400 = −2 м/с².",ty:"notime"},
+{p:"Из A и B (300 м) навстречу друг другу одновременно выехали тела: из A — 20 м/с, из B — 10 м/с. Когда встретятся?",l:["Ось OX от A к B, x₁ = 20t","x₂ = 300 + 10t","20t = 300 + 10t ⇒ t = 30 с"],w:1,e:"Второе тело движется против оси: x₂ = 300 − 10t. Тогда 30t = 300, t = 10 с.",ty:"meet"},
+{p:"Мёртвая петля радиусом 10 м. Минимальная скорость в верхней точке?",l:["В верхней точке на тело действуют mg и N, обе вниз","mg + N = mv²/R","Скорость минимальна, когда N = mg","v = √(2gR) ≈ 14 м/с"],w:2,e:"Минимальной скорости соответствует N = 0 (тело едва касается петли): v = √(gR) = 10 м/с.",ty:"loop"},
+{p:"Лифт поднимается и тормозит с ускорением 2 м/с². Найдите вес человека массой 60 кг.",l:["При подъёме с торможением ускорение направлено вниз","II закон (ось вниз): mg − N = ma","N = m(g + a) = 60·12 = 720 Н","Вес P = N"],w:2,e:"Из mg − N = ma следует N = m(g − a) = 480 Н. Человек «легчает» при торможении на подъёме.",ty:"lift"},
+{p:"На какой высоте над Землёй g в 4 раза меньше, чем у поверхности?",l:["g ∝ 1/r², r — расстояние до центра Земли","g в 4 раза меньше ⇒ r в 2 раза больше","r = 2R ⇒ h = 2R = 12 800 км"],w:2,e:"h = r − R = R = 6400 км: высоту отсчитывают от поверхности, а r — от центра.",ty:"gh"},
+{p:"Почему лошадь может сдвинуть телегу, если телега тянет её назад с той же силой?",l:["По III закону телега тянет лошадь назад с той же силой","Эти силы равны и противоположны","Значит, они компенсируют друг друга, и система не может разогнаться","Лошадь сдвигает телегу только рывком"],w:2,e:"Силы приложены к разным телам и не компенсируются. Систему разгоняет сила трения со стороны дороги на копыта.",ty:"n3"},
+{p:"Вертолёт летит на север 20 м/с относительно воздуха, дует западный ветер 15 м/с. Скорость относительно земли?",l:["v⃗ = v⃗′ + v⃗₀","Векторы перпендикулярны","v = 20 + 15 = 35 м/с"],w:2,e:"Векторы складываются по Пифагору: v = √(400 + 225) = 25 м/с.",ty:"wind"},
+{p:"Тело массой 2m падает рядом с телом массой m. С каким ускорением?",l:["Сила тяжести на тело 2m вдвое больше","a = F/m","Значит, ускорение вдвое больше: 2g"],w:2,e:"Масса тоже вдвое больше: a = 2mg/2m = g. Все тела падают с одним ускорением (без сопротивления воздуха).",ty:null},
+{p:"Мяч брошен вверх со скоростью 20 м/с. Сколько он летит до возвращения?",l:["В верхней точке v = 0","Время подъёма t = v₀/g = 2 с","Полное время полёта 2 с"],w:2,e:"Падение длится столько же, сколько подъём: полёт 4 с.",ty:"up"},
+{p:"Две точки одного диска на расстояниях 10 и 20 см от оси. Во сколько раз отличаются их ускорения?",l:["У точек одного диска одинакова линейная скорость","a = v²/R","a₁/a₂ = R₂/R₁ = 2"],w:0,e:"У точек одного диска одинакова угловая скорость ω, а не v. a = ω²R ⇒ a₁/a₂ = 10/20 = 1/2.",ty:"pulley"},
+{p:"Колесо радиусом 0,5 м катится без проскальзывания, центр движется со скоростью 4 м/с. Скорость верхней точки?",l:["Скорость точек обода относительно центра 4 м/с","Верхняя точка: скорость вращения направлена вперёд","Относительно дороги: 4 м/с"],w:2,e:"Нужно сложить со скоростью центра: 4 + 4 = 8 м/с.",ty:"wheel"}
+];
+// ===== ловушки уровня «5» для блица =====
+const TF=[
+["При качении без проскальзывания нижняя точка колеса покоится относительно дороги",1,"Да: v_центра − v_вращения = 0."],["Верхняя точка катящегося колеса движется со скоростью центра v",0,"Её скорость 2v."],
+["На высоте, равной радиусу Земли, g меньше вдвое",0,"В 4 раза: расстояние до центра удвоилось, g ∝ 1/r²."],["Средняя скорость на двух равных половинах пути — среднее арифметическое скоростей",0,"Нет: 2v₁v₂/(v₁ + v₂)."],
+["Если половину времени ехать v₁, а половину — v₂, то v_ср = (v₁ + v₂)/2",1,"Да, при равных временах — среднее арифметическое."],["При одинаковом ускорении тормозной путь пропорционален квадрату скорости",1,"s = v²/2a."],
+["Перемещение численно равно площади под графиком vₓ(t)",1,"Да, с учётом знака."],["Наклон графика x(t) равен ускорению",0,"Наклон x(t) — скорость; наклон v(t) — ускорение."],
+["При равномерном движении по окружности ускорение равно нулю",0,"Есть центростремительное ускорение v²/R."],["Нормальное ускорение меняет модуль скорости",0,"Нормальное меняет направление, тангенциальное — модуль."],
+["Ускорение одинаково во всех инерциальных системах отсчёта",1,"Ускорение — инвариант."],["Траектория одинакова во всех ИСО",0,"Мяч в вагоне: прямая для пассажира, парабола для платформы."],
+["Силы из III закона Ньютона приложены к одному телу",0,"К разным телам, поэтому не компенсируются."],["Вес тела приложен к самому телу",0,"Вес приложен к опоре или подвесу."],
+["В лифте, разгоняющемся вверх, вес больше mg",1,"P = m(g + a)."],["В невесомости на тело не действует сила тяжести",0,"Действует; пропадает только вес."],
+["Гравитационную постоянную измерил Кавендиш с помощью крутильных весов",1,"Да, в 1798 году."],["Ускорение свободного падения зависит от массы падающего тела",0,"Не зависит: a = mg/m = g."],
+["g на Луне примерно в 6 раз меньше, чем на Земле",1,"≈ 1,6 м/с²."],["Если массу планеты увеличить вдвое при том же радиусе, g увеличится вдвое",1,"g = GM/R²."],
+["Если радиус планеты увеличить вдвое при той же массе, g уменьшится вдвое",0,"В 4 раза."],["У точек одного диска угловая скорость одинакова, а ускорение больше у дальней от оси",1,"a = ω²R."],
+["У ободов шкивов, связанных ремнём, одинаковы угловые скорости",0,"Одинаковы линейные скорости."],["В верхней точке мёртвой петли при минимальной скорости на тележку действует только сила тяжести",1,"N = 0, mg = mv²/R."],
+["Против течения скорость лодки относительно берега v − u",1,"Векторы противоположны."],["Чтобы переплыть реку быстрее всего, лодку надо направить перпендикулярно берегу",1,"Тогда вся её скорость идёт на пересечение реки."],
+["Снос лодки не зависит от времени переправы",0,"Снос = u·t."],["При РУД из покоя пути за последовательные равные секунды относятся как 1 : 3 : 5 : 7",1,"Правило нечётных чисел."],
+["Разность путей за соседние равные промежутки τ при РУД равна aτ²",1,"Δs = aτ²."],["У тела, брошенного вверх, в верхней точке ускорение равно нулю",0,"Ускорение g вниз всегда."],
+["Время подъёма тела, брошенного вверх, равно времени его падения обратно",1,"Без сопротивления воздуха — да."],["Равнодействующая перпендикулярных сил 3 Н и 4 Н равна 7 Н",0,"5 Н по Пифагору."],
+["Земля — абсолютно точная инерциальная система отсчёта",0,"Почти: она вращается, но эффекты малы."],["Масса — мера инертности тела",1,"Чем больше масса, тем труднее изменить скорость."],
+["Ружьё при выстреле получает такое же ускорение, как пуля",0,"Силы равны, ускорения обратно пропорциональны массам."],["Две силы по 10 Н, направленные противоположно, дают равнодействующую 0",1,"Если приложены к одному телу."]
+];
+//module.exports={TOPICS,DERIV,ERRS,TF};
+
+// ---------- sound design ----------
+const SND=(()=>{
+ const BASE="../audio/";
+ const FILES={correct:"correct",wrong:"wrong",combo:"combo",jump:"jump",lock:"lock",click:"click",tick:"tick",timeup:"timeup",hint:"hint",reveal:"reveal",win:"fanfare_win",retry:"sting_retry",amb:"music_ambient",blitz:"music_blitz"};
+ const VOL={correct:.55,wrong:.45,combo:.5,jump:.5,lock:.4,click:.35,tick:.4,timeup:.55,hint:.4,reveal:.45,win:.7,retry:.6};
+ let ctx=null,master,musicBus,sfxBus,buf={},loading=null,cur=null,curName="";
+ let pref={music:true,sfx:true};try{Object.assign(pref,JSON.parse(localStorage.getItem("fiz-quiz3-snd")||"{}"))}catch(e){}
+ const savePref=()=>{try{localStorage.setItem("fiz-quiz3-snd",JSON.stringify(pref))}catch(e){}};
+ function init(){if(ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ctx=new C();
+  master=ctx.createGain();master.connect(ctx.destination);musicBus=ctx.createGain();musicBus.gain.value=pref.music?.32:0;musicBus.connect(master);sfxBus=ctx.createGain();sfxBus.gain.value=pref.sfx?1:0;sfxBus.connect(master);
+  loading=Promise.all(Object.entries(FILES).map(async([k,f])=>{try{const r=await fetch(BASE+f+".mp3?v=3");const ab=await r.arrayBuffer();buf[k]=await new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})}catch(e){}}))}
+ let warm=false;
+ function unlock(){init();if(!ctx)return;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+  if(ctx.state!=="running"){try{ctx.resume()}catch(e){}}
+  if(!warm){try{const b=ctx.createBuffer(1,1,22050),s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(0);warm=true}catch(e){}
+   try{const a=new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQAAAAA=");a.play().catch(()=>{})}catch(e){}}
+  if(!cur&&pref.music&&!wantMusic){wantMusic=true;music("amb")}}
+ let wantMusic=false;
+ function play(k,v=1){if(!ctx||!pref.sfx||!buf[k])return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[k];g.gain.value=(VOL[k]||.5)*v;s.connect(g);g.connect(sfxBus);s.start()}
+ async function music(name,{loop=name==="amb",fade=1.2}={}){if(!ctx)return;await loading;if(curName===name&&cur)return;stopMusic(.8);if(!buf[name])return;
+  const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[name];s.loop=loop;if(loop){s.loopStart=.06;s.loopEnd=buf[name].duration-.03}
+  g.gain.setValueAtTime(0,ctx.currentTime);g.gain.linearRampToValueAtTime(name==="blitz"?1.15:1,ctx.currentTime+(name==="blitz"?.05:fade));s.connect(g);g.connect(musicBus);s.start(0,loop?.06:0);cur={s,g};curName=name;
+  s.onended=()=>{if(cur&&cur.s===s){cur=null;curName=""}}}
+ function stopMusic(t=.8){if(!cur||!ctx)return;const{s,g}=cur;g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setValueAtTime(g.gain.value,ctx.currentTime);g.gain.linearRampToValueAtTime(0,ctx.currentTime+t);try{s.stop(ctx.currentTime+t+.05)}catch(e){}cur=null;curName=""}
+ function duck(level,t=.6){if(!ctx)return;const v=pref.music?.32*level:0;musicBus.gain.cancelScheduledValues(ctx.currentTime);musicBus.gain.setValueAtTime(musicBus.gain.value,ctx.currentTime);musicBus.gain.linearRampToValueAtTime(v,ctx.currentTime+t)}
+ function setPref(k,v){pref[k]=v;savePref();init();if(ctx){if(ctx.state==="suspended")ctx.resume();if(k==="music"){duck(1,.4);if(v&&!cur)music("amb")}if(k==="sfx")sfxBus.gain.value=v?1:0}}
+ return{get state(){return ctx?ctx.state:"none"},unlock,play,music,stopMusic,duck,setPref,pref,get ready(){return!!ctx}};
+})();
+
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const BN={B:"Прямолинейное",G:"Относительность",D:"Окружность",E:"Динамика"};
+const AGENT="agent_5901m93rds49fexakfx58zz4w6n5",AGENT_URL="https://elevenlabs.io/app/talk-to?agent_id="+AGENT;
+const vec=s=>String(s).replace(/([A-Za-z0-9А-Яа-яτ])⃗/g,'<span class="v">$1</span>');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const t=s=>vec(esc(s));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const dstr=d=>{d=d||new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const TY=Object.fromEntries(TYPES.map(x=>[x.id,x])),TP=Object.fromEntries(TOPICS.map(x=>[x.id,x]));
+const LK="fiz-quiz45-v1";
+let S={box:{},tbox:{},seen:{},xp:0,days:0,last:"",freeze:"",blitz:0,goal:120,today:{d:"",xp:0},exams:[],ach:{},runs:0,clean:0};
+try{const l=JSON.parse(localStorage.getItem(LK)||"null");if(l)S=Object.assign(S,l)}catch(e){}
+const save=()=>{try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}};
+const lv=id=>Math.min(5,S.box[id]||0),tl=id=>Math.min(5,S.tbox[id]||0);
+function addXp(n){S.xp+=n;if(S.today.d!==dstr())S.today={d:dstr(),xp:0};S.today.xp+=n;if(G)G.xp+=n}
+function streak(){const d=dstr();if(S.last===d)return;const y=dstr(new Date(Date.now()-864e5)),y2=dstr(new Date(Date.now()-2*864e5));
+ if(S.last===y)S.days++;else if(S.last===y2&&(!S.freeze||(Date.now()-new Date(S.freeze))/864e5>7)){S.freeze=d;S.days++;toast("Серия спасена «заморозкой»: пропуск одного дня прощается раз в неделю.")}else S.days=1;S.last=d}
+function readiness(){let a=0;for(const x of TYPES)a+=Math.min(lv(x.id),3)/3;let b=0;for(const x of TOPICS)b+=Math.min(tl(x.id),3)/3;return Math.round((a/TYPES.length*.65+b/TOPICS.length*.35)*100)}
+// ---------- achievements (competence signals) ----------
+const ACH=[["twin","Первый близнец","Закрепил задачу после разбора"],["clean5","Чистая пятёрка","5 задач подряд без подсказок"],["blocks","Все четыре блока","Хотя бы один навык 3+ в каждом блоке"],["oral","Голос у доски","Рассказал тему на 80% и выше"],["exam5","Билет на «5»","Пробный билет на пятёрку"],["streak3","Три дня подряд","Серия занятий 3 дня"],["half","Полпути","Готовность 50%"],["deriv","Вывод без ошибок","Собрал вывод с первого раза"]];
+function ach(k){if(S.ach[k])return;S.ach[k]=dstr();save();const a=ACH.find(x=>x[0]===k);SND.play("win",.6);toast("Достижение: «"+a[1]+"» — "+a[2])}
+function checkAch(){if(S.days>=3)ach("streak3");if(readiness()>=50)ach("half");if(Object.keys(BN).every(b=>TYPES.some(x=>x.bl===b&&lv(x.id)>=3)))ach("blocks")}
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
+// ---------- home ----------
+let block="all";
+function home(){G=null;$("#game").hidden=true;$("#home").hidden=false;if(S.today.d!==dstr())S.today={d:dstr(),xp:0};
+ const r=readiness(),gx=Math.min(1,S.today.xp/S.goal);
+ $("#ready").innerHTML=`<svg viewBox="0 0 120 120" class="big"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--l0)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(326.7*r/100).toFixed(1)} 326.7" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="num" font-size="30" font-weight="800" fill="currentColor">${r}%</text><text x="60" y="80" text-anchor="middle" font-size="11" fill="var(--mute)">готовность</text></svg>`;
+ const weak=TYPES.filter(x=>lv(x.id)<3),nextT=weak.sort((a,b)=>lv(b.id)-lv(a.id))[0];
+ $("#nextgoal").innerHTML=nextT?`Ближе всего к закреплению: <b>${esc(nextT.name)}</b> — уровень ${lv(nextT.id)} из 3. Осталось ${weak.length} навыков до полной готовности по задачам.`:"Все типы задач закреплены. Держи форму блицем и пробными билетами.";
+ $("#sXp").textContent=S.xp;$("#sDays").textContent=S.days;$("#sBlitz").textContent=S.blitz;
+ $("#goal").innerHTML=`<div class="gbar"><i style="width:${gx*100}%"></i></div><span>${S.today.xp} / ${S.goal} XP сегодня${gx>=1?" — цель дня взята":""}</span><span class="gch">${[[60,"лёгкий"],[120,"норма"],[200,"рывок"]].map(([v,n])=>`<button data-goal="${v}" aria-pressed="${S.goal===v}">${n}</button>`).join("")}</span>`;
+ $("#tiles").innerHTML=Object.entries(BN).map(([b,n])=>`<div class="tg"><h3>${n}</h3><div class="tl">${TYPES.filter(x=>x.bl===b).map(x=>`<button class="t${lv(x.id)}" data-ty="${x.id}" title="${esc(x.name)}: уровень ${lv(x.id)} из 5">${esc(x.name)}</button>`).join("")}</div></div>`).join("")+
+ `<div class="tg"><h3>Темы на «4–5»</h3><div class="tl tp">${TOPICS.map(x=>`<button class="t${tl(x.id)}" data-tp="${x.id}" title="${esc(x.name)}">${x.id}</button>`).join("")}</div></div>`;
+ $$(".blocks button").forEach(b=>b.remove());
+ $(".blocks").insertAdjacentHTML("beforeend",[["all","Все"],...Object.entries(BN)].map(([k,v])=>`<button data-b="${k}" aria-pressed="${block===k}">${v}</button>`).join(""));
+ $("#modes").innerHTML=`<button class="mode main" data-m="mix"><div><b>Тренировка дня</b><br><small>Слабые навыки первыми. Ошибся — разбор по шагам и задача-близнец, пока навык не закреплён${block!=="all"?" · блок «"+BN[block]+"»":""}.</small></div><span class="go">Поехали →</span></button>
+ <button class="mode" data-m="solve"><b>Задачи блока</b><small>Все типы задач подряд, цикл «реши → разбор → близнец»</small></button>
+ <button class="mode" data-m="first"><b>Первый ход</b><small>Узнай идею решения по условию за секунды</small></button>
+ <button class="mode" data-m="errs"><b>Найди ошибку</b><small>Чужое решение: где сломалось?</small></button>
+ <button class="mode" data-m="deriv"><b>Собери вывод</b><small>Выводы формул для темы на «5»</small></button>
+ <button class="mode" data-m="oral"><b>Тема вслух</b><small>Голосом: проверка по плану и ИИ-наставник Илья</small></button>
+ <button class="mode" data-m="blitz"><b>Блиц «Ловушки»</b><small>60 секунд, рекорд ${S.blitz}</small></button>
+ <button class="mode boss" data-m="exam"><b>Пробный билет «4–5»</b><small>Тема + две задачи без подсказок, с оценкой</small></button>`;
+ $("#achs").innerHTML=ACH.map(a=>`<span class="ach ${S.ach[a[0]]?"on":""}" title="${esc(a[2])}">${esc(a[1])}</span>`).join("");
+ checkAch()}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-goal]");if(g){S.goal=+g.dataset.goal;save();home();return}
+ const b=e.target.closest("[data-b]");if(b){block=b.dataset.b;home();return}
+ const m=e.target.closest("[data-m]");if(m){start(m.dataset.m);return}
+ const ty=e.target.closest("#tiles [data-ty]");if(ty){showType(ty.dataset.ty);return}
+ const tp=e.target.closest("#tiles [data-tp]");if(tp){showTopic(tp.dataset.tp)}});
+function showType(id){const x=TY[id],g=x.gen(),d=$("#dlg");
+ d.innerHTML=`<div class="kind">${esc(x.name)} · ${BN[x.bl]}<span>уровень ${lv(id)} из 5</span></div><p class="idea"><b>Ключевая идея.</b> ${t(g.idea||x.idea)}</p><p class="prompt sm">${t(g.t)}</p>${g.graph?graph(g.graph):""}<div class="ref"><p>${t(g.s)}</p></div><div class="row2"><button class="next" id="dgo">Решать этот тип</button><button class="next alt" id="dclose">Закрыть</button></div>`;
+ d.showModal();SND.play("reveal");$("#dclose").onclick=()=>d.close();$("#dgo").onclick=()=>{d.close();run([{k:"task",id}],"one")}}
+function showTopic(id){const x=TP[id],d=$("#dlg");
+ d.innerHTML=`<div class="kind">Тема ${id}<span>уровень ${tl(id)} из 5</span></div><p class="prompt sm">${esc(x.name)}</p><ol class="plan">${x.pts.map(p=>`<li>${t(p[0])}</li>`).join("")}</ol><div class="row2"><button class="next" id="dgo">Ответить вслух</button><button class="next alt" id="dclose">Закрыть</button></div>`;
+ d.showModal();$("#dclose").onclick=()=>d.close();$("#dgo").onclick=()=>{d.close();run([{k:"oral",id}],"oral")}}
+// ---------- sessions ----------
+let G=null;
+const inB=x=>block==="all"||x.bl===block;
+function weakest(n){return TYPES.filter(inB).sort((a,b)=>(lv(a.id)-lv(b.id))||((S.seen[a.id]||0)-(S.seen[b.id]||0))||Math.random()-.5).slice(0,n)}
+function start(mode){let items=[];
+ if(mode==="mix"){const w=weakest(4);items=[{k:"first"},{k:"task",id:w[0].id},{k:"first"},{k:"task",id:w[1].id},{k:"err"},{k:"task",id:w[2].id},{k:"deriv"},{k:"task",id:w[3].id}].filter(i=>i.k!=="task"||i.id)}
+ else if(mode==="solve"){const pool=TYPES.filter(x=>block==="all"?true:x.bl===block);items=(block==="all"?weakest(6):pool.sort((a,b)=>lv(a.id)-lv(b.id))).map(x=>({k:"task",id:x.id}))}
+ else if(mode==="first")items=Array.from({length:10},()=>({k:"first"}));
+ else if(mode==="errs")items=shuf(ERRS).slice(0,6).map(e=>({k:"err",e}));
+ else if(mode==="deriv")items=shuf(DERIV).slice(0,4).map(d=>({k:"deriv",d}));
+ else if(mode==="oral"){oralPick();return}
+ else if(mode==="blitz"){blitz();return}
+ else if(mode==="exam"){exam();return}
+ run(items,mode)}
+function run(items,mode){G={items,i:0,ok:0,total:0,xp:0,mode,fixed:[],combo:0,before:{...S.box}};$("#home").hidden=true;$("#game").hidden=false;window.scrollTo(0,0);SND.play("jump");SND.music("amb");SND.duck(.7);step()}
+function shell(inner){const p=G.i/G.items.length*100;
+ $("#game").innerHTML=`<div class="bar"><button id="quit" aria-label="Выйти">✕</button><div class="prog"><i style="width:${p}%"></i></div><div class="combo">${G.combo>=3?"серия "+G.combo:""}</div></div><div class="card" id="cd">${inner}</div>`;
+ $("#quit").onclick=()=>finish(true);window.scrollTo(0,0)}
+function next(label){const b=document.createElement("button");b.className="next";b.textContent=label||(G.i+1<G.items.length?"Дальше →":"Итоги");b.onclick=()=>{G.i++;G.i<G.items.length?step():finish()};$("#cd").appendChild(b);b.focus({preventScroll:true})}
+function step(){const it=G.items[G.i];({task,first,err,deriv,oral})[it.k](it)}
+const PRAISE=["Сильный ход: ты выбрал верную идею.","Так решают на пятёрку — через закон, а не угадывание.","Точно. Метод работает — запомни, как ты к нему пришёл.","Верно. Видно, что ты понимаешь, а не вспоминаешь."];
+const GROW=["Ошибка — это подсказка, где именно пробел. Разберём.","Нормально: сейчас найдём, какой шаг сломался.","Не сходится — значит, тренировка попала в цель."];
+// ---------- numeric check ----------
+function num(v){v=String(v).trim().replace(/\s/g,"").replace(",",".").replace("−","-");if(/^-?\d*\.?\d+\/\d*\.?\d+$/.test(v)){const[a,b]=v.split("/");return+a/+b}return v===""?NaN:+v}
+const near=(x,y,tol)=>isFinite(x)&&Math.abs(x-y)<=Math.max(Math.abs(y)*(tol||.02),.011);
+function fields(f,pre){return `<div class="flds">${f.map((x,i)=>`<label class="fld"><span>${t(x[0])}</span><input inputmode="decimal" autocomplete="off" id="${pre}${i}" aria-label="${esc(x[0])}"><i id="${pre}${i}r"></i></label>`).join("")}</div>`}
+function readF(f,pre){let all=true;f.forEach((x,i)=>{const el=$("#"+pre+i),v=num(el.value),ok=near(v,x[1],x[2]);all=all&&ok;el.classList.toggle("okb",ok);el.classList.toggle("badb",!ok);$("#"+pre+i+"r").textContent=ok?"✓":""});return all}
+function graph(pts){const W=320,H=190,L=34,B=24,tm=pts[pts.length-1][0],vm=Math.max(...pts.map(p=>p[1]));const vM=Math.ceil((vm+2)/2)*2;const X=x=>L+(W-L-10)*x/tm,Y=y=>H-B-(H-B-10)*y/vM;let g="";
+ for(let x=0;x<=tm;x+=2)g+=`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(vM)}" class="gl"/><text x="${X(x)}" y="${H-6}" text-anchor="middle">${x}</text>`;
+ for(let y=0;y<=vM;y+=2)g+=`<line x1="${X(0)}" y1="${Y(y)}" x2="${X(tm)}" y2="${Y(y)}" class="gl"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
+ return `<figure class="graph"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График проекции скорости от времени">${g}<line x1="${X(0)}" y1="${Y(0)}" x2="${X(tm)}" y2="${Y(0)}" class="ax"/><line x1="${X(0)}" y1="${Y(0)}" x2="${X(0)}" y2="${Y(vM)}" class="ax"/><polyline points="${pts.map(p=>X(p[0])+","+Y(p[1])).join(" ")}" class="ln"/><text x="${X(tm)}" y="${Y(0)-6}" text-anchor="end" class="lb">t, с</text><text x="${X(0)+6}" y="${Y(vM)+10}" class="lb">vₓ, м/с</text></svg></figure>`}
+// ---------- core loop: solve → steps → twin ----------
+function task(it){const x=TY[it.id];if(!it.st)it.st={twin:0,helped:false};const g=x.gen();it.g=g;S.seen[x.id]=Date.now();
+ const tw=it.st.twin;let helpers=0;
+ shell(`<div class="kind">${tw?"Задача-близнец "+tw+" · те же идеи, новые числа":"Задача"}<span>${esc(x.name)} · ${BN[x.bl]} · уровень ${lv(x.id)}</span></div>
+ ${tw?`<p class="twin">Только что разобрали этот тип. Реши такую же сам — так навык закрепляется.</p>`:""}
+ <p class="prompt">${t(g.t)}</p>${g.graph?graph(g.graph):""}
+ ${fields(g.f,"a")}<p class="small">Дробь — через запятую; g = 10 м/с², если не сказано иное. Точность ответа — около 2%.</p>
+ <div class="acts"><button class="chk" id="chk">Проверить</button><button id="ask">Вопрос-помощник</button></div><div id="asks"></div>`);
+ const ladder=["Что известно и что нужно найти? Выпиши величины с единицами — км/ч переведи в м/с.",x.q,"Какой закон или формула связывает известное и искомое? Запиши её в общем виде, потом подставляй числа."];
+ $("#ask").onclick=()=>{if(helpers>=ladder.length)return;$("#asks").insertAdjacentHTML("beforeend",`<div class="hint">${t(ladder[helpers])}</div>`);helpers++;SND.play("hint");if(helpers>=ladder.length)$("#ask").disabled=true};
+ const go=()=>{if($("#chk").disabled)return;const ok=readF(g.f,"a");G.total++;$("#chk").disabled=true;$("#ask").disabled=true;$$("#cd input").forEach(i=>i.disabled=true);
+  if(ok){SND.play("correct");G.ok++;G.combo++;if(G.combo%3===0)setTimeout(()=>SND.play("combo"),350);
+   const gain=tw?18:helpers?12:20;addXp(gain);
+   if(!tw&&!helpers){S.box[x.id]=Math.min(5,lv(x.id)+1);S.clean++;if(S.clean>=5)ach("clean5")}else{S.clean=helpers?0:S.clean;S.box[x.id]=Math.min(5,Math.max(lv(x.id),tw?lv(x.id)+1:lv(x.id)))}
+   if(tw){G.fixed.push(x.name);ach("twin")}
+   save();fb(true,`${rnd(PRAISE)}${tw?" <b>Навык «"+esc(x.name)+"» закреплён.</b>":""} +${gain} XP`,g.s);next()}
+  else{SND.play("wrong");G.combo=0;S.clean=0;if(tw>=3){S.box[x.id]=Math.max(0,lv(x.id)-1);save();fb(false,"Три близнеца подряд не сошлись — это нормально для трудного типа. Он вернётся первым в следующей тренировке: память лучше закрепляет с перерывом.",g.s);next();return}
+   fb(false,rnd(GROW)+" Пройдём решение по шагам — ты отвечаешь, я проверяю каждый шаг.");const b=document.createElement("button");b.className="next";b.textContent="Разобрать по шагам →";b.onclick=()=>steps(it);$("#cd").appendChild(b);b.focus({preventScroll:true})}};
+ $("#chk").onclick=go;$$("#cd input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}});$("#a0").focus({preventScroll:true})}
+function fb(ok,html,sol){const d=document.createElement("div");d.className="fb "+(ok?"ok":"bad");d.innerHTML=`<b>${ok?"Верно!":"Не сходится."}</b>${html}${sol?`<details><summary>Решение</summary><p>${t(sol)}</p></details>`:""}`;$("#cd").appendChild(d)}
+function steps(it){const x=TY[it.id],g=it.g;it.st.helped=true;
+ const others=TYPES.filter(y=>y.fam!==x.fam);const ideas=shuf(others).slice(0,3).map(y=>y.idea);
+ const ST=[{k:"mcq",q:"Шаг 1. С чего начать? Какая здесь ключевая идея?",a:g.idea||x.idea,w:ideas,hq:x.q},
+ {k:"mcq",q:"Шаг 2. Какое уравнение (соотношение) решает задачу?",a:g.eq,w:g.eqW,hq:"Проверь каждое уравнение на крайнем случае или по смыслу: что должно получиться, если одна из величин равна нулю?"},
+ ...g.m.map((m,i)=>({k:"num",q:`Шаг ${i+3}. ${m[0]}`,v:m[1],hq:m[2],why:m[3]})),{k:"fin"}];
+ let si=0;
+ shell(`<div class="kind">Разбор по шагам<span>${esc(x.name)}</span></div><p class="prompt sm">${t(g.t)}</p>${g.graph?graph(g.graph):""}<div id="stl"></div>`);
+ const box=$("#stl");
+ const doStep=()=>{const s=ST[si];const w=document.createElement("div");w.className="stp";box.appendChild(w);let tries=0;
+  if(s.k==="mcq"){const opts=shuf([s.a,...s.w]);w.innerHTML=`<p class="sq">${t(s.q)}</p><div class="opts">${opts.map((o,j)=>`<button class="opt" data-j="${j}">${t(o)}</button>`).join("")}</div><div class="sh"></div>`;
+   w.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.j];if(o===s.a){b.classList.add("ok");w.querySelectorAll(".opt").forEach(z=>z.disabled=true);SND.play("lock");addXp(tries?2:4);w.querySelector(".sh").innerHTML=tries?"":`<div class="fbx ok">Да.</div>`;si++;setTimeout(doStep,350)}
+    else{tries++;b.classList.add("bad");b.disabled=true;SND.play("wrong",.5);if(tries===1)w.querySelector(".sh").innerHTML=`<div class="hint"><b>Вопрос:</b> ${t(s.hq)}</div>`;else{w.querySelectorAll(".opt").forEach(z=>{z.disabled=true;if(opts[+z.dataset.j]===s.a)z.classList.add("ok")});w.querySelector(".sh").insertAdjacentHTML("beforeend",`<div class="fbx">Правильный вариант подсвечен. Посмотри, чем он отличается от выбранного.</div>`);si++;setTimeout(doStep,700)}}})}
+  else if(s.k==="num"){w.innerHTML=`<p class="sq">${t(s.q)}</p><div class="cloze"><input inputmode="decimal" autocomplete="off" aria-label="Ответ шага"><button class="chk">Ок</button></div><div class="sh"></div>`;const inp=w.querySelector("input"),bt=w.querySelector("button");inp.focus({preventScroll:true});
+   const ck=()=>{const v=num(inp.value);if(near(v,s.v,.02)){inp.classList.add("okb");inp.disabled=bt.disabled=true;SND.play("lock");addXp(tries?2:4);w.querySelector(".sh").innerHTML=`<div class="fbx ok">${t(s.why)}</div>`;si++;setTimeout(doStep,450)}
+    else{tries++;SND.play("wrong",.5);inp.classList.add("badb");if(tries===1)w.querySelector(".sh").innerHTML=`<div class="hint"><b>Вопрос:</b> ${t(s.hq)}</div>`;else{inp.disabled=bt.disabled=true;w.querySelector(".sh").insertAdjacentHTML("beforeend",`<div class="fbx">${t(s.why)}</div>`);si++;setTimeout(doStep,700)}}};
+   bt.onclick=ck;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();ck()}}}
+  else{w.innerHTML=`<p class="sq">Финал. Теперь собери ответ.</p>${fields(g.f,"z")}<div class="acts"><button class="chk" id="fz">Проверить</button><button id="fs">Показать решение</button></div><div class="sh"></div>`;$("#z0").focus({preventScroll:true});
+   const done=(ok)=>{$("#fz").disabled=$("#fs").disabled=true;$$("#stl input").forEach(i=>i.disabled=true);w.querySelector(".sh").innerHTML=`<div class="fbx ${ok?"ok":""}">${ok?"Сошлось! ":""}${t(g.s)}</div>`;SND.play(ok?"correct":"reveal");if(ok)addXp(6);
+    const b=document.createElement("button");b.className="next";b.textContent="Задача-близнец →";b.onclick=()=>{it.st.twin++;task(it)};box.appendChild(b);b.focus({preventScroll:true})};
+   $("#fz").onclick=()=>{if(readF(g.f,"z"))done(true);else{SND.play("wrong",.5);tries++;if(tries>=2)done(false);else w.querySelector(".sh").innerHTML=`<div class="hint">Проверь арифметику и единицы. Ещё попытка.</div>`}};$("#fs").onclick=()=>done(false)}
+  w.scrollIntoView({behavior:"smooth",block:"nearest"})};
+ doStep()}
+// ---------- first move ----------
+function first(){const x=rnd(TYPES.filter(inB)),g=x.gen(),a=g.idea||x.idea;const opts=shuf([a,...shuf(TYPES.filter(y=>y.fam!==x.fam)).slice(0,3).map(y=>y.idea)]);
+ shell(`<div class="kind">Первый ход: какая ключевая идея?<span>${BN[x.bl]}</span></div><p class="prompt sm">${t(g.t)}</p>${g.graph?graph(g.graph):""}<div class="opts">${opts.map((o,j)=>`<button class="opt" data-j="${j}"><kbd>${j+1}</kbd>${t(o)}</button>`).join("")}</div>`);
+ const bs=$$(".opt");const pick=j=>{if(bs[0].disabled)return;const ok=opts[j]===a;bs.forEach((b,k)=>{b.disabled=true;if(opts[k]===a)b.classList.add("ok")});if(!ok)bs[j].classList.add("bad");G.total++;if(ok){G.ok++;G.combo++;addXp(6)}else G.combo=0;SND.play(ok?"correct":"wrong");if(ok&&!S.box[x.id])S.box[x.id]=1;save();
+  fb(ok,ok?"Идея найдена — дальше дело техники.":"Здесь работает другая идея: "+t(a)+". Тип: «"+esc(x.name)+"».");next()};
+ bs.forEach((b,j)=>b.onclick=()=>pick(j));G.key=e=>{const k=+e.key;if(k>=1&&k<=4)pick(k-1)}}
+// ---------- find the error ----------
+function err(it){const e=it.e||rnd(ERRS);
+ shell(`<div class="kind">Найди ошибку<span>нажми на неверную строку</span></div><p class="prompt sm">${t(e.p)}</p><div class="opts">${e.l.map((l,j)=>`<button class="opt line" data-j="${j}">${j+1}) ${t(l)}</button>`).join("")}</div>`);
+ const bs=$$(".opt");bs.forEach((b,j)=>b.onclick=()=>{const ok=j===e.w;bs.forEach(z=>z.disabled=true);bs[e.w].classList.add("bad");if(!ok)b.classList.add("pick");G.total++;if(ok){G.ok++;addXp(10)}SND.play(ok?"correct":"wrong");fb(ok,(ok?"Ты поймал ошибку — на зачёте поймаешь и свою. ":"Ошибка в строке "+(e.w+1)+". ")+t(e.e));next()})}
+// ---------- derivation ordering ----------
+function deriv(it){const d=it.d||rnd(DERIV);const order=shuf(d.s.map((s,i)=>i));let nx=0,miss=0;
+ shell(`<div class="kind">Собери вывод<span>тема ${d.tp}</span></div><p class="prompt">${t(d.t)}</p><p class="small">Нажимай шаги в правильном порядке.</p><ol class="built" id="built"></ol><div class="opts" id="pool">${order.map(i=>`<button class="opt" data-i="${i}">${t(d.s[i])}</button>`).join("")}</div>`);
+ $("#pool").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;if(i===nx){b.remove();$("#built").insertAdjacentHTML("beforeend",`<li>${t(d.s[i])}</li>`);nx++;SND.play("lock");
+   if(nx===d.s.length){G.total++;const ok=miss===0;if(ok){G.ok++;ach("deriv");S.tbox[d.tp]=Math.min(5,tl(d.tp)+1)}addXp(ok?14:6);save();SND.play(ok?"correct":"click");fb(ok||miss<2,ok?"Вывод собран без ошибок. Теперь расскажи его вслух — так он останется в памяти.":`Собрано, ошибок: ${miss}. Перечитай цепочку сверху вниз: каждый шаг опирается на предыдущий.`);next()}}
+  else{miss++;SND.play("wrong",.5);b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400)}}}
+// ---------- oral topic ----------
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function oralPick(){const w=TOPICS.slice().sort((a,b)=>tl(a.id)-tl(b.id));G={items:[],i:0,ok:0,total:0,xp:0,mode:"oral",fixed:[],combo:0};$("#home").hidden=true;$("#game").hidden=false;
+ $("#game").innerHTML=`<div class="bar"><button id="quit">✕</button><div class="prog"><i style="width:0"></i></div></div><div class="card"><div class="kind">Тема вслух<span>выбери тему</span></div><p class="prompt sm">Какую тему расскажешь? Сверху — самые слабые.</p><div class="tchips">${w.map(x=>`<button data-o="${x.id}" class="t${tl(x.id)}"><b>${x.id}</b> ${esc(x.name)}</button>`).join("")}</div>
+ <div class="ai"><h3>Илья — голосовой ИИ-наставник</h3><p>Живой разговор голосом: ты рассказываешь тему, Илья задаёт наводящие вопросы, просит вывод «на пятёрку» и в конце говорит, что получилось и чего не хватило. Нужны микрофон и наушники.</p><div class="row2"><button class="next" id="wgt">Поговорить здесь</button><a class="next alt lnk" href="${AGENT_URL}" target="_blank" rel="noopener">Открыть в новой вкладке</a></div><div id="wbox"></div></div></div>`;
+ $("#quit").onclick=()=>{home()};$("#wgt").onclick=()=>{SND.stopMusic(.5);$("#wbox").innerHTML=`<elevenlabs-convai agent-id="${AGENT}" variant="expanded"></elevenlabs-convai>`;if(!document.getElementById("elw")){const sc=document.createElement("script");sc.id="elw";sc.src="https://unpkg.com/@elevenlabs/convai-widget-embed";sc.async=true;document.body.appendChild(sc)}$("#wgt").disabled=true};$$("[data-o]").forEach(b=>b.onclick=()=>run([{k:"oral",id:b.dataset.o}],"oral"))}
+function oral(it){const x=TP[it.id];let sec=180,tm=null,rec=null,text="",listening=false;
+ shell(`<div class="kind">Тема вслух<span>${x.id} · уровень ${tl(x.id)}</span></div><p class="prompt">${esc(x.name)}</p>
+ <div class="timer"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--l0)" stroke-width="4"/><circle id="arc" cx="20" cy="20" r="17" fill="none" stroke="var(--blue)" stroke-width="4" stroke-dasharray="106.8" stroke-dashoffset="0" transform="rotate(-90 20 20)" stroke-linecap="round"/><text id="sec" x="20" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">3:00</text></svg><span class="small">Расскажи как у доски, 3 минуты. ${SR?"Нажми «Говорить» — я распознаю речь и сам отмечу, какие пункты плана прозвучали.":"Распознавание речи в этом браузере недоступно — расскажи вслух и отметь пункты сам. Лучше всего работает Chrome или Safari."}</span></div>
+ <div class="acts">${SR?`<button class="chk" id="mic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none"/></svg> Говорить</button>`:""}<button id="done">Готово — сверить с планом</button></div><div class="trans" id="tr" ${SR?"":"hidden"}></div>
+ <div class="ai sm"><p>Хочешь живой разговор с вопросами? <a href="${AGENT_URL}" target="_blank" rel="noopener">Илья, голосовой ИИ-наставник</a> — открой в новой вкладке и назови тему ${x.id}.</p></div>`);
+ SND.duck(.25);
+ tm=setInterval(()=>{sec--;const s=$("#sec");if(!s){clearInterval(tm);return}s.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");$("#arc").setAttribute("stroke-dashoffset",(106.8*(180-sec)/180).toFixed(1));if(sec<=5&&sec>0)SND.play("tick",.6);if(sec<=0){clearInterval(tm);SND.play("timeup",.6);$("#done").click()}},1000);
+ if(SR){$("#mic").onclick=()=>{if(listening){rec&&rec.stop();return}rec=new SR();rec.lang="ru-RU";rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let fin="",tmp="";for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin+=r[0].transcript+" "):(tmp+=r[0].transcript))}text=fin;$("#tr").textContent=fin+tmp};
+  rec.onend=()=>{listening=false;const m=$("#mic");if(m)m.classList.remove("rec")};rec.onerror=e=>{const tr=$("#tr");if(tr&&e.error==="not-allowed")tr.textContent="Нет доступа к микрофону: разреши его в настройках браузера или отметь пункты вручную."};
+  try{rec.start();listening=true;$("#mic").classList.add("rec");$("#tr").textContent="Слушаю…"}catch(e){}}}
+ $("#done").onclick=()=>{clearInterval(tm);if(rec)try{rec.stop()}catch(e){}SND.duck(.7);const low=(text||$("#tr").textContent||"").toLowerCase().replace(/ё/g,"е");
+  const hit=x.pts.map(p=>p[1].some(k=>low.includes(k.toLowerCase().replace(/ё/g,"е"))));
+  $("#done").disabled=true;if($("#mic"))$("#mic").disabled=true;
+  $("#cd").insertAdjacentHTML("beforeend",`<p class="sq">${text?"По распознанной речи я отметил прозвучавшие пункты. Поправь, если ошибся:":"Отметь честно, что ты сказал:"}</p><div class="chk2">${x.pts.map((p,i)=>`<label><input type="checkbox" ${hit[i]&&text?"checked":""} data-p="${i}"> ${t(p[0])}</label>`).join("")}</div><button class="next" id="score">Оценить</button>`);
+  $("#score").onclick=()=>{const n=$$("[data-p]").filter(c=>c.checked).length,p=n/x.pts.length;$$("[data-p]").forEach(c=>c.disabled=true);$("#score").remove();G.total++;
+   if(p>=.8){G.ok++;S.tbox[x.id]=Math.min(5,tl(x.id)+1);ach("oral")}else if(p<.5)S.tbox[x.id]=Math.max(0,tl(x.id)-1);addXp(Math.round(20*p));save();SND.play(p>=.8?"correct":"click");
+   const miss=x.pts.filter((q,i)=>!$$("[data-p]")[i].checked).map(q=>q[0]);
+   fb(p>=.8,`Покрыто ${n} из ${x.pts.length} пунктов (${Math.round(p*100)}%). ${p>=.8?"Это уровень ответа на «5».":"Повтори пропущенное и расскажи ещё раз завтра — второй заход всегда полнее."}${miss.length?"<br>Не прозвучало: "+miss.map(t).join("; "):""}`);next()}}}
+// ---------- blitz ----------
+function blitz(){const deck=shuf(TF);let i=0,score=0,left=60;G={items:[],i:0,ok:0,total:0,combo:0,xp:0,mode:"blitz",fixed:[]};
+ $("#home").hidden=true;$("#game").hidden=false;SND.duck(1,.1);SND.play("jump");SND.music("blitz",{loop:false});
+ const draw=()=>{const d=deck[i%deck.length];$("#game").innerHTML=`<div class="blitz-top"><div><div class="num">${score}</div><span class="small">очков · рекорд ${S.blitz}</span></div><div class="num" id="bl" style="color:${left<=10?"var(--red)":"var(--ink)"}">${left}</div></div><div class="card"><div class="kind">Ловушки на «5»: верно или неверно?<span>ошибка −1</span></div><p class="prompt">${t(d[0])}</p><div class="tf"><button class="y" data-v="1">Верно ←</button><button class="n" data-v="0">→ Неверно</button></div></div>`;$$(".tf button").forEach(b=>b.onclick=()=>ans(+b.dataset.v))};
+ const ans=v=>{if(left<=0)return;const d=deck[i%deck.length],ok=v===d[1];SND.play(ok?"correct":"wrong",.6);G.total++;if(ok){score++;G.ok++;addXp(3)}else{score=Math.max(0,score-1);G.wrong=(G.wrong||[]).concat([d])}i++;draw()};
+ G.key=e=>{if(e.key==="ArrowLeft")ans(1);if(e.key==="ArrowRight")ans(0)};draw();
+ const tmr=setInterval(()=>{left--;if(left<=10&&left>0)SND.play("tick",.8);const el=$("#bl");if(el){el.textContent=left;if(left<=10)el.style.color="var(--red)"}if(left<=0){clearInterval(tmr);G.key=null;const rec=score>S.blitz;if(rec)S.blitz=score;SND.play("timeup");setTimeout(()=>{SND.music("amb",{fade:3});if(rec)SND.play("win")},1300);finish(false,rec?"Новый рекорд: "+score+"!":"Блиц: "+score+" очков")}},1000);
+ G.stop=()=>clearInterval(tmr)}
+// ---------- mock ticket ----------
+function exam(){const topic=rnd(TOPICS.slice().sort((a,b)=>tl(a.id)-tl(b.id)).slice(0,6));const k=rnd(TYPES.filter(x=>x.bl!=="E")),d=rnd(TYPES.filter(x=>x.bl==="E"));const P=[k,d].map(x=>({x,g:x.gen(),ok:null,tries:0}));let T0=Date.now(),tp=null;
+ G={items:[],i:0,ok:0,total:0,xp:0,mode:"exam",fixed:[],combo:0};$("#home").hidden=true;$("#game").hidden=false;SND.play("jump");SND.music("amb");SND.duck(.4);
+ const draw=()=>{$("#game").innerHTML=`<div class="bar"><button id="quit">✕</button><div class="prog"><i style="width:${(P.filter(p=>p.ok!==null).length+(tp!==null))/3*100}%"></i></div><div class="combo" id="clk"></div></div>
+ <div class="card"><div class="kind">Пробный билет «4–5»<span>без подсказок, как у Корзинина</span></div>
+ <div class="stp"><p class="sq">1. Тема ${topic.id}. ${esc(topic.name)}</p><p class="small">Расскажи вслух 3–5 минут (можно Илье, ИИ-наставнику, в соседней вкладке), потом честно отметь пункты.</p><div class="chk2">${topic.pts.map((p,i)=>`<label><input type="checkbox" data-p="${i}" ${tp!==null?"disabled":""} ${tp!==null&&tp.has(i)?"checked":""}> ${t(p[0])}</label>`).join("")}</div>${tp===null?`<button class="small-btn" id="tpok">Тема рассказана</button>`:`<p class="small">Покрыто ${tp.size} из ${topic.pts.length}.</p>`}</div>
+ ${P.map((p,j)=>`<div class="stp"><p class="sq">${j+2}. Задача</p><p class="prompt sm">${t(p.g.t)}</p>${p.g.graph?graph(p.g.graph):""}${fields(p.g.f,"e"+j+"_")}${p.ok===null?`<button class="small-btn" data-ex="${j}">Проверить${p.tries?" (последняя попытка)":""}</button>`:`<div class="fbx ${p.ok?"ok":""}">${p.ok?"Решена.":"Не решена."} ${t(p.g.s)}</div>`}</div>`).join("")}</div>`;
+  $("#quit").onclick=()=>{clearInterval(ck);finish(true)};
+  if($("#tpok"))$("#tpok").onclick=()=>{tp=new Set($$("[data-p]").filter(c=>c.checked).map(c=>+c.dataset.p));SND.play("lock");keep();draw();fin()};
+  $$("[data-ex]").forEach(b=>b.onclick=()=>{const j=+b.dataset.ex,p=P[j];const ok=readF(p.g.f,"e"+j+"_");if(ok){p.ok=true;SND.play("correct")}else{p.tries++;SND.play("wrong");if(p.tries>=2)p.ok=false;else{toast("Не сходится. Перепроверь — осталась одна попытка.");return}}keep();draw();fin()});};
+ const vals={};const keep=()=>{$$("#game input[id^=e]").forEach(i=>vals[i.id]=i.value)};const restore=()=>{for(const k in vals){const el=document.getElementById(k);if(el)el.value=vals[k]}};
+ const fin=()=>{restore();if(tp===null||P.some(p=>p.ok===null))return;clearInterval(ck);const n=P.filter(p=>p.ok).length,cov=tp.size/topic.pts.length;const grade=n===2&&cov>=.8?5:n>=1&&cov>=.5?4:3;
+  S.exams.push({d:dstr(),g:grade,tp:topic.id,m:Math.round((Date.now()-T0)/60000)});S.exams=S.exams.slice(-20);if(grade===5)ach("exam5");addXp(grade*10);for(const p of P)S.box[p.x.id]=p.ok?Math.min(5,lv(p.x.id)+1):Math.max(0,lv(p.x.id)-1);save();
+  SND.duck(.25,.3);setTimeout(()=>SND.play(grade===5?"win":"retry"),250);
+  $("#game").insertAdjacentHTML("beforeend",`<div class="card end"><p class="kind" style="justify-content:center">Итог пробного билета</p><div class="num pop">${grade===3?"3":grade}</div><p>${grade===5?"Пятёрка: тема раскрыта и обе задачи решены.":grade===4?"Четвёрка. До пятёрки: "+(n<2?"вторая задача":"полнее раскрыть тему")+".":"Тройка сохраняется. Цель на следующий заход — хотя бы одна задача и половина плана темы."}</p><p class="small">Критерии примерные: как именно Корзинин делит «4» и «5», уточни у него.</p><button class="next" id="tohome">На главную</button></div>`);
+  $("#tohome").onclick=()=>{SND.duck(1);home()};$("#tohome").scrollIntoView({behavior:"smooth"})};
+ const ck=setInterval(()=>{const c=$("#clk");if(c){const m=Math.floor((Date.now()-T0)/1000);c.textContent=Math.floor(m/60)+":"+String(m%60).padStart(2,"0")}},1000);draw()}
+// ---------- finish ----------
+function finish(quit,title){if(G&&G.stop)G.stop();G.key=null;if(G.total){streak();S.runs++;save();checkAch()}
+ if(quit&&!G.total){SND.duck(1);home();return}
+ const pct=G.total?Math.round(G.ok/G.total*100):0;const gx=S.today.xp>=S.goal;
+ if(G.mode!=="blitz"){SND.duck(.25,.3);setTimeout(()=>SND.play(pct>=70||G.fixed.length?"win":"retry"),250);setTimeout(()=>SND.duck(1,2),6000)}
+ const ups=Object.keys(S.box).filter(n=>G.before&&(S.box[n]||0)!==(G.before[n]||0)).map(n=>[n,(S.box[n]||0)-(G.before[n]||0)]);
+ const nxt=TYPES.slice().sort((a,b)=>lv(a.id)-lv(b.id))[0];
+ $("#game").innerHTML=`<div class="card end"><p class="kind" style="justify-content:center">${esc(title||"Итоги")}</p><div class="num pop">${pct}%</div><p>Верно ${G.ok} из ${G.total} · <b>+${G.xp} XP</b> · серия ${S.days} дн.</p>
+ ${G.fixed.length?`<p class="fixd">Закреплены после разбора: ${G.fixed.map(esc).join(", ")}</p>`:""}
+ ${ups.length?`<div class="ups">${ups.map(([n,d])=>`<span class="${d<0?"dn":""}">${esc(TY[n]?TY[n].name:n)} ${d>0?"▲":"▼"}</span>`).join("")}</div>`:""}
+ <p>${gx?"Цель дня взята. Можно остановиться — или добить ещё один навык.":`До цели дня ${Math.max(0,S.goal-S.today.xp)} XP — примерно ${Math.ceil(Math.max(0,S.goal-S.today.xp)/20)} задачи.`}</p>
+ <p class="small">Завтра первым вернётся: «${esc(nxt.name)}». Перерыв между повторениями помогает памяти — это не потеря времени.</p>
+ ${G.wrong&&G.wrong.length?`<details><summary>Разбор ошибок блица</summary>${G.wrong.map(d=>`<p>${t(d[0])} — <b>${d[1]?"верно":"неверно"}</b>. ${t(d[2])}</p>`).join("")}</details>`:""}
+ <button class="next" id="again">Ещё тренировка</button><button class="next alt" id="tohome">На главную</button></div>`;
+ const m=G.mode;$("#again").onclick=()=>start(m==="one"||m==="oral"?"mix":m);$("#tohome").onclick=()=>{SND.duck(1);SND.music("amb");home()}}
+document.addEventListener("keydown",e=>{if(G&&G.key&&!$("#game").hidden&&!e.target.matches("input"))G.key(e)});
+// ---------- sound ui ----------
+const ICON={music:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>',sfx:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
+function sndUI(){$("#sndbar").innerHTML=`<button data-snd="music" aria-pressed="${SND.pref.music}" title="Музыка">${ICON.music}<span>Музыка</span></button><button data-snd="sfx" aria-pressed="${SND.pref.sfx}" title="Звуки">${ICON.sfx}<span>Звуки</span></button>`}
+["pointerup","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>SND.unlock(),{capture:true,passive:true}));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-snd]");if(b){const k=b.dataset.snd;SND.setPref(k,!SND.pref[k]);sndUI();if(k==="sfx"&&SND.pref.sfx)SND.play("click");return}
+ if(e.target.closest(".mode,.blocks button,#tiles button,.next,#quit,.gch button"))SND.play("click")},true);
+sndUI();home();
+}
+
+</script></body></html>
