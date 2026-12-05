@@ -167,6 +167,23 @@ ol.plan{padding-left:1.3em;margin:0 0 8px}ol.plan li{margin:4px 0}
 .how{margin-top:26px;font-size:14px;color:var(--mute)}.how summary{cursor:pointer;font-weight:600;color:var(--ink)}.how li{margin:4px 0}
 @media(max-width:760px){.hero2{grid-template-columns:minmax(0,1fr)}.fld{grid-template-columns:minmax(0,1fr) 7em 1.2em}.row2{grid-template-columns:1fr}#ready{flex:none}.rd .big{display:block;width:104px;height:104px}}
 @media(max-width:760px){.sndbar{top:auto;bottom:12px}}
+.mentor{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--card)}
+.mentor.live{border-color:var(--grn)}
+.mh{display:flex;gap:12px;align-items:center}
+.mentor .av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:800 20px Unbounded,system-ui;color:#fff;background:linear-gradient(135deg,#d9822b,#b05a1a)}
+.mentor.live .av{box-shadow:0 0 0 4px var(--grnBg)}
+.mentor.speak .av{animation:mpulse 1s ease-in-out infinite}
+@keyframes mpulse{50%{box-shadow:0 0 0 9px var(--grnBg)}}
+@media (prefers-reduced-motion:reduce){.mentor.speak .av{animation:none}}
+.ms{font-size:14px;color:var(--mute)}
+.mb{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.mb .next{margin-top:0}
+.mlog{margin-top:12px;max-height:220px;overflow:auto;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
+.mlog p{margin:4px 0}.mlog p.ai b{color:#b05a1a}.mlog p.me b{color:var(--blue)}
+.mnote{font-size:13px;color:var(--mute);margin:10px 0 0}
+.askw{margin-top:12px}
+.askb{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px dashed #b05a1a;background:transparent;color:inherit;cursor:pointer}
+.mode.ilya{border-color:#d9822b}
 
 </style>
 </head>
@@ -477,10 +494,57 @@ const SND=(()=>{
  return{get state(){return ctx?ctx.state:"none"},unlock,play,music,stopMusic,duck,setPref,pref,get ready(){return!!ctx}};
 })();
 
+// ---------- Илья: голосовой ИИ-наставник прямо в тренажёре (ElevenLabs SDK) ----------
+const MENTOR=(()=>{
+ const AGENT_ID="agent_5901m93rds49fexakfx58zz4w6n5";
+ const SDK="https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.37.1/dist/lib.iife.js";
+ let conv=null,panel=null,ctx="",log=[],state="idle",muted=false,sdkP=null;
+ const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const loadSDK=()=>sdkP||(sdkP=new Promise((ok,bad)=>{if(window.ElevenLabsClient)return ok(window.ElevenLabsClient);
+  const s=document.createElement("script");s.src=SDK;s.async=true;s.onload=()=>window.ElevenLabsClient?ok(window.ElevenLabsClient):bad(new Error("sdk"));s.onerror=()=>{sdkP=null;bad(new Error("sdk"))};document.head.appendChild(s)}));
+ const ST={idle:"Нажми «Начать разговор» и разреши микрофон. Лучше в наушниках.",conn:"Подключаюсь к Илье…",listen:"Илья слушает — говори.",speak:"Илья говорит…",end:"Разговор закончен. Можно начать новый.",err:""};
+ const render=()=>{if(!panel)return;const live=state==="listen"||state==="speak";
+  panel.className="mentor"+(live?" live":"")+(state==="speak"?" speak":"");
+  panel.querySelector(".ms").textContent=state==="err"?panel.dataset.err:ST[state];
+  panel.querySelector(".mgo").hidden=live||state==="conn";
+  panel.querySelector(".mstop").hidden=!(live||state==="conn");
+  const mb=panel.querySelector(".mmute");mb.hidden=!live;mb.textContent=muted?"Включить микрофон":"Выключить микрофон";mb.setAttribute("aria-pressed",muted);
+  const l=panel.querySelector(".mlog");l.hidden=!log.length;l.innerHTML=log.slice(-8).map(m=>`<p class="${m.who}"><b>${m.who==="ai"?"Илья":"Ты"}:</b> ${e(m.text)}</p>`).join("");l.scrollTop=l.scrollHeight};
+ const build=()=>{const d=document.createElement("div");d.className="mentor";
+  d.innerHTML=`<div class="mh"><div class="av" aria-hidden="true">И</div><div><b>Илья — голосовой ИИ-наставник</b><div class="ms" role="status" aria-live="polite"></div></div></div>
+  <div class="mb"><button class="next mgo">Начать разговор</button><button class="next alt mstop" hidden>Закончить разговор</button><button class="small-btn mmute" hidden></button></div>
+  <div class="mlog" hidden></div><p class="mnote">Илья не говорит готовых ответов: он задаёт вопросы, чтобы ты дошёл сам. Разговор идёт через интернет, текст здесь — для памяти.</p>`;
+  d.querySelector(".mgo").onclick=start;d.querySelector(".mstop").onclick=end;
+  d.querySelector(".mmute").onclick=()=>{muted=!muted;try{conv&&conv.setMicMuted(muted)}catch(x){}render()};return d};
+ const fail=msg=>{state="err";if(panel)panel.dataset.err=msg;conv=null;render()};
+ async function start(){if(conv||state==="conn")return;state="conn";log=[];muted=false;render();
+  try{if(window.SND&&SND.stopMusic)SND.stopMusic(.5)}catch(x){}
+  document.dispatchEvent(new Event("mentor-start"));
+  try{await navigator.mediaDevices.getUserMedia({audio:true}).then(s=>s.getTracks().forEach(t=>t.stop()))}
+  catch(x){return fail("Нет доступа к микрофону. Разреши его в настройках браузера (значок слева от адреса) и нажми ещё раз.")}
+  let C;try{C=await loadSDK()}catch(x){return fail("Не загрузился модуль голоса. Проверь интернет и попробуй ещё раз.")}
+  try{conv=await C.Conversation.startSession({agentId:AGENT_ID,connectionType:"websocket",
+   onConnect:()=>{if(state==="conn"){state="listen";render()}},
+   onDisconnect:()=>{conv=null;if(state!=="err")state="end";render()},
+   onError:m=>{fail("Связь с Ильёй прервалась. Попробуй начать разговор ещё раз.")},
+   onModeChange:m=>{if(!conv&&state==="conn")return;state=m&&m.mode==="speaking"?"speak":"listen";render()},
+   onMessage:m=>{if(!m||!m.message)return;const who=(m.source||m.role)==="user"?"me":"ai";log.push({who,text:m.message});render()}});
+   if(state==="conn"){state="listen";render()}if(ctx)try{conv.sendContextualUpdate(ctx)}catch(x){}}
+  catch(x){fail("Не получилось подключиться к Илье. Проверь интернет и попробуй ещё раз через минуту.")}}
+ async function end(){const c=conv;conv=null;state="end";render();if(c)try{await c.endSession()}catch(x){}}
+ return{
+  mount(el,c){if(!el)return;const prev=ctx;ctx=c||ctx;if(!panel)panel=build();if(!conv&&state!=="conn"){state="idle";log=[]}el.appendChild(panel);render();
+   if(conv&&c&&c!==prev)try{conv.sendContextualUpdate(c)}catch(x){}},
+  context(c){ctx=c;if(conv)try{conv.sendContextualUpdate(c)}catch(x){}},
+  leave(){if(conv||state==="conn")end();if(panel&&panel.parentNode)panel.parentNode.removeChild(panel)},
+  get live(){return !!conv}}})();
+
 {
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const BN={B:"Прямолинейное",G:"Относительность",D:"Окружность",E:"Динамика"};
-const AGENT="agent_5901m93rds49fexakfx58zz4w6n5",AGENT_URL="https://elevenlabs.io/app/talk-to?agent_id="+AGENT;
+const plain=s=>String(s).replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
+function askIlya(g,x,why){const w=document.createElement("div");w.className="askw";w.innerHTML=`<button class="askb">Спросить Илью голосом</button><div class="mbx"></div>`;$("#cd").appendChild(w);
+ w.querySelector(".askb").onclick=()=>{w.querySelector(".askb").hidden=true;MENTOR.mount(w.querySelector(".mbx"),`Марк решает задачу в тренажёре и просит помощи голосом. ${why} Тип задачи: «${x.name}». Условие: ${plain(g.t)} Ключевая идея (не говори её сразу, подведи вопросами): ${plain(g.idea||x.idea)}. Уравнение: ${plain(g.eq)}. Решение для тебя, НЕ зачитывай его и не называй ответ: ${plain(g.s)}. Веди наводящими вопросами по одному: что известно, что найти, какой закон, как записать уравнение. Хвали за ход мысли. Если Марк просит ответ — предложи сделать ещё один шаг вместе.`)}}
 const vec=s=>String(s).replace(/([A-Za-z0-9А-Яа-яτ])⃗/g,'<span class="v">$1</span>');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const t=s=>vec(esc(s));
@@ -504,7 +568,7 @@ function checkAch(){if(S.days>=3)ach("streak3");if(readiness()>=50)ach("half");i
 function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),4200)}
 // ---------- home ----------
 let block="all";
-function home(){G=null;$("#game").hidden=true;$("#home").hidden=false;if(S.today.d!==dstr())S.today={d:dstr(),xp:0};
+function home(){MENTOR.leave();G=null;$("#game").hidden=true;$("#home").hidden=false;if(S.today.d!==dstr())S.today={d:dstr(),xp:0};
  const r=readiness(),gx=Math.min(1,S.today.xp/S.goal);
  $("#ready").innerHTML=`<svg viewBox="0 0 120 120" class="big"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--l0)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(326.7*r/100).toFixed(1)} 326.7" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" class="num" font-size="30" font-weight="800" fill="currentColor">${r}%</text><text x="60" y="80" text-anchor="middle" font-size="11" fill="var(--mute)">готовность</text></svg>`;
  const weak=TYPES.filter(x=>lv(x.id)<3),nextT=weak.sort((a,b)=>lv(b.id)-lv(a.id))[0];
@@ -520,7 +584,8 @@ function home(){G=null;$("#game").hidden=true;$("#home").hidden=false;if(S.today
  <button class="mode" data-m="first"><b>Первый ход</b><small>Узнай идею решения по условию за секунды</small></button>
  <button class="mode" data-m="errs"><b>Найди ошибку</b><small>Чужое решение: где сломалось?</small></button>
  <button class="mode" data-m="deriv"><b>Собери вывод</b><small>Выводы формул для темы на «5»</small></button>
- <button class="mode" data-m="oral"><b>Тема вслух</b><small>Голосом: проверка по плану и ИИ-наставник Илья</small></button>
+ <button class="mode ilya" data-m="ilya"><b>Поговорить с Ильёй</b><small>Голосовой ИИ-наставник прямо здесь: расскажи тему, он задаст вопросы</small></button>
+ <button class="mode" data-m="oral"><b>Тема вслух</b><small>Голосом: проверка по плану с распознаванием речи</small></button>
  <button class="mode" data-m="blitz"><b>Блиц «Ловушки»</b><small>60 секунд, рекорд ${S.blitz}</small></button>
  <button class="mode boss" data-m="exam"><b>Пробный билет «4–5»</b><small>Тема + две задачи без подсказок, с оценкой</small></button>`;
  $("#achs").innerHTML=ACH.map(a=>`<span class="ach ${S.ach[a[0]]?"on":""}" title="${esc(a[2])}">${esc(a[1])}</span>`).join("");
@@ -547,11 +612,12 @@ function start(mode){let items=[];
  else if(mode==="errs")items=shuf(ERRS).slice(0,6).map(e=>({k:"err",e}));
  else if(mode==="deriv")items=shuf(DERIV).slice(0,4).map(d=>({k:"deriv",d}));
  else if(mode==="oral"){oralPick();return}
+ else if(mode==="ilya"){oralPick(true);return}
  else if(mode==="blitz"){blitz();return}
  else if(mode==="exam"){exam();return}
  run(items,mode)}
 function run(items,mode){G={items,i:0,ok:0,total:0,xp:0,mode,fixed:[],combo:0,before:{...S.box}};$("#home").hidden=true;$("#game").hidden=false;window.scrollTo(0,0);SND.play("jump");SND.music("amb");SND.duck(.7);step()}
-function shell(inner){const p=G.i/G.items.length*100;
+function shell(inner){MENTOR.leave();const p=G.i/G.items.length*100;
  $("#game").innerHTML=`<div class="bar"><button id="quit" aria-label="Выйти">✕</button><div class="prog"><i style="width:${p}%"></i></div><div class="combo">${G.combo>=3?"серия "+G.combo:""}</div></div><div class="card" id="cd">${inner}</div>`;
  $("#quit").onclick=()=>finish(true);window.scrollTo(0,0)}
 function next(label){const b=document.createElement("button");b.className="next";b.textContent=label||(G.i+1<G.items.length?"Дальше →":"Итоги");b.onclick=()=>{G.i++;G.i<G.items.length?step():finish()};$("#cd").appendChild(b);b.focus({preventScroll:true})}
@@ -584,7 +650,7 @@ function task(it){const x=TY[it.id];if(!it.st)it.st={twin:0,helped:false};const 
    if(tw){G.fixed.push(x.name);ach("twin")}
    save();fb(true,`${rnd(PRAISE)}${tw?" <b>Навык «"+esc(x.name)+"» закреплён.</b>":""} +${gain} XP`,g.s);next()}
   else{SND.play("wrong");G.combo=0;S.clean=0;if(tw>=3){S.box[x.id]=Math.max(0,lv(x.id)-1);save();fb(false,"Три близнеца подряд не сошлись — это нормально для трудного типа. Он вернётся первым в следующей тренировке: память лучше закрепляет с перерывом.",g.s);next();return}
-   fb(false,rnd(GROW)+" Пройдём решение по шагам — ты отвечаешь, я проверяю каждый шаг.");const b=document.createElement("button");b.className="next";b.textContent="Разобрать по шагам →";b.onclick=()=>steps(it);$("#cd").appendChild(b);b.focus({preventScroll:true})}};
+   fb(false,rnd(GROW)+" Пройдём решение по шагам — ты отвечаешь, я проверяю каждый шаг.");const b=document.createElement("button");b.className="next";b.textContent="Разобрать по шагам →";b.onclick=()=>steps(it);$("#cd").appendChild(b);b.focus({preventScroll:true});askIlya(g,x,"Он ответил неверно и ещё не видел разбора.")}};
  $("#chk").onclick=go;$$("#cd input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();go()}});$("#a0").focus({preventScroll:true})}
 function fb(ok,html,sol){const d=document.createElement("div");d.className="fb "+(ok?"ok":"bad");d.innerHTML=`<b>${ok?"Верно!":"Не сходится."}</b>${html}${sol?`<details><summary>Решение</summary><p>${t(sol)}</p></details>`:""}`;$("#cd").appendChild(d)}
 function steps(it){const x=TY[it.id],g=it.g;it.st.helped=true;
@@ -593,7 +659,7 @@ function steps(it){const x=TY[it.id],g=it.g;it.st.helped=true;
  {k:"mcq",q:"Шаг 2. Какое уравнение (соотношение) решает задачу?",a:g.eq,w:g.eqW,hq:"Проверь каждое уравнение на крайнем случае или по смыслу: что должно получиться, если одна из величин равна нулю?"},
  ...g.m.map((m,i)=>({k:"num",q:`Шаг ${i+3}. ${m[0]}`,v:m[1],hq:m[2],why:m[3]})),{k:"fin"}];
  let si=0;
- shell(`<div class="kind">Разбор по шагам<span>${esc(x.name)}</span></div><p class="prompt sm">${t(g.t)}</p>${g.graph?graph(g.graph):""}<div id="stl"></div>`);
+ shell(`<div class="kind">Разбор по шагам<span>${esc(x.name)}</span></div><p class="prompt sm">${t(g.t)}</p>${g.graph?graph(g.graph):""}<div id="stl"></div>`);askIlya(g,x,"Он проходит пошаговый разбор и застрял.");
  const box=$("#stl");
  const doStep=()=>{const s=ST[si];const w=document.createElement("div");w.className="stp";box.appendChild(w);let tries=0;
   if(s.k==="mcq"){const opts=shuf([s.a,...s.w]);w.innerHTML=`<p class="sq">${t(s.q)}</p><div class="opts">${opts.map((o,j)=>`<button class="opt" data-j="${j}">${t(o)}</button>`).join("")}</div><div class="sh"></div>`;
@@ -627,16 +693,18 @@ function deriv(it){const d=it.d||rnd(DERIV);const order=shuf(d.s.map((s,i)=>i));
   else{miss++;SND.play("wrong",.5);b.classList.add("shake");setTimeout(()=>b.classList.remove("shake"),400)}}}
 // ---------- oral topic ----------
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-function oralPick(){const w=TOPICS.slice().sort((a,b)=>tl(a.id)-tl(b.id));G={items:[],i:0,ok:0,total:0,xp:0,mode:"oral",fixed:[],combo:0};$("#home").hidden=true;$("#game").hidden=false;
- $("#game").innerHTML=`<div class="bar"><button id="quit">✕</button><div class="prog"><i style="width:0"></i></div></div><div class="card"><div class="kind">Тема вслух<span>выбери тему</span></div><p class="prompt sm">Какую тему расскажешь? Сверху — самые слабые.</p><div class="tchips">${w.map(x=>`<button data-o="${x.id}" class="t${tl(x.id)}"><b>${x.id}</b> ${esc(x.name)}</button>`).join("")}</div>
- <div class="ai"><h3>Илья — голосовой ИИ-наставник</h3><p>Живой разговор голосом: ты рассказываешь тему, Илья задаёт наводящие вопросы, просит вывод «на пятёрку» и в конце говорит, что получилось и чего не хватило. Нужны микрофон и наушники.</p><div class="row2"><button class="next" id="wgt">Поговорить здесь</button><a class="next alt lnk" href="${AGENT_URL}" target="_blank" rel="noopener">Открыть в новой вкладке</a></div><div id="wbox"></div></div></div>`;
- $("#quit").onclick=()=>{home()};$("#wgt").onclick=()=>{SND.stopMusic(.5);$("#wbox").innerHTML=`<elevenlabs-convai agent-id="${AGENT}" variant="expanded"></elevenlabs-convai>`;if(!document.getElementById("elw")){const sc=document.createElement("script");sc.id="elw";sc.src="https://unpkg.com/@elevenlabs/convai-widget-embed";sc.async=true;document.body.appendChild(sc)}$("#wgt").disabled=true};$$("[data-o]").forEach(b=>b.onclick=()=>run([{k:"oral",id:b.dataset.o}],"oral"))}
+function oralPick(ilya){const w=TOPICS.slice().sort((a,b)=>tl(a.id)-tl(b.id));G={items:[],i:0,ok:0,total:0,xp:0,mode:"oral",fixed:[],combo:0};$("#home").hidden=true;$("#game").hidden=false;MENTOR.leave();
+ $("#game").innerHTML=`<div class="bar"><button id="quit" aria-label="Выйти">✕</button><div class="prog"><i style="width:0"></i></div></div><div class="card">${ilya?"":`<div class="kind">Тема вслух<span>выбери тему</span></div><p class="prompt sm">Какую тему расскажешь? Сверху — самые слабые.</p><div class="tchips">${w.map(x=>`<button data-o="${x.id}" class="t${tl(x.id)}"><b>${x.id}</b> ${esc(x.name)}</button>`).join("")}</div>`}
+ <div class="ai"><h3>${ilya?"Поговорить с Ильёй":"Или живой разговор с Ильёй"}</h3><p>Ты рассказываешь тему как у доски, Илья задаёт наводящие вопросы, просит вывод «на пятёрку» и в конце говорит, что получилось и чего не хватило. Назови тему, например: «${esc(w[0].id)}, ${esc(w[0].name)}». Нужны микрофон и наушники.</p><div id="mbox"></div></div>${ilya?`<p class="small">Слабые темы сейчас: ${w.slice(0,3).map(x=>"<b>"+x.id+"</b> "+esc(x.name)).join("; ")}.</p>`:""}</div>`;
+ $("#quit").onclick=()=>{home()};MENTOR.mount($("#mbox"),`Марк открыл разговор с тобой в тренажёре. Его самые слабые темы сейчас: ${w.slice(0,3).map(x=>x.id+" "+x.name).join("; ")}. Спроси, какую тему он расскажет, и предложи начать с одной из слабых.`);
+ $$("[data-o]").forEach(b=>b.onclick=()=>run([{k:"oral",id:b.dataset.o}],"oral"))}
 function oral(it){const x=TP[it.id];let sec=180,tm=null,rec=null,text="",listening=false;
  shell(`<div class="kind">Тема вслух<span>${x.id} · уровень ${tl(x.id)}</span></div><p class="prompt">${esc(x.name)}</p>
  <div class="timer"><svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--l0)" stroke-width="4"/><circle id="arc" cx="20" cy="20" r="17" fill="none" stroke="var(--blue)" stroke-width="4" stroke-dasharray="106.8" stroke-dashoffset="0" transform="rotate(-90 20 20)" stroke-linecap="round"/><text id="sec" x="20" y="24" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor">3:00</text></svg><span class="small">Расскажи как у доски, 3 минуты. ${SR?"Нажми «Говорить» — я распознаю речь и сам отмечу, какие пункты плана прозвучали.":"Распознавание речи в этом браузере недоступно — расскажи вслух и отметь пункты сам. Лучше всего работает Chrome или Safari."}</span></div>
  <div class="acts">${SR?`<button class="chk" id="mic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none"/></svg> Говорить</button>`:""}<button id="done">Готово — сверить с планом</button></div><div class="trans" id="tr" ${SR?"":"hidden"}></div>
- <div class="ai sm"><p>Хочешь живой разговор с вопросами? <a href="${AGENT_URL}" target="_blank" rel="noopener">Илья, голосовой ИИ-наставник</a> — открой в новой вкладке и назови тему ${x.id}.</p></div>`);
- SND.duck(.25);
+ <div class="ai sm"><p><b>Или расскажи эту тему Илье</b> — голосовому ИИ-наставнику. Он послушает, задаст вопросы и скажет, чего не хватило. Таймер и распознавание при этом остановятся.</p><div id="mbox"></div></div>`);
+ SND.duck(.25);MENTOR.mount($("#mbox"),`Марк хочет рассказать тебе тему ${x.id} «${x.name}». План ответа на «5»: ${x.pts.map((p,i)=>(i+1)+") "+plain(p[0])).join("; ")}. Попроси его рассказать тему, слушай, задавай вопросы по пропущенным пунктам по одному, в конце скажи, что получилось и чего не хватило.`);
+ const onM=()=>{clearInterval(tm);if(rec)try{rec.stop()}catch(e){}};document.addEventListener("mentor-start",onM,{once:true});
  tm=setInterval(()=>{sec--;const s=$("#sec");if(!s){clearInterval(tm);return}s.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");$("#arc").setAttribute("stroke-dashoffset",(106.8*(180-sec)/180).toFixed(1));if(sec<=5&&sec>0)SND.play("tick",.6);if(sec<=0){clearInterval(tm);SND.play("timeup",.6);$("#done").click()}},1000);
  if(SR){$("#mic").onclick=()=>{if(listening){rec&&rec.stop();return}rec=new SR();rec.lang="ru-RU";rec.continuous=true;rec.interimResults=true;
   rec.onresult=e=>{let fin="",tmp="";for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin+=r[0].transcript+" "):(tmp+=r[0].transcript))}text=fin;$("#tr").textContent=fin+tmp};
@@ -663,9 +731,9 @@ function exam(){const topic=rnd(TOPICS.slice().sort((a,b)=>tl(a.id)-tl(b.id)).sl
  G={items:[],i:0,ok:0,total:0,xp:0,mode:"exam",fixed:[],combo:0};$("#home").hidden=true;$("#game").hidden=false;SND.play("jump");SND.music("amb");SND.duck(.4);
  const draw=()=>{$("#game").innerHTML=`<div class="bar"><button id="quit">✕</button><div class="prog"><i style="width:${(P.filter(p=>p.ok!==null).length+(tp!==null))/3*100}%"></i></div><div class="combo" id="clk"></div></div>
  <div class="card"><div class="kind">Пробный билет «4–5»<span>без подсказок, как у Корзинина</span></div>
- <div class="stp"><p class="sq">1. Тема ${topic.id}. ${esc(topic.name)}</p><p class="small">Расскажи вслух 3–5 минут (можно Илье, ИИ-наставнику, в соседней вкладке), потом честно отметь пункты.</p><div class="chk2">${topic.pts.map((p,i)=>`<label><input type="checkbox" data-p="${i}" ${tp!==null?"disabled":""} ${tp!==null&&tp.has(i)?"checked":""}> ${t(p[0])}</label>`).join("")}</div>${tp===null?`<button class="small-btn" id="tpok">Тема рассказана</button>`:`<p class="small">Покрыто ${tp.size} из ${topic.pts.length}.</p>`}</div>
+ <div class="stp"><p class="sq">1. Тема ${topic.id}. ${esc(topic.name)}</p><p class="small">Расскажи вслух 3–5 минут — себе или Илье (панель ниже), потом честно отметь пункты.</p>${tp===null?`<div id="mbox"></div>`:""}<div class="chk2">${topic.pts.map((p,i)=>`<label><input type="checkbox" data-p="${i}" ${tp!==null?"disabled":""} ${tp!==null&&tp.has(i)?"checked":""}> ${t(p[0])}</label>`).join("")}</div>${tp===null?`<button class="small-btn" id="tpok">Тема рассказана</button>`:`<p class="small">Покрыто ${tp.size} из ${topic.pts.length}.</p>`}</div>
  ${P.map((p,j)=>`<div class="stp"><p class="sq">${j+2}. Задача</p><p class="prompt sm">${t(p.g.t)}</p>${p.g.graph?graph(p.g.graph):""}${fields(p.g.f,"e"+j+"_")}${p.ok===null?`<button class="small-btn" data-ex="${j}">Проверить${p.tries?" (последняя попытка)":""}</button>`:`<div class="fbx ${p.ok?"ok":""}">${p.ok?"Решена.":"Не решена."} ${t(p.g.s)}</div>`}</div>`).join("")}</div>`;
-  $("#quit").onclick=()=>{clearInterval(ck);finish(true)};
+  $("#quit").onclick=()=>{clearInterval(ck);finish(true)};if($("#mbox"))MENTOR.mount($("#mbox"),`Пробный билет. Марк отвечает тему ${topic.id} «${topic.name}» как на зачёте. План на «5»: ${topic.pts.map((p,i)=>(i+1)+") "+plain(p[0])).join("; ")}. Слушай как экзаменатор: дай рассказать, затем 1–2 вопроса по пропущенному, в конце коротко оцени.`);else MENTOR.leave();
   if($("#tpok"))$("#tpok").onclick=()=>{tp=new Set($$("[data-p]").filter(c=>c.checked).map(c=>+c.dataset.p));SND.play("lock");keep();draw();fin()};
   $$("[data-ex]").forEach(b=>b.onclick=()=>{const j=+b.dataset.ex,p=P[j];const ok=readF(p.g.f,"e"+j+"_");if(ok){p.ok=true;SND.play("correct")}else{p.tries++;SND.play("wrong");if(p.tries>=2)p.ok=false;else{toast("Не сходится. Перепроверь — осталась одна попытка.");return}}keep();draw();fin()});};
  const vals={};const keep=()=>{$$("#game input[id^=e]").forEach(i=>vals[i.id]=i.value)};const restore=()=>{for(const k in vals){const el=document.getElementById(k);if(el)el.value=vals[k]}};
@@ -676,7 +744,7 @@ function exam(){const topic=rnd(TOPICS.slice().sort((a,b)=>tl(a.id)-tl(b.id)).sl
   $("#tohome").onclick=()=>{SND.duck(1);home()};$("#tohome").scrollIntoView({behavior:"smooth"})};
  const ck=setInterval(()=>{const c=$("#clk");if(c){const m=Math.floor((Date.now()-T0)/1000);c.textContent=Math.floor(m/60)+":"+String(m%60).padStart(2,"0")}},1000);draw()}
 // ---------- finish ----------
-function finish(quit,title){if(G&&G.stop)G.stop();G.key=null;if(G.total){streak();S.runs++;save();checkAch()}
+function finish(quit,title){MENTOR.leave();if(G&&G.stop)G.stop();G.key=null;if(G.total){streak();S.runs++;save();checkAch()}
  if(quit&&!G.total){SND.duck(1);home();return}
  const pct=G.total?Math.round(G.ok/G.total*100):0;const gx=S.today.xp>=S.goal;
  if(G.mode!=="blitz"){SND.duck(.25,.3);setTimeout(()=>SND.play(pct>=70||G.fixed.length?"win":"retry"),250);setTimeout(()=>SND.duck(1,2),6000)}
