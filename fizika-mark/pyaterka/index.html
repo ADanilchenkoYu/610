@@ -516,32 +516,35 @@ const MENTOR=(()=>{
   <div class="mlog" hidden></div><p class="mnote">Илья не говорит готовых ответов: он задаёт вопросы, чтобы ты дошёл сам. Разговор идёт через интернет, текст здесь — для памяти.</p>`;
   d.querySelector(".mgo").onclick=start;d.querySelector(".mstop").onclick=end;
   d.querySelector(".mmute").onclick=()=>{muted=!muted;try{conv&&conv.setMicMuted(muted)}catch(x){}render()};return d};
- const fail=msg=>{state="err";if(panel)panel.dataset.err=msg;conv=null;render()};
+ const fail=msg=>{try{restore()}catch(x){}state="err";if(panel)panel.dataset.err=msg;conv=null;render()};
  const UA=navigator.userAgent||"",IOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const INAPP=/Telegram|WhatsApp|Instagram|FBAN|FBAV|Line\/|VKClient|YaBrowser\/.*Mobile.*WebView|; wv\)|GSA\//.test(UA);
  const micHelp=n=>{
   if(!window.isSecureContext)return "Страница открыта не по https — браузер не даст микрофон. Открой ссылку, начинающуюся с https://.";
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||INAPP)return "Похоже, страница открыта внутри мессенджера, а там микрофон для сайтов не работает. Открой тренажёр в "+(IOS?"Safari":"Chrome")+": меню «…» → «Открыть в браузере».";
   if(n==="NotAllowedError"||n==="SecurityError")return IOS?"iPhone не дал доступ к микрофону. Проверь три места: 1) в Safari нажми «аА» слева от адреса → «Настройки веб-сайта» → Микрофон → «Разрешить»; 2) Настройки iPhone → Safari → Микрофон → «Спрашивать» или «Разрешить»; 3) если открыто в Chrome — Настройки iPhone → Chrome → Микрофон включить. Потом обнови страницу и нажми ещё раз.":"Браузер не дал доступ к микрофону. Нажми значок слева от адреса → Микрофон → «Разрешить», обнови страницу и нажми ещё раз.";
+  if(n==="InvalidStateError")return "Звук страницы мешает включить микрофон. Выключи музыку кнопкой ♫ внизу, обнови страницу и нажми ещё раз.";
   if(n==="NotFoundError"||n==="OverconstrainedError")return "Не найден микрофон. Подключи наушники с микрофоном или проверь, что микрофон есть, и нажми ещё раз.";
   if(n==="NotReadableError"||n==="AbortError")return "Микрофон занят другой программой (звонок, диктофон, другая вкладка). Закрой её и нажми ещё раз.";
   return "Не получилось включить микрофон. Обнови страницу и нажми ещё раз.";};
  async function start(){if(conv||state==="conn")return;state="conn";log=[];muted=false;render();
   try{if(window.SND&&SND.stopMusic)SND.stopMusic(.5)}catch(x){}
   document.dispatchEvent(new Event("mentor-start"));
+  try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(x){}
   if(!window.isSecureContext||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return fail(micHelp(""));
   try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())}
   catch(x){const n=(x&&x.name)||"";return fail(micHelp(n)+(n?" (код: "+n+")":""))}
   let C;try{C=await loadSDK()}catch(x){return fail("Не загрузился модуль голоса. Проверь интернет и попробуй ещё раз.")}
   try{conv=await C.Conversation.startSession({agentId:AGENT_ID,connectionType:"websocket",
    onConnect:()=>{if(state==="conn"){state="listen";render()}},
-   onDisconnect:()=>{conv=null;if(state!=="err")state="end";render()},
+   onDisconnect:()=>{conv=null;setTimeout(restore,300);if(state!=="err")state="end";render()},
    onError:m=>{fail("Связь с Ильёй прервалась. Попробуй начать разговор ещё раз.")},
    onModeChange:m=>{if(!conv&&state==="conn")return;state=m&&m.mode==="speaking"?"speak":"listen";render()},
    onMessage:m=>{if(!m||!m.message)return;const who=(m.source||m.role)==="user"?"me":"ai";log.push({who,text:m.message});render()}});
    if(state==="conn"){state="listen";render()}if(ctx)try{conv.sendContextualUpdate(ctx)}catch(x){}}
   catch(x){const n=(x&&x.name)||"";if(/NotAllowed|NotFound|NotReadable|Abort|Security/.test(n))return fail(micHelp(n)+" (код: "+n+")");fail("Не получилось подключиться к Илье. Проверь интернет и попробуй ещё раз через минуту."+(x&&x.message?" ("+String(x.message).slice(0,80)+")":""))}}
- async function end(){const c=conv;conv=null;state="end";render();if(c)try{await c.endSession()}catch(x){}}
+ const restore=()=>{try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(x){}};
+ async function end(){const c=conv;conv=null;state="end";render();if(c)try{await c.endSession()}catch(x){}restore()}
  return{
   mount(el,c){if(!el)return;const prev=ctx;ctx=c||ctx;if(!panel)panel=build();if(!conv&&state!=="conn"){state="idle";log=[]}el.appendChild(panel);render();loadSDK().catch(()=>{});
    if(conv&&c&&c!==prev)try{conv.sendContextualUpdate(c)}catch(x){}},
@@ -716,7 +719,7 @@ function oral(it){const x=TP[it.id];let sec=180,tm=null,rec=null,text="",listeni
  SND.duck(.25);MENTOR.mount($("#mbox"),`Марк хочет рассказать тебе тему ${x.id} «${x.name}». План ответа на «5»: ${x.pts.map((p,i)=>(i+1)+") "+plain(p[0])).join("; ")}. Попроси его рассказать тему, слушай, задавай вопросы по пропущенным пунктам по одному, в конце скажи, что получилось и чего не хватило.`);
  const onM=()=>{clearInterval(tm);if(rec)try{rec.stop()}catch(e){}};document.addEventListener("mentor-start",onM,{once:true});
  tm=setInterval(()=>{sec--;const s=$("#sec");if(!s){clearInterval(tm);return}s.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");$("#arc").setAttribute("stroke-dashoffset",(106.8*(180-sec)/180).toFixed(1));if(sec<=5&&sec>0)SND.play("tick",.6);if(sec<=0){clearInterval(tm);SND.play("timeup",.6);$("#done").click()}},1000);
- if(SR){$("#mic").onclick=()=>{if(listening){rec&&rec.stop();return}rec=new SR();rec.lang="ru-RU";rec.continuous=true;rec.interimResults=true;
+ if(SR){$("#mic").onclick=()=>{if(listening){rec&&rec.stop();return}try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(e){}rec=new SR();rec.lang="ru-RU";rec.continuous=true;rec.interimResults=true;
   rec.onresult=e=>{let fin="",tmp="";for(let i=0;i<e.results.length;i++){const r=e.results[i];(r.isFinal?(fin+=r[0].transcript+" "):(tmp+=r[0].transcript))}text=fin;$("#tr").textContent=fin+tmp};
   rec.onend=()=>{listening=false;const m=$("#mic");if(m)m.classList.remove("rec")};rec.onerror=e=>{const tr=$("#tr");if(tr&&e.error==="not-allowed")tr.textContent="Нет доступа к микрофону: разреши его в настройках браузера или отметь пункты вручную."};
   try{rec.start();listening=true;$("#mic").classList.add("rec");$("#tr").textContent="Слушаю…"}catch(e){}}}
