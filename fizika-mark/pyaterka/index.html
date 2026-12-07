@@ -191,7 +191,7 @@ ol.plan{padding-left:1.3em;margin:0 0 8px}ol.plan li{margin:4px 0}
 <div class="sndbar" id="sndbar" role="group" aria-label="Звук"></div>
 <div class="wrap">
 <div id="home">
-<div class="top"><span class="small">Зачёт по физике · кинематика и начало динамики</span><a href="../">← Квиз на тройку</a></div>
+<div class="top"><span class="small">Зачёт по физике · кинематика и начало динамики</span><span><a href="../plan/" style="font-weight:700">План до зачёта</a> · <a href="../">← Квиз на тройку</a></span></div>
 <header class="hero2">
  <div><h1>Тренажёр на пятёрку</h1>
  <p class="sub">Решаешь задачу — ответ проверяется сразу. Ошибся — разбираем по шагам наводящими вопросами, потом задача-близнец с другими числами, пока навык не закрепится. Темы — вслух, с распознаванием речи и голосовым ИИ-наставником.</p>
@@ -778,7 +778,7 @@ function sndUI(){$("#sndbar").innerHTML=`<button data-snd="music" aria-pressed="
 ["pointerup","touchend","click","keydown"].forEach(ev=>document.addEventListener(ev,()=>SND.unlock(),{capture:true,passive:true}));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-snd]");if(b){const k=b.dataset.snd;SND.setPref(k,!SND.pref[k]);sndUI();if(k==="sfx"&&SND.pref.sfx)SND.play("click");return}
  if(e.target.closest(".mode,.blocks button,#tiles button,.next,#quit,.gch button"))SND.play("click")},true);
-sndUI();home();
+sndUI();{const q=new URLSearchParams(location.search);if(BN[q.get("b")])block=q.get("b");home();const m=q.get("go");if(m){history.replaceState(null,"",location.pathname);const tp=q.get("t");if(m==="oral"&&TP[tp])run([{k:"oral",id:tp}],"oral");else if(["mix","solve","first","errs","deriv","oral","ilya","blitz","exam"].includes(m))start(m)}}
 }
 
 </script></body></html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Физика: план до зачёта</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Golos+Text:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#10131a);--card:light-dark(#fff,#181c25);--ink:light-dark(#141a26,#e8ecf3);--mute:light-dark(#5d6677,#9ba6b8);--line:light-dark(#e1e3e8,#2a3140);
+--blue:light-dark(#2350e6,#7d9dff);--blueBg:light-dark(#e9eeff,#1b2440);--grn:light-dark(#178a52,#5ad49a);--grnBg:light-dark(#e6f6ee,#142a20);--gold:light-dark(#b97700,#ffc65a);--goldBg:light-dark(#fff4dc,#2b2414);--red:light-dark(#d9483b,#ff8a7d);--l0:light-dark(#e4e6eb,#262c38)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Golos Text",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 64px}
+a{color:var(--blue)}
+.back{font-size:14px;color:var(--mute);text-decoration:none}
+h1{font:800 clamp(26px,6vw,38px)/1.1 Unbounded,system-ui;margin:10px 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px;max-width:52ch}
+.count{display:inline-flex;gap:8px;align-items:baseline;background:var(--goldBg);color:var(--gold);border-radius:999px;padding:6px 14px;font-weight:700;font-size:15px;margin-bottom:16px}
+.count b{font:800 20px Unbounded}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.stats{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.ring{width:104px;height:104px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:118px 1fr 40px;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:8px;border-radius:6px;background:var(--l0);overflow:hidden}.bar .tr i{display:block;height:100%;background:var(--blue);border-radius:6px;transition:width .4s}
+.bar .v{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums}
+.live{font-size:13px;color:var(--mute);margin-top:10px}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:18px 0 12px}
+.day{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 4px 10px;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:44px}
+.day small{font-size:12px;color:var(--mute)}
+.day b{font:800 15px Unbounded}
+.day svg{width:30px;height:30px;margin-top:4px}
+.day[aria-selected=true]{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue) inset}
+.day.today small{color:var(--blue);font-weight:700}
+.day.done{background:var(--grnBg)}
+.dhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.dhead h2{font:800 22px/1.2 Unbounded;margin:0}
+.focus{color:var(--mute);margin:6px 0 0;font-size:15px}
+.pill{font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--blueBg);color:var(--blue);white-space:nowrap}
+.goal{margin:14px 0 4px;padding:10px 12px;border-radius:12px;background:var(--blueBg);font-size:15px}
+ul.tasks{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.task{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:start;padding:12px;border:1px solid var(--line);border-radius:14px;transition:background .2s,opacity .2s}
+.task input{width:24px;height:24px;margin:2px 0 0;accent-color:var(--grn);cursor:pointer}
+.task .tt{font-weight:600}
+.task .why{font-size:14px;color:var(--mute);margin-top:2px}
+.task .min{font-size:13px;color:var(--mute);white-space:nowrap;text-align:right}
+.task .go{display:inline-block;margin-top:8px;font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--blue);border-radius:10px;padding:6px 12px;min-height:36px}
+.task.on{background:var(--grnBg);border-color:transparent}
+.task.on .tt{text-decoration:line-through;text-decoration-color:var(--grn)}
+.auto{font-size:12px;color:var(--grn);font-weight:700}
+.cele{display:none;margin-top:14px;padding:14px;border-radius:14px;background:var(--grnBg);color:var(--grn);font-weight:600}
+.cele.show{display:block;animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cele.show{animation:none}}
+h3{font:700 18px Unbounded;margin:0 0 10px}
+.rules{margin:0;padding-left:20px}.rules li{margin:6px 0}
+.small{font-size:13px;color:var(--mute)}
+.reset{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:8px 0}
+@media (max-width:520px){.stats{grid-template-columns:1fr;justify-items:center}.bars{width:100%}.bar{grid-template-columns:132px 1fr 36px;font-size:13px}.days{gap:4px}.day b{font-size:13px}.task{grid-template-columns:26px 1fr}.task .min{grid-column:2;text-align:left}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../pyaterka/">← Тренажёр на «4–5»</a>
+<h1>План до зачёта</h1>
+<p class="sub">Пять дней по часу и короткая разминка в субботу. Порядок внутри дня выбираешь сам: главное — закрыть все пункты до отбоя.</p>
+<div class="count" id="count"></div>
+
+<div class="card stats">
+ <svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--l0)" stroke-width="12"/><circle id="rg" cx="60" cy="60" r="52" fill="none" stroke="var(--blue)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 326.7" transform="rotate(-90 60 60)"/><text id="rgt" x="60" y="60" text-anchor="middle" font-size="28" font-weight="800" fill="currentColor">0%</text><text x="60" y="80" text-anchor="middle" font-size="11" fill="var(--mute)">готовность</text></svg>
+ <div><div class="bars" id="bars"></div><div class="live" id="live"></div></div>
+</div>
+
+<div class="days" role="tablist" id="days"></div>
+<div class="card" id="day" role="tabpanel"></div>
+
+<div class="card">
+ <h3>Правила капитана</h3>
+ <ul class="rules">
+  <li><b>Сначала вспомни, потом смотри.</b> Решай сам, а подсказку бери только после попытки: так навык запоминается.</li>
+  <li><b>Ошибся — это хорошо.</b> Разбор по шагам и задача-близнец закрепляют тип задачи лучше, чем пять верных подряд.</li>
+  <li><b>25 минут фокуса, 5 минут перерыва.</b> Телефон на это время только с тренажёром.</li>
+  <li><b>Рассказывай вслух.</b> Тема, рассказанная Илье или себе, держится дольше прочитанной.</li>
+  <li><b>Сон важнее лишнего часа.</b> Ночью мозг закрепляет то, что решено днём. Отбой в 22:30, особенно в пятницу.</li>
+ </ul>
+</div>
+<p class="small">Галочки хранятся на этом устройстве. Шкалы готовности берутся из тренажёра на этом же устройстве и браузере.</p>
+<button class="reset" id="reset">Снять все галочки</button>
+</div>
+
+<script>
+const T="../pyaterka/",Q3="../";
+// Зачёт — суббота 12 декабря 2026
+const EXAM=new Date(2026,11,12);
+const DAYS=[
+ {d:"2026-12-07",wd:"Пн",n:"7 дек",title:"Прямолинейное движение",focus:"Темы К1–К3: скорость, ускорение, графики, встречное движение и догон.",goal:120,tasks:[
+  ["q3","Разминка: квиз на «3»","Режим «Тренировка» — определения и формулы, без них задачи не пойдут.",10,Q3],
+  ["mix","Тренировка дня, блок «Прямолинейное»","8 заданий. Ошибся — пройди разбор по шагам и реши близнеца.",20,T+"?go=mix&b=B"],
+  ["solve","Задачи блока «Прямолинейное»","Ещё один круг по типам, где плитки остались светлыми.",15,T+"?go=solve&b=B"],
+  ["deriv","Собери вывод","4 вывода формул — то, что отличает «5» от «4».",8,T+"?go=deriv"],
+  ["oral","Тема вслух: К3","Равнопеременное движение — по плану, 3 минуты. Можно рассказать Илье.",5,T+"?go=oral&t=%D0%9A3"],
+  ["xp","Цель дня: 120 XP в тренажёре","Засчитается сама, когда тренажёр наберёт 120 XP за сегодня.",0,T,"xp"]]},
+ {d:"2026-12-08",wd:"Вт",n:"8 дек",title:"Относительность и окружность",focus:"Темы К4–К6: река, эскалатор, поезда, колесо, центростремительное ускорение.",goal:120,tasks:[
+  ["first","Первый ход ×10","Повторение вчерашнего: узнай идею задачи за секунды.",5,T+"?go=first"],
+  ["mixG","Тренировка дня, блок «Относительность»","Главная работа дня. Рисуй скорости стрелками.",20,T+"?go=mix&b=G"],
+  ["solveD","Задачи блока «Окружность»","v = 2πR/T, a = v²/R, поворот и шкив.",15,T+"?go=solve&b=D"],
+  ["oral","Тема вслух: К5 — Илье","Движение по окружности. Илья спросит то, что ты пропустил.",7,T+"?go=oral&t=%D0%9A5"],
+  ["blitz","Блиц «Ловушки»","60 секунд: верно или неверно. Побей свой рекорд.",2,T+"?go=blitz"],
+  ["xp","Цель дня: 120 XP в тренажёре","Засчитается сама.",0,T,"xp"]]},
+ {d:"2026-12-09",wd:"Ср",n:"9 дек",title:"Динамика",focus:"Темы Д1–Д4: законы Ньютона, лифт, торможение, мост, тяготение, бруски.",goal:120,tasks:[
+  ["q3","Разминка: квиз на «3»","Законы Ньютона и формулы динамики.",8,Q3],
+  ["mixE","Тренировка дня, блок «Динамика»","Сначала рисунок сил, потом второй закон в проекции.",25,T+"?go=mix&b=E"],
+  ["errs","Найди ошибку","6 чужих решений: в динамике чаще всего путают знаки и силы.",10,T+"?go=errs"],
+  ["oral","Тема вслух: Д2","Второй закон Ньютона — с примером задачи.",5,T+"?go=oral&t=%D0%942"],
+  ["oral2","Тема вслух: Д3 — Илье","Закон всемирного тяготения и ускорение g на высоте.",5,T+"?go=oral&t=%D0%943"],
+  ["xp","Цель дня: 120 XP в тренажёре","Засчитается сама.",0,T,"xp"]]},
+ {d:"2026-12-10",wd:"Чт",n:"10 дек",title:"Всё вперемешку и первый билет",focus:"Задачи всех блоков вперемешку — так, как будет на зачёте.",goal:120,tasks:[
+  ["mix","Тренировка дня, все блоки","Тренажёр сам выберет самые слабые навыки.",20,T+"?go=mix&b=all"],
+  ["exam","Пробный билет №1","Тема и две задачи без подсказок. Засекай время, как на зачёте.",25,T+"?go=exam","exam"],
+  ["fix","Добей ошибки билета","Открой на главной тренажёра светлые плитки и реши каждый такой тип по разу.",10,T],
+  ["oral","Тема вслух: самая слабая","Выбери тему, которая стоит первой в списке «Тема вслух».",5,T+"?go=oral"],
+  ["xp","Цель дня: 120 XP в тренажёре","Засчитается сама.",0,T,"xp"]]},
+ {d:"2026-12-11",wd:"Пт",n:"11 дек",title:"Генеральная репетиция",focus:"Второй пробный билет и спокойный вечер. Новое уже не учим.",goal:60,tasks:[
+  ["blitz","Блиц «Ловушки» ×2","Две попытки — разогрев перед билетом.",3,T+"?go=blitz"],
+  ["exam","Пробный билет №2","Цель — «5»: обе задачи и 80% плана темы.",25,T+"?go=exam","exam"],
+  ["ilya","Две слабые темы — Илье","Расскажи и ответь на его вопросы.",12,T+"?go=ilya"],
+  ["q3","Финальный круг квиза на «3»","Пробеги определения — всё должно быть зелёным.",8,Q3],
+  ["sleep","Отбой в 22:30 без телефона","Сон перед зачётом даёт больше, чем ещё час задач.",0,""]]},
+ {d:"2026-12-12",wd:"Сб",n:"12 дек",title:"Зачёт",focus:"Утром только разминка: голова должна быть свежей.",goal:0,tasks:[
+  ["first","Первый ход ×10","Включить мозг: узнать идеи задач.",5,T+"?go=first"],
+  ["blitz","Один блиц «Ловушки»","Без погони за рекордом.",1,T+"?go=blitz"],
+  ["plan","Пробеги глазами планы двух тем","Открой две темы на главной тренажёра и прочитай пункты плана.",5,T],
+  ["kit","Ручка, карандаш, линейка, калькулятор — если разрешён","",0,""]]}
+];
+const KEY="fiz-plan-v1";let C={};try{C=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};
+const ds=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const TODAY=ds(new Date());
+let Tr=null;try{Tr=JSON.parse(localStorage.getItem("fiz-quiz45-v1")||"null")}catch(e){}
+const BL={B:["Прямолинейное",["avg","balloon","catch","intv","last","meet","notime","ratio","rudt","up","vgraph"]],G:["Относительность",["cross","escal","overtake","river","trains","wheel","wind"]],D:["Окружность",["circ","pulley","turn"]],E:["Динамика",["blocks","brakef","bridge","gh","lift","loop","mass","n3","planet","result"]]};
+const TOP=["К1","К2","К3","К4","К5","К6","Д1","Д2","Д3","Д4"];
+const lv=id=>Math.min(3,(Tr&&Tr.box&&Tr.box[id])||0)/3,tl=id=>Math.min(3,(Tr&&Tr.tbox&&Tr.tbox[id])||0)/3;
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+function auto(day,t){if(!Tr)return false;
+ if(t[5]==="xp")return day.d===TODAY&&Tr.today&&Tr.today.d===TODAY&&Tr.today.xp>=day.goal;
+ if(t[5]==="exam")return (Tr.exams||[]).some(e=>e.d===day.d);return false}
+const isOn=(day,t)=>!!C[day.d+"/"+t[0]]||auto(day,t);
+function stats(){const all=Object.values(BL).flatMap(b=>b[1]);
+ const r=Tr?Math.round((avg(all.map(lv))*.65+avg(TOP.map(tl))*.35)*100):0;
+ document.getElementById("rg").setAttribute("stroke-dasharray",(326.7*r/100).toFixed(1)+" 326.7");document.getElementById("rg").setAttribute("opacity",r?1:0);document.getElementById("rgt").textContent=r+"%";
+ document.getElementById("bars").innerHTML=Object.values(BL).map(([n,ids])=>{const v=Math.round(avg(ids.map(lv))*100);return `<div class="bar"><span>${n}</span><span class="tr"><i style="width:${v}%"></i></span><span class="v">${v}%</span></div>`}).join("")+
+  `<div class="bar"><span>Темы вслух</span><span class="tr"><i style="width:${Math.round(avg(TOP.map(tl))*100)}%"></i></span><span class="v">${Math.round(avg(TOP.map(tl))*100)}%</span></div>`;
+ document.getElementById("live").textContent=Tr?`Сегодня в тренажёре: ${Tr.today&&Tr.today.d===TODAY?Tr.today.xp:0} XP · всего ${Tr.xp||0} XP · пробных билетов: ${(Tr.exams||[]).length}`:"Тренажёр на этом устройстве ещё не открывали — шкалы заполнятся, когда начнёшь решать."}
+function count(){const now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());const n=Math.round((EXAM-t0)/864e5);
+ document.getElementById("count").innerHTML=n>1?`До зачёта <b>${n}</b> ${n<5?"дня":"дней"}`:n===1?"Зачёт <b>завтра</b>":n===0?"Зачёт <b>сегодня</b> — удачи!":"Зачёт позади"}
+function mini(p,done){return `<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--l0)" stroke-width="5"/><circle cx="18" cy="18" r="14" fill="none" stroke="${done?"var(--grn)":"var(--blue)"}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(88*p).toFixed(1)} 88" opacity="${p?1:0}" transform="rotate(-90 18 18)"/></svg>`}
+const prog=day=>day.tasks.filter(t=>isOn(day,t)).length/day.tasks.length;
+let sel=Math.max(0,DAYS.findIndex(d=>d.d===TODAY));if(TODAY<DAYS[0].d)sel=0;if(TODAY>DAYS[5].d)sel=5;
+function tabs(){document.getElementById("days").innerHTML=DAYS.map((d,i)=>{const p=prog(d);return `<button class="day${d.d===TODAY?" today":""}${p===1?" done":""}" role="tab" aria-selected="${i===sel}" data-i="${i}" aria-label="${d.wd}, ${d.n}: выполнено ${Math.round(p*100)}%"><small>${d.d===TODAY?"сегодня":d.wd}</small><b>${d.n.split(" ")[0]}</b>${mini(p,p===1)}</button>`}).join("")}
+const CELE=["День закрыт. Так и набирается пятёрка — по одному дню.","Готово! Завтрашний ты скажет спасибо.","Весь план дня сделан. Отдыхай — заслужил.","Ещё один день в копилку. Ты ближе к «5», чем вчера."];
+function day(){const d=DAYS[sel],mins=d.tasks.reduce((s,t)=>s+t[3],0),p=prog(d);
+ document.getElementById("day").innerHTML=`<div class="dhead"><div><h2>${d.wd}, ${d.n} · ${d.title}</h2><p class="focus">${d.focus}</p></div>${mins?`<span class="pill">≈ ${mins} мин</span>`:""}</div>
+ ${d.goal?`<div class="goal">Цель дня в тренажёре: <b>${d.goal} XP</b>. На главной тренажёра выбери режим «${d.goal>=120?"норма":"лёгкий"}».</div>`:""}
+ <ul class="tasks">${d.tasks.map(t=>{const on=isOn(d,t),a=auto(d,t);return `<li class="task${on?" on":""}"><input type="checkbox" id="c_${t[0]}" data-k="${t[0]}" ${on?"checked":""} ${a?"disabled":""}><label for="c_${t[0]}"><div class="tt">${t[1]}</div>${t[2]?`<div class="why">${t[2]}</div>`:""}${a?`<div class="auto">Засчитано по данным тренажёра</div>`:""}${t[4]&&!on?`<a class="go" href="${t[4]}">Открыть →</a>`:""}</label><span class="min">${t[3]?t[3]+" мин":""}</span></li>`}).join("")}</ul>
+ <div class="cele${p===1?" show":""}" id="cele">${CELE[sel%CELE.length]}</div>`;
+ document.querySelectorAll("#day input").forEach(i=>i.onchange=()=>{const k=d.d+"/"+i.dataset.k;if(i.checked)C[k]=1;else delete C[k];save();const was=p;render();if(prog(d)===1&&was<1&&navigator.vibrate)navigator.vibrate(40)})}
+function render(){tabs();day();stats();count()}
+document.getElementById("days").onclick=e=>{const b=e.target.closest("[data-i]");if(b){sel=+b.dataset.i;render()}};
+document.getElementById("reset").onclick=()=>{if(Object.keys(C).length){C={};save();render()}};
+window.addEventListener("pageshow",()=>{try{Tr=JSON.parse(localStorage.getItem("fiz-quiz45-v1")||"null")}catch(e){}render()});
+render();
+</script>
+</body>
+</html>
