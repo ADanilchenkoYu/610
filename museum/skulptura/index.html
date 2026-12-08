@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ночь в музее Эллады</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Philosopher:wght@400;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ночная экскурсия-приключение для 9-летнего: тепло, загадочно, без сюсюканья
+   IDEA: краснофигурная ваза — терракотовые фигуры на чёрном лаке, зал музея ночью
+   PICTURE: иллюстрация-обложка ElevenLabs; внутри квиза картинкой служит сама статуя
+   COLOUR and TYPE: чёрный лак #17110d, терракота #c9602c, мрамор #f1e8d8, олива для «верно»; Philosopher + Nunito
+   LAYOUT: шапка с оболами, сцена-статуя сверху, ответы под ней; на телефоне всё в одну колонку */
+:root{color-scheme:dark;--bg:#17110d;--panel:#231912;--panel2:#2d2118;--clay:#c9602c;--clay2:#e0894e;--marble:#f1e8d8;--muted:#c4b196;--ok:#8fa65a;--bad:#d0533f;--line:#4a3525}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--marble);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Philosopher,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:21px}
+a{color:var(--clay2)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--clay2);outline-offset:2px}
+.meander{height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 13h28M2 13V3h10v7H7V6h2' fill='none' stroke='%23c9602c' stroke-width='2'/%3E%3Cpath d='M16 13V3h10v7h-5V6h2' fill='none' stroke='%23c9602c' stroke-width='2'/%3E%3C/svg%3E") repeat-x;opacity:.85}
+header{position:sticky;top:0;z-index:20;background:rgba(23,17,13,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);max-width:1100px;margin:0 auto}
+.bar .t{flex:1;font-family:Philosopher,serif;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{min-width:44px;white-space:nowrap;padding:0 10px;color:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:20px}
+.vbtn{min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;padding:4px 12px;white-space:nowrap}
+.say{display:inline-flex;margin-top:8px;min-height:36px;align-items:center;border-radius:999px;border:1px solid #c9a47e;background:#ead9bf;color:#6b2a0e;font-weight:800;font-size:14px;padding:4px 12px}
+.bubble small{color:#7b5a43}
+.hintro{display:flex;align-items:center;gap:14px;margin:8px 0 4px}.hintro img{width:96px;height:96px}
+.purse{display:flex;align-items:center;gap:6px;font-weight:800;font-size:18px}
+.purse img{width:30px;height:30px}
+.lbl{font-size:14px;color:var(--muted);white-space:nowrap}
+main{max-width:1100px;margin:0 auto;padding:16px max(4vw,12px) 60px}
+.hero{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.hero .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 20px 16px;background:linear-gradient(transparent,rgba(10,7,5,.92) 45%)}
+.hero .cap p{margin:0;color:var(--muted);max-width:60ch}
+.owl{display:flex;gap:12px;align-items:flex-end;margin:16px 0}
+.owl img{width:78px;flex:none}
+.bubble{background:var(--marble);color:#2a1a10;border-radius:16px 16px 16px 4px;padding:12px 16px;font-size:16px;position:relative;max-width:64ch}
+.bubble b{color:#8a3a14}
+.stats{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
+.labels{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:6px 0 4px}
+.labels i{height:10px;border-radius:3px;background:var(--panel2);border:1px solid var(--line)}
+.labels i.on{background:var(--clay)}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.hall{display:flex;gap:14px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:110px;transition:transform .15s,border-color .15s}
+.hall:hover{transform:translateY(-2px);border-color:var(--clay)}
+.hall img{width:78px;height:78px;flex:none}
+.hall b{display:block;font-family:Philosopher,serif;font-size:20px;line-height:1.1;margin-bottom:4px}
+.hall span{font-size:14px;color:var(--muted);display:block}
+.hall em{font-style:normal;font-size:13px;color:var(--clay2)}
+.guide{background:linear-gradient(135deg,#3a2416,#241811);border-color:var(--clay)}
+.sec{margin-top:28px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:12px}
+summary{cursor:pointer;font-weight:800;min-height:28px}
+details p,details li{font-size:15px;color:#e3d6c2}
+/* каталог */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;padding:0}
+.card .ph{aspect-ratio:3/4;background:#0e0a08 center/cover no-repeat;position:relative}
+.card .ph s{position:absolute;right:6px;top:6px;background:var(--clay);border-radius:8px;font-size:12px;padding:2px 7px;text-decoration:none}
+.card div.n{padding:8px 10px 10px;font-weight:800;font-size:15px;line-height:1.2}
+.card div.n small{display:block;font-weight:600;color:var(--muted);font-size:13px;margin-top:3px}
+.era-tag{display:inline-block;font-size:13px;border-radius:8px;padding:1px 8px;background:var(--panel2);border:1px solid var(--line);color:var(--clay2)}
+/* паспорт */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,5,4,.82);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:20px 10px}
+.pass{background:var(--marble);color:#2a1a10;border-radius:18px;max-width:880px;width:100%;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);overflow:hidden;position:relative}
+.pass .pic{background:#120d0a;display:flex;flex-direction:column}
+.pass .pic img{width:100%;max-height:72vh;object-fit:contain;flex:1}
+.pass .pic .alt{display:flex;gap:6px;padding:8px}
+.pass .pic .alt button{flex:1;min-height:40px;border-radius:10px;border:1px solid #5a4030;background:#2b1f17;color:var(--marble);font-size:14px}
+.pass .pic .alt button.on{background:var(--clay)}
+.pass .tx{padding:20px 22px 22px}
+.pass h2{color:#5a210b}
+.pass dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 10px;margin:10px 0;font-size:15px}
+.pass dt{color:#7b5a43}.pass dd{margin:0;font-weight:600}
+.pass .key{background:#ead9bf;border-left:4px solid var(--clay);padding:10px 12px;border-radius:8px;font-size:15px;margin:10px 0}
+.pass .fact{font-size:15px}
+.pass .cr{font-size:13px;color:#7b5a43;margin-top:12px}
+.pass .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:#2b1f17;color:var(--marble);font-size:22px;z-index:2}
+/* квиз */
+.qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--panel2);border:1px solid var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{border:2px solid var(--clay2)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.zoom{position:relative;overflow:hidden;border-radius:16px;background:#0d0907;border:1px solid var(--line);height:min(62vh,520px)}
+.zoom img{position:absolute;max-width:none;transition:all .7s ease}
+.zoom .lv{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.6);border-radius:10px;padding:3px 10px;font-size:14px}
+.q{font-size:19px;font-weight:800;margin:0 0 12px}
+.opts{display:grid;gap:10px}
+.opt{min-height:52px;text-align:left;padding:10px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:17px;line-height:1.3}
+.opt:hover:not(:disabled){border-color:var(--clay)}
+.opt.ok{background:#3d4a24;border-color:var(--ok)}.opt.bad{background:#4a2018;border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.btn{min-height:48px;padding:10px 20px;border-radius:14px;border:0;background:var(--clay);color:#fff;font-weight:800;font-size:17px}
+.btn.ghost{background:transparent;border:1px solid var(--clay);color:var(--clay2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.fb{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}
+.fb h3{margin-bottom:6px}
+.fb p{margin:6px 0;font-size:16px}
+.fb .tag{display:flex;gap:12px;align-items:center;background:var(--marble);color:#2a1a10;border-radius:10px;padding:8px 10px;margin:8px 0}
+.fb .tag img{width:54px;height:70px;object-fit:cover;border-radius:6px;flex:none}
+.fb .tag b{display:block}
+.fb .tag small{color:#6b4c36}
+.statue{border-radius:16px;background:#0d0907;border:1px solid var(--line);height:min(56vh,460px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.statue img{max-width:100%;max-height:100%;object-fit:contain}
+.eras{display:grid;gap:8px}
+.era-b{min-height:56px;text-align:left;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.era-b b{display:block;font-size:17px}.era-b small{color:var(--muted);font-size:14px}
+.era-b.ok{background:#3d4a24;border-color:var(--ok)}.era-b.bad{background:#4a2018;border-color:var(--bad)}
+.primer{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.pr{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pr .ph{height:170px;background:#0d0907 center/contain no-repeat}
+.pr div.t{padding:10px 12px;font-size:15px}
+.pr b{font-family:Philosopher,serif;font-size:19px;display:block;color:var(--clay2)}
+.order{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ord{position:relative;padding:0;border-radius:12px;border:2px solid var(--line);background:#0d0907;overflow:hidden;text-align:left}
+.ord .ph{aspect-ratio:3/4;background:center/contain no-repeat}
+.ord span{display:block;padding:6px 8px;font-size:14px;line-height:1.2;background:var(--panel)}
+.ord i{position:absolute;left:6px;top:6px;width:34px;height:34px;border-radius:50%;background:var(--clay);font-style:normal;font-weight:800;display:none;align-items:center;justify-content:center;font-size:18px}
+.ord.sel i{display:flex}.ord.ok{border-color:var(--ok)}.ord.bad{border-color:var(--bad)}
+/* карта */
+.mapbox{max-width:820px;margin:0 auto;position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);aspect-ratio:1000/720;background:url(art/parchment.jpg) center/cover}
+.mapbox>img{position:absolute;inset:0;width:100%;height:100%}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pin{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#5a210b;border:2px solid var(--marble)}
+.city{position:absolute;transform:translate(-50%,-50%);min-height:32px;padding:3px 10px;border-radius:999px;border:2px solid #5a210b;background:var(--marble);color:#3b1a0a;font-weight:800;font-size:clamp(12px,1.6vw,15px);white-space:nowrap}
+.city.ok{background:var(--ok);color:#fff;border-color:#4c5f22}.city.bad{background:var(--bad);color:#fff}
+.city .no{display:none;width:22px;height:22px;border-radius:50%;background:#5a210b;color:#fff;align-items:center;justify-content:center;font-size:13px;flex:none}
+.mapbox .city .no{background:none;color:inherit;width:auto;height:auto}
+.legend{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.legend .city{position:static;transform:none;min-height:44px;white-space:normal;text-align:left;border-radius:12px;font-size:14px;padding:4px 8px}
+.legend .city .no{display:inline-flex}
+.mapq{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.mapq img{width:64px;height:84px;object-fit:cover;border-radius:10px;flex:none;border:1px solid var(--line)}
+/* детектив */
+.clues{display:grid;gap:8px;margin-bottom:12px}
+.clue{background:var(--marble);color:#2a1a10;border-radius:12px;padding:10px 14px;font-size:16px;animation:in .4s ease}
+.clue b{color:#8a3a14}
+.clue.lock{background:var(--panel);color:var(--muted);border:1px dashed var(--line)}
+.sus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.su{padding:0;border-radius:12px;border:2px solid var(--line);background:var(--panel);overflow:hidden;text-align:left}
+.su .ph{aspect-ratio:1/1;background:#0d0907 center/cover no-repeat}
+.su span{display:block;padding:6px 8px;font-size:14px;line-height:1.2;font-weight:700}
+.su.ok{border-color:var(--ok)}.su.bad{border-color:var(--bad);opacity:.6}
+.result{text-align:center;max-width:640px;margin:0 auto}
+.result .wr{position:relative;width:min(320px,80vw);margin:0 auto}
+.result .wr img{width:100%}
+.result .wr b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Philosopher,serif;font-size:clamp(28px,7vw,44px);color:var(--clay2)}
+.mini{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.mini button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);width:86px}
+.mini button img{width:100%;height:100px;object-fit:cover;display:block}
+.mini button span{font-size:12px;display:block;padding:3px}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:760px){
+ .stage{grid-template-columns:minmax(0,1fr)}
+ .pass{grid-template-columns:minmax(0,1fr)}
+ .pass .pic img{max-height:52vh}
+ .zoom{height:min(50vh,420px)}.statue{height:min(44vh,380px)}
+ .order{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sus{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .owl img{width:60px}
+ .su .ph{aspect-ratio:4/3}
+ .mapbox .city{min-height:0;width:26px;height:26px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}
+ .mapbox .city .nm{display:none}.city .no{display:inline-flex}
+ .legend{display:grid}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="back" id="back" aria-label="В музей" hidden>←</button><div class="t" id="ttl">Ночь в музее Эллады</div><button class="vbtn" id="voice" aria-pressed="true">Голос: вкл</button><div class="purse" title="Оболы в казне"><img src="art/coin.png" alt=""><span id="purse">0</span></div></div><div class="meander"></div></header>
+<main id="view"><p>Загружаю зал…</p></main>
+<div id="modal"></div>
+<script>
+{
+const CR={"kroisos": {"a": "Jebulon", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3AKouros_NAMA_3851_Athens_Greece.jpg"}, "kroisos_head": {"a": "Benjamín Núñez González", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AKroisos_Kouros%2C_Atenas%2C_Grecia%2C_2019_02.jpg"}, "peplos": {"a": "Marsyas", "l": "CC BY-SA 2.5", "u": "https://commons.wikimedia.org/wiki/File%3AACMA_679_Kore_1.JPG"}, "peplos_color": {"a": "Marsyas", "l": "CC BY-SA 2.5", "u": "https://commons.wikimedia.org/wiki/File%3ANAMABG-Peplos_kore_as_Athena-Artemis.JPG"}, "charioteer": {"a": "Jebulon", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3AAurige._Mus%C3%A9e_Delphes._Gr%C3%A8ce.png"}, "charioteer_feet": {"a": "Karmakolle", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3ADelphi_Charioteer_18.JPG"}, "artemision": {"a": "Jebulon", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3ABronze_Zeus_or_Poseidon_NAMA_X_15161_Athens_Greece.jpg"}, "riace": {"a": "Benjamin Smith", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AReggio_Calabria_-_Museo_archeologico_nazionale_-_Bronzi_di_Riace_-_01.jpg"}, "discobolus": {"a": "Carole Raddato", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File%3AThe_Discobolus_Lancellotti%2C_Roman_copy_of_a_5th_century_BC_Greek_original_by_Myron%2C_Hadrianic_period%2C_Palazzo_Massimo_alle_Terme_%2828190489074%29.jpg"}, "doryphoros": {"a": "Sergey Sosnovskiy", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File%3ADoryphoros._Naples%2C_National_Archaeological_Museum._%2849059407566%29.jpg"}, "parthenon": {"a": "Sanjay ach", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File%3AMarble_statues_of_female_figures_from_the_Parthenon_East_pediment.jpg"}, "maenad": {"a": "см. страницу файла", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File%3ADancing_Maenad_%28SK_Dresden_Hm_133%29_01.jpg"}, "hermes": {"a": "Carole Raddato", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File%3AHermes_bearing_the_infant_Dionysus%2C_traditionally_attributed_to_Praxiteles_and_dated_to_the_4th_century_BC%2C_discovered_in_1877_in_the_ruins_of_the_Temple_of_Hera_at_Olympia%2C_Archaeological_Museum_of_Olympia_%2816373294135%29.jpg"}, "knidia": {"a": "Jastrow", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File%3ACnidus_Aphrodite_Altemps_Inv8619.jpg"}, "apollo": {"a": "Fabrizio Garrisi", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3AApollo_del_Belvedere%2C_dopo_il_restauro_del_2020-2024._Musei_Vaticani%2C_Museo_Pio_Clementino_-FG3.jpg"}, "boxer": {"a": "Carole Raddato", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File%3ABoxer_of_Quirinal%2C_Greek_Hellenistic_bronze_sculpture_of_a_sitting_nude_boxer_at_rest%2C_100-50_BC%2C_Palazzo_Massimo_alle_Terme%2C_Rome_%2813332776905%29.jpg"}, "laocoon": {"a": "см. страницу файла", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File%3ALaoco%C3%B6n_and_his_sons_group.jpg"}, "milo": {"a": "Jastrow", "l": "Public domain", "u": "https://commons.wikimedia.org/wiki/File%3AVenus_de_Milo_Louvre_Ma399_n4.jpg"}};
+const ERAS=[
+ {n:'Архаика',d:'VII–VI вв. до н. э.',k:'Стоят прямо, как по стойке «смирно»: шаг левой ногой вперёд, руки прижаты. На лицах загадочная «архаическая улыбка».',ex:'kroisos'},
+ {n:'Ранняя классика',d:'около 490–450 гг. до н. э.',k:'Улыбка исчезает — лица строгие и серьёзные («строгий стиль»). Тело начинает двигаться, мастера смело работают в бронзе.',ex:'charioteer'},
+ {n:'Высокая классика',d:'около 450–400 гг. до н. э.',k:'Идеальная красота и равновесие. Контрапост: вес тела на одной ноге. Мастера Мирон, Поликлет, Фидий.',ex:'doryphoros'},
+ {n:'Поздняя классика',d:'около 400–323 гг. до н. э.',k:'Мягкость, изящество и чувства — нежность, задумчивость или буря. Мастера Пракситель, Скопас, Лисипп, Леохар.',ex:'hermes'},
+ {n:'Эллинизм',d:'323–31 гг. до н. э.',k:'После Александра Македонского. Драма, боль, старость, правда жизни; фигуры закручены в пространстве.',ex:'laocoon'}];
+const CITY={athens:{n:'Афины',p:[88.24,81.36],c:[95,79],m:'Национальный археологический музей и Музей Акрополя'},
+ delphi:{n:'Дельфы',p:[84.58,79.71],c:[84,69],m:'Археологический музей Дельф — рядом со святилищем Аполлона'},
+ olympia:{n:'Олимпия',p:[82.62,84.33],c:[79,94],m:'Археологический музей Олимпии — там, где проходили Олимпийские игры'},
+ rome:{n:'Рим · Ватикан',p:[56.56,66.49],c:[45,72],m:'Национальный музей Рима (Палаццо Массимо, Палаццо Альтемпс) и Музеи Ватикана. Ватикан — отдельное маленькое государство внутри Рима'},
+ naples:{n:'Неаполь',p:[61.4,71.37],c:[69,63],m:'Национальный археологический музей — там хранятся находки из Помпей'},
+ reggio:{n:'Реджо-Калабрия',p:[65.76,84.5],c:[60,93],m:'Национальный археологический музей Великой Греции'},
+ paris:{n:'Париж',p:[32.26,31.41],c:[32,40],m:'Лувр'},
+ london:{n:'Лондон',p:[27.71,17.62],c:[27,8],m:'Британский музей'},
+ dresden:{n:'Дрезден',p:[58.32,21.54],c:[58,12],m:'Скульптурное собрание в здании Земпербау у Цвингера'}};
+const EX=[
+{id:'kroisos',n:'Курос Кройсоса',img:'kroisos',wh:[946,1600],alt:{img:'kroisos_head',t:'Голова крупным планом'},frag:{img:'kroisos_head',wh:[1200,1600],f:[50,62],z:2.6},era:0,date:'около 530 г. до н. э.',au:'скульптор неизвестен',mat:'паросский мрамор',orig:'оригинал',size:'1,95 м',found:'Анависсос (Аттика), надгробие у кургана',mus:'Национальный археологический музей, Афины (инв. 3851)',city:'athens',
+ key:'Архаика: прямая поза, левая нога шагнула вперёд, руки прижаты к бокам, «архаическая улыбка».',
+ fact:'Курос стоял над могилой воина. На постаменте стихи: прохожего просят остановиться и оплакать Кройсоса, которого бурный Арес погубил в первых рядах битвы. В волосах и глазах сохранились следы краски.',
+ clues:['Я стоял над могилой воина и в стихах прошу прохожих остановиться и оплакать его.','В моих волосах и глазах видны следы древней краски, а губы сложены в загадочную улыбку.','Я юноша-курос: шагнул левой ногой вперёд, руки прижаты. Найден в Анависсосе.']},
+{id:'peplos',n:'Кора в пеплосе',img:'peplos',wh:[595,1600],alt:{img:'peplos_color',t:'Цветная реконструкция'},frag:{img:'peplos_color',wh:[1200,1600],f:[22,58]},era:0,date:'около 530 г. до н. э.',au:'скульптор неизвестен',mat:'мрамор',orig:'оригинал',size:'около 1,2 м',found:'Афинский Акрополь, 1886 г.',mus:'Музей Акрополя, Афины (Акр. 679)',city:'athens',
+ key:'Архаика: прямая неподвижная фигура, длинные косы, «архаическая улыбка».',
+ fact:'На мраморе нашли следы краски. Археологи Винценц Бринкманн и Ульрике Кох-Бринкманн сделали цветные копии для выставки «Боги в цвете»: возможно, это богиня — Артемида с луком или Афина.',
+ clues:['Меня нашли на Афинском Акрополе в 1886 году, и на мне сохранились следы краски.','Учёные раскрасили мои копии — и я стала яркой, в узорах и красных косах.','Я девушка-кора в простой шерстяной одежде — пеплосе.']},
+{id:'charioteer',n:'Дельфийский возничий',img:'charioteer',wh:[1108,1600],alt:{img:'charioteer_feet',t:'Ноги крупным планом'},frag:{img:'charioteer_feet',wh:[1600,1067],f:[42,74]},era:1,date:'478 или 474 г. до н. э.',au:'скульптор неизвестен',mat:'бронза, глаза из стекла и камня',orig:'оригинал',size:'1,8 м',found:'Дельфы, раскопки французских археологов, 1896 г.',mus:'Археологический музей Дельф',city:'delphi',
+ key:'Ранняя классика: спокойное серьёзное лицо, складки хитона прямые, как желобки колонны.',
+ fact:'Возничий был частью группы с колесницей и четвёркой коней. Её поставил Полизал, правитель сицилийского города Гела, в честь победы на Пифийских играх. Статую засыпало при землетрясении в IV в. до н. э. — поэтому её не переплавили.',
+ clues:['Меня засыпало землетрясение — и это меня спасло: бронзу никто не унёс.','Мой хозяин, правитель из Сицилии, победил в гонке колесниц на Пифийских играх.','Я держу вожжи, а глаза у меня из стекла и камня.']},
+{id:'artemision',n:'Бог с мыса Артемисий',sub:'Зевс или Посейдон',img:'artemision',wh:[1600,1600],frag:{f:[52,17]},era:1,date:'около 460 г. до н. э.',au:'скульптор неизвестен',mat:'бронза',orig:'оригинал',size:'2,09 м',found:'дно моря у мыса Артемисий (Эвбея), 1926–1928 гг.',mus:'Национальный археологический музей, Афины (X 15161)',city:'athens',
+ key:'Ранняя классика: мощное движение, но лицо спокойное и строгое.',
+ fact:'Что было в правой руке — молния или трезубец, — не сохранилось. Многие учёные считают, что это Зевс: длинный трезубец в такой позе закрыл бы богу лицо.',
+ clues:['Меня подняли со дна моря в 1926–1928 годах.','Я широко раскинул руки и готовлюсь к броску.','Учёные спорят, кто я: Зевс с молнией или Посейдон с трезубцем.']},
+{id:'riace',n:'Воины из Риаче',img:'riace',wh:[900,1600],frag:{f:[49,8]},era:1,date:'около 460–450 гг. до н. э.',au:'скульпторы неизвестны',mat:'бронза; губы из меди',orig:'оригиналы (две статуи)',size:'около 2 м',found:'дно моря у городка Риаче (Калабрия), 1972 г.',mus:'Национальный археологический музей Великой Греции, Реджо-Калабрия',city:'reggio',
+ key:'Ранняя классика: спокойная сила, тело стоит с опорой на одну ногу.',
+ fact:'Статуи нашёл в море ныряльщик Стефано Мариоттини. Глаза вставные, губы и соски — из меди, а у одного воина видны серебряные зубы.',
+ clues:['Нас двое, и в 1972 году нас нашёл ныряльщик у берега Италии.','Наши губы — из меди, а глаза вставные.','Мы бронзовые бородатые воины, нас назвали по городку на юге Италии.']},
+{id:'discobolus',n:'Дискобол',img:'discobolus',wh:[1020,1600],frag:{f:[25,9]},era:2,date:'оригинал — около 450 г. до н. э.',au:'Мирон',mat:'мрамор (римская копия II в. н. э.)',orig:'копия; бронзовый оригинал утрачен',size:'1,55 м',found:'Рим, Эсквилинский холм, 1781 г.',mus:'Национальный музей Рима — Палаццо Массимо',city:'rome',
+ key:'Классика: идеальное тело в движении — скульптор поймал миг перед броском.',
+ fact:'Эту копию называют «Дискобол Ланчеллотти» — по семье, которой она принадлежала. В 1938 году её продали в Германию, а в 1948 году вернули в Италию.',
+ clues:['Меня увезли в Германию перед Второй мировой войной, а в 1948 году вернули в Рим.','Мой автор — Мирон, но его бронзовый оригинал утерян, остались копии.','Я застыл за миг до броска диска.']},
+{id:'doryphoros',n:'Дорифор (Копьеносец)',img:'doryphoros',wh:[1037,1600],frag:{f:[48,30]},era:2,date:'оригинал — около 440 г. до н. э.',au:'Поликлет',mat:'мрамор (римская копия)',orig:'копия; бронзовый оригинал утрачен',size:'больше 2 м',found:'Помпеи',mus:'Национальный археологический музей, Неаполь (инв. 6011)',city:'naples',
+ key:'Высокая классика: контрапост — вес на одной ноге, тело спокойно и уравновешено.',
+ fact:'Поликлет написал книгу «Канон» о правильных пропорциях тела, а Дорифор служил её наглядным образцом: голова укладывается в рост примерно семь раз. Само копьё не сохранилось.',
+ clues:['Меня называют «Каноном»: по мне учились правильным пропорциям.','Я стою, перенеся вес на одну ногу, — это контрапост.','Я несу копьё, хотя самого копья не осталось. Мой автор — Поликлет.']},
+{id:'parthenon',n:'Богини с фронтона Парфенона',img:'parthenon',wh:[1600,1067],frag:{f:[70,48]},era:2,date:'около 438–432 гг. до н. э.',au:'мастерская Фидия',mat:'мрамор',orig:'оригинал',size:'больше человеческого роста',found:'восточный фронтон Парфенона, Афины',mus:'Британский музей, Лондон',city:'london',
+ key:'Высокая классика: величавый покой, а складки одежды будто из мокрой ткани.',
+ fact:'Кого изображают фигуры, точно не знают: их называют Дионой и Афродитой или тремя мойрами — богинями судьбы. В 1801–1812 годах лорд Элгин вывез скульптуры Парфенона в Англию; Греция давно просит их вернуть.',
+ clues:['Мы украшали треугольный фронтон храма.','Нас увезли в Лондон в начале XIX века, и Греция просит нас вернуть.','Мы богини с фронтона Парфенона, наши одежды как мокрые.']},
+{id:'maenad',n:'Менада',img:'maenad',wh:[994,1600],frag:{f:[32,14]},era:3,date:'оригинал — около 340–330 гг. до н. э.',au:'Скопас',mat:'мрамор (уменьшенная римская копия)',orig:'копия; оригинал утрачен',size:'всего 45 см',found:'точное место находки неизвестно',mus:'Скульптурное собрание, Дрезден (Земпербау у Цвингера)',city:'dresden',
+ key:'Поздняя классика: бурные чувства, вихрь движения — фигуру интересно обходить кругом.',
+ fact:'Менады — спутницы бога вина Диониса, кружившиеся в исступлённом танце. Древние писатели восхищались, что камень у Скопаса будто ожил.',
+ clues:['Я совсем маленькая — меньше полуметра — и живу в Германии.','Я спутница бога Диониса и кружусь в безумном танце.','Мой автор — Скопас, мастер бурных чувств.']},
+{id:'hermes',n:'Гермес с младенцем Дионисом',img:'hermes',wh:[1013,1600],frag:{f:[78,30]},era:3,date:'IV в. до н. э.',au:'Пракситель',mat:'паросский мрамор',orig:'оригинал или отличная древняя копия — учёные спорят',size:'около 2,1 м',found:'храм Геры в Олимпии, 1877 г.',mus:'Археологический музей Олимпии',city:'olympia',
+ key:'Поздняя классика: мягкий изгиб тела, задумчивость, нежная обработка мрамора.',
+ fact:'Статую нашли там, где её описал древний путешественник Павсаний, — так узнали автора. Гермес несёт маленького брата к нимфам; в утраченной поднятой руке он, наверное, дразнил малыша гроздью винограда.',
+ clues:['Меня нашли в 1877 году в храме Геры — там, где меня описал Павсаний.','Я несу младшего брата к нимфам, которые его воспитают.','Я бог-вестник с малышом Дионисом на руке.']},
+{id:'knidia',n:'Афродита Книдская',img:'knidia',wh:[684,1600],frag:{f:[86,74]},era:3,date:'оригинал — около 360–350 гг. до н. э.',au:'Пракситель',mat:'мрамор (римская копия «Людовизи»)',orig:'копия; оригинал утрачен',size:'в рост человека',found:'римская коллекция Людовизи',mus:'Национальный музей Рима — Палаццо Альтемпс',city:'rome',
+ key:'Поздняя классика: мягкость, изящество, лёгкий изгиб фигуры.',
+ fact:'Впервые богиню изобразили без одежды — будто она готовится к купанию. По преданию, жители острова Кос выбрали у Праксителя одетую Афродиту, а эту купили жители Книда — и к ним стали съезжаться путешественники.',
+ clues:['Жители острова Кос отказались от меня, и меня купил город Книд.','Я первая статуя богини без одежды; рядом со мной ваза с покрывалом.','Мой автор — Пракситель, я богиня любви.']},
+{id:'apollo',n:'Аполлон Бельведерский',img:'apollo',wh:[1067,1600],frag:{f:[50,10]},era:3,date:'оригинал — около 330–320 гг. до н. э.',au:'Леохар',mat:'мрамор (римская копия II в. н. э.)',orig:'копия; бронзовый оригинал утрачен',size:'2,24 м',found:'Италия, конец XV в.; в Ватикане с 1508 г.',mus:'Музеи Ватикана — Музей Пио-Клементино',city:'rome',
+ key:'Поздняя классика: величавый шаг, гордый поворот головы, идеальная красота.',
+ fact:'Аполлон только что выпустил стрелу. Почти пять лет статую реставрировали и в октябре 2024 года снова показали публике: ей вернули левую кисть, которую узнали среди старинных гипсовых слепков.',
+ clues:['Пять лет меня реставрировали и в 2024 году вернули мне левую кисть.','Я стою в Ватикане с 1508 года, и на мне только плащ.','Я бог-лучник, только что выпустивший стрелу. Мой автор — Леохар.']},
+{id:'boxer',n:'Кулачный боец',sub:'Отдыхающий боксёр',img:'boxer',wh:[1059,1600],frag:{f:[60,60]},era:4,date:'между концом IV и I в. до н. э. (спорят)',au:'скульптор неизвестен',mat:'бронза с медными вставками',orig:'оригинал',size:'1,28 м (сидя)',found:'Рим, Квиринальский холм, 1885 г.',mus:'Национальный музей Рима — Палаццо Массимо',city:'rome',
+ key:'Эллинизм: правда жизни — усталость, раны, сломанный нос.',
+ fact:'На руках — кожаные ремни, древние «перчатки». Медные вставки на лице и руках изображают свежие раны и кровь. Статую бережно закопали ещё в древности — так она и уцелела.',
+ clues:['Меня нашли в Риме в 1885 году: меня бережно закопали ещё в древности.','На моих руках кожаные ремни, а на лице следы ударов.','Я кулачный боец, присевший отдохнуть после боя.']},
+{id:'laocoon',n:'Лаокоон и его сыновья',img:'laocoon',wh:[1473,1600],frag:{f:[52,10]},era:4,date:'спорно: от II в. до н. э. до I в. н. э.',au:'Агесандр, Афинодор и Полидор с Родоса',mat:'мрамор',orig:'оригинал или древняя копия — спорят',size:'около 2,1 м',found:'Рим, 14 января 1506 г.',mus:'Музеи Ватикана — Музей Пио-Клементино',city:'rome',
+ key:'Эллинизм: драма и страдание, напряжённые мышцы, крик.',
+ fact:'Лаокоон — троянский жрец, который предупреждал: не вносите в город деревянного коня! Боги наслали змей. Когда статую откопали, посмотреть на неё пришёл Микеланджело.',
+ clues:['Меня откопали в Риме в 1506 году, и посмотреть на меня пришёл Микеланджело.','Нас вырезали три скульптора с острова Родос.','Я троянский жрец, предупреждавший о деревянном коне, — на нас напали змеи.']},
+{id:'milo',n:'Венера Милосская',sub:'Афродита Милосская',img:'milo',wh:[953,1600],frag:{f:[50,86]},era:4,date:'около 150–100 гг. до н. э.',au:'вероятно, Александр (Агесандр) из Антиохии',mat:'паросский мрамор',orig:'оригинал',size:'2,04 м',found:'остров Милос, 8 апреля 1820 г.',mus:'Лувр, Париж (Ma 399)',city:'paris',
+ key:'Эллинизм с классическим спокойствием: спиральный поворот фигуры, тяжёлые складки.',
+ fact:'Статую нашёл крестьянин. Рук так и не нашли, а кусок постамента с именем скульптора вскоре потерялся — поэтому автора называют осторожно. В Лувре она с 1821 года.',
+ clues:['Меня нашёл крестьянин на острове в Эгейском море в 1820 году.','Кусок моего постамента с именем скульптора потерялся.','Я богиня любви без рук и живу в Лувре.']}];
+const BYID=Object.fromEntries(EX.map(e=>[e.id,e]));
+const MQ=[
+{e:'doryphoros',q:'Почему рядом с ногой мраморного Дорифора стоит ствол дерева, а у бронзовых воинов из Риаче такой подпорки нет?',o:['Мрамор тяжёлый и хрупкий: без подпорки ноги копии могли сломаться','Это знак: Дорифор охраняет священную рощу','Ствол добавили реставраторы в XX веке для красоты'],x:'Бронзовая статуя полая и прочная, а мраморная тяжёлая. Римские копиисты добавляли подпорки — стволы, колонны, драпировки. Видишь подпорку — скорее всего, перед тобой мраморная копия бронзового оригинала.'},
+{e:'riace',q:'Греки отлили тысячи бронзовых статуй. Почему уцелели единицы — и многие найдены на дне моря?',o:['Бронзу переплавляли на монеты и оружие, а со дна моря её никто не мог достать','Бронзовые статуи нарочно топили, чтобы они не темнели','Бронза растворяется в земле, а в воде нет'],x:'Бронза была дорогим металлом, и старые статуи шли в переплавку. Уцелели те, что утонули с кораблями (Артемисий, Риаче), или те, что засыпала земля (Дельфийский возничий).'},
+{e:'discobolus',q:'Бронзовый Дискобол Мирона утрачен. Откуда мы знаем, как он выглядел?',o:['По римским мраморным копиям и описаниям древних писателей','По фотографиям XIX века','По рисунку самого Мирона'],x:'Римляне очень любили греческое искусство и заказывали копии. Сравнивая несколько копий и тексты древних авторов, учёные восстанавливают облик утраченного оригинала.'},
+{e:'peplos',img:'peplos_color',q:'На мраморной Коре нашли крошечные следы краски. Какой вывод правильный?',o:['Греческие статуи были раскрашены, а белыми их сделало время','Статую испачкали посетители музея','Краской помечали статуи для продажи'],x:'Краска за 2500 лет почти осыпалась. По её следам учёные делают цветные реконструкции — как на выставке «Боги в цвете». Античность была яркой!'},
+{e:'charioteer',img:'charioteer',q:'Почему кажется, что Дельфийский возничий смотрит живым взглядом?',o:['Глаза вставлены из стекла и камня, а ресницы сделаны из медных пластинок','Глаза покрыты краской, которая светится в темноте','Возничего отлили по слепку с живого человека'],x:'Бронзовые мастера вставляли глаза из цветных материалов. У большинства бронз глаза выпали — у Возничего уцелели, и взгляд остался живым.'},
+{e:'boxer',q:'Мастер вставил в бронзу кусочки красноватой меди — на уши, щёку и руки кулачного бойца. Зачем?',o:['Чтобы показать свежие раны и кровь','Чтобы статуя не ржавела','Это заплатки, которыми статую чинили'],x:'Эпоха эллинизма любит правду жизни: не идеальное тело, а усталого, избитого бойца. Медь краснее бронзы — и выглядит как кровь.'},
+{e:'artemision',q:'Зевс или Посейдон? В руке ничего не сохранилось. Какой довод за Зевса сильнее?',o:['Длинный трезубец в такой позе закрыл бы богу лицо','У Зевса есть борода, а у Посейдона нет','Статую нашли в море, значит, это Зевс'],x:'Борода есть у обоих, а находка в море — довод скорее за Посейдона! Решает лицо: скульптор хотел, чтобы его было видно, а молния короткая и лицу не мешает.'},
+{e:'apollo',q:'В 2024 году Аполлону Бельведерскому вернули левую кисть. Как реставраторы узнали, какой она была?',o:['Узнали её среди старинных гипсовых слепков','Сделали по фотографии 1508 года','Придумали сами, как красивее'],x:'Фотографии в 1508 году ещё не было — её изобрели в XIX веке! А гипсовые слепки статуй делали веками, и среди них нашлась недостающая кисть.'},
+{e:'milo',q:'Почему про автора Венеры Милосской говорят осторожно — «вероятно»?',o:['Кусок постамента с подписью скульптора потерялся вскоре после находки','Греческие скульпторы никогда не подписывали работы','Статую сделали в XIX веке'],x:'Подпись известна только по старому рисунку, а сам камень пропал. Без него нельзя доказать, что подпись относилась именно к этой статуе.'},
+{e:'parthenon',q:'Почему скульптуры с фронтона афинского Парфенона сейчас в Лондоне?',o:['В начале XIX века лорд Элгин вывез их в Англию','Древние греки подарили их Англии','Их сделали английские мастера по образцу'],x:'Лорд Элгин был британским послом в Османской империи, которой тогда принадлежали Афины. Греция много лет просит вернуть скульптуры, а Британский музей пока отказывает.'},
+{e:'hermes',q:'Гермеса нашли там, где его описал древний путешественник Павсаний. Чем это помогло учёным?',o:['Сравнили находку с описанием и узнали автора — Праксителя','Павсаний оставил карту с крестиком','Ничем: описания древних авторов неточны'],x:'Павсаний во II веке н. э. написал путеводитель по Греции. Он упомянул в храме Геры Гермеса работы Праксителя — и статую нашли именно там.'},
+{e:'kroisos',q:'Откуда известно, что Курос из Анависсоса стоял на могиле воина?',o:['На постаменте сохранилась надпись в стихах','Рядом нашли его меч','Так решили по его улыбке'],x:'Надпись просит прохожего оплакать Кройсоса, погибшего в бою. Надписи — главные «свидетели» для археолога.'}];
+const HALLS={frag:{n:'Зал Лупы',d:'Узнай статую по фрагменту',ic:'fragment',fn:()=>hallFrag()},eras:{n:'Зал Песочных часов',d:'Разложи статуи по эпохам',ic:'timeline',fn:()=>hallEras()},work:{n:'Мастерская',d:'Бронза, мрамор и загадки',ic:'workshop',fn:()=>hallWork()},map:{n:'Корабль',d:'Верни статую в её музей',ic:'voyage',fn:()=>hallMap()},det:{n:'Совиное следствие',d:'Три улики',ic:'detective',fn:()=>hallDet()}};
+const RANKS=[[0,'Ученик скульптора'],[5,'Смотритель зала'],[10,'Хранитель коллекции'],[15,'Главный хранитель Эллады']];
+let S={labels:{},best:{},purse:0};
+try{const s=JSON.parse(localStorage.getItem('hellas-night')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('hellas-night',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s), V=$('#view');
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const im=k=>'img/'+k+'.jpg';
+const rank=()=>{const n=Object.keys(S.labels).length;return RANKS.filter(r=>n>=r[0]).pop()[1]};
+const purse=()=>{$('#purse').textContent=S.purse};
+function top(t,back){$('#ttl').textContent=t;const B=$('#back');B.hidden=false;B.textContent=back?'←':'← Музей';B.setAttribute('aria-label',back?'В фойе':'В «Музей Саши»');window.scrollTo(0,0);purse()}
+const go=g=>{if(location.hash.slice(1)===g)route();else location.hash=g};
+$('#back').onclick=()=>{if(location.hash.slice(1))go('');else location.href='../'};
+const LINES={"intro": "Угу… Здравствуй. Я — <b>Главк</b>, старый филин и ночной смотритель этого музея. Мои предки служили самой богине Афине. Сегодня ночью ветер распахнул окно и разметал этикетки в зале Древней Греции. К утру каждая статуя должна снова знать своё имя. Поможешь мне? Отвечай верно — и этикетка вернётся на место, а в казну упадут серебряные оболы. Начни с путеводителя: я познакомлю тебя со всеми.", "done": "Угу… Все пятнадцать этикеток на месте — музей готов к открытию. Спасибо тебе, хранитель. Залы всегда открыты: заходи снова, копи оболы… и не забывай своих каменных друзей.", "catalog": "Это путеводитель. Здесь паспорта всех статуй — кто их создал, когда… и где они живут сегодня. Статуи стоят по порядку эпох, от самых древних. Нажми на любую карточку — и рассмотри статую как следует.", "frag": "Зал Лупы. Я покажу тебе только кусочек статуи — лицо, руку… или складку одежды. Узнаешь сразу — получишь три обола. А если трудно, отойди на шаг: увидишь больше, но и награда станет меньше.", "eras": "Зал Песочных часов. Прежде чем раскладывать статуи, посмотри на <b>пять эпох</b>. Запомни главное: улыбка… строгость… равновесие… изящество… и драма. Этот ключ откроет тебе любую статую.", "work": "Добро пожаловать в Мастерскую. Здесь не нужно ничего зубрить — нужно рассуждать, как настоящий археолог. Почему? Откуда мы это знаем? Подумай немного… а потом отвечай.", "map": "Пора в плавание! Статуи из Греции разъехались по всей Европе. Посмотри на статую — и отправь её корабль в тот город, где она живёт сегодня.", "det": "Совиное следствие. Каждая статуя загадает тебе загадку — три улики, от самой трудной к самой простой. Сам реши, когда отвечать: смелый и точный ответ стоит дороже.", "det1": "Первая улика — самая трудная. Уверен — отвечай сразу. Сомневаешься — возьми следующую. <small>(Сейчас ответ стоит 3 обола.)</small>", "det2": "Вторая улика открыта. Подумай… кто бы это мог быть? <small>(Сейчас — 2 обола.)</small>", "det3": "Последняя улика! Теперь ты точно узнаешь. <small>(Сейчас — 1 обол.)</small>", "fin_hi": "Блестяще! Этот зал ты знаешь, как настоящий хранитель.", "fin_mid": "Хорошая работа! Ещё один проход — и будет блестяще.", "fin_lo": "Зал непростой… Загляни в путеводитель к этим статуям — и попробуй снова завтра. Я буду ждать.", "champ": "Ты вернул все пятнадцать этикеток. Отныне ты — <b>Главный хранитель Эллады</b>. Сама Афина гордилась бы тобой."};
+const player=new Audio();let voiceOn=S.voice!==false;let said={};
+function say(id){if(!voiceOn||!id)return;try{player.pause();player.src='audio/'+id+'.mp3?v=4';player.currentTime=0;const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+function hush(){try{player.pause()}catch(e){}}
+function react(ok){say(ok?['ok1','ok2','ok3','ok4'][Math.floor(Math.random()*4)]:['no1','no2','no3'][Math.floor(Math.random()*3)])}
+function owl(t,id){return `<div class="owl"><img src="art/owl.png" alt="Филин Главк"><div class="bubble">${t}${id?`<button class="say" data-say="${id}" aria-label="Послушать Главка">▶ Послушать</button>`:''}</div></div>`}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-say]');if(b){const was=voiceOn;voiceOn=true;say(b.dataset.say);voiceOn=was||true;if(!was){S.voice=true;save();vbtn()}}});
+function vbtn(){const b=$('#voice');b.textContent=voiceOn?'Голос: вкл':'Голос: выкл';b.setAttribute('aria-pressed',voiceOn)}
+$('#voice').onclick=()=>{voiceOn=!voiceOn;S.voice=voiceOn;save();vbtn();if(!voiceOn)hush()};vbtn();
+function intro(key,go){const h=HALLS[key];top(h.n,true);V.innerHTML=`<div class="hintro"><img src="art/ic_${h.ic}.png" alt=""><h2>${h.n}</h2></div>`+owl(LINES[key],key)+`<div class="row"><button class="btn" id="go">Начать</button></div>`;say(key);$('#go').onclick=go}
+function tagHTML(e){return `<div class="tag"><img src="${im(e.img)}" alt=""><div><b>${e.n}</b><small>${e.au} · ${e.date}<br>${e.mus}</small></div></div>`}
+function restore(id){const was=!!S.labels[id];S.labels[id]=1;save();return !was}
+/* ---------- главная ---------- */
+function home(){
+ top('Ночь в музее Эллады',false);
+ const n=Object.keys(S.labels).length;
+ V.innerHTML=`<div class="hero"><img src="art/cover.jpg" alt="Мальчик с лампой в ночном зале античной скульптуры"><div class="cap"><h1>Ночь в музее Эллады</h1><p>15 шедевров греческой скульптуры: от архаической улыбки до Лаокоона.</p></div></div>
+ ${n<15?owl(LINES.intro,'intro'):owl(LINES.done,'done')}
+ <div class="stats"><span class="chip">Этикеток на месте: <b>${n}</b> из 15</span><span class="chip">Звание: <b>${rank()}</b></span></div>
+ <div class="labels" aria-hidden="true">${EX.map(e=>`<i class="${S.labels[e.id]?'on':''}" title="${e.n}"></i>`).join('')}</div>
+ <div class="sec halls">
+  <button class="hall guide" data-go="catalog"><img src="art/owl.png" alt="" style="object-fit:contain"><div><b>Путеводитель</b><span>Все 15 статуй: кто, когда, где сейчас. Начни отсюда!</span></div></button>
+  ${Object.entries(HALLS).map(([k,h])=>`<button class="hall" data-go="${k}"><img src="art/ic_${h.ic}.png" alt=""><div><b>${h.n}</b><span>${h.d}</span>${S.best[k]!=null?`<em>Лучший результат: ${S.best[k]}</em>`:''}</div></button>`).join('')}
+ </div>
+ ${n>=15?`<div class="sec result"><div class="wr"><img src="art/wreath.png" alt=""><b>15/15</b></div><h2>Главный хранитель Эллады</h2></div>`:''}
+ <details class="sec"><summary>Для взрослых: как устроен квиз</summary>
+ <p>Квиз сделан по набору карточек «Скульптура Древней Греции» (и описанию работ по QR-коду на коробке). Экзамен 610 проверяет не заученное, а мышление и кругозор, поэтому большинство вопросов — «узнай по признаку» и «почему так».</p>
+ <ul><li><b>Сначала путеводитель, потом залы.</b> Каждый ответ заканчивается «ключом» — признаком, по которому статую узнают.</li>
+ <li><b>Лупа</b> — желательная трудность: сначала деталь, потом шаг назад; чем раньше узнал, тем больше оболов.</li>
+ <li><b>Песочные часы</b> учат различать эпохи по признакам (улыбка → строгость → контрапост → изящество → драма), а не по датам.</li>
+ <li><b>Мастерская</b> — вопросы «почему» (копии и подпорки, бронза в море, краска на мраморе).</li>
+ <li><b>Корабль</b> — где статуя сейчас; связь с картой Европы.</li>
+ <li><b>Совиное следствие</b> — формат «три улики»: ребёнок сам решает, хватит ли улик, — это тренирует оценку своей уверенности.</li>
+ <li>Каждый запуск перемешивает статуи и варианты. После зала — «Повторить ошибки». Хорошо проходить по одному залу в день, через неделю — повтор.</li></ul>
+ <p>Фото статуй — Wikimedia Commons (авторы и лицензии в паспорте каждой статуи). Обложка, филин Главк, значки, монета, венок и пергамент нарисованы в ElevenLabs; реплики филина Главка озвучены в ElevenLabs (модель v4, голос Ivan Ivanovich — низкий, неторопливый, добрый бас). Кнопка «Голос» в шапке выключает озвучку. Карта — по настоящим береговым линиям (Natural Earth).</p>
+ <p><button class="btn ghost" id="reset">Сбросить прогресс</button></p></details>`;
+ V.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ if(!said.home){said.home=1;say(n<15?'intro':'done')}
+ $('#reset').onclick=()=>{const b=$('#reset');if(b.dataset.c){S={labels:{},best:{},purse:0};save();home()}else{b.dataset.c=1;b.textContent='Точно сбросить? Нажми ещё раз'}};
+}
+/* ---------- путеводитель ---------- */
+function catalog(){
+ top('Путеводитель',true);
+ say('catalog');V.innerHTML=owl(LINES.catalog,'catalog')+
+ ERAS.map((er,i)=>`<h2 class="sec">${er.n} <span class="era-tag">${er.d}</span></h2><p style="color:var(--muted);margin-top:0">${er.k}</p><div class="grid">${EX.filter(e=>e.era===i).map(e=>`<button class="card" data-id="${e.id}"><div class="ph" style="background-image:url(${im(e.img)})">${S.labels[e.id]?'<s>этикетка на месте</s>':''}</div><div class="n">${e.n}<small>${e.au}</small></div></button>`).join('')}</div>`).join('');
+ V.querySelectorAll('.card').forEach(c=>c.onclick=()=>passport(c.dataset.id));
+}
+function passport(id){
+ const e=BYID[id], M=$('#modal');
+ const pics=[{img:e.img,t:'Статуя'}].concat(e.alt?[e.alt]:[]);
+ const cr=k=>{const c=CR[k]||{};return `Фото: ${c.a||'—'}, ${c.l||''} · <a href="${c.u||'#'}" target="_blank" rel="noopener">открыть в полном качестве на Wikimedia Commons</a>`};
+ M.innerHTML=`<div class="modal" role="dialog" aria-modal="true" aria-label="${e.n}"><div class="pass"><button class="x" aria-label="Закрыть">×</button>
+ <div class="pic"><img id="pimg" src="${im(e.img)}" alt="${e.n}">${pics.length>1?`<div class="alt">${pics.map((p,i)=>`<button data-i="${i}" class="${i?'':'on'}">${p.t}</button>`).join('')}</div>`:''}</div>
+ <div class="tx"><span class="era-tag">${ERAS[e.era].n}</span><h2>${e.n}</h2>${e.sub?`<p style="margin:-6px 0 6px">${e.sub}</p>`:''}
+ <dl><dt>Автор</dt><dd>${e.au}</dd><dt>Когда создана</dt><dd>${e.date}</dd><dt>Материал</dt><dd>${e.mat}</dd><dt>Оригинал?</dt><dd>${e.orig}</dd><dt>Высота</dt><dd>${e.size}</dd><dt>Где найдена</dt><dd>${e.found}</dd><dt>Где сейчас</dt><dd>${e.mus}</dd></dl>
+ <div class="key"><b>Ключ.</b> ${e.key}</div><p class="fact">${e.fact}</p><p class="cr" id="pcr">${cr(e.img)}</p></div></div></div>`;
+ const close=()=>{M.innerHTML='';document.removeEventListener('keydown',esc)};
+ const esc=ev=>{if(ev.key==='Escape')close()};
+ document.addEventListener('keydown',esc);
+ M.querySelector('.x').onclick=close;
+ M.querySelector('.modal').onclick=ev=>{if(ev.target.classList.contains('modal'))close()};
+ M.querySelectorAll('.alt button').forEach(b=>b.onclick=()=>{const p=pics[+b.dataset.i];$('#pimg').src=im(p.img);$('#pcr').innerHTML=cr(p.img);M.querySelectorAll('.alt button').forEach(x=>x.classList.toggle('on',x===b))});
+ M.querySelector('.x').focus();
+}
+/* ---------- общие части зала ---------- */
+function frame(key,i,n,res){const h=HALLS[key];top(h.n,true);
+ return `<div class="qhead"><img src="art/ic_${h.ic}.png" alt="" width="44" height="44"><div class="dots">${Array.from({length:n},(_,k)=>`<i class="${res[k]===true?'ok':res[k]===false?'bad':k===i?'cur':''}"></i>`).join('')}</div><span class="lbl">${i+1} из ${n}</span></div>`}
+function fbBox(ok,head,body,e,next,last){
+ react(ok);
+ return `<div class="fb ${ok?'ok':'bad'}" id="fb"><h3>${head}</h3>${e?tagHTML(e):''}${body?`<p>${body}</p>`:''}<div class="row"><button class="btn" id="nx">${last?'Итоги зала':'Дальше →'}</button>${e?`<button class="btn ghost" id="pp">Паспорт статуи</button>`:''}</div></div>`}
+function wireFb(next,e){const n=$('#nx');n.onclick=next;n.focus({preventScroll:true});$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});if(e)$('#pp').onclick=()=>passport(e.id)}
+/* отчёт в «Музей Саши»: копим за весь визит, приложение заберёт при возвращении */
+const MR={got:0,max:0,miss:new Set(),halls:new Set()};
+function reportToMuseum(key,got,max,errs){MR.got+=got;MR.max+=max;MR.halls.add(key);errs.forEach(id=>MR.miss.add('s-'+id));
+ const r=MR.got/MR.max,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'skulptura',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+function finish(key,got,max,errs,again){
+ reportToMuseum(key,got,max,errs);
+ S.purse+=got;
+ S.best[key]=(()=>{const prev=parseInt(S.best[key])||0;return Math.max(prev,got)+' из '+max})();save();purse();
+ const pct=got/max,nL=Object.keys(S.labels).length;
+ let mid=pct>=.85?'fin_hi':pct>=.6?'fin_mid':'fin_lo';if(nL>=15&&startLabels<15)mid='champ';
+ const msg=LINES[mid];setTimeout(()=>say(mid),50);
+ top(HALLS[key].n,true);
+ V.innerHTML=`<div class="result"><div class="wr"><img src="art/wreath.png" alt=""><b>+${got}</b></div><h2>${got} из ${max} оболов</h2>${owl(msg,mid)}
+ <p class="lbl">Этикеток на месте: ${Object.keys(S.labels).length} из 15 · звание: ${rank()}</p>
+ ${errs.length?`<h3>Повтори эти статуи</h3><div class="mini">${errs.map(id=>{const e=BYID[id];return `<button data-id="${id}"><img src="${im(e.img)}" alt=""><span>${e.n}</span></button>`}).join('')}</div>`:''}
+ <div class="row" style="justify-content:center">${errs.length&&again?`<button class="btn" id="ag">Повторить ошибки</button>`:''}<button class="btn ${errs.length?'ghost':''}" id="hm">В музей</button></div></div>`;
+ V.querySelectorAll('.mini button').forEach(b=>b.onclick=()=>passport(b.dataset.id));
+ $('#hm').onclick=()=>go('');
+ if($('#ag'))$('#ag').onclick=()=>again(errs);
+}
+function optsFor(e,k){return shuf([e].concat(shuf(EX.filter(x=>x.id!==e.id)).slice(0,k-1)))}
+/* ---------- Зал Лупы ---------- */
+function hallFrag(only){
+ const list=only?only.map(id=>BYID[id]):shuf(EX).slice(0,8);const res=[];let i=0,got=0;const errs=[];
+ const PTS=[3,2,1];let LV;
+ function round(){
+  const e=list[i],fr=e.frag,src=fr.img||e.img,wh=fr.wh||e.wh;let lv=0,done=false;const zz=fr.z||5;LV=[zz,Math.round(Math.sqrt(zz)*10)/10,1];
+  V.innerHTML=frame('frag',i,list.length,res)+`<div class="stage"><div><div class="zoom" id="z"><img id="zi" src="${im(src)}" alt="Фрагмент статуи"><span class="lv" id="lvl">Лупа: ×${LV[0]}</span></div><div class="row"><button class="btn ghost" id="step">Отойти на шаг (−1 обол)</button></div></div>
+  <div><p class="q">Чей это фрагмент?</p><div class="opts">${optsFor(e,4).map(o=>`<button class="opt" data-id="${o.id}">${o.n}</button>`).join('')}</div><div id="fbw"></div></div></div>`;
+  const z=$('#z'),zi=$('#zi');
+  let ro;const place=()=>{if(!z.isConnected){ro&&ro.disconnect();return}const W=z.clientWidth,H=z.clientHeight,b=Math.min(W/wh[0],H/wh[1])*LV[lv],iw=wh[0]*b,ih=wh[1]*b;let x=W/2-fr.f[0]/100*iw,y=H/2-fr.f[1]/100*ih;x=iw>W?Math.min(0,Math.max(W-iw,x)):(W-iw)/2;y=ih>H?Math.min(0,Math.max(H-ih,y)):(H-ih)/2;Object.assign(zi.style,{width:iw+'px',height:ih+'px',left:x+'px',top:y+'px'});$('#lvl').textContent=lv<2?'Лупа: ×'+LV[lv]:'Вся статуя'};
+  place();ro=new ResizeObserver(place);ro.observe(z);
+  const step=$('#step');step.onclick=()=>{if(lv<2){lv++;place()}if(lv===2)step.disabled=true};
+  V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=b.dataset.id===e.id;
+   V.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.id===e.id)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+   let pts=ok?PTS[lv]:0;got+=pts;res[i]=ok;if(!ok)errs.push(e.id);const nw=ok&&restore(e.id);
+   if(fr.img&&fr.img!==e.img)zi.src=im(e.img);
+   lv=2;step.disabled=true;
+   const whs=e.wh;const W=z.clientWidth,H=z.clientHeight,bb=Math.min(W/whs[0],H/whs[1]);Object.assign(zi.style,{width:whs[0]*bb+'px',height:whs[1]*bb+'px',left:(W-whs[0]*bb)/2+'px',top:(H-whs[1]*bb)/2+'px'});ro.disconnect();$('#lvl').textContent='Вся статуя';
+   $('#fbw').innerHTML=fbBox(ok,ok?`Верно! +${pts} ${pts===1?'обол':'обола'}${nw?' · этикетка вернулась на место':''}`:'Не угадал — но теперь ты знаешь её в лицо',e.key,e,null,i===list.length-1);
+   wireFb(()=>{i++;i<list.length?round():finish('frag',got,list.length*3,errs,x=>hallFrag(x))},e)});
+ }
+ only?round():intro('frag',()=>round());
+}
+/* ---------- Зал Песочных часов ---------- */
+function hallEras(only){
+ top(HALLS.eras.n,true);
+ if(!only){say('eras');V.innerHTML=owl(LINES.eras,'eras')+`<div class="primer">${ERAS.map(er=>`<div class="pr"><div class="ph" style="background-image:url(${im(BYID[er.ex].img)})"></div><div class="t"><b>${er.n}</b><span class="lbl">${er.d}</span><br>${er.k}</div></div>`).join('')}</div><div class="row"><button class="btn" id="go">Я готов — к статуям!</button></div>`;$('#go').onclick=()=>run(shuf(EX).slice(0,10));}
+ else run(only.map(id=>BYID[id]));
+ function run(list){const res=[];let i=0,got=0;const errs=[];const n=list.length+(only?0:1);
+  function round(){const e=list[i];let done=false;
+   V.innerHTML=frame('eras',i,n,res)+`<div class="stage"><div class="statue"><img src="${im(e.img)}" alt="${e.n}"></div><div><p class="q">${e.n}${e.au.startsWith('скульптор')?'':' — '+e.au}. Какая это эпоха?</p><div class="eras">${ERAS.map((er,k)=>`<button class="era-b" data-k="${k}"><b>${er.n}</b><small>${er.d}</small></button>`).join('')}</div><div id="fbw"></div></div></div>`;
+   V.querySelectorAll('.era-b').forEach(b=>b.onclick=()=>{if(done)return;done=true;const k=+b.dataset.k,ok=k===e.era;
+    V.querySelectorAll('.era-b').forEach(x=>{x.disabled=true;if(+x.dataset.k===e.era)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+    got+=ok?2:0;res[i]=ok;if(!ok)errs.push(e.id);const nw=ok&&restore(e.id);
+    $('#fbw').innerHTML=fbBox(ok,ok?`Верно! +2 обола${nw?' · этикетка на месте':''}`:`Это ${ERAS[e.era].n.toLowerCase()}`,e.key,null,null,false);
+    wireFb(()=>{i++;if(i<list.length)round();else if(!only)order();else finish('eras',got,list.length*2,errs,x=>hallEras(x))})});
+  }
+  function order(){
+   const pick=shuf([0,1,2,3,4]).slice(0,4).map(k=>shuf(EX.filter(e=>e.era===k))[0]);const sh=shuf(pick);const sel=[];let done=false;
+   V.innerHTML=frame('eras',list.length,n,res)+`<p class="q">Финал зала: нажми на статуи по порядку — от самой древней к самой молодой.</p><div class="order">${sh.map(e=>`<button class="ord" data-id="${e.id}"><div class="ph" style="background-image:url(${im(e.img)})"></div><span>${e.n}</span><i></i></button>`).join('')}</div><div class="row"><button class="btn ghost" id="clr">Начать заново</button></div><div id="fbw"></div>`;
+   const draw=()=>V.querySelectorAll('.ord').forEach(b=>{const p=sel.indexOf(b.dataset.id);b.classList.toggle('sel',p>=0);b.querySelector('i').textContent=p>=0?p+1:''});
+   $('#clr').onclick=()=>{if(done)return;sel.length=0;draw()};
+   V.querySelectorAll('.ord').forEach(b=>b.onclick=()=>{if(done||sel.includes(b.dataset.id))return;sel.push(b.dataset.id);draw();
+    if(sel.length===4){done=true;const right=pick.slice().sort((a,b)=>a.era-b.era).map(e=>e.id);const ok=sel.every((id,k)=>id===right[k]);
+     V.querySelectorAll('.ord').forEach(x=>x.classList.add(right.indexOf(x.dataset.id)===sel.indexOf(x.dataset.id)?'ok':'bad'));
+     got+=ok?4:0;res[list.length]=ok;
+     $('#fbw').innerHTML=fbBox(ok,ok?'Безупречно! +4 обола':'Почти! Правильный порядок:',right.map((id,k)=>`${k+1}. ${BYID[id].n} — ${ERAS[BYID[id].era].n.toLowerCase()}`).join('<br>'),null,null,true);
+     wireFb(()=>finish('eras',got,list.length*2+4,errs,x=>hallEras(x)))}});
+  }
+  round();}
+}
+/* ---------- Мастерская ---------- */
+function hallWork(only){
+ const list=only?only.map(k=>Object.assign({k},MQ[k])):shuf(MQ.map((q,k)=>Object.assign({k},q))).slice(0,6);const res=[];let i=0,got=0;const errs=[],errq=[];
+ function round(){const q=list[i],e=BYID[q.e];let done=false;const ord=shuf([0,1,2]);
+  V.innerHTML=frame('work',i,list.length,res)+`<div class="stage"><div class="statue"><img src="${im(q.img||e.img)}" alt="${e.n}"></div><div><p class="lbl">${e.n}</p><p class="q">${q.q}</p><div class="opts">${ord.map(k=>`<button class="opt" data-k="${k}">${q.o[k]}</button>`).join('')}</div><div id="fbw"></div></div></div>`;
+  V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=b.dataset.k==='0';
+   V.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.k==='0')x.classList.add('ok')});if(!ok)b.classList.add('bad');
+   got+=ok?3:0;res[i]=ok;if(!ok){errs.push(e.id);errq.push(q.k)}const nw=ok&&restore(e.id);
+   $('#fbw').innerHTML=fbBox(ok,ok?`Верно рассуждаешь! +3 обола${nw?' · этикетка на месте':''}`:'Не совсем. Вот как на самом деле:',q.x,null,null,i===list.length-1);
+   wireFb(()=>{i++;i<list.length?round():finish('work',got,list.length*3,errs,()=>hallWork(errq))})});
+ }
+ only?round():intro('work',()=>round());
+}
+/* ---------- Корабль ---------- */
+function hallMap(only){
+ const list=only?only.map(id=>BYID[id]):shuf(EX).slice(0,8);const res=[];let i=0,got=0;const errs=[];
+ function round(){const e=list[i];let done=false;
+  const lines=Object.values(CITY).map(c=>`<line x1="${c.p[0]}" y1="${c.p[1]}" x2="${c.c[0]}" y2="${c.c[1]}" stroke="#5a210b" stroke-width=".25" stroke-dasharray="1 .6"/>`).join('');
+  V.innerHTML=frame('map',i,list.length,res)+`<div class="mapq"><img src="${im(e.img)}" alt=""><div><p class="q" style="margin:0">${e.n}</p><p style="margin:4px 0 0;color:var(--muted);font-size:15px">В каком городе эта статуя сейчас? Нажми на город.</p></div></div>
+  <div class="mapbox"><img src="art/map.svg" alt="Карта Европы и Средиземноморья"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${lines}</svg>${Object.entries(CITY).map(([k,c])=>`<span class="pin" style="left:${c.p[0]}%;top:${c.p[1]}%"></span><button class="city" data-c="${k}" style="left:${c.c[0]}%;top:${c.c[1]}%" aria-label="${c.n}"><span class="no">${Object.keys(CITY).indexOf(k)+1}</span><span class="nm">${c.n}</span></button>`).join('')}</div><div class="legend">${Object.entries(CITY).map(([k,c],j)=>`<button class="city" data-c="${k}"><span class="no">${j+1}</span> ${c.n}</button>`).join('')}</div><div id="fbw"></div>`;
+  V.querySelectorAll('.city').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=b.dataset.c===e.city;
+   V.querySelectorAll('.city').forEach(x=>{x.disabled=true;if(x.dataset.c===e.city)x.classList.add('ok');else if(x.dataset.c===b.dataset.c)x.classList.add('bad')});
+   got+=ok?2:0;res[i]=ok;if(!ok)errs.push(e.id);const nw=ok&&restore(e.id);const c=CITY[e.city];
+   $('#fbw').innerHTML=fbBox(ok,ok?`Верно! +2 обола${nw?' · этикетка на месте':''}`:`Эта статуя живёт в городе ${c.n}`,`${c.n}: ${c.m}. Где найдена: ${e.found.replace(/\.$/,'')}.`,e,null,i===list.length-1);
+   wireFb(()=>{i++;i<list.length?round():finish('map',got,list.length*2,errs,x=>hallMap(x))},e)});
+ }
+ only?round():intro('map',()=>round());
+}
+/* ---------- Совиное следствие ---------- */
+function hallDet(only){
+ const list=only?only.map(id=>BYID[id]):shuf(EX).slice(0,6);const res=[];let i=0,got=0;const errs=[];
+ function round(){const e=list[i];let c=1,done=false;const sus=optsFor(e,6);const tried=new Set();
+  const draw=()=>{V.innerHTML=frame('det',i,list.length,res)+owl(LINES['det'+c],'det'+c)+
+   `<div class="clues">${e.clues.map((t,k)=>k<c?`<div class="clue"><b>Улика ${k+1}.</b> ${t}</div>`:`<div class="clue lock">Улика ${k+1} спрятана</div>`).join('')}</div>
+   <div class="row" style="margin:0 0 12px">${c<3?`<button class="btn ghost" id="more">Ещё улика</button>`:''}</div>
+   <div class="sus">${sus.map(s=>`<button class="su ${tried.has(s.id)?'bad':''}" data-id="${s.id}" ${tried.has(s.id)?'disabled':''}><div class="ph" style="background-image:url(${im(s.img)})"></div><span>${s.n}</span></button>`).join('')}</div>
+   <div id="fbw"></div>`;
+   if($('#more'))$('#more').onclick=()=>{c++;draw()};
+   V.querySelectorAll('.su').forEach(b=>b.onclick=()=>{if(done)return;const ok=b.dataset.id===e.id;
+    if(!ok&&c<3){tried.add(b.dataset.id);c++;draw();return}
+    done=true;const pts=ok?4-c:0;got+=pts;res[i]=ok;if(!ok)errs.push(e.id);const nw=ok&&restore(e.id);
+    V.querySelectorAll('.su').forEach(x=>{x.disabled=true;if(x.dataset.id===e.id)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+    if($('#more'))$('#more').remove();
+    $('#fbw').innerHTML=fbBox(ok,ok?`Раскрыто! +${pts} ${pts===1?'обол':'обола'}${nw?' · этикетка на месте':''}`:'Дело закрыто без тебя — разгадка:',e.fact,e,null,i===list.length-1);
+    wireFb(()=>{i++;i<list.length?round():finish('det',got,list.length*3,errs,x=>hallDet(x))},e)});
+  };draw();
+ }
+ only?round():intro('det',()=>round());
+}
+let startLabels=0;
+function route(){$('#modal').innerHTML='';hush();startLabels=Object.keys(S.labels).length;const h=location.hash.slice(1);if(h==='catalog')catalog();else if(HALLS[h])HALLS[h].fn();else home()}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
