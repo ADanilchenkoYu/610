@@ -44,7 +44,7 @@ let FAMILY = null;
   if (FAMILY && !m) history.replaceState(null, '', location.pathname + '#k=' + FAMILY); } catch (e) {} })();
 function connectFamily(text) {
   const m = String(text || '').match(/([A-Za-z0-9_-]{20,})/); if (!m) { toast('Не похоже на семейную ссылку'); return; }
-  FAMILY = m[1]; try { localStorage.setItem('museum-family', FAMILY); localStorage.removeItem('museum-img'); localStorage.removeItem('museum-fen'); FENP = {}; } catch (e) {}
+  FAMILY = m[1]; try { localStorage.setItem('museum-family', FAMILY); localStorage.removeItem('museum-img'); localStorage.removeItem('museum-fen'); FENP = {}; VAZP = {}; caches.delete('museum-private').catch(() => {}); } catch (e) {}
   history.replaceState(null, '', location.pathname + '#k=' + FAMILY); setSync('подключаю…');
   loadPack().then(() => sync()).then(() => { toast('Семья подключена!'); render(); });
 }
@@ -94,7 +94,22 @@ function sync() {
 function setSync(t) { const el = document.getElementById('sync'); if (el) el.textContent = t; }
 let PACK = {};
 let FENP = {}; try { FENP = JSON.parse(localStorage.getItem('museum-fen') || '{}'); } catch (e) {}
-function imgSrc(v) { if (!v) return ''; if (v.startsWith('pack:')) return PACK[v.slice(5)] || ''; if (v.startsWith('fenai:')) return 'fenestra/img/' + v.slice(6) + '.jpg'; if (v.startsWith('fen:')) return FENP[v.slice(4)] || ''; return v; }
+function imgSrc(v) { if (!v) return ''; if (v.startsWith('pack:')) return PACK[v.slice(5)] || ''; if (v.startsWith('fenai:')) return 'fenestra/img/' + v.slice(6) + '.jpg'; if (v.startsWith('fen:')) return FENP[v.slice(4)] || ''; if (v.startsWith('vaz:')) return VAZP[v.slice(4)] || ''; return v; }
+/* сканы карточек «Илиада и Одиссея» — закрытая строка базы «код-vaz»; хранится в Cache Storage (в localStorage не помещается).
+   В пакете карточки целиком (k01…); для заданий подпись обрезается здесь же (c01…: верхние 645/744 высоты) */
+let VAZP = {};
+const VAZ_KEY = () => new URL('__vaz-pack', location.href.split('#')[0]).href;
+async function vazCrop(k) { const out = {}; for (const [id, src] of Object.entries(k)) { out[id] = src; if (!/^k\d\d$/.test(id)) continue;
+  try { const im = new Image(); im.src = src; await im.decode(); const h = Math.round(im.naturalHeight * 645 / 744); const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = h;
+    cv.getContext('2d').drawImage(im, 0, 0); out['c' + id.slice(1)] = cv.toDataURL('image/jpeg', .88); } catch (e) {} } return out; }
+async function loadVaz() {
+  if (Object.keys(VAZP).length) return;
+  let pack = null;
+  try { const c = await caches.open('museum-private'); const r = await c.match(VAZ_KEY()); if (r) pack = (await r.json()).imgs; } catch (e) {}
+  if (!pack && FAMILY && navigator.onLine) try { const r = await fetch(SB_URL + '/rest/v1/rpc/museum_get', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: FAMILY + '-vaz' }) });
+    const j = await r.json(); if (j && j.imgs) { pack = j.imgs; try { const c = await caches.open('museum-private'); await c.put(VAZ_KEY(), new Response(JSON.stringify({ imgs: pack }), { headers: { 'Content-Type': 'application/json' } })); } catch (e) {} } } catch (e) {}
+  if (pack) VAZP = await vazCrop(pack);
+}
 /* сканы карточек Fenestra — отдельная закрытая строка базы «код-fen» */
 async function loadFen() {
   if (Object.keys(FENP).length || !FAMILY || !navigator.onLine) return;
@@ -112,7 +127,7 @@ function consumeResult() {
     if (Date.now() - r.at < 6 * 3600e3) { rateQuiz(r.q, r.rate, r.missed || []); setTimeout(() => toast('«' + QZM[r.q].title + '» записан в журнал: ' + { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate]), 300); } } catch (e) {}
 }
 async function initStore() {
-  lsLoad(); consumeResult(); render(); loadPack(); loadFen();
+  lsLoad(); consumeResult(); render(); loadPack(); loadFen(); loadVaz();
   if (!FAMILY) { setSync('нет семейной ссылки'); return; }
   await sync(); if (!inSession && !document.querySelector('.ov')) render();
 }
@@ -216,13 +231,25 @@ function question(id, box) {
     Q.options = shuffle([e.a, e.b]); Q.answer = e.ans === 0 ? e.a : e.b; Q.reveal = 'Раньше: ' + Q.answer; Q.fact = e.fact;
   } else if (e.t === 'myth') {
     const ms = others.filter(x => x.t === 'myth');
-    Q.reveal = e.em + ' ' + e.name + ' — ' + e.myth + ' (ключ: «' + e.mkey + '»)'; Q.fact = e.fact + ' Ключ: ' + e.mimg;
+    Q.reveal = e.em + ' ' + e.name + ' — ' + e.myth + (e.mkey ? ' (ключ: «' + e.mkey + '»)' : ''); Q.fact = e.fact + (e.mimg ? ' Ключ: ' + e.mimg : '');
     if (F === 1) { Q.kind = 'Кто из героев?'; Q.typed = false; Q.prompt = 'Кто это? ' + e.clue; Q.options = pickDistr(e.name, [ms.filter(x => x.myth === e.myth).map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 2 && !e.mkey) { Q.kind = 'Три улики'; Q.typed = false; Q.prompt = 'Улики: ' + e.clue3 + '. Кто это?'; Q.options = pickDistr(e.name, [ms.filter(x => x.myth === e.myth).map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 3 && !e.mkey) { Q.kind = 'Вспомни сам'; Q.prompt = e.clue + ' Из поэмы ' + e.myth + '. Кто это? Напиши имя.'; Q.keys = e.key; }
     else if (F === 2) { Q.kind = 'Слово-ключ'; Q.typed = false; Q.prompt = 'Чей это ключ?'; Q.big = '«' + e.mkey + '»'; Q.options = pickDistr(e.name, [ms.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 4) { Q.kind = 'Формат 610: три улики'; Q.prompt = 'Улики: ' + e.clue3 + '. Кто это? Напиши имя.'; Q.keys = e.key; }
     else { Q.kind = 'Вспомни по ключу'; Q.prompt = 'Ключ — «' + e.mkey + '». ' + e.clue + ' Кто это? Напиши имя.'; Q.keys = e.key; }
+  } else if (e.t === 'art' && e.g === 'vase') {
+    const vs = others.filter(x => x.g === 'vase'), hasImg = !!imgSrc(e.img), cities = [...new Set(C.ex.filter(x => x.g === 'vase' && x.city).map(x => x.city))];
+    Q.reveal = e.name + ' («' + e.poem + '»)'; Q.fact = e.fact;
+    if (F === 1) { Q.kind = 'Что на вазе?'; Q.typed = false; Q.img = hasImg ? e.img : ''; Q.prompt = hasImg ? 'Какая это сцена?' : e.story + ' Какая это сцена?';
+      Q.options = pickDistr(e.name, [vs.filter(x => x.poem === e.poem).map(x => x.name), vs.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 2 && e.city && hasImg && Math.random() < .4) { Q.kind = 'Где подлинник?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Настоящая ваза с этой сценой хранится в музее. В каком городе?';
+      Q.options = pickDistr(e.city, [cities]); Q.answer = e.city; Q.reveal = e.name + ' — подлинник: ' + e.city; }
+    else if (F === 2) { Q.kind = 'Узнай сцену'; Q.typed = false; Q.prompt = e.story + ' Какая это сцена?'; Q.options = pickDistr(e.name, [vs.filter(x => x.poem === e.poem).map(x => x.name), vs.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 3 || !hasImg) { Q.kind = 'Вспомни сам'; Q.prompt = e.story + ' ' + e.tq; Q.keys = e.ta; }
+    else { Q.kind = 'Формат 610: по картинке'; Q.img = e.img; Q.prompt = 'Сцена из поэмы «' + e.poem + '». ' + e.tq; Q.keys = e.ta; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }

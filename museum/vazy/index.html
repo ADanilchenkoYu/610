@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Илиада и Одиссея на вазах</title>
+<style>
+@font-face{font-family:"Lora";src:url("../fonts/Lora-Variable.ttf") format("truetype");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Lora";src:url("../fonts/Lora-Italic-Variable.ttf") format("truetype");font-weight:400 700;font-style:italic;font-display:swap}
+:root{--ink:#22140c;--terra:#c8581c;--terra2:#e0782f;--clay:#f2a65a;--paper:#f7ecd9;--muted:#6e5340;--ok:#2f7a45;--bad:#b3412e;--black:#141010}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"Lora",Georgia,serif;color:var(--ink);background:var(--black);font-size:18px;min-height:100vh;-webkit-text-size-adjust:100%}
+/* меандр — орнамент с греческих ваз */
+.meander{height:16px;background:
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' viewBox='0 0 32 16'%3E%3Cpath d='M0 15h4V5h10v6H8V9h4V7H6v8h12V1H2v2' fill='none' stroke='%23e0782f' stroke-width='2'/%3E%3C/svg%3E") repeat-x;background-size:32px 16px}
+button,input{font:inherit;color:inherit}
+header{background:linear-gradient(#1d1512,#100b09);padding:10px 18px 0;padding-top:max(10px,env(safe-area-inset-top));color:var(--clay)}
+.top{display:flex;align-items:center;gap:10px}
+h1{margin:0;font-size:clamp(19px,2.6vw,30px);letter-spacing:.08em;text-transform:uppercase;flex:1;color:var(--terra2)}
+h1 small{display:block;font-size:.5em;letter-spacing:.06em;color:var(--clay);font-style:italic;text-transform:none;font-weight:400}
+.back{text-decoration:none;border:1px solid var(--terra2);color:var(--clay);border-radius:8px;padding:5px 10px;font-size:15px;white-space:nowrap}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+nav button{background:transparent;border:1px solid var(--terra);color:var(--clay);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px}
+nav button[aria-current="true"]{background:var(--terra2);color:var(--black);font-weight:700}
+nav .st{margin-left:4px;color:#ffd9a8}
+main{max-width:980px;margin:0 auto;padding:18px 14px 70px}
+.panel{background:var(--paper);border:3px solid var(--terra);border-radius:14px;box-shadow:0 0 0 6px var(--black),0 0 0 8px var(--terra),0 14px 34px rgba(0,0,0,.6);padding:20px 22px;margin:8px 0 26px}
+.panel h2{margin:0 0 6px;color:var(--terra);font-size:clamp(21px,2.5vw,28px)}
+.lead{font-size:clamp(16px,1.8vw,19px);line-height:1.45;margin:4px 0 10px}
+.muted{color:var(--muted)}
+.btn{cursor:pointer;border-radius:10px;padding:11px 18px;background:linear-gradient(var(--terra2),var(--terra));color:#fff6ea;border:1px solid #7a3210;font-weight:700;box-shadow:0 2px 0 #7a3210}
+.btn.big{font-size:clamp(18px,2.2vw,22px);padding:14px 26px}
+.btn.ghost{background:transparent;box-shadow:none;border-color:var(--terra);color:var(--terra)}
+.btn:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid #2f5f7a;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.dots i{width:13px;height:13px;border-radius:50%;background:#ead7b8;border:2px solid var(--terra)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{background:var(--clay)}
+.fb{margin-top:12px;padding:12px 16px;border-radius:12px;font-size:clamp(16px,1.7vw,18px);line-height:1.45}
+.fb.ok{background:#e4f3e6;border:2px solid var(--ok)}.fb.bad{background:#f9e3de;border:2px solid var(--bad)}.fb.info{background:#fff1dc;border:2px solid var(--terra2)}
+.fb b{display:block;margin-bottom:2px}
+.hero{display:block;width:100%;max-width:680px;margin:6px auto 12px;border-radius:10px;border:3px solid var(--terra)}
+.vase{background:var(--black);border:4px solid var(--terra);border-radius:8px;padding:6px;margin:6px auto 10px;max-width:460px;display:flex;justify-content:center}
+.vase img{display:block;max-width:100%;max-height:min(44vh,420px);object-fit:contain}
+.clue{font-size:clamp(18px,2.2vw,23px);text-align:center;margin:8px 0;line-height:1.4}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.choice{cursor:pointer;background:#fffaf1;border:3px solid var(--terra2);border-radius:14px;padding:12px 10px;font-size:clamp(16px,2vw,19px);font-weight:700;line-height:1.25;min-height:56px}
+.choice:hover:not(:disabled){background:#ffeccf}
+.choice.right{background:#dff1e2;border-color:var(--ok)}.choice.wrong{background:#f6dcd6;border-color:var(--bad)}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.pic{position:relative;min-width:0;overflow:hidden;cursor:pointer;border:3px solid var(--terra);border-radius:8px;background:var(--black);padding:3px;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.pic img{width:100%;height:100%;object-fit:contain}
+.pic.right{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}.pic.wrong{border-color:var(--bad);opacity:.6}
+.pic.covered::after{content:"";position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe7a3,#d9a441 55%,#8a6224);box-shadow:0 3px 8px #000a}
+.pic.covered.missed::after{background:radial-gradient(circle at 35% 35%,#ffc4b5,#c8513c 55%,#7a2216)}
+/* мемори */
+.memo{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mc{aspect-ratio:1;border:0;padding:0;background:none;cursor:pointer;min-width:0}
+.mc .f{width:100%;height:100%;border-radius:8px;overflow:hidden;border:3px solid var(--terra);display:flex;align-items:center;justify-content:center}
+.mc .bkc{background:var(--back,#2a1a12) center/cover}
+.mc .fc{display:none;background:var(--paper);animation:flip .28s ease-out}
+.mc.open .bkc,.mc.done .bkc{display:none}.mc.open .fc,.mc.done .fc{display:flex}
+@keyframes flip{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.mc .fc img{width:100%;height:100%;object-fit:contain;background:var(--black)}
+.mc .fc .t{padding:6px;text-align:center;font-weight:700;color:var(--terra);line-height:1.2;font-size:15px}
+.mc.done .f{border-color:var(--ok)}
+/* сортировка, домино */
+.bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bin{cursor:pointer;border:3px solid var(--terra2);border-radius:14px;background:#fffaf1;padding:12px;text-align:center;font-weight:700;min-height:70px}
+.bin.right{background:#dff1e2;border-color:var(--ok)}.bin.wrong{background:#f6dcd6;border-color:var(--bad)}
+.domino{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}
+.domino .vase{margin:0;max-width:230px}
+.domino .arrow{font-size:34px;color:var(--terra)}
+.orig b{display:inline;margin:0}
+.orig{margin-top:10px;font-size:14px;line-height:1.35;color:var(--muted);display:flex;gap:10px;align-items:flex-start}
+.orig img{width:96px;height:96px;object-fit:cover;border-radius:6px;border:2px solid var(--terra);flex:0 0 auto;background:#000}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}.pair figure{margin:0}.pair img{width:100%;aspect-ratio:1;object-fit:contain;background:var(--black);border:3px solid var(--terra);border-radius:8px}.pair figcaption{font-size:13px;text-align:center;color:var(--muted);margin-top:3px}.orig span{font-size:12.5px}
+.step{font-size:14px;color:var(--muted);text-align:center;letter-spacing:.04em;text-transform:uppercase;margin:6px 0}
+.say{cursor:pointer;border:1px solid var(--terra);background:#fff6e8;color:var(--terra);border-radius:20px;padding:6px 12px;font-size:15px;font-weight:700;margin-top:8px}
+#mute{background:transparent;cursor:pointer;font-size:17px;padding:4px 9px}
+.listen{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;flex-wrap:wrap}
+.listen .big{font-size:20px;padding:12px 20px;border-radius:30px}
+.cap{font-weight:700;color:var(--terra);text-align:center;font-size:16px;margin-top:-4px}
+/* карта */
+.map{width:100%;height:auto;display:block;border:3px solid var(--terra);border-radius:10px;cursor:pointer;touch-action:manipulation}
+.place circle.dot{fill:#fff6e6;stroke:#7a2228;stroke-width:4}
+.place.right circle.dot{fill:#2f7a45;stroke:#fff}.place.wrong circle.dot{fill:#b3412e;stroke:#fff}
+.place text{font-family:Lora,Georgia,serif;font-size:34px;font-weight:700;fill:#3a1a06;paint-order:stroke;stroke:#fff3d6;stroke-width:8px;stroke-linejoin:round;pointer-events:none}
+.typed{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.typed input{font-size:22px;padding:10px 14px;border-radius:10px;border:3px solid var(--terra2);width:min(360px,100%);background:#fffdf6}
+.summary{border-collapse:collapse;width:100%;font-size:16px}
+.summary td,.summary th{padding:6px 8px;border-bottom:1px solid #e2c9a6;text-align:left}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.thumbs div{border:3px solid var(--terra);border-radius:6px;background:var(--black);aspect-ratio:1;overflow:hidden}
+.thumbs div.bad{border-color:var(--bad)}
+.thumbs img{width:100%;height:100%;object-fit:contain}
+details{margin-top:10px}summary{cursor:pointer;color:var(--terra);font-weight:700}details li{margin:4px 0;line-height:1.4}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (max-width:640px){
+ body{font-size:17px}
+ header{padding:8px 12px 0;padding-top:max(8px,env(safe-area-inset-top))}
+ h1{font-size:18px}h1 small{display:none}
+ nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}nav button{white-space:nowrap;flex:0 0 auto}
+ main{padding:12px 12px 60px}.panel{padding:16px 12px}
+ .memo{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .mc .fc .t{font-size:12.5px;padding:4px}
+ .pics{gap:6px}
+ .choice{font-size:16px;padding:11px 8px}
+ .domino .vase{max-width:150px}.domino .arrow{font-size:26px}
+ .vase img{max-height:36vh}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Илиада и Одиссея<small>20 сцен с античных ваз · по игре Fenestra</small></h1><button class="back" id="mute" aria-label="Звук">🔊</button><a class="back" id="back" href="../" hidden>← Музей</a></div>
+  <nav id="nav" aria-label="Залы квиза"></nav>
+</header>
+<div class="meander"></div>
+<main id="main"></main>
+<script>
+'use strict';
+/* ===== 20 карточек набора. n — номер в наборе; w — сказание (war — Троянская война, od — «Одиссея»);
+   tech — как нарисована сцена на карточке: black — чёрные фигуры на светлом фоне, red — светлые фигуры на чёрном ===== */
+const V=[
+ {n:1,w:'war',tech:'black',t:'Менелай и Елена перед её похищением',clue:'Вот прекрасная царица Спарты, а рядом с ней — её муж-царь и воин. Никто ещё не знает, что скоро чужеземец увезёт её за море, и начнётся великая война.',
+  f:'Елена Прекрасная — жена спартанского царя Менелая. Троянский царевич Парис увёз её в Трою — из-за этого ахейцы пошли войной на Трою.'},
+ {n:2,w:'war',tech:'red',t:'Агамемнон, военачальник ахейцев',clue:'Посмотри на царя Микен. Он сидит в своём дворце — тот, кто повёл всё ахейское войско к стенам Трои.',
+  f:'Агамемнон — царь Микен, старший брат Менелая. Он возглавил войско ахейцев (так Гомер называет греков) в походе на Трою.'},
+ {n:3,w:'war',tech:'red',t:'Гефест передаёт Фетиде оружие Ахилла',clue:'Бог-кузнец закончил работу: вот новый шлем, щит и копьё для величайшего героя. Богиня пришла их забрать.',
+  f:'Бог-кузнец Гефест выковал Ахиллу новые доспехи и чудесный щит. За ними пришла мать Ахилла, морская богиня Фетида, — так в «Илиаде» и так на подлинной чаше. На карточке Fenestra богиня ошибочно названа Афиной.'},
+ {n:4,w:'war',tech:'black',t:'Прощание Гектора с Андромахой',clue:'Троянский герой в шлеме, с круглым щитом, прощается с женой. Кони уже ждут. Он уходит в бой, и сердце её полно тревоги.',
+  f:'Гектор — главный защитник Трои, сын царя Приама. Перед боем он прощается с женой Андромахой и маленьким сыном — одна из самых трогательных сцен «Илиады».'},
+ {n:5,w:'war',tech:'red',t:'Ахилл перевязывает рану Патроклу',clue:'Один воин сидит, стиснув зубы от боли, а его верный друг бережно перевязывает ему рану.',
+  f:'Патрокл — ближайший друг Ахилла. Эта сцена — с чаши, которую расписал мастер, работавший с гончаром Сосием, около 500 г. до н. э.'},
+ {n:6,w:'war',tech:'black',t:'Битва за тело погибшего Патрокла',clue:'Тяжело бьются воины с круглыми щитами. Внизу лежит павший друг Ахилла, и никто не хочет уступить его тело.',
+  f:'Патрокл вышел в бой в доспехах Ахилла и погиб от руки Гектора. Ахейцы и троянцы долго бились за его тело. От горя Ахилл вернулся в бой.'},
+ {n:7,w:'war',tech:'black',t:'Ахилл и Аякс играют в кости',clue:'Два великих героя склонились над доской. Копья в руках, а глаза — на игральных костях. Война подождёт.',
+  f:'Знаменитая амфора мастера Эксекия (около 530 г. до н. э.) хранится в Ватикане: два великих героя увлеклись игрой. Эта сцена — на коробке игры.'},
+ {n:8,w:'war',tech:'black',t:'Погибший Ахилл на руках у Аякса',clue:'Могучий воин несёт на плечах павшего друга — величайшего из героев, которого сразила стрела в пятку.',
+  f:'Ахилла сразила стрела Париса — в пятку, единственное уязвимое место (отсюда «ахиллесова пята»). Могучий Аякс вынес тело друга с поля боя.'},
+ {n:9,w:'war',tech:'red',t:'Афина замышляет троянского коня',clue:'Богиня мудрости сидит перед головой коня. Она задумала хитрость, которая решит судьбу Трои.',
+  f:'Богиня мудрости Афина помогала ахейцам. На вазе она лепит коня из глины — образ будущего деревянного коня, которого придумал хитроумный Одиссей.'},
+ {n:10,w:'war',tech:'red',t:'Взятие Трои ахейцами',clue:'Огонь, крики, звон оружия. Последняя ночь великого города, который десять лет выдерживал осаду.',
+  f:'Ночью воины вышли из деревянного коня и открыли ворота. Троя пала после десяти лет войны. В центре росписи — старый царь Приам у алтаря, а вокруг гибнет его город.'},
+ {n:11,w:'od',tech:'red',t:'Пенелопа и её сын Телемах в Итаке',clue:'Жена Одиссея сидит у ткацкого станка, опустив голову. А рядом стоит их сын, уже совсем взрослый.',
+  f:'Пенелопа двадцать лет ждала мужа. Пока Одиссея не было, его сын Телемах вырос; он отправился искать вести об отце.'},
+ {n:12,w:'od',tech:'red',t:'Калипсо на прощание делает Одиссею подарок',clue:'Нимфа отпускает героя со своего острова и протягивает ему подарок на прощание.',
+  f:'Нимфа Калипсо семь лет держала Одиссея на своём острове. По велению богов она отпустила его и помогла собраться в путь.'},
+ {n:13,w:'od',tech:'red',t:'Одиссей в царстве мёртвых у прорицателя Тиресия',clue:'В царстве мёртвых Одиссей сидит с мечом и ждёт. К нему поднимается слепой прорицатель, чтобы указать путь домой.',
+  f:'Чтобы узнать дорогу домой, Одиссей спустился в царство мёртвых. Слепой прорицатель Тиресий предсказал ему возвращение на Итаку.'},
+ {n:14,w:'od',tech:'red',t:'К Одиссею слетаются души умерших',clue:'В царстве теней к живому герою слетаются души умерших. Вот одна из них тянет к нему руку.',
+  f:'В царстве мёртвых к Одиссею слетелись тени умерших — он встретил там свою мать и погибших друзей, среди них Ахилла.'},
+ {n:15,w:'od',tech:'red',t:'Связанный Одиссей слушает пение сирен',clue:'Корабль плывёт мимо острова, где сидят птицы с женскими головами. Гребцы залепили уши воском, а герой привязан к мачте.',
+  f:'Сирены завлекали моряков дивным пением на гибель. Одиссей велел спутникам залепить уши воском, а себя привязать к мачте.'},
+ {n:16,w:'od',tech:'black',t:'Одиссей выкалывает глаз Полифему',clue:'Великан с одним глазом, пьяный от вина, сидит в пещере. А хитрец со спутниками несёт огромный заострённый кол.',
+  f:'Циклоп Полифем, сын Посейдона, запер путников в пещере. Одиссей напоил его вином, назвался «Никто» и ослепил великана. С тех пор Посейдон преследовал Одиссея.'},
+ {n:17,w:'od',tech:'red',t:'Переодетого Одиссея узнаёт его няня',clue:'Старая няня моет ноги нищему страннику — и вдруг замирает: она узнала шрам своего господина.',
+  f:'Одиссей вернулся на Итаку под видом нищего. Старая няня Эвриклея мыла ему ноги и узнала его по шраму.'},
+ {n:18,w:'od',tech:'red',t:'Одиссей состязается в стрельбе из лука',clue:'Герой натянул лук, который не смог согнуть никто другой, и пустил стрелу.',
+  f:'Пенелопа обещала выйти за того, кто натянет лук Одиссея и пустит стрелу через двенадцать колец топоров. Никто из женихов не смог даже натянуть тетиву.'},
+ {n:19,w:'od',tech:'red',t:'Стрелы Одиссея поражают женихов',clue:'Стрелы летят по пиршественному залу. Те, кто годами хозяйничал в чужом доме, прячутся за столами.',
+  f:'Одиссей натянул лук и вместе с Телемахом наказал женихов, которые годами хозяйничали в его доме.'},
+ {n:20,w:'od',tech:'red',t:'Встреча Одиссея с Пенелопой',clue:'После двадцати лет разлуки муж и жена наконец обнимают друг друга. Рядом стоит кровать, тайну которой знали только они.',
+  f:'Пенелопа проверила мужа тайной: их кровать была вырезана из ствола живой оливы. Только Одиссей знал это — и супруги наконец обнялись.'},
+];
+/* Подлинные вазы (фото с Викисклада). Для остальных сцен показана улучшенная карточка Fenestra */
+const ORIG={
+ 3:{city:'Берлин',d:'Краснофигурный килик (чаша) Мастера литейной мастерской, около 490–480 гг. до н. э. Берлин, Античное собрание, F2294',c:'Фото: Викисклад, общественное достояние'},
+ 5:{city:'Берлин',d:'Краснофигурный килик, гончар Сосий, около 500 г. до н. э. Берлин, Античное собрание, F2278',c:'Фото: Викисклад, общественное достояние'},
+ 7:{city:'Ватикан',d:'Чернофигурная амфора Эксекия, около 540–530 гг. до н. э. Ватикан, Григорианский этрусский музей, 16757',c:'Фото: Daderot, Викисклад, общественное достояние'},
+ 8:{city:'Флоренция',d:'Ваза Франсуа: гончар Эрготим, художник Клитий, около 570 г. до н. э. Флоренция, Археологический музей. Сцена — на ручке вазы',c:'Фото: Викисклад, общественное достояние'},
+ 10:{city:'Неаполь',d:'Краснофигурная гидрия Вивенцио, Мастер Клеофрада, около 480 г. до н. э. Неаполь, Национальный археологический музей, 2422',c:'Фото: ArchaiOptix, Викисклад, CC BY-SA 4.0'},
+ 11:{city:'Кьюзи',d:'Краснофигурный скифос Мастера Пенелопы, около 440 г. до н. э. Кьюзи, Национальный археологический музей, 1831',c:'Фото: ArchaiOptix, Викисклад, CC BY-SA 4.0'},
+ 13:{city:'Париж',d:'Луканский краснофигурный кратер Мастера Долона, около 380 г. до н. э. Париж, Кабинет медалей, 422',c:'Фото: ArchaiOptix, Викисклад, CC BY-SA 4.0'},
+ 15:{city:'Лондон',d:'Краснофигурный стамнос Мастера сирен, около 480–470 гг. до н. э. Лондон, Британский музей, E440',c:'Фото: Викисклад, общественное достояние'},
+ 17:{city:'Кьюзи',d:'Тот же скифос Мастера Пенелопы из Кьюзи (1831), другая сторона',c:'Фото: ArchaiOptix, Викисклад, CC BY-SA 4.0'},
+ 18:{city:'Берлин',d:'Краснофигурный скифос Мастера Пенелопы, около 440 г. до н. э. Берлин, Античное собрание, F2588',c:'Фото: Gary Todd, Викисклад, CC0'},
+};
+const VM=Object.fromEntries(V.map(x=>[x.n,x]));
+const origNote=n=>ORIG[n]?`<div class="orig"><img src="${oimg(n)}" alt="подлинная ваза"><div>🏺 <b>Эта сцена есть на настоящей вазе:</b> ${esc(ORIG[n].d)}.<br><span>${esc(ORIG[n].c)}</span></div></div>`:'';
+/* порядок событий по поэмам (не по номерам карточек!) */
+const CHAINS={war:[1,4,6,3,8,9,10],od:[16,13,15,12,17,18,19,20]};
+const WN={war:'Троянская война («Илиада» и другие сказания)',od:'«Одиссея» — странствия и возвращение'};
+const TECH={black:'Чернофигурная',red:'Краснофигурная'};
+/* карта: точки по ориентирам карты (Дарданеллы, Кефалония, Арголидский и Лаконский заливы) */
+const MAPW=840,MAPH=540;
+const PL={'Троя':[775,125,'end'],'Итака':[76,271,'start'],'Микены':[294,371,'start'],'Спарта':[255,430,'end']};
+const MAPQ=[
+ {p:'Спарта',q:'Отсюда Парис увёз Елену.',f:'Спарта — царство Менелая на юге Пелопоннеса. Похищение Елены стало причиной Троянской войны.'},
+ {p:'Микены',q:'Здесь правил Агамемнон, предводитель ахейцев.',f:'Микены — богатейший город героической Греции, на северо-востоке Пелопоннеса. Знаменитые Львиные ворота стоят там до сих пор.'},
+ {p:'Троя',q:'Этот город ахейцы осаждали десять лет.',f:'Троя стояла на берегу Малой Азии, у пролива Дарданеллы. Её руины раскопал Генрих Шлиман в XIX веке.'},
+ {p:'Итака',q:'Остров, где двадцать лет ждала Пенелопа.',f:'Итака — маленький остров в Ионическом море, к западу от Греции. Туда десять лет плыл Одиссей после войны.'},
+];
+/* герои для «Трёх улик» */
+const HER=[
+ {k:'Ахилл',c:'пята – Патрокл – Гектор',a:['ахилл','ахиллес']},
+ {k:'Одиссей',c:'Итака – хитрость – «Никто»',a:['одиссей','улисс']},
+ {k:'Гектор',c:'Троя – Андромаха – сын Приама',a:['гектор']},
+ {k:'Елена',c:'Спарта – Парис – красота',a:['елена']},
+ {k:'Агамемнон',c:'Микены – брат Менелая – предводитель ахейцев',a:['агамемнон']},
+ {k:'Патрокл',c:'друг Ахилла – чужие доспехи – погиб от руки Гектора',a:['патрокл']},
+ {k:'Аякс',c:'огромный щит – вынес тело Ахилла – игра в кости',a:['аякс']},
+ {k:'Полифем',c:'циклоп – пещера – сын Посейдона',a:['полифем','циклоп']},
+ {k:'Эвриклея',c:'няня – шрам – узнала хозяина',a:['эвриклея','евриклея']},
+ {k:'Телемах',c:'сын – Итака – искал вести об отце',a:['телемах']},
+ {k:'Тиресий',c:'слепой – прорицатель – царство мёртвых',a:['тиресий']},
+ {k:'Калипсо',c:'нимфа – остров – семь лет',a:['калипсо']},
+ {k:'Гефест',c:'бог-кузнец – щит Ахилла – наковальня',a:['гефест']},
+ {k:'Пенелопа',c:'ткацкий станок – двадцать лет – женихи',a:['пенелопа']},
+];
+/* ===== состояние ===== */
+const ROUNDS=[{id:'memo',n:'1. Мемори'},{id:'what',n:'2. Что на карточке?'},{id:'lotto',n:'3. Лото'},{id:'domino',n:'4. Домино: что дальше?'},{id:'sort',n:'5. Илиада или Одиссея'},{id:'detect',n:'6. Детектив: найди подлинник'},{id:'tech',n:'7. Чёрное или красное'},{id:'map',n:'8. Карта Гомера'},{id:'clues',n:'9. Три улики'}];
+let cur='intro', res={}, missed=new Map(); const missedEx=new Set();
+const miss=(id,label)=>{missed.set(id+'|'+label,label); if(typeof id==='number') missedEx.add(id);};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pad=n=>String(n).padStart(2,'0');
+/* ===== Голос Гомера (ElevenLabs) ===== */
+let MUTE=false; try{MUTE=localStorage.getItem('homer-mute')==='1'}catch(e){}
+const player=new Audio(); let queue=[];
+function play(k){ try{ player.src=`aud/${k}.mp3`; player.currentTime=0; const pr=player.play(); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){} }
+player.addEventListener('ended',()=>{ if(queue.length) play(queue.shift()); });
+function say(...ks){ queue=[]; try{player.pause()}catch(e){} if(MUTE||!ks.length) return; queue=ks.slice(1); play(ks[0]); }
+const sayBtn=(k,label='🔊 Гомер расскажет')=>`<button class="say" data-say="${k}">${label}</button>`;
+// после верного действия Гомер начинает рассказ сам; после ошибки молчит, рассказ — по кнопке
+function story(k,ok){ if(ok) say(k); else say(); return sayBtn(k, ok&&!MUTE?'🔊 Ещё раз':'🔊 Гомер расскажет'); }
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]'); if(!b) return; e.preventDefault(); queue=[]; try{player.pause()}catch(_){} play(b.dataset.say);});
+/* В «Музее Саши»: сканы карточек Fenestra — из закрытой части базы по семейному коду (строка «код-vaz»), хранятся в Cache Storage.
+   Фото подлинных ваз (Викисклад) и рисунки ElevenLabs — из репозитория. */
+let VAZ={};
+const img=n=>VAZ['c'+pad(n)]||'';   // карточка без подписи — для заданий
+const full=n=>VAZ['k'+pad(n)]||'';  // карточка целиком, с подписью
+const VAZ_KEY=()=>new URL('../__vaz-pack',location.href.split('#')[0]).href;
+async function vazCrop(k){const out={};for(const [id,src] of Object.entries(k)){out[id]=src;if(!/^k\d\d$/.test(id))continue;
+  try{const im=new Image();im.src=src;await im.decode();const h=Math.round(im.naturalHeight*645/744);const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=h;
+    cv.getContext('2d').drawImage(im,0,0);out['c'+id.slice(1)]=cv.toDataURL('image/jpeg',.88);}catch(e){}}return out;}
+async function ensureVaz(){ let pack=null;
+  try{const c=await caches.open('museum-private');const r=await c.match(VAZ_KEY());if(r)pack=(await r.json()).imgs;}catch(e){}
+  if(!pack){ let fam=null; try{fam=localStorage.getItem('museum-family')}catch(e){} const m=location.hash.match(/k=([A-Za-z0-9_-]{12,})/); if(m) fam=m[1];
+    if(fam) try{const r=await fetch('https://akunilczueybkyoaiksa.supabase.co/rest/v1/rpc/museum_get',{method:'POST',headers:{apikey:'sb_publishable_FTw98SWhHvXRiRuIHdfJPg_zZ8DOPsU','Content-Type':'application/json'},body:JSON.stringify({p_id:fam+'-vaz'})});
+      const j=await r.json(); if(j&&j.imgs){pack=j.imgs; try{const c=await caches.open('museum-private');await c.put(VAZ_KEY(),new Response(JSON.stringify({imgs:pack}),{headers:{'Content-Type':'application/json'}}))}catch(e){}}}catch(e){} }
+  if(!pack) return false; VAZ=await vazCrop(pack); if(VAZ.back) document.documentElement.style.setProperty('--back',`url(${VAZ.back})`); return true; }
+const oimg=n=>`img/o/o${pad(n)}.jpg`;  // фото подлинной вазы
+const MUSEUMS=['Ватикан','Берлин','Флоренция','Неаполь','Кьюзи','Париж','Лондон','Афины'];
+const norm=s=>(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const typedOk=(v,acc)=>{const x=norm(v);if(!x)return false;return x.split(' ').some(w=>acc.some(k=>w===k||lev(w,k)<=(k.length>5?2:1)))};
+function nav(){ $('#nav').innerHTML=`<button data-r="intro" aria-current="${cur==='intro'}">Начало</button>`+ROUNDS.map(r=>`<button data-r="${r.id}" aria-current="${cur===r.id}">${r.n}${res[r.id]?`<span class="st">${res[r.id].ok}/${res[r.id].n}</span>`:''}</button>`).join('')+`<button data-r="final" aria-current="${cur==='final'}">Итог</button>`;
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.r));
+  const a=document.querySelector('#nav [aria-current="true"]'); if(a&&a.scrollIntoView) a.scrollIntoView({inline:'center',block:'nearest'}); }
+function go(r){cur=r;nav(); if(r!=='lotto'&&r!=='intro'&&r!=='final') say('r_'+r); ({intro,memo,tech,what,lotto,domino,sort,detect,map,clues,final})[r]();scrollTo(0,0)}
+function nextRound(){const i=ROUNDS.findIndex(r=>r.id===cur);go(i<ROUNDS.length-1?ROUNDS[i+1].id:'final')}
+function dots(n,list,i){return '<div class="dots">'+Array.from({length:n},(_,k)=>`<i class="${k<list.length?(list[k]?'ok':'bad'):k===i?'cur':''}"></i>`).join('')+'</div>'}
+const nextBtn=more=>`<div class="row" style="margin-top:12px"><button class="btn big" id="nx">${more?'Дальше':'Итог зала'}</button></div>`;
+function doneRound(id){const r=res[id];nav();const name=ROUNDS.find(x=>x.id===id).n;
+  $('#main').innerHTML=`<div class="panel" style="text-align:center"><h2>${esc(name)}: ${r.ok} из ${r.n}</h2><p class="lead">${r.ok===r.n?'Без единой ошибки!':r.ok>=r.n*0.7?'Хорошо! Ошибки попадут в «повторить завтра».':'Этот зал стоит пройти ещё раз завтра: память крепнет, когда вспоминаешь через паузу.'}</p>
+  <div class="row" style="justify-content:center"><button class="btn big" id="nx">Следующий зал</button><button class="btn ghost" id="again">Ещё раз</button></div></div>`;
+  $('#nx').onclick=nextRound; $('#again').onclick=()=>go(id);}
+function seqRound(id,items,draw){let i=0,list=[];const step=()=>draw(items[i],i,list,ok=>{list.push(ok);},()=>{i++; if(i<items.length) step(); else {res[id]={ok:list.filter(Boolean).length,n:items.length}; id==='clues'?go('final'):doneRound(id);}},items.length);step();}
+
+/* ===== НАЧАЛО ===== */
+function intro(){
+  $('#main').innerHTML=`<div class="panel"><h2>Гомер рассказывает</h2>
+  <img class="hero" src="img/homer.jpg" alt="Слепой певец Гомер с лирой рассказывает у моря">
+  <p class="lead">Две великие поэмы слепого певца Гомера — «Илиада» о Троянской войне и «Одиссея» о долгом пути героя домой. Древние греки так любили эти истории, что рисовали их на вазах. Двадцать таких сцен — на твоих карточках Fenestra. Проверим, узнаёшь ли ты их, а потом отправимся в музеи Европы искать настоящие вазы!</p>
+  <ol class="lead" style="margin-top:0">${ROUNDS.map(r=>`<li>${esc(r.n.replace(/^\d+\. /,''))}</li>`).join('')}</ol>
+  <div class="row"><button class="btn big" id="start">Начать</button><button class="say big" data-say="intro" style="font-size:18px;padding:12px 18px">🔊 Послушать Гомера</button></div>
+  <details><summary>Для взрослого: как устроен квиз</summary><ul>
+   <li><b>Основа — карточки Fenestra</b> «Илиада и Одиссея», отсканированные по одной и улучшенные в ElevenLabs (Topaz ×2: чётче линии и меньше растра печати, рисунок не перерисован). В заданиях подпись карточки скрыта, чтобы не подсказывала ответ; в итоговой коллекции и в «Детективе» карточка показана целиком. Механики — как в коробке: мемори, лото, домино, плюс задания на сюжет, порядок событий, географию и героев.</li>
+   <li><b>Подлинные вазы.</b> Для 10 из 20 сцен найдены фотографии настоящих ваз, с которых художник Fenestra перерисовал сцены (Викисклад, лицензии и музеи указаны под каждой): Эксекий (Ватикан), ваза Франсуа (Флоренция), чаша Сосия и килик Мастера литейной мастерской (Берлин), гидрия Вивенцио (Неаполь), скифосы Мастера Пенелопы (Кьюзи и Берлин), кратер Мастера Долона (Париж), стамнос с сиренами (Лондон). Они работают трижды: в зале «Детектив» Саша по карточке ищет подлинник и город музея; в зале «Чёрное или красное» техника росписи проверяется только на них (карточки — перерисовки, цвет может не совпадать); после ответов в других залах рядом появляется маленькое фото настоящей вазы. Для остальных 10 сцен точный подлинник не найден — похожие вазы с другой композицией сознательно не подставлены.</li>
+   <li><b>Голос Гомера</b> — ElevenLabs, библиотечный голос «Ivan — Storyteller» (низкий, неторопливый бас сказителя), модель Eleven v4. Озвучены: приветствие, вступления к залам, все 20 подсказок «Лото» (лото теперь на слух, текст можно открыть, если нет звука), рассказы о каждой сцене и заметки «Детектива»: после верного ответа Гомер начинает рассказ сам (кнопка «🔊 Ещё раз» повторит), после ошибки — по кнопке «🔊 Гомер расскажет». Кнопка 🔊/🔇 в шапке выключает голос; выбор запоминается.</li>
+   <li><b>Что нарисовано в ElevenLabs</b>: Гомер на обложке, две амфоры для объяснения техник росписи, старинная карта Эгейского моря. Это иллюстрации, не музейные предметы. Точки на карте поставлены по её ориентирам: Дарданеллы, Кефалония, Арголидский и Лаконский заливы.</li>
+   <li><b>Порядок событий</b> в «Домино» — по поэмам, а не по номерам карточек: номера 12–16 в наборе идут не по ходу сюжета (Полифем → царство мёртвых → сирены → Калипсо).</li>
+   <li><b>Ошибка карточки 3</b>: на ней написано «Гефест передаёт Афине оружие Ахилла», но на берлинском килике (F2294), как и в «Илиаде», доспехи принимает Фетида, мать Ахилла. В заданиях — «Фетиде»; в «Детективе» Саша сам сравнивает подпись карточки с подлинником — это хороший повод поговорить о том, что и в книгах бывают ошибки.</li>
+      <li><b>Для 610</b>: культурный кругозор — узнать сюжет по изображению, связать героя, место и событие; формат «три улики» как в заданиях экзамена. Ошибки собираются в «повторить завтра».</li></ul></details></div>`;
+  $('#start').onclick=()=>go('memo');
+}
+
+/* ===== 1. МЕМОРИ ===== */
+function memo(){
+  const N=matchMedia('(max-width:640px)').matches?6:8;
+  const pool=shuffle(V).slice(0,N); const cards=shuffle(pool.flatMap(x=>[{n:x.n,k:'i'},{n:x.n,k:'t'}]));
+  let open=[],found=0,moves=0,lock=false; const wrong={};
+  $('#main').innerHTML=`<div class="panel"><h2>Мемори</h2><p class="lead">Как в коробке Fenestra: под рубашками спрятаны пары — <b>карточка</b> и её <b>подпись</b>. Открывай по две карты.</p>
+   <div class="row muted" style="justify-content:space-between"><span id="mv">Ходов: 0</span><span id="fd">Пар: 0 из ${N}</span></div>
+   <div class="memo">${cards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="карта ${i+1}"><div class="f bkc"></div><div class="f fc">${c.k==='i'?`<img src="${img(c.n)}" alt="">`:`<div class="t">${esc(VM[c.n].t)}</div>`}</div></button>`).join('')}</div><div id="fb"></div></div>`;
+  document.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{
+    if(lock||b.classList.contains('open')||b.classList.contains('done')) return;
+    b.classList.add('open'); open.push(b); if(open.length<2) return;
+    moves++; $('#mv').textContent='Ходов: '+moves; const [p,q]=open, a=cards[p.dataset.i], c=cards[q.dataset.i];
+    if(a.n===c.n){ found++; p.classList.add('done'); q.classList.add('done'); open=[]; $('#fd').textContent=`Пар: ${found} из ${N}`;
+      const x=VM[a.n]; $('#fb').innerHTML=`<div class="fb info"><b>${esc(x.t)}</b>${esc(x.f)}<br>${story('f'+pad(x.n),true)}${origNote(x.n)}</div>`;
+      if(found===N){ const ok=Math.max(0,Math.min(N,N-Math.floor((moves-N)/3))); res.memo={ok,n:N}; pool.forEach(x=>{if((wrong[x.n]||0)>=2) miss(x.n,'Мемори: '+x.t)});
+        $('#fb').innerHTML+=`<div class="fb ok"><b>Все пары найдены за ${moves} ходов!</b>Идеально — ${N}.</div>${nextBtn(false)}`; $('#nx').onclick=()=>doneRound('memo'); }
+    } else { lock=true; wrong[a.n]=(wrong[a.n]||0)+1; wrong[c.n]=(wrong[c.n]||0)+1; setTimeout(()=>{p.classList.remove('open');q.classList.remove('open');open=[];lock=false},1100); }
+  });
+}
+
+/* ===== 2. ЧЁРНОЕ ИЛИ КРАСНОЕ ===== */
+function tech(){
+  $('#main').innerHTML=`<div class="panel"><h2>Чёрное или красное?</h2>
+   <img class="hero" src="img/vases.jpg" alt="Чернофигурная и краснофигурная амфоры">
+   <p class="lead">Греческие мастера расписывали вазы двумя способами.</p>
+   <p class="lead"><b>Чернофигурная роспись</b> (слева): фигуры рисовали чёрным лаком прямо на оранжевой глине, а детали процарапывали иглой. Так работали раньше — в VI веке до н. э., например мастер Эксекий.</p>
+   <p class="lead"><b>Краснофигурная роспись</b> (справа): наоборот, фон покрывали чёрным, а фигуры оставались цвета глины. Её придумали около 530 г. до н. э.: тонкой кистью можно было рисовать складки одежды и лица.</p>
+   <p class="lead muted">Подсказка: смотри, какого цвета <b>люди</b>, а не фон. Проверять будем на фотографиях настоящих ваз из музеев мира.</p><button class="btn big" id="go">Проверить себя</button></div>`;
+  $('#go').onclick=()=>{
+    const it=V.filter(x=>ORIG[x.n]);
+    seqRound('tech',shuffle(it),(x,i,list,push,next,N)=>{
+      $('#main').innerHTML=`<div class="panel"><h2>Чёрное или красное?</h2>${dots(N,list,i)}<div class="vase"><img src="${oimg(x.n)}" alt=""></div><div class="clue">Как расписана эта настоящая ваза?</div>
+        <div class="opts"><button class="choice" data-t="black">⚫ Чернофигурная</button><button class="choice" data-t="red">🟠 Краснофигурная</button></div><div id="fb"></div></div>`;
+      document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const ok=b.dataset.t===x.tech; push(ok); if(!ok) miss('tech'+x.n,'Техника: '+x.t+' — '+TECH[x.tech].toLowerCase());
+        document.querySelectorAll('[data-t]').forEach(z=>{z.disabled=true; if(z.dataset.t===x.tech) z.classList.add('right')}); if(!ok) b.classList.add('wrong');
+        $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${TECH[x.tech]}: ${x.tech==='black'?'чёрные фигуры на цвете глины':'фигуры цвета глины на чёрном фоне'}.</b>Это «${esc(x.t)}». <span class="muted">${esc(ORIG[x.n].d)}.</span></div>${nextBtn(i+1<N)}`;
+        $('#nx').onclick=next; $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});});
+    });
+  };
+}
+
+/* ===== 3. ЧТО НА ВАЗЕ? ===== */
+function what(){
+  seqRound('what',shuffle(V).slice(0,10),(x,i,list,push,next,N)=>{
+    const same=shuffle(V.filter(y=>y.w===x.w&&y.n!==x.n)).slice(0,2), other=shuffle(V.filter(y=>y.w!==x.w)).slice(0,1);
+    const opts=shuffle([x,...same,...other]);
+    $('#main').innerHTML=`<div class="panel"><h2>Что на карточке?</h2>${dots(N,list,i)}<div class="vase"><img src="${img(x.n)}" alt=""></div>
+      <div class="opts">${opts.map(o=>`<button class="choice" data-n="${o.n}">${esc(o.t)}</button>`).join('')}</div><div id="fb"></div></div>`;
+    document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const ok=+b.dataset.n===x.n; push(ok); if(!ok) miss(x.n,'Что на карточке: '+x.t);
+      document.querySelectorAll('[data-n]').forEach(z=>{z.disabled=true; if(+z.dataset.n===x.n) z.classList.add('right')}); if(!ok) b.classList.add('wrong');
+      $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Верно!':'Это «'+esc(x.t)+'»'}</b>${esc(x.f)}<br>${story('f'+pad(x.n),ok)}${origNote(x.n)}</div>${nextBtn(i+1<N)}`;
+      $('#nx').onclick=next; $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});});
+  });
+}
+
+/* ===== 4. ЛОТО ===== */
+function lotto(){
+  const board=shuffle(V).slice(0,9), calls=shuffle(board); let i=0, ok=0, first=true; const done=new Set();
+  const draw=()=>{const x=calls[i];
+    if(i===0&&first){ say('r_lotto','c'+pad(x.n)); first=false; } else say('c'+pad(x.n));
+    $('#main').innerHTML=`<div class="panel"><h2>Лото</h2>
+      <div class="listen"><span class="muted">🎲 Бочонок ${i+1} из ${calls.length}</span><button class="say big" data-say="c${pad(x.n)}">🔊 Повторить</button></div>
+      <details style="text-align:center;margin:0 0 8px"><summary style="font-weight:400;font-size:14px">нет звука? показать текст</summary><div class="clue" style="font-size:18px">${esc(x.clue)}</div></details>
+      <div class="pics">${board.map(b=>`<button class="pic ${done.has(b.n)?'covered':''} ${done.has(b.n)&&missedEx.has(b.n)&&missed.has(b.n+'|Лото: '+b.t)?'missed':''}" data-n="${b.n}" ${done.has(b.n)?'disabled':''} aria-label="сцена"><img src="${img(b.n)}" alt=""></button>`).join('')}</div><div id="fb"></div></div>`;
+    document.querySelectorAll('.pic:not([disabled])').forEach(b=>b.onclick=()=>{const good=+b.dataset.n===x.n; if(good) ok++; else miss(x.n,'Лото: '+x.t);
+      document.querySelectorAll('.pic').forEach(z=>z.disabled=true); const r=document.querySelector(`.pic[data-n="${x.n}"]`); r.classList.add('right'); if(!good) b.classList.add('wrong');
+      done.add(x.n);
+      $('#fb').innerHTML=`<div class="fb ${good?'ok':'bad'}"><b>${good?'Верно!':'Нет, это другая сцена'} — «${esc(x.t)}»</b>${esc(x.f)}<br>${story('f'+pad(x.n),good)}${origNote(x.n)}</div>${nextBtn(i+1<calls.length)}`;
+      $('#nx').onclick=()=>{i++; if(i<calls.length) draw(); else {res.lotto={ok,n:calls.length}; doneRound('lotto');}}; $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});});
+  }; draw();
+}
+
+/* ===== 5. ДОМИНО: ЧТО БЫЛО ДАЛЬШЕ? ===== */
+function domino(){
+  const steps=[]; for(const w of ['war','od']){const c=CHAINS[w]; for(let k=0;k<c.length-1;k++) steps.push({w,from:c[k],to:c[k+1],pos:k});}
+  seqRound('domino',steps,(s,i,list,push,next,N)=>{
+    const c=CHAINS[s.w]; const pool=c.filter(v=>v!==s.from&&v!==s.to); const opts=shuffle([s.to,...shuffle(pool).slice(0,2)]);
+    $('#main').innerHTML=`<div class="panel"><h2>Домино: что было дальше?</h2>${dots(N,list,i)}<p class="lead muted" style="text-align:center;margin:0">${s.w==='war'?'Троянская война':'«Одиссея»'}</p>
+      <div class="domino"><div><div class="vase"><img src="${img(s.from)}" alt=""></div><div class="cap">${esc(VM[s.from].t)}</div></div><div class="arrow">→</div><div class="vase" style="width:120px;height:120px;align-items:center;color:var(--clay);font-size:40px">?</div></div>
+      <div class="clue" style="font-size:19px">Какая сцена идёт следом?</div>
+      <div class="pics">${opts.map(o=>`<button class="pic" data-n="${o}" aria-label="вариант"><img src="${img(o)}" alt=""></button>`).join('')}</div><div id="fb"></div></div>`;
+    document.querySelectorAll('.pic').forEach(b=>b.onclick=()=>{const ok=+b.dataset.n===s.to; push(ok); if(!ok) miss(s.to,'Порядок: после «'+VM[s.from].t+'» — «'+VM[s.to].t+'»');
+      document.querySelectorAll('.pic').forEach(z=>{z.disabled=true; if(+z.dataset.n===s.to) z.classList.add('right')}); if(!ok) b.classList.add('wrong');
+      $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>Дальше — «${esc(VM[s.to].t)}»</b>${esc(VM[s.to].f)}<br>${story('f'+pad(s.to),ok)}</div>${nextBtn(i+1<N)}`;
+      $('#nx').onclick=next; $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});});
+  });
+}
+
+/* ===== 6. ИЛИАДА ИЛИ ОДИССЕЯ ===== */
+function sort(){
+  seqRound('sort',shuffle(V).slice(0,12),(x,i,list,push,next,N)=>{
+    $('#main').innerHTML=`<div class="panel"><h2>Илиада или Одиссея?</h2>${dots(N,list,i)}<div class="vase" style="max-width:300px"><img src="${img(x.n)}" alt=""></div>
+      <div class="clue" style="font-size:19px">«${esc(x.t)}» — из какого сказания?</div>
+      <div class="bins">${['war','od'].map(w=>`<button class="bin" data-w="${w}">${w==='war'?'⚔️':'⛵'}<br>${esc(WN[w])}</button>`).join('')}</div><div id="fb"></div></div>`;
+    document.querySelectorAll('.bin').forEach(b=>b.onclick=()=>{const ok=b.dataset.w===x.w; push(ok); if(!ok) miss(x.n,'Сказание: '+x.t+' — '+WN[x.w]);
+      document.querySelectorAll('.bin').forEach(z=>{z.disabled=true; if(z.dataset.w===x.w) z.classList.add('right')}); if(!ok) b.classList.add('wrong');
+      $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Верно!':esc(WN[x.w])}</b>${esc(x.f)}${x.n===8||x.n===9||x.n===10?' В самой «Илиаде» этого ещё нет: она кончается похоронами Гектора, а гибель Ахилла и взятие Трои рассказаны в других сказаниях о войне.':''}</div>${nextBtn(i+1<N)}`;
+      $('#nx').onclick=next; $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});});
+  });
+}
+
+/* ===== ДЕТЕКТИВ: НАЙДИ ПОДЛИННИК ===== */
+const SIB={11:17,17:11};
+const DNOTE={3:'Сравни подпись карточки и подлинник! На карточке написано «Гефест передаёт Афине…», но на настоящей чаше, как и в «Илиаде», доспехи принимает Фетида, мать Ахилла. Художник Fenestra ошибся — а ты теперь знаешь правду.',
+ 10:'Роспись идёт вокруг всего плеча гидрии, как бесконечная лента: на фото — её середина, царь Приам у алтаря.',
+ 7:'Присмотрись к подлиннику: Эксекий даже надписал, что выпало на костях, — у Ахилла «четыре», у Аякса «три».',
+ 8:'Эта сцена — на ручке огромной вазы Франсуа. На вазе больше 200 фигур, и почти все подписаны именами!',
+ 11:'На подлиннике хорошо видна ткань на станке — то самое покрывало, которое Пенелопа ткала днём и распускала ночью.',
+ 17:'Это другая сторона того же скифоса, что и «Пенелопа и Телемах»: один сосуд — две сцены «Одиссеи».',
+ 15:'Посмотри на подлинник: Одиссей привязан к мачте, а одна сирена падает в море — по преданию, сирены погибали, если моряк проплывал мимо.',
+ 5:'Посмотри на подлинник: Патрокл отвернулся и стиснул зубы — так художник показал, что ему больно.',
+ 13:'Эту вазу расписали не в Афинах, а в Лукании — греческой колонии на юге Италии.',
+ 18:'На этом скифосе одна сторона — Одиссей с луком, а на другой — женихи, которых настигают его стрелы.'};
+function detect(){
+  const it=shuffle(V.filter(x=>ORIG[x.n]));
+  $('#main').innerHTML=`<div class="panel"><h2>Детектив: найди подлинник</h2>
+   <p class="lead">Художник Fenestra не придумывал сцены — он перерисовывал их с настоящих греческих ваз, которым 2500 лет. Эти вазы хранятся в музеях Европы. Твоя задача — по карточке найти подлинную вазу и узнать, в каком городе она хранится.</p>
+   <button class="btn big" id="go">Начать расследование</button></div>`;
+  $('#go').onclick=()=>seqRound('detect',it,(x,i,list,push,next,N)=>{
+    const pool=V.filter(y=>ORIG[y.n]&&y.n!==x.n&&y.n!==SIB[x.n]); const opts=shuffle([x,...shuffle(pool).slice(0,3)]);
+    $('#main').innerHTML=`<div class="panel"><h2>Детектив: найди подлинник</h2>${dots(N,list,i)}
+      <div class="vase" style="max-width:300px"><img src="${img(x.n)}" alt="карточка"></div>
+      <div class="step" id="st">Шаг 1: с какой настоящей вазы перерисована эта карточка?</div>
+      <div class="pics" id="o" style="grid-template-columns:repeat(2,minmax(0,1fr))">${opts.map(o=>`<button class="pic" data-n="${o.n}" aria-label="ваза"><img src="${oimg(o.n)}" alt=""></button>`).join('')}</div><div id="fb"></div></div>`;
+    let ok1=false;
+    document.querySelectorAll('#o .pic').forEach(b=>b.onclick=()=>{ ok1=+b.dataset.n===x.n;
+      document.querySelectorAll('#o .pic').forEach(z=>{z.disabled=true; if(+z.dataset.n===x.n) z.classList.add('right')}); if(!ok1) b.classList.add('wrong');
+      setTimeout(()=>{ const c=ORIG[x.n].city; const cs=shuffle([c,...shuffle(MUSEUMS.filter(m=>m!==c)).slice(0,3)]);
+        $('#st').textContent='Шаг 2: в каком городе хранится эта ваза?';
+        $('#o').style.gridTemplateColumns=''; $('#o').className='opts'; $('#o').innerHTML=cs.map(v=>`<button class="choice" data-c="${v}">🏛 ${v}</button>`).join('');
+        document.querySelectorAll('#o [data-c]').forEach(b2=>b2.onclick=()=>{ const ok2=b2.dataset.c===c; const ok=ok1&&ok2; push(ok);
+          if(!ok1) miss(x.n,'Детектив: «'+x.t+'» — подлинник'); if(!ok2) miss('city'+x.n,'Детектив: ваза «'+x.t+'» хранится: '+c);
+          document.querySelectorAll('#o [data-c]').forEach(z=>{z.disabled=true; if(z.dataset.c===c) z.classList.add('right')}); if(!ok2) b2.classList.add('wrong');
+          $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Дело раскрыто!':ok1?'Ваза найдена, но город другой':'Вот настоящая ваза'}</b>
+            <div class="pair"><figure><img src="${full(x.n)}" alt=""><figcaption>карточка Fenestra</figcaption></figure><figure><img src="${oimg(x.n)}" alt=""><figcaption>подлинник · ${esc(c)}</figcaption></figure></div>
+            ${DNOTE[x.n]?esc(DNOTE[x.n])+'<br>'+story('d'+pad(x.n),ok)+'<br>':(say(),'')}<span class="muted">${esc(ORIG[x.n].d)}. ${esc(ORIG[x.n].c)}.</span></div>${nextBtn(i+1<N)}`;
+          $('#nx').onclick=next; $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'}); });
+      }, ok1?500:1300);
+    });
+  });
+}
+
+/* ===== 7. КАРТА ГОМЕРА ===== */
+function mapSVG(){return `<svg class="map" viewBox="0 0 ${MAPW} ${MAPH}" role="img" aria-label="Старинная карта Эгейского моря">
+  <image href="img/map.jpg" x="0" y="0" width="${MAPW}" height="${MAPH}"/>
+  ${Object.entries(PL).map(([n,[x,y,a]])=>`<g class="place" data-p="${n}" tabindex="0" role="button" aria-label="${n}"><circle class="dot" cx="${x}" cy="${y}" r="13"/><text x="${x+(a==='start'?20:-20)}" y="${y+12}" text-anchor="${a}">${n}</text></g>`).join('')}</svg>`;}
+function nearest(svg,ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const m=svg.getScreenCTM();if(!m)return null;const q=pt.matrixTransform(m.inverse());let best=null,bd=1e9;for(const [n,[x,y]] of Object.entries(PL)){const d=Math.hypot(q.x-x,q.y-y);if(d<bd){bd=d;best=n}}return bd<110?best:null;}
+function map(){
+  seqRound('map',shuffle(MAPQ),(x,i,list,push,next,N)=>{
+    $('#main').innerHTML=`<div class="panel"><h2>Карта Гомера</h2>${dots(N,list,i)}<div class="clue">${esc(x.q)} Где это?</div>${mapSVG()}<div id="fb"></div></div>`;
+    let done=false; const pick=p=>{ if(done||!p) return; done=true; const ok=p===x.p; push(ok); if(!ok) miss('map'+x.p,'Карта: '+x.q+' — '+x.p);
+      document.querySelector(`.place[data-p="${x.p}"]`).classList.add('right'); if(!ok) document.querySelector(`.place[data-p="${p}"]`).classList.add('wrong');
+      $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Верно: ':'Это '}${esc(x.p)}</b>${esc(x.f)}</div>${nextBtn(i+1<N)}`; $('#nx').onclick=next; $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});};
+    const svg=$('svg.map'); svg.addEventListener('click',e=>pick(nearest(svg,e)));
+    document.querySelectorAll('.place').forEach(g=>g.onkeydown=e=>{if(e.key==='Enter')pick(g.dataset.p)});
+  });
+}
+
+/* ===== 8. ТРИ УЛИКИ ===== */
+function clues(){
+  seqRound('clues',shuffle(HER).slice(0,8),(h,i,list,push,next,N)=>{
+    $('#main').innerHTML=`<div class="panel"><h2>Три улики</h2><p class="lead">Как на экзамене: по трём словам назови героя.</p>${dots(N,list,i)}
+      <div class="clue"><b>${esc(h.c)}</b></div>
+      <form class="typed" id="tf"><input id="ti" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="кто это?" aria-label="Имя героя"><button class="btn">Проверить</button></form>
+      <div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost" id="idk">Не помню</button></div><div id="fb"></div></div>`;
+    const inp=$('#ti'); setTimeout(()=>inp.focus({preventScroll:true}),50);
+    const answer=v=>{const ok=typedOk(v,h.a); push(ok); if(!ok) miss('h'+h.k,'Три улики: '+h.c+' → '+h.k);
+      $('#tf').querySelectorAll('input,button').forEach(z=>z.disabled=true); $('#idk').disabled=true; inp.blur();
+      $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Верно: ':'Это '}${esc(h.k)}</b></div>${nextBtn(i+1<N)}`; $('#nx').onclick=next; $('#fb').scrollIntoView({block:'nearest',behavior:'smooth'});};
+    $('#tf').onsubmit=e=>{e.preventDefault(); if(inp.value.trim()) answer(inp.value);}; $('#idk').onclick=()=>answer('');
+  });
+}
+
+/* ===== ИТОГ ===== */
+function reportToMuseum(){
+  const done=Object.values(res); if(done.length<3) return;
+  const ok=done.reduce((a,r)=>a+r.ok,0), n=done.reduce((a,r)=>a+r.n,0); const rate=ok/n>=.9?'easy':ok/n>=.6?'ok':'hard';
+  const HID={'Ахилл':'i-h-achilles','Одиссей':'y01','Гектор':'i-h-hector','Елена':'i-h-helen','Агамемнон':'i-h-agamemnon','Патрокл':'i-h-patroclus','Аякс':'i-h-ajax','Полифем':'i-h-polyphemus','Эвриклея':'i-h-eurycleia','Телемах':'i-h-telemachus','Тиресий':'i-h-tiresias','Калипсо':'i-h-calypso','Гефест':'i-h-hephaestus','Пенелопа':'y02'};
+  const ids=[...missedEx].map(n=>'i-'+String(n).padStart(2,'0')).concat([...missed.keys()].filter(k=>/^h/.test(k)).map(k=>HID[k.slice(1).split('|')[0]]).filter(Boolean));
+  try{localStorage.setItem('museum-result',JSON.stringify({q:'iliada',rate,missed:[...new Set(ids)],at:Date.now()}))}catch(e){}
+}
+function final(){
+  reportToMuseum(); say('final');
+  const rows=ROUNDS.map(r=>`<tr><td>${r.n}</td><td>${res[r.id]?res[r.id].ok+' из '+res[r.id].n:'—'}</td></tr>`).join('');
+  const rep=[...missed.values()];
+  $('#main').innerHTML=`<div class="panel"><h2>Твоя коллекция карточек</h2>
+   <p class="muted">Порядок — как в сказаниях: сначала Троянская война, потом путь Одиссея.</p>
+   <div class="thumbs">${CHAINS.war.concat([2,5,7],CHAINS.od,[11,14]).map(n=>`<div class="${missedEx.has(n)?'bad':''}" title="${esc(VM[n].t)}"><img src="${full(n)}" alt="${esc(VM[n].t)}"></div>`).join('')}</div>
+   <table class="summary" style="margin-top:14px"><tr><th>Зал</th><th>Результат</th></tr>${rows}</table>
+   ${rep.length?`<h3 style="color:var(--terra)">Повторить завтра</h3><ul class="lead">${rep.map(r=>'<li>'+esc(r)+'</li>').join('')}</ul><p class="muted">Красной рамкой отмечены сцены с ошибками. Завтра — «Домино» и «Три улики», через неделю — весь квиз.</p>`:'<p class="lead">Ошибок нет — повторим через неделю.</p>'}
+   <p class="lead"><b>Задание на дом:</b> разложите настоящие карточки Fenestra в порядке событий и перескажите «Одиссею» по картинкам — от Полифема до встречи с Пенелопой.</p>
+   <div class="row"><button class="btn big" id="again">Пройти заново</button></div></div>`;
+  $('#again').onclick=()=>{res={};missed=new Map();missedEx.clear();go('memo')};
+}
+if(/\/museum\//.test(location.pathname)) $('#back').hidden=false;
+const mb=$('#mute'); const syncMute=()=>{mb.textContent=MUTE?'🔇':'🔊'; mb.title=MUTE?'Голос Гомера выключен':'Голос Гомера включён';}; syncMute();
+mb.onclick=()=>{MUTE=!MUTE; try{localStorage.setItem('homer-mute',MUTE?'1':'0')}catch(e){} if(MUTE) say(); syncMute();};
+nav(); $('#main').innerHTML='<div class="panel"><p class="lead">Гомер раскладывает карточки…</p></div>';
+ensureVaz().then(ok=>{ intro(); if(!ok){ $('#main').insertAdjacentHTML('afterbegin','<div class="panel"><h2>Карточки не загрузились</h2><p class="lead">Откройте этот квиз из «Музея Саши» по семейной ссылке и с интернетом: сканы карточек Fenestra хранятся в закрытой части музея. После первого открытия квиз работает и без интернета.</p></div>'); } });
+</script>
+</body>
+</html>
