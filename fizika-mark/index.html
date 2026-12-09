@@ -119,6 +119,11 @@ dialog::backdrop{background:#0008}
 .ost{font-size:14px;color:var(--mute)}
 .lnk{font:inherit;font-size:15px;background:none;border:0;color:var(--blue);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:40px}
 .lnk:disabled{color:var(--mute);text-decoration:none;cursor:default}
+.fkb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:10px}
+.fkb button{font:600 19px/1 "Golos Text",system-ui,sans-serif;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.fkb button:active{background:var(--blueBg);border-color:var(--blue)}
+.fkb button.del{background:var(--l0)}
+.fkb button:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body>
@@ -473,12 +478,21 @@ function openCheck(o,inp){const kind=o[1],acc=o[2],neg=o[5]||[];const w=lowq(inp
  const bad=neg.some(n=>all.includes(n));let best=0;
  for(const gs of acc){const h=gs.filter(g=>g.split("|").some(v=>all.includes(v))).length/gs.length;best=Math.max(best,h)}
  return{ok:best===1&&!bad,part:best>0&&best<1?1:0,bad}}
-function mcq(it){const d=it.d,o=OPEN[MCQ.indexOf(d)];let tries=0,rec=null,heard=false;
+const KB_F=["x","v","a","t","s","r","ω","π","g","m","F","P","₀","²","/","+","−","=","′","(",")","1","2","⌫"];
+const KB_N=["1","2","3","4","5","6","7","8","9","0","−",",",";","⌫"],KB_D=["1","2","3","4","5","6","7","8","9","0",",","·","^","−","⌫"];
+function kbFor(o){if(o[1]==="f")return KB_F;if(o[1]==="n")return KB_N;if(o[1]==="d")return KB_D;return o[2].flat().some(g=>/[a-z]/.test(g))?KB_F:null}
+function mcq(it){const d=it.d,o=OPEN[MCQ.indexOf(d)];let tries=0,rec=null,heard=false;const KB=kbFor(o),only=KB&&o[1]!=="w";
  shell(head("Ответь сам",it.n)+`<p class="prompt">${t(o[0])}</p>
- <div class="cloze"><input id="oi" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Твой ответ" placeholder="${o[1]==="f"?"формула, например v = v0 + at":o[1]==="n"?"число":"ответ своими словами"}">${SRQ?`<button id="omic" class="mic" aria-label="Ответить голосом"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>`:""}<button class="chk" id="oc">Проверить</button></div>
+ <div class="cloze"><input id="oi" ${only?'inputmode="none"':""} autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Твой ответ" placeholder="${o[1]==="f"?"формула, например v = v0 + at":o[1]==="n"?"число":"ответ своими словами"}">${SRQ?`<button id="omic" class="mic" aria-label="Ответить голосом"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>`:""}<button class="chk" id="oc">Проверить</button></div>
+ ${KB?`<div class="fkb" id="fkb">${KB.map(k=>`<button type="button" data-k="${k}" aria-label="${k==="⌫"?"Стереть":"Ввести "+k}"${k==="⌫"?' class="del"':""}>${k==="₀"?"□₀":k==="²"?"□²":k}</button>`).join("")}</div>${only?`<button type="button" class="lnk" id="okb">Открыть обычную клавиатуру</button>`:""}`:""}
  <div class="orow"><button id="od" class="lnk">Не знаю — дай наводящий вопрос</button><span id="ost" class="ost" role="status" aria-live="polite">${SRQ?"Можно ответить голосом: нажми микрофон и говори.":""}</span></div><div id="oh"></div>`);
- const inp=$("#oi");if(!SRQ)inp.focus();G.key=null;
- const lock=()=>{inp.disabled=true;$("#oc").disabled=$("#od").disabled=true;if($("#omic"))$("#omic").disabled=true};
+ const inp=$("#oi");if(!SRQ&&!only)inp.focus();G.key=null;
+ if(KB){const ins=k=>{if(inp.disabled)return;const a=inp.selectionStart??inp.value.length,b=inp.selectionEnd??a;
+   if(k==="⌫"){if(a===b&&a>0){inp.value=inp.value.slice(0,a-1)+inp.value.slice(b);inp.setSelectionRange(a-1,a-1)}else{inp.value=inp.value.slice(0,a)+inp.value.slice(b);inp.setSelectionRange(a,a)}}
+   else{inp.value=inp.value.slice(0,a)+k+inp.value.slice(b);inp.setSelectionRange(a+k.length,a+k.length)}inp.style.borderColor="";SND.play("click",.4)};
+  $("#fkb").querySelectorAll("button").forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{ins(b.dataset.k);if(only)inp.focus({preventScroll:true})}});
+  if($("#okb"))$("#okb").onclick=()=>{inp.removeAttribute("inputmode");$("#okb").remove();inp.blur();setTimeout(()=>inp.focus(),30)}}
+ const lock=()=>{inp.disabled=true;document.querySelectorAll("#fkb button").forEach(b=>b.disabled=true);if($("#okb"))$("#okb").disabled=true;$("#oc").disabled=$("#od").disabled=true;if($("#omic"))$("#omic").disabled=true};
  const hint=(txt,lab)=>{$("#oh").insertAdjacentHTML("beforeend",`<div class="hint"><b>${lab}</b> ${t(txt)}</div>`)};
  const fail=(said,res)=>{tries++;
   const why=said?(res.bad?"В ответе есть то, чего там быть не должно. ":res.part?"Ты на верном пути, но ответ неполный. ":""):"";
