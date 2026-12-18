@@ -214,11 +214,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(arr,n,not)=>shuf(arr.filter(x=>!not.includes(x))).slice(0,n);
 /* audio */
-const AU={};let cur=null,stopAt=0,curBtn=null;
-const aud=n=>{if(!AU[n]){AU[n]=new Audio('audio/'+n+'.mp3');AU[n].preload='auto';AU[n].onended=()=>{if(cur===AU[n])stopAll()}}return AU[n]};
-function stopAll(){if(cur){cur.pause()}if(curBtn){curBtn.classList.remove('on')}cur=null;curBtn=null;stopAt=0}
-function play(n,btn,from,to){const same=curBtn===btn&&cur&&!cur.paused;stopAll();if(same)return;const a=aud(n);cur=a;curBtn=btn||null;stopAt=to||0;try{a.currentTime=from||0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});if(btn)btn.classList.add('on')}
-function tick(){if(cur&&stopAt&&cur.currentTime>=stopAt){stopAll()}requestAnimationFrame(tick)}requestAnimationFrame(tick);
+let AC=null;const BUF={},LOAD={};let cur=null,curBtn=null,playId=0;
+const actx=()=>{if(!AC){const C=window.AudioContext||window.webkitAudioContext;AC=new C()}if(AC.state!=='running')AC.resume().catch(()=>{});return AC};
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{try{actx()}catch(e){}},{capture:true,passive:true}));
+const loadA=n=>LOAD[n]||(LOAD[n]=fetch('audio/'+n+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,bad)=>actx().decodeAudioData(b,ok,bad))).then(x=>BUF[n]=x).catch(e=>{delete LOAD[n];throw e}));
+function stopAll(){playId++;if(cur){cur.onended=null;try{cur.stop()}catch(e){}}if(curBtn)curBtn.classList.remove('on');cur=null;curBtn=null}
+function play(n,btn,from,to,done){const same=btn&&curBtn===btn;stopAll();if(same)return;curBtn=btn||null;if(btn)btn.classList.add('on');const id=playId;const c=actx();
+loadA(n).then(b=>{if(id!==playId)return;const sN=c.createBufferSource();sN.buffer=b;sN.connect(c.destination);cur=sN;sN.onended=()=>{if(cur!==sN)return;cur=null;if(curBtn)curBtn.classList.remove('on');curBtn=null;if(done)done()};const off=from||0;if(to)sN.start(0,off,Math.max(0.05,to-off));else sN.start(0,off)}).catch(()=>{if(id===playId&&curBtn){curBtn.classList.remove('on');curBtn=null}})}
 /* seals */
 function seals(){const s=document.getElementById('seals');s.innerHTML=['vivaldi','monteverdi','paganini'].map((id,i)=>`<svg class="seal ${st.seals[id]?'on':''}" viewBox="0 0 46 46" role="img" aria-label="${st.seals[id]?'Печать получена':'Печать ещё не получена'}"><circle cx="23" cy="23" r="21"/><path d="M23 7 l3 4 5-1 1 5 4 3-3 4 1 5-5 1-2 5-4-3-4 3-2-5-5-1 1-5-3-4 4-3 1-5 5 1z" opacity=".18"/><text x="23" y="28" text-anchor="middle">${'ВМП'[i]}</text></svg>`).join('')}
 function hero(img,voice,label){return `<div class="arch"><img src="img/${img}.webp" alt=""><button class="play" data-voice="${voice}"><i></i>${label}</button></div>`}
@@ -379,7 +381,7 @@ function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j
 function likeTerm(txt,k){const vs=[...SAYV[k],nrm(word(k))];const ws=nrm(txt).split(' ');const cands=[...ws,ws.join('')];for(let i=0;i<ws.length-1;i++)cands.push(ws[i]+ws[i+1]);let m=0;cands.forEach(w=>{if(w)vs.forEach(v=>{m=Math.max(m,1-lev(w,v)/Math.max(w.length,v.length))})});return m}
 function termOk(txt,k){const m=likeTerm(txt,k);return m>=0.7&&ALL.every(o=>o===k||likeTerm(txt,o)<m)}
 function okSaid(alts,k,mode){return alts.some(t=>mode==='mean'?KW[k].some(w=>nrm(t).includes(w)):termOk(t,k))}
-function seq(list){stopAll();let i=0;const nx=()=>{if(i>=list.length)return;const n=list[i++];play(n);const a=AU[n];const h=()=>{a.removeEventListener('ended',h);if(!cur||cur===a)nx()};a.addEventListener('ended',h)};nx()}
+function seq(list){stopAll();let i=0;const nx=()=>{if(i>=list.length)return;play(list[i++],null,0,0,nx)};nx()}
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
 let SRlast=0,SRI=null,SRbusy=false,SRn=0,SRLOG=[];const dbg=m=>{SRLOG.push(new Date().toTimeString().slice(3,8)+' '+m);SRLOG=SRLOG.slice(-8);const el=document.getElementById('srlog');if(el)el.textContent=SRLOG.join('\n')};let micOff=!SRC,vMode='mean',DICT=null;
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micOff=true}catch(e){}
