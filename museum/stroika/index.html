@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Как строили Петербург — картинная галерея</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans+Narrow:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: смотритель зала в музее исторической живописи: спокойно, точно, с любопытными подробностями для 9-летнего
+   IDEA: зал русской реалистической исторической живописи — каждое событие из текста Марка как большая картина в золочёной раме с музейной этикеткой
+   COLOUR and TYPE: стена #2e3a32, рама #a8843a, этикетка #f3ede0, чернила #1f1c18, бордо #7d2b22; Playfair Display — заголовки, PT Serif — текст, PT Sans Narrow — этикетки
+   LAYOUT: шапка с медалями, картина в раме, под ней этикетка и задание; на телефоне одна колонка */
+:root{--wall:#2e3a32;--wall2:#24302a;--frame:#a8843a;--frame2:#d8b866;--label:#f3ede0;--paper:#fbf8f1;--ink:#1f1c18;--muted:#6a6358;--wine:#7d2b22;--ok:#2f6b47;--bad:#a43a2c;--line:#ddd2bd}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--wall);color:var(--label);font:17px/1.5 "PT Serif",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,5.6vw,48px);color:#fff5dc}h2{font-size:clamp(24px,4vw,34px);color:#fff5dc}h3{font-size:21px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--frame2);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:rgba(36,48,42,.96);backdrop-filter:blur(6px);border-bottom:3px double var(--frame)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);max-width:1000px;margin:0 auto}
+.bar .t{flex:1;font-family:"Playfair Display",serif;font-weight:700;font-size:18px;color:#fff5dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{min-width:44px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--frame);background:transparent;color:#fff5dc;font-size:18px}
+.seals{display:flex;align-items:center;gap:6px;font-weight:700;font-family:"PT Sans Narrow",sans-serif;font-size:19px;white-space:nowrap;color:#fff5dc}
+.medal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0bf,#c79a3d 50%,#7d5a18 85%);color:#4b3507;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:18px max(4vw,12px) 64px}
+.frame{padding:10px;background:linear-gradient(135deg,#7a5a1c,#e3c46d 30%,#8c6a25 55%,#d8b866 80%,#6f5119);border-radius:4px;box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 0 2px #5b4314}
+.frame img{display:block;width:100%;height:auto;box-shadow:inset 0 0 0 1px #000}
+.lbl{background:var(--label);color:var(--ink);font-family:"PT Sans Narrow",sans-serif;font-size:16px;line-height:1.35;border-radius:2px;padding:10px 14px;margin:14px auto 0;max-width:640px;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.lbl b{font-size:18px}.lbl i{color:var(--muted)}
+.lead{font-size:18px;margin:16px 0 6px;max-width:64ch;color:#efe6d1}
+.muted{color:#c9bfa9}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin-top:16px}
+.hall{display:flex;gap:14px;align-items:center;text-align:left;background:var(--label);color:var(--ink);border:0;border-left:6px solid var(--frame);border-radius:4px;padding:14px;min-height:104px;box-shadow:0 4px 10px rgba(0,0,0,.3);transition:transform .15s}
+.hall:hover{transform:translateY(-2px)}
+.hall .n{flex:none;width:50px;height:50px;display:grid;place-items:center;font-size:26px;border:2px solid var(--frame);background:#fff}
+.hall b{display:block;font-family:"Playfair Display",serif;font-size:20px;line-height:1.1;color:var(--wine)}
+.hall span{display:block;font-size:14px;color:var(--muted)}
+.hall em{font-style:normal;font-size:13px;color:var(--ok);font-weight:700}
+details{background:var(--label);color:var(--ink);border-radius:4px;padding:12px 16px;margin-top:18px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.card{background:var(--paper);color:var(--ink);border-radius:6px;padding:16px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.card h2,.card h3{color:var(--wine)}
+.q{font-size:19px;margin:12px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:54px;text-align:left;padding:10px 14px;border-radius:8px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:17px;line-height:1.25}
+.opt:hover{border-color:var(--frame)}
+.opt.ok{border-color:var(--ok);background:#e5f1e9}.opt.bad{border-color:var(--bad);background:#f7e2de}
+.opt[disabled]{cursor:default}
+.prog{display:flex;gap:4px;margin:0 0 12px}.prog i{flex:1;height:8px;border-radius:2px;background:#56645a}.prog i.ok{background:#7fbf95}.prog i.bad{background:#d77a6a}.prog i.cur{background:var(--frame2)}
+.fb{margin-top:14px;border-radius:6px;padding:12px 16px;border:2px solid;color:var(--ink)}
+.fb.ok{border-color:var(--ok);background:#eef6f0}.fb.bad{border-color:var(--bad);background:#fbefec}
+.fb h3{margin:0 0 4px}.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{min-height:48px;padding:8px 20px;border-radius:6px;border:2px solid var(--wine);background:var(--wine);color:#fff7e6;font-weight:700}
+.btn.ghost{background:transparent;color:var(--wine)}
+.on-wall .btn.ghost{color:#fff5dc;border-color:var(--frame)}
+/* лента */
+.tl{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 12px;margin-bottom:10px}
+.tl .slot{flex:none;width:92px;font-family:"PT Sans Narrow",sans-serif;font-size:13px;line-height:1.15;color:#efe6d1;text-align:center}
+.tl .slot img{display:block;width:92px;height:69px;object-fit:cover;border:3px solid var(--frame)}
+.tl .slot b{display:grid;place-items:center;width:92px;height:69px;border:2px dashed #6f7d72;color:#9fae9f;font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.ev{display:flex;flex-direction:column;text-align:left;padding:0;border:0;border-radius:4px;overflow:hidden;background:var(--label);color:var(--ink);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.ev img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-bottom:4px solid var(--frame)}
+.ev span{display:block;padding:8px 10px;font-size:15px;line-height:1.3}
+.ev.got{opacity:.35}
+.ev.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* летопись */
+.chron p{font-size:18px;line-height:1.9;margin:0 0 10px}
+.gap{display:inline-block;min-width:4.5em;padding:0 8px;border-bottom:2px solid var(--wine);color:var(--wine);font-weight:700;text-align:center}
+.gap.cur{background:#fff1c9}.gap.ok{border-color:var(--ok);color:var(--ok)}.gap.bad{border-color:var(--bad);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{min-height:46px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink);font-size:16px}
+.chip:hover{border-color:var(--frame)}
+/* ошибка художника */
+.hunt{position:relative;cursor:crosshair}
+.hunt .mark{position:absolute;border:4px solid #ffd24a;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.5);transform:translate(-50%,-50%);pointer-events:none}
+.hunt .miss{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;background:rgba(164,58,44,.7);pointer-events:none}
+.inp{width:100%;max-width:220px;min-height:52px;border-radius:8px;border:2px solid var(--line);padding:8px 14px;font:inherit;font-size:22px;background:#fff;color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;border-radius:8px;padding:10px 16px;z-index:50}
+.story p{margin:0 0 10px}
+@media (max-width:640px){
+ body{font-size:16px}
+ .opts{grid-template-columns:1fr}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ev span{font-size:13.5px}
+ .frame{padding:6px}
+ .chron p{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="back" id="home" aria-label="В музей">⟵</button><div class="t" id="tt">Как строили Петербург</div><div class="seals" title="Медали за события и найденные ошибки"><span class="medal">✦</span><span id="sc">0</span>/12</div></div></header>
+<main id="m"></main>
+<script>
+/* Основа — упражнение Марка «Строительство Санкт-Петербурга» (LearningApps, «Простой порядок»): текст и 9 событий.
+   Картины в духе русской реалистической исторической живописи нарисованы в ElevenLabs. Факты сверены 18.12.2026. */
+const EV=[
+{id:'1',mid:'b-1700',year:'1700',card:'Русский царь Пётр Первый начал Северную войну со Швецией.',title:'Начало Северной войны',
+ lbl:'Пётр решает вернуть выход к Балтийскому морю. 1700',fact:'Пётр хотел вернуть русские земли у Балтийского моря, которые в 1617 году, в Смутное время, отошли Швеции. Война длилась больше двадцати лет — до 1721 года.'},
+{id:'2',mid:'b-1703',year:'1 мая 1703',card:'Русская армия заняла шведскую крепость Ниеншанц, которая находилась на правом берегу реки Невы.',title:'Взятие Ниеншанца',
+ lbl:'Над шведской крепостью спускают сине-жёлтый флаг. 1 мая 1703',fact:'Ниеншанц стоял на правом берегу Невы, там, где в неё впадает Охта. Взяв его, Россия получила выход к морю — и Пётр решил строить здесь город.'},
+{id:'3',mid:'',year:'16 мая 1703',card:'Было начато строительство Петропавловской крепости.',title:'Закладка Петропавловской крепости',
+ lbl:'Пётр на Заячьем острове. 16 мая 1703 — день рождения Петербурга',fact:'Крепость заложили на Заячьем острове в дельте Невы. Этот день считается днём рождения Санкт-Петербурга.'},
+{id:'4',mid:'b-1704',year:'1704',card:'Начали строить Адмиралтейскую крепость и верфь, жилые дома.',title:'Адмиралтейская верфь',
+ lbl:'Корабль на стапеле и план нового города. 1704',fact:'На верфи строили военные корабли. В Россию пригласили архитектора Доменико Трезини — он составил план города и проекты домов для богатых и бедных.'},
+{id:'5',mid:'',year:'1704',card:'Пётр решил, что все дома в новом городе будут построены из камня.',title:'Царь среди строителей',
+ lbl:'Сорок тысяч рабочих на болоте. Пётр работает вместе с ними',fact:'В 1704 году на стройке работало 40 тысяч человек. Пётр часто сам работал вместе со строителями и решил, что все дома в новом городе будут каменными.'},
+{id:'6',mid:'b-1714',year:'1714',card:'Пётр запретил каменное строительство по всей России и приказал привозить весь камень в Санкт-Петербург.',title:'Камни для столицы',
+ lbl:'У заставы считают камни: три с каждой телеги. 1714',fact:'Каждый, кто ехал в город на лошади, должен был привезти три больших камня, а кто плыл по реке — десять. И всё равно каменных домов в первые годы было мало.'},
+{id:'7',mid:'',year:'',card:'Шведские войска пытались помешать строительству города и снова захватить северные русские земли.',title:'Шведы у ворот',
+ lbl:'Русские корабли и морская крепость охраняют вход в Неву',fact:'Для защиты Пётр строил на Балтике новые крепости, а вход в Неву охраняли военные корабли с Адмиралтейской верфи.'},
+{id:'8',mid:'b-1712',year:'1712',card:'Петербург стал столицей России.',title:'Двор переезжает из Москвы',
+ lbl:'Знатные семьи прибывают в новую столицу. 1712',fact:'В 1712 году из Москвы в Петербург переехал царский двор, и город стал столицей. А ещё важным морским портом, «окном в Европу», как скажет потом Пушкин.'},
+{id:'9',mid:'',year:'XVIII век',card:'Прекрасные дворцы были построены вокруг Петербурга: в Царском Селе, Павловске, Гатчине, Петергофе, Ораниенбауме.',title:'Петергоф',
+ lbl:'Большой каскад в Петергофе. XVIII век',fact:'В XVIII веке в городе построили Кунсткамеру, Академию наук, Академию художеств, Зимний дворец, а вокруг — загородные дворцы. Их создали талантливые архитекторы, скульпторы, художники и строители.'}
+];
+EV.forEach(e=>{e.img='img/s'+e.id+'.jpg'});
+const ANA=[
+ {id:'a1',x:.39,y:.28,r:.11,what:'трамвай',why:'Трамвай в 1703 году! Первые электрические трамваи пошли по Петербургу только в 1907 году — через двести лет. Строители возили землю и брёвна на лошадях.'},
+ {id:'a2',x:.875,y:.33,r:.12,what:'пароход',why:'Пароход с трубой и колесом в 1704 году! Первый пароход в России появился только в 1815 году. При Петре корабли ходили под парусами и на вёслах.'},
+ {id:'a3',x:.11,y:.18,r:.12,what:'Медный всадник',why:'Медного всадника ещё нет! Его поставила Екатерина II в 1782 году — почти через 70 лет после указа о камнях. При жизни Петра такого памятника не было.'}
+];
+const BY={};EV.forEach(e=>BY[e.id]=e);
+
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]/g,'');
+let S={seen:{},seals:{},best:{}};
+try{const s=JSON.parse(localStorage.getItem('spb-stroika')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('spb-stroika',JSON.stringify(S))}catch(e){}};
+const seals=()=>{$('#sc').textContent=Object.keys(S.seals).length};seals();
+const medal=id=>{if(!S.seals[id]){S.seals[id]=1;save();seals()}};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>{const e=BY[id];if(e&&e.mid)MR.miss.add(e.mid)});
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'stroika',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+let view='home';
+$('#home').onclick=()=>{if(view!=='home'){home()}else{location.href='../'}};
+const go=t=>{view='hall';$('#tt').textContent=t;scrollTo(0,0)};
+const back=(again)=>`<div class="row on-wall"><button class="btn" id="ag">${again}</button><button class="btn ghost" id="hm">В залы</button></div>`;
+
+const HALLS=[
+ {k:'gal',i:'🖼',t:'Картинная галерея',s:'Девять картин и рассказ Марка о том, как строили город',f:gallery},
+ {k:'line',i:'📜',t:'Лента событий',s:'Повесь картины по порядку: что было сначала, что потом',f:line},
+ {k:'chron',i:'✒️',t:'Летописец',s:'Летопись с пропусками: подбери слово или дату',f:chron},
+ {k:'hunt',i:'🔍',t:'Ошибка художника',s:'Художник перепутал века. Найди и ткни, что не так',f:hunt},
+ {k:'stones',i:'🪨',t:'Камни для столицы',s:'Три камня с телеги, десять с лодки — задачи по указу Петра',f:stones},
+ {k:'tf',i:'⚖️',t:'Правда или выдумка',s:'Смотритель зала проверяет, внимательно ли ты читал',f:truth}
+];
+function home(){view='home';$('#tt').textContent='Как строили Петербург';scrollTo(0,0);const b=S.best;
+ m.innerHTML=`<div class="frame"><img src="img/cover.jpg" alt="Картина: Пётр Первый в лодке на Неве смотрит на строящийся город, слева Петропавловская крепость, справа верфь"></div>
+ <div class="lbl"><b>Пётр Первый смотрит на свой город.</b> Нева, около 1705 года. <i>Холст, масло (нарисовано в ElevenLabs).</i></div>
+ <h1 style="margin-top:20px">Как строили Петербург</h1>
+ <p class="lead">Зал исторической живописи. Каждая картина — одно событие из рассказа Марка: от начала войны со Швецией до дворцов вокруг столицы. За каждое событие и за каждую найденную ошибку художника — медаль, их 12.</p>
+ <div class="halls">${HALLS.map(h=>`<button class="hall" data-k="${h.k}"><span class="n">${h.i}</span><div><b>${h.t}</b><span>${h.s}</span>${b[h.k]?`<em>Лучший результат: ${b[h.k]}</em>`:''}</div></button>`).join('')}</div>
+ <details><summary>Для взрослого</summary><p>Основа — упражнение Марка «Строительство Санкт-Петербурга» из LearningApps: текст и 9 событий, которые нужно расставить по порядку. Здесь тот же текст разобран шестью способами: порядок событий, летопись с пропусками (внимательное чтение), поиск анахронизмов на картинах (трамвай, пароход, Медный всадник — учит думать о времени), задачи на счёт по указу 1714 года, «правда или выдумка».</p>
+ <p>Картины нарисованы в ElevenLabs в манере русской реалистической исторической живописи XIX века. Это иллюстрации, а не документы: на некоторых шпиль Петропавловского собора каменный и высокий, хотя достроили его только в 1733 году.</p>
+ <p>Пять событий с точными годами (1700, 1703, 1704, 1712, 1714) уходят в «Музей Саши» на ленту времени.</p></details>`;
+ m.querySelectorAll('.hall').forEach(x=>x.onclick=()=>HALLS.find(h=>h.k===x.dataset.k).f());
+}
+
+function gallery(){go('Картинная галерея');let i=0;
+ function show(){const e=EV[i];S.seen[e.id]=1;save();
+  m.innerHTML=`<div class="prog">${EV.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('')}</div><div class="frame"><img src="${e.img}" alt="${e.title}"></div>
+  <div class="lbl"><b>${e.title}.</b> ${e.lbl}</div>
+  <div class="card" style="margin-top:16px"><p class="q" style="margin-top:0">${e.card}</p><p>${e.fact}</p>
+  <div class="row"><button class="btn ghost" id="pv" ${i?'':'disabled'}>← Назад</button><button class="btn" id="nx">${i<EV.length-1?'Следующая картина →':'Весь рассказ Марка'}</button></div></div>`;
+  $('#pv').onclick=()=>{i--;show()};$('#nx').onclick=()=>{if(i<EV.length-1){i++;show()}else story()}}
+ function story(){m.innerHTML=`<div class="card story"><h2>Рассказ Марка</h2>${EV.map(e=>`<p><b>${e.year?e.year+'.':''}</b> ${e.card} ${e.fact}</p>`).join('')}</div>${back('Смотреть картины снова')}`;
+  $('#ag').onclick=gallery;$('#hm').onclick=home}
+ show();
+}
+
+/* ЛЕНТА СОБЫТИЙ — задание Марка */
+function line(){go('Лента событий');let k=0,err=0;const errIds=new Set();
+ m.innerHTML=`<h2>Лента событий</h2><p>Повесь картины на стену по порядку: нажимай события от самого раннего к самому позднему.</p>
+ <div class="tl" id="tl">${EV.map((_,j)=>`<div class="slot"><b>${j+1}</b></div>`).join('')}</div><div class="cards" id="cs">${shuffle(EV).map(e=>`<button class="ev" data-id="${e.id}"><img src="${e.img}" alt="" loading="lazy"><span>${e.card}</span></button>`).join('')}</div><div id="fb"></div>`;
+ m.querySelectorAll('.ev').forEach(b=>b.onclick=()=>{const e=BY[b.dataset.id];if(b.disabled)return;
+  if(e.id===EV[k].id){b.disabled=true;b.classList.add('got');$('#tl').children[k].innerHTML=`<img src="${e.img}" alt=""><span>${e.year||'…'}</span>`;if(!errIds.has(e.id))medal(e.id);k++;
+   $('#tl').children[Math.min(k,EV.length-1)].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+   if(k===EV.length){const r=err?`ошибок: ${err}`:'без ошибок';S.best.line=r;save();report(EV.length-errIds.size,EV.length,[...errIds]);
+    $('#fb').innerHTML=`<div class="fb ok" style="margin-top:16px"><h3>Лента готова — ${r}!</h3><p>1700 — война, 1703 — Ниеншанц и крепость, 1704 — верфь, 1712 — столица, 1714 — указ о камне. Подсказка: события в рассказе Марка идут почти по порядку, но шведы мешали стройке ещё до того, как город стал столицей.</p></div>${back('Ещё раз')}`;
+    $('#ag').onclick=line;$('#hm').onclick=home;$('#fb').scrollIntoView({behavior:'smooth',block:'start'})}}
+  else{err++;errIds.add(EV[k].id);b.classList.remove('no');void b.offsetWidth;b.classList.add('no');toast(EV.indexOf(e)>k?'Это случилось позже':'Подумай ещё')}});
+}
+
+/* ЛЕТОПИСЕЦ: {верно|ложный|ложный} */
+const CHR=[
+ 'В {1700|1703|1712} году Пётр Первый начал Северную войну со {Швецией|Польшей|Турцией}. Он хотел вернуть выход в {Балтийское|Чёрное|Белое} море.',
+ '1 мая 1703 года русская армия заняла шведскую крепость {Ниеншанц|Нарву|Кронштадт} на {правом|левом} берегу Невы.',
+ '16 мая 1703 года на {Заячьем|Васильевском|Аптекарском} острове начали строить {Петропавловскую|Адмиралтейскую|Шлиссельбургскую} крепость. Этот день — день рождения Петербурга.',
+ 'В 1704 году начали строить Адмиралтейство и верфь. План города разработал архитектор {Доменико Трезини|Франческо Растрелли|Карло Росси}. На стройке работало {40 тысяч|400|4 миллиона} человек.',
+ 'В {1714|1703|1800} году Пётр запретил строить из камня по всей России. Кто ехал на лошади, вёз {три|десять|сто} больших камня, а кто плыл по реке — {десять|три|один}.',
+ 'Сначала центром города была Петропавловская крепость, а потом — {Адмиралтейство|Летний сад|Смольный}. От него шла прямая улица — Невская {першпектива|набережная|дорога}.',
+ 'В {1712|1700|1762} году из {Москвы|Новгорода|Киева} переехал царский двор, и Петербург стал столицей. Пушкин назвал город «окном в {Европу|Азию|море}».'
+];
+function chron(){go('Летописец');let pi=0,got=0,tot=0;
+ function para(){const p=CHR[pi];const gaps=[];
+  const html=p.replace(/\{([^}]+)\}/g,(_,g)=>{const o=g.split('|');gaps.push({ans:o[0],opts:shuffle(o)});return `<span class="gap" data-g="${gaps.length-1}">?</span>`});
+  let gi=0;
+  m.innerHTML=`<h2>Летописец</h2><div class="prog">${CHR.map((_,j)=>`<i class="${j<pi?'ok':j===pi?'cur':''}"></i>`).join('')}</div><div class="card chron"><p class="muted" style="color:var(--muted)">Летописец пролил чернила. Подбери пропущенное слово.</p><p id="tx">${html}</p><div class="chips" id="ch"></div><div id="fb"></div></div>`;
+  function ask(){const gs=m.querySelectorAll('.gap');gs.forEach(x=>x.classList.remove('cur'));gs[gi].classList.add('cur');
+   $('#ch').innerHTML=gaps[gi].opts.map(o=>`<button class="chip">${o}</button>`).join('');
+   m.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const ok=c.textContent===gaps[gi].ans;tot++;if(ok)got++;const g=gs[gi];g.textContent=gaps[gi].ans;g.classList.remove('cur');g.classList.add(ok?'ok':'bad');if(!ok)toast('Правильно: '+gaps[gi].ans);
+    gi++;if(gi<gaps.length)ask();else{ $('#ch').innerHTML='';$('#fb').innerHTML=`<div class="row"><button class="btn" id="nx">${pi<CHR.length-1?'Дальше →':'Итог'}</button></div>`;$('#nx').onclick=()=>{pi++;pi<CHR.length?para():finish()}}})}
+  ask()}
+ function finish(){const r=`${got} из ${tot}`;S.best.chron=r;save();report(got,tot,[]);
+  m.innerHTML=`<div class="card"><h2>Летопись восстановлена</h2><p>Верно: ${r}.</p><p>${got===tot?'Ни одной кляксы!':'Перечитай рассказ Марка в «Картинной галерее» — и попробуй ещё раз.'}</p></div>${back('Ещё раз')}`;$('#ag').onclick=chron;$('#hm').onclick=home}
+ para();
+}
+
+/* ОШИБКА ХУДОЖНИКА: ткни на анахронизм */
+function hunt(){go('Ошибка художника');let i=0,got=0;
+ function step(){const a=ANA[i];let tries=0,done=false;
+  m.innerHTML=`<div class="prog">${ANA.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('')}</div><h2>Ошибка художника</h2><p>Художник рисовал начало XVIII века, но нарисовал то, чего тогда не могло быть. Найди и нажми на это место.</p>
+  <div class="frame"><div class="hunt" id="hh"><img src="img/${a.id}.jpg" alt="Картина с ошибкой"></div></div><div id="fb"></div>`;
+  $('#hh').onclick=ev=>{if(done)return;const r=$('#hh').getBoundingClientRect();const x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;
+   const hit=Math.hypot(x-a.x,(y-a.y)*.75)<a.r;tries++;
+   if(hit||tries>=3){done=true;const W=r.width*a.r*2.2;$('#hh').insertAdjacentHTML('beforeend',`<span class="mark" style="left:${a.x*100}%;top:${a.y*100}%;width:${W}px;height:${W}px"></span>`);
+    if(hit){got++;medal(a.id)}
+    $('#fb').innerHTML=`<div class="fb ${hit?'ok':'bad'}" style="margin-top:16px"><h3>${hit?'Нашёл: '+a.what+'!':'Это '+a.what}</h3><p>${a.why}</p><div class="row"><button class="btn" id="nx">${i<ANA.length-1?'Следующая картина →':'Итог'}</button></div></div>`;
+    $('#nx').onclick=()=>{i++;i<ANA.length?step():finish()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+   else{$('#hh').insertAdjacentHTML('beforeend',`<span class="miss" style="left:${x*100}%;top:${y*100}%"></span>`);toast(tries===2?'Подсказка: ищи то, что ездит или стоит вдалеке':'Здесь всё как в 1700-х. Ищи дальше')}}}
+ function finish(){const r=`${got} из ${ANA.length}`;S.best.hunt=r;save();report(got,ANA.length,[]);
+  m.innerHTML=`<div class="card"><h2>Экспертиза окончена</h2><p>Найдено ошибок: ${r}.</p><p>Так думают историки: прежде чем поверить картине, спроси себя — а могло ли это быть в то время?</p></div>${back('Ещё раз')}`;$('#ag').onclick=hunt;$('#hm').onclick=home}
+ step();
+}
+
+/* КАМНИ ДЛЯ СТОЛИЦЫ */
+const ST=[
+ {q:'К заставе подъехали 4 телеги и приплыла 1 лодка. Сколько камней они привезли?',a:22,w:'4 телеги × 3 = 12, одна лодка — 10. Всего 22.'},
+ {q:'За день привезли 36 камней, и все — на телегах. Сколько было телег?',a:12,w:'36 : 3 = 12 телег.'},
+ {q:'Пришли 5 телег и 5 лодок. Сколько камней?',a:65,w:'5 × 3 = 15 и 5 × 10 = 50. Всего 65.'},
+ {q:'Привезли 50 камней: 2 лодки, остальное — телеги. Сколько было телег?',a:10,w:'2 лодки — 20 камней. Остаётся 30, это 30 : 3 = 10 телег.'},
+ {q:'Для каменного дома нужно 100 камней. Уже приплыли 7 лодок. Сколько телег ещё нужно?',a:10,w:'7 лодок — 70 камней. Не хватает 30, это 10 телег.'},
+ {q:'Чтобы привезти 30 камней, нужно несколько телег или несколько лодок. На сколько телег нужно больше, чем лодок?',a:7,w:'Телег — 30 : 3 = 10, лодок — 30 : 10 = 3. Разница 7.'},
+ {q:'Офицер насчитал 13 камней. Сколько было телег, если лодка была одна?',a:1,w:'Лодка — 10 камней, остаётся 3 — одна телега.'}
+];
+function stones(){go('Камни для столицы');const qs=shuffle(ST).slice(0,5);let i=0,got=0;
+ function step(){const q=qs[i];
+  m.innerHTML=`<div class="prog">${qs.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('')}</div><div class="frame"><img src="img/s6.jpg" alt="Картина: у заставы считают камни"></div>
+  <div class="card" style="margin-top:16px"><p class="muted" style="color:var(--muted);margin:0">Указ 1714 года: с телеги — 3 камня, с лодки — 10 камней.</p><p class="q">${q.q}</p>
+  <form id="f" class="row" style="margin-top:0"><input class="inp" id="v" inputmode="numeric" autocomplete="off" aria-label="Ответ" placeholder="ответ"><button class="btn">Проверить</button></form><div id="fb"></div></div>`;
+  $('#v').focus({preventScroll:true});
+  $('#f').onsubmit=ev=>{ev.preventDefault();const v=parseInt($('#v').value.replace(/\D/g,''),10);if(isNaN(v))return;const ok=v===q.a;if(ok)got++;$('#v').disabled=true;$('#f').querySelector('button').disabled=true;
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Верно!':'Ответ: '+q.a}</h3><p>${q.w}</p><div class="row"><button class="btn" id="nx" type="button">${i<qs.length-1?'Дальше':'Итог'}</button></div></div>`;
+   $('#nx').focus({preventScroll:true});$('#nx').onclick=()=>{i++;i<qs.length?step():finish()}}}
+ function finish(){const r=`${got} из ${qs.length}`;S.best.stones=r;save();report(got,qs.length,[]);
+  m.innerHTML=`<div class="card"><h2>Камни сосчитаны</h2><p>Верно: ${r}.</p><p>А всё равно в первые годы каменных домов было мало: камня не хватало, а строили очень много.</p></div>${back('Новые задачи')}`;$('#ag').onclick=stones;$('#hm').onclick=home}
+ step();
+}
+
+/* ПРАВДА ИЛИ ВЫДУМКА */
+const TF=[
+ {s:'Петербург начали строить на Заячьем острове.',t:1,w:'Правда: 16 мая 1703 года там заложили Петропавловскую крепость.',ev:'3'},
+ {s:'Ниеншанц была русской крепостью, которую захватили шведы.',t:0,w:'Наоборот: это была шведская крепость, а взяла её русская армия 1 мая 1703 года.',ev:'2'},
+ {s:'План нового города составил архитектор Доменико Трезини.',t:1,w:'Правда. Пётр пригласил его в Россию; Трезини говорил по-итальянски и родом был из Швейцарии.',ev:'4'},
+ {s:'В 1714 году Пётр разрешил строить из камня только в Москве.',t:0,w:'Выдумка: он запретил каменное строительство по всей России, чтобы весь камень шёл в Петербург.',ev:'6'},
+ {s:'Сначала центром города была Петропавловская крепость, а потом — Адмиралтейство.',t:1,w:'Правда. От Адмиралтейства шла прямая улица — Невская першпектива.',ev:'4'},
+ {s:'Петербург стал столицей сразу, в год основания — в 1703 году.',t:0,w:'Выдумка: столицей он стал в 1712 году, когда из Москвы переехал царский двор.',ev:'8'},
+ {s:'Слова «окно в Европу» о Петербурге придумал сам Пётр Первый.',t:0,w:'Выдумка: так сказал Пушкин в поэме «Медный всадник».',ev:'8'},
+ {s:'Вход в Неву охраняли военные корабли, построенные на Адмиралтейской верфи.',t:1,w:'Правда: шведы пытались помешать стройке, и флот защищал город.',ev:'7'},
+ {s:'В 1704 году на стройке работало всего 400 человек.',t:0,w:'Выдумка: работало 40 тысяч человек.',ev:'5'},
+ {s:'Северная война началась в 1700 году.',t:1,w:'Правда, и шла больше двадцати лет — до 1721 года.',ev:'1'}
+];
+function truth(){go('Правда или выдумка');const qs=shuffle(TF).slice(0,7);let i=0,got=0,miss=[];
+ function step(){const q=qs[i],e=BY[q.ev];
+  m.innerHTML=`<div class="prog">${qs.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('')}</div><div class="frame" style="max-width:520px;margin:0 auto"><img src="${e.img}" alt=""></div>
+  <div class="card" style="margin-top:16px"><p class="muted" style="color:var(--muted);margin:0">Смотритель зала говорит:</p><p class="q">«${q.s}»</p><div class="opts"><button class="opt" data-v="1">Правда</button><button class="opt" data-v="0">Выдумка</button></div><div id="fb"></div></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===q.t;if(ok)got++;else miss.push(q.ev);m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.v===q.t)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Верно!':'Не совсем'}</h3><p>${q.w}</p><div class="row"><button class="btn" id="nx">${i<qs.length-1?'Дальше':'Итог'}</button></div></div>`;
+   $('#nx').focus({preventScroll:true});$('#nx').onclick=()=>{i++;i<qs.length?step():finish()}})}
+ function finish(){const r=`${got} из ${qs.length}`;S.best.tf=r;save();report(got,qs.length,miss);
+  m.innerHTML=`<div class="card"><h2>Смотритель доволен</h2><p>Верно: ${r}.</p></div>${back('Ещё раз')}`;$('#ag').onclick=truth;$('#hm').onclick=home}
+ step();
+}
+home();
+</script>
+</body>
+</html>
