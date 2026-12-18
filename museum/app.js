@@ -278,8 +278,15 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Что открыл?'; Q.typed = false; Q.prompt = (/ и /.test(e.name) ? 'Чем знамениты ' : 'Чем знаменит ') + e.name + '?'; Q.options = pickDistr(e.deed, [ts.map(x => x.deed)]); Q.answer = e.deed; }
     else if (F === 3) { Q.kind = 'Вспомни сам'; Q.prompt = e.deed + '. Кто это? Напиши фамилию.'; Q.keys = e.key; }
     else { Q.kind = 'Формат 610: три улики'; Q.prompt = 'Три улики: ' + e.clue3 + '. Кто это? Напиши фамилию.'; Q.keys = e.key; }
+  } else if (e.t === 'art' && e.g === 'zone') {
+    const zs = others.filter(x => x.g === 'zone');
+    Q.reveal = e.name + ' — «' + e.sea + '»'; Q.fact = e.sign + '. ' + e.fact;
+    if (F === 1) { Q.kind = 'Какая зона?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Какая природная зона на картине?'; Q.options = pickDistr(e.name, [zs.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 2) { Q.kind = 'Кто где живёт?'; Q.typed = false; Q.prompt = 'Где живут ' + e.animals.join(', ') + ' и растут ' + e.plants.join(', ') + '?'; Q.options = pickDistr(e.name, [zs.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 3) { Q.kind = 'Вспомни сам'; Q.prompt = 'Её называют «' + e.sea + '». Что это за природная зона? Напиши.'; Q.keys = e.key; }
+    else { Q.kind = 'Формат 610: три улики'; Q.prompt = 'Три улики: ' + e.clue3 + '. Какая это природная зона? Напиши.'; Q.keys = e.key; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
