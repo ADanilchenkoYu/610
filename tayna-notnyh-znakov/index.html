@@ -381,7 +381,7 @@ function termOk(txt,k){const m=likeTerm(txt,k);return m>=0.7&&ALL.every(o=>o===k
 function okSaid(alts,k,mode){return alts.some(t=>mode==='mean'?KW[k].some(w=>nrm(t).includes(w)):termOk(t,k))}
 function seq(list){stopAll();let i=0;const nx=()=>{if(i>=list.length)return;const n=list[i++];play(n);const a=AU[n];const h=()=>{a.removeEventListener('ended',h);if(!cur||cur===a)nx()};a.addEventListener('ended',h)};nx()}
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-let micOff=!SRC,vMode='mean',DICT=null;
+let SRlast=0,micOff=!SRC,vMode='mean',DICT=null;
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micOff=true}catch(e){}
 try{if(/(^|\.)doc\.farm$/.test(location.hostname))micOff=true}catch(e){}
 try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(r=>{if(r.state==='denied')micOff=true}).catch(()=>{})}catch(e){}
@@ -392,7 +392,7 @@ getDict();voiceRe=()=>{if(!done)q()};const k=ks[i],t=T[k];let tries=0,rec=null,d
 shell('Скажи вслух',`<div class="bar"><i style="width:${i/ks.length*100}%"></i></div>
 <div class="vmode"><button class="chip ${vMode==='mean'?'sel':''}" data-m="mean">Слово → значение</button><button class="chip ${vMode==='term'?'sel':''}" data-m="term">Значение → слово</button></div>
 <div class="vq">${vMode==='mean'?`<p class="ask">Что значит это слово? Скажи вслух.</p><b class="vbig it">${esc(t.it)}</b>`:`<p class="ask">Как это по-итальянски? Назови слово вслух.</p><b class="vbig">${esc(t.mean)}</b>`}</div>
-<div class="vact">${how==='kbd'?`<p class="note">Нажми на поле ниже, потом на клавиатуре нажми значок микрофона 🎤 и скажи ответ. Гвидо проверит.</p><div class="ansrow"><input id="ans" class="ans" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="🎤 скажи ответ" aria-label="Ответ"><button class="btn" id="go">Проверить</button></div><p class="note" id="vst"></p><button class="linkish" id="slf">Нет микрофона? Скажи вслух и проверь себя</button>`:`<button class="mic" id="mic" aria-label="Нажми и говори"><span></span></button><p class="note" id="vst">Нажми на микрофон и скажи ответ.</p>`}<button class="btn alt" id="rep">Повторить вопрос</button></div><div class="heard" id="heard"></div>`);
+<div class="vact">${how==='kbd'?`<p class="note">Нажми на поле ниже, потом на клавиатуре нажми значок микрофона 🎤 и скажи ответ. Гвидо проверит.</p><div class="ansrow"><input id="ans" class="ans" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="🎤 скажи ответ" aria-label="Ответ"><button class="btn" id="go">Проверить</button></div><p class="note" id="vst"></p><button class="linkish" id="slf">Нет микрофона? Скажи вслух и проверь себя</button>`:`<button class="mic" id="mic" aria-label="Нажми и говори"><span></span></button><p class="note" id="vst">Нажми на микрофон и скажи ответ.</p><button class="linkish" id="tokbd">Не слышит? Ответить через клавиатуру</button>`}<button class="btn alt" id="rep">Повторить вопрос</button></div><div class="heard" id="heard"></div>`);
 document.getElementById('sc').textContent=`${i+1} из ${ks.length} · верно: ${ok}`;
 app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{vMode=b.dataset.m;stopAll();q()});
 const ask=()=>seq([vMode==='mean'?'g_ask1':'g_ask2']);document.getElementById('rep').onclick=ask;ask();
@@ -410,11 +410,14 @@ const mic=document.getElementById('mic');
 if(how==='dict'){let txt='',on=false;DICT.onFinal(({text})=>{txt+=' '+text});DICT.onState(({state})=>{if(state==='listening'){on=true;mic.classList.add('on');say('Слушаю… говори! Нажми ещё раз, когда закончишь.')}else if(on){on=false;mic.classList.remove('on');const a=txt.trim();txt='';judge([a])}});
 mic.onclick=()=>{stopAll();if(on){DICT.stop().catch(()=>{});return}txt='';DICT.start().catch(e=>{if(String(e&&e.code||e).includes('not_granted')){DICT=null;q()}else say('Микрофон не включился. Нажми ещё раз.')})};return}
 const aS=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+{const tk=document.getElementById('tokbd');if(tk)tk.onclick=()=>{if(rec&&rec.fin)rec.fin(true);micOff=true;q()}}
 mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){}const r1=rec;setTimeout(()=>{if(rec===r1&&r1.fin)r1.fin()},1200);return}stopAll();aS('play-and-record');
+const wait=Math.max(0,700-(Date.now()-SRlast));mic.classList.add('on');say('Слушаю… говори! Нажми ещё раз, когда закончишь.');if(wait)setTimeout(go,wait);else go()};
+function go(){if(done)return;
 let fin='',tmp='',cand=[],alive=false,got=false,hard=false,done1=false,sil=null;
 try{rec=new SRC()}catch(e){micOff=true;return q()}const r0=rec;rec.lang='ru-RU';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
-const finish=()=>{if(done1)return;done1=true;clearTimeout(wd);clearTimeout(cap);clearTimeout(sil);if(rec===r0)rec=null;mic.classList.remove('on');aS('auto');
-if(hard){micOff=true;return q()}const all=[(fin+' '+tmp).trim(),...cand];judge(all)};r0.fin=finish;
+const finish=(quiet)=>{if(done1)return;done1=true;clearTimeout(wd);clearTimeout(cap);clearTimeout(sil);r0.onresult=r0.onend=r0.onerror=r0.onstart=r0.onaudiostart=null;try{r0.abort()}catch(e){}SRlast=Date.now();if(rec===r0)rec=null;mic.classList.remove('on');aS('auto');
+if(quiet===true)return;if(hard){micOff=true;return q()}const all=[(fin+' '+tmp).trim(),...cand];judge(all)};r0.fin=finish;
 rec.onstart=rec.onaudiostart=()=>{alive=true};
 rec.onresult=e=>{alive=true;got=true;fin='';tmp='';cand=[];for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){fin+=r[0].transcript+' ';for(const x of r)cand.push(x.transcript)}else tmp+=r[0].transcript}
 const h=document.getElementById('heard');if(h)h.innerHTML=`Слышу: <b>${esc((fin+tmp).trim())}</b>`;
@@ -423,7 +426,7 @@ rec.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].include
 rec.onend=finish;
 const wd=setTimeout(()=>{if(!alive&&!got){hard=true;try{r0.abort()}catch(e){}finish()}},3500);
 const cap=setTimeout(()=>{try{r0.stop()}catch(e){}setTimeout(finish,1200)},10000);
-mic.classList.add('on');say('Слушаю… говори! Нажми ещё раз, когда закончишь.');try{rec.start()}catch(e){clearTimeout(wd);clearTimeout(cap);rec=null;mic.classList.remove('on');aS('auto');micOff=true;q()}}}
+try{rec.start()}catch(e){clearTimeout(wd);clearTimeout(cap);rec=null;mic.classList.remove('on');aS('auto');micOff=true;q()}}}
 q()}
 function pairs(){const ks=pick(ALL,5,[]);let sel=null,ok=0;
 shell('Найди пару',`<p class="ask">Нажми слово, потом его значение.</p><div class="match"><div class="col">${shuf(ks).map(k=>`<button class="mt it" data-l="${k}">${esc(T[k].it)}</button>`).join('')}</div><div class="col">${shuf(ks).map(k=>`<button class="mt" data-r="${k}">${esc(T[k].mean)}</button>`).join('')}</div></div>`);
