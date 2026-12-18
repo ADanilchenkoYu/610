@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Прогулка по Невской перспективе</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=Marck+Script&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: гид-кавалер XVIII века ведёт 9-летнего по Невскому: учтиво, весело, с загадками
+   IDEA: альбом видов Петербурга эпохи Елизаветы — каждая остановка гравюра в рокайльном картуше (ElevenLabs)
+   COLOUR and TYPE: лазурь #2f6fa8, бледная лазурь #dbe8f4, белила #fffdf7, золото #b8892b, коралл #c8604f, шалфей #5f8a6e, чернила #2b2430;
+   Cormorant SC — заголовки, Marck Script — росчерки гида, PT Serif — текст
+   LAYOUT: шапка с медалями, гравюра сверху, ответы-«стороны улицы» под ней; на телефоне одна колонка */
+:root{--bg:#f5efe3;--paper:#fffdf7;--ink:#2b2430;--muted:#6d6170;--az:#2f6fa8;--az2:#1f4f7d;--azl:#dbe8f4;--gold:#b8892b;--gold2:#e8cf8a;--coral:#c8604f;--sage:#5f8a6e;--line:#e2d3b5;--ok:#3d7a57;--bad:#b4473a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg) radial-gradient(circle at 50% -20%,#fff 0,transparent 60%);color:var(--ink);font:17px/1.5 "PT Serif",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant SC",Georgia,serif;font-weight:700;line-height:1.05;margin:0 0 .35em;color:var(--az2);text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4.4vw,36px)}h3{font-size:23px}
+.scr{font-family:"Marck Script",cursive;color:var(--coral);font-size:1.25em;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.orn{height:10px;background:radial-gradient(circle at 7px 5px,var(--gold) 0 3px,transparent 3.5px) 0 0/28px 10px,linear-gradient(var(--azl),var(--azl));border-top:1px solid var(--gold2)}
+header{position:sticky;top:0;z-index:20;background:rgba(255,253,247,.95);backdrop-filter:blur(6px);border-bottom:2px solid var(--gold)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);max-width:1000px;margin:0 auto}
+.bar .t{flex:1;font-family:"Cormorant SC",serif;font-weight:700;font-size:20px;color:var(--az2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{min-width:44px;min-height:44px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--paper);font-size:18px;white-space:nowrap}
+.seals{display:flex;align-items:center;gap:6px;font-weight:700;font-size:17px;white-space:nowrap}
+.medal{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#d9ae4c 45%,#9c6f1c 80%);color:#6b4a0c;font-size:14px;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--gold)}
+main{max-width:1000px;margin:0 auto;padding:16px max(4vw,12px) 64px}
+.hero{border-radius:20px;overflow:hidden;border:2px solid var(--gold);background:var(--paper);box-shadow:0 6px 18px rgba(80,60,20,.12)}
+.hero img{display:block;width:100%;height:auto}
+.lead{font-size:18px;margin:14px 0 6px;max-width:64ch}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.hall{display:flex;gap:14px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:22px 22px 22px 6px;padding:14px;min-height:108px;transition:transform .15s,border-color .15s}
+.hall:hover{transform:translateY(-2px);border-color:var(--gold)}
+.hall .n{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#fff,var(--azl) 60%,#a9c4de);border:2px solid var(--gold)}
+.hall b{display:block;font-family:"Cormorant SC",serif;font-size:22px;line-height:1.05;color:var(--az2)}
+.hall span{display:block;font-size:14px;color:var(--muted)}
+.hall em{font-style:normal;font-size:13px;color:var(--sage);font-weight:700}
+details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:18px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 2px 0 var(--line)}
+.plate{display:block;width:100%;max-height:50vh;object-fit:contain;border-radius:12px;background:var(--bg)}
+.q{font-size:19px;margin:12px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:54px;text-align:left;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:17px;line-height:1.25}
+.opt:hover{border-color:var(--gold)}
+.opt.ok{border-color:var(--ok);background:#e6f2ea}.opt.bad{border-color:var(--bad);background:#f8e4e0}
+.opt[disabled]{cursor:default}
+/* дорога: компас-кнопки */
+.road{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:". up ." "l x r";gap:10px;margin-top:12px}
+.dir{min-height:62px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px}
+.dir:hover{border-color:var(--gold)}
+.dir.l{grid-area:l}.dir.r{grid-area:r}.dir.up{grid-area:up}.dir.x{grid-area:x;color:var(--muted);font-weight:400;font-size:15px}
+.dir.ok{border-color:var(--ok);background:#e6f2ea}.dir.bad{border-color:var(--bad);background:#f8e4e0}
+.dir[disabled]{cursor:default}
+.street{position:relative;height:46px;margin:4px 0 12px;border-radius:999px;background:linear-gradient(var(--azl),var(--azl)) 0 50%/100% 10px no-repeat}
+.street .river{position:absolute;top:6px;width:10px;height:34px;border-radius:5px;background:#7fb0d8}
+.street .river i{position:absolute;top:36px;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--az2);white-space:nowrap}
+.street .walker{position:absolute;top:2px;font-size:26px;transition:left .5s ease;transform:translateX(-50%) scaleX(-1)}
+.street .end{position:absolute;top:10px;font-size:13px;color:var(--muted)}
+.prog{display:flex;gap:4px;margin:0 0 12px}.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}.prog i.ok{background:var(--sage)}.prog i.bad{background:var(--coral)}.prog i.cur{background:var(--gold)}
+.fb{margin-top:14px;border-radius:16px;padding:12px 16px;border:2px solid}
+.fb.ok{border-color:var(--ok);background:#eef7f1}.fb.bad{border-color:var(--bad);background:#fbefec}
+.fb h3{font-size:24px;margin:0 0 4px}.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{min-height:48px;padding:8px 20px;border-radius:999px;border:2px solid var(--az2);background:var(--az);color:#fff;font-weight:700}
+.btn.ghost{background:transparent;color:var(--az2)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{padding:0;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper);text-align:left}
+.tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.tile span{display:block;padding:6px 8px;font-size:14px;line-height:1.2}
+.tile.seen{border-color:var(--sage)}
+.tile.got{border-color:var(--ok);box-shadow:0 0 0 3px #cfe6d7}
+.tile.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.path{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 12px;margin-bottom:8px;border-bottom:3px dotted var(--gold2)}
+.path .slot{flex:none;width:78px;text-align:center;font-size:12px;line-height:1.15}
+.path .slot img{display:block;width:78px;height:58px;object-fit:cover;border-radius:8px;border:2px solid var(--gold)}
+.path .slot b{display:grid;place-items:center;width:78px;height:58px;border-radius:8px;border:2px dashed var(--line);color:var(--muted);font-weight:400}
+/* подзорная труба */
+.scope{position:relative;border-radius:14px;overflow:hidden;background:#1d1a22;aspect-ratio:4/3;max-height:50vh;margin:0 auto}
+.scope img{display:block;width:100%;height:100%;object-fit:cover;transition:clip-path .6s ease}
+.scope .ring{position:absolute;pointer-events:none;border-radius:50%;box-shadow:0 0 0 4px var(--gold),0 0 0 9px #3a2d1a;transition:all .6s ease}
+/* экскурсовод */
+.guide p{font-size:19px;line-height:1.9;margin:0 0 10px}
+.w{border:0;background:none;padding:2px 1px;border-radius:6px;font-size:inherit;line-height:inherit}
+.w:hover{background:var(--azl)}
+.w.found{background:#f8e4e0;text-decoration:line-through;color:var(--bad)}
+.w.miss{background:#eee;color:var(--muted)}
+.fix{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;background:#e6f2ea;color:var(--ok);font-weight:700}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;z-index:50}
+.pass{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.kv{margin:4px 0}.kv b{color:var(--az2)}
+@media (max-width:640px){
+ body{font-size:16px}
+ .opts{grid-template-columns:1fr}
+ .pass{grid-template-columns:1fr}
+ .bar .t{font-size:17px}
+ .plate,.scope{max-height:40vh}
+ .guide p{font-size:17px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="back" id="home" aria-label="В музей">⟵</button><div class="t" id="tt">Прогулка по Невскому</div><div class="seals" title="Золотые медали за узнанные места"><span class="medal">✦</span><span id="sc">0</span>/21</div></div><div class="orn"></div></header>
+<main id="m"></main>
+<script>
+/* Основа — упражнение Марка «Прогулка по Петербургу» (LearningApps): маршрут от Гостиного двора к Эрмитажу, что слева, что справа, что не по пути.
+   Гравюры в стиле елизаветинского барокко нарисованы в ElevenLabs. Стороны: идём по Невскому к Адмиралтейству;
+   нечётные дома (Казанский собор 25, Гостиный двор 35) — слева, чётные (Дом книги 28) — справа. Факты сверены 18.12.2026. */
+const P=[ // s: L слева, R справа, A впереди, X не по пути, B мост; o: порядок на пути; n: номер дома по Невскому
+{id:'00',name:'Гостиный двор',s:'L',o:1,n:'35',key:['гостин'],clue:'длинные белые арки, купцы и покупатели, с этого места начинаем',
+ fact:'Огромный торговый двор с аркадами построил Валлен-Деламот в 1761–1785 годах. Фасады вместе тянутся почти на километр. Отсюда, от метро «Гостиный двор», начинается прогулка.'},
+{id:'02',name:'Армянская церковь',s:'R',o:2,n:'40–42',key:['армян'],clue:'голубая церковь с белыми колоннами и одним зелёным куполом, стоит в глубине двора',
+ fact:'Церковь Святой Екатерины построил в 1770-х годах Юрий Фельтен — тот самый, что сделал решётку Летнего сада. Она стоит напротив Гостиного двора.'},
+{id:'01',name:'Башня Городской думы',s:'L',o:3,n:'33',key:['дум','башн'],clue:'высокая башня с часами и шпилем, когда-то с неё следили за пожарами',
+ fact:'Башню построили в 1799–1804 годах как пожарную каланчу. Потом на ней стоял оптический телеграф: сигналы передавали с башни на башню, как флажками.'},
+{id:'03',name:'Католическая церковь Святой Екатерины',s:'R',o:4,n:'32–34',key:['католич','костел'],clue:'большая арка на фасаде, четыре колонны, скульптуры наверху',
+ fact:'Один из старейших католических храмов России, освящён в 1783 году. Начинал его Валлен-Деламот (он же автор Гостиного двора), а заканчивал Антонио Ринальди.'},
+{id:'04',name:'Дом Зингера (Дом книги)',s:'R',o:5,n:'28',key:['зингер','дом книги'],clue:'угловой дом у канала, на башенке — стеклянный глобус',
+ fact:'Дом построили в 1902–1904 годах для компании швейных машинок «Зингер». Глобус на башне — знак того, что машинки продавали по всему миру. Сейчас здесь книжный магазин «Дом книги».'},
+{id:'05',name:'Спас на Крови (вид с Казанского моста)',s:'R',o:6,n:'',key:['спас','крови'],clue:'с моста через канал видны пёстрые узорные купола-луковицы',
+ fact:'Встань на Казанском мосту и посмотри направо вдоль канала Грибоедова — там храм Спаса на Крови. А сам Казанский мост такой широкий (около 95 метров), что его легко не заметить: он гораздо шире, чем длиннее.'},
+{id:'06',name:'Казанский собор',s:'L',o:7,n:'25',key:['казанск'],clue:'полукруглая колоннада обнимает площадь, как руки',
+ fact:'Собор построил Андрей Воронихин в 1801–1811 годах. Перед ним стоят памятники Кутузову и Барклаю де Толли — их ты знаешь по «Бронзовому Петербургу».'},
+{id:'07',name:'Лютеранская церковь Петра и Павла',s:'R',o:8,n:'22–24',key:['лютеран','петрикирх','петра и павла'],clue:'светлая церковь с двумя одинаковыми башнями, стоит в глубине между домами',
+ fact:'Петрикирхе построил в 1830-х годах Александр Брюллов — брат художника Карла Брюллова. Две башни — как у старинных немецких церквей.'},
+{id:'08',name:'Голландская церковь',s:'R',o:9,n:'20',key:['голланд'],clue:'портик из четырёх колонн и маленький плоский купол, по бокам длинные крылья',
+ fact:'Её построили в 1830-х годах для голландцев, живших в Петербурге. Сейчас в здании библиотека.'},
+{id:'09',name:'Зелёный мост через Мойку',s:'B',o:10,n:'',key:['зелен','мойк'],clue:'низкий чугунный мост зелёного цвета с фонарями',
+ fact:'Это первый чугунный мост Петербурга (1806). Его не раз переименовывали: Полицейский, Народный, а теперь снова Зелёный — по цвету.'},
+{id:'10',name:'Строгановский дворец',s:'L',o:11,n:'17',key:['строгано'],clue:'розово-белый дворец с колоннами и львиными масками на углу у реки',
+ fact:'Шедевр Растрелли, барокко 1753–1754 годов. Тот же архитектор построил Зимний дворец — сравни: колонны, пышные наличники, маски.'},
+{id:'11',name:'Литературное кафе',s:'R',o:12,n:'18',key:['литератур','вольф'],clue:'угловой дом с колоннами у Мойки, отсюда поэт уехал на дуэль',
+ fact:'Раньше здесь была кондитерская Вольфа и Беранже. Отсюда 27 января 1837 года Пушкин уехал на дуэль.'},
+{id:'12',name:'Арка Главного штаба',s:'R',o:13,n:'',key:['арк','главного штаба','штаб'],clue:'огромная арка в изогнутом жёлтом здании, наверху колесница с шестёркой коней',
+ fact:'Арку построил Карло Росси в 1819–1829 годах в честь победы над Наполеоном. Наверху — колесница Славы. Чтобы к ней попасть, с Невского поворачиваем направо, на Большую Морскую.'},
+{id:'13',name:'Александровская колонна',s:'A',o:14,n:'',key:['александровск','колонн'],clue:'красная гранитная колонна, наверху ангел с крестом',
+ fact:'Колонну поставил Огюст Монферран в 1834 году. Она ничем не прикреплена к основанию — стоит под собственным весом.'},
+{id:'14',name:'Зимний дворец (Эрмитаж)',s:'A',o:15,n:'',key:['зимн','эрмитаж'],clue:'длинный бирюзово-белый дворец со статуями на крыше — цель прогулки',
+ fact:'Зимний дворец построил Растрелли (1754–1762) — это барокко, как и Строгановский дворец. Сейчас здесь главное здание Эрмитажа, в нём больше тысячи комнат.'},
+{id:'15',name:'Адмиралтейство',s:'A',o:0,n:'',key:['адмиралтейств'],clue:'золотой шпиль с корабликом виден в конце проспекта всю дорогу',
+ fact:'Адмиралтейство перестроил Андреян Захаров. Кораблик на шпиле — символ города. Невский проспект начинается от Адмиралтейства, отсюда и считают номера домов.'},
+{id:'16',name:'Аничков мост',s:'X',o:-1,n:'',key:['аничков'],clue:'мост с четырьмя бронзовыми конями и юношами',
+ fact:'Не по пути: он на Фонтанке, позади Гостиного двора, а мы идём в другую сторону. Коней сделал Пётр Клодт — автор памятника Крылову.'},
+{id:'17',name:'Александринский театр',s:'X',o:-1,n:'',key:['александрин'],clue:'жёлтый театр с колоннами, на крыше колесница Аполлона',
+ fact:'Не по пути: театр позади и в стороне, на площади Островского, за сквером с памятником Екатерине II.'},
+{id:'18',name:'Исаакиевский собор',s:'X',o:-1,n:'',key:['исаак'],clue:'огромный золотой купол и колонны из красного гранита',
+ fact:'Не по пути: собор левее нашего маршрута, на Исаакиевской площади. Его купол видно с Невского, но туда мы не сворачиваем.'},
+{id:'19',name:'Медный всадник',s:'X',o:-1,n:'',key:['медн','всадник','петр'],clue:'царь на вздыбленном коне на огромной скале',
+ fact:'Не по пути: он стоит на Сенатской площади у Невы, за Адмиралтейством.'},
+{id:'20',name:'Петропавловская крепость',s:'X',o:-1,n:'',key:['петропавлов','крепост'],clue:'тонкий золотой шпиль с ангелом за широкой рекой',
+ fact:'Не по пути: она на другом берегу Невы. С Дворцовой набережной её видно, но это уже другая прогулка.'}
+];
+const BY={};P.forEach(e=>{e.img='img/n'+e.id+'.jpg';BY[e.id]=e});
+const SIDE={L:'Слева',R:'Справа',A:'Впереди',X:'Не по пути',B:'Под ногами — мост'};
+const FWD=['15','00','02','01','03','04','R1','05','06','07','08','R2','10','11','12','13','14'];
+const BACK=['12','11','10','R2','08','07','06','05','R1','04','03','01','02','00'];
+const RIV={R1:{ans:'канал Грибоедова',bridge:'Казанский мост',fact:'Казанский мост — один из самых широких в городе: он шире, чем длиннее.'},
+           R2:{ans:'Мойка',bridge:'Зелёный мост',fact:'Зелёный мост — первый чугунный мост Петербурга (1806).'}};
+const RIVERS=['канал Грибоедова','Мойка','Фонтанка','Нева'];
+
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z ]/g,'').replace(/\s+/g,' ').trim();
+let S={seen:{},seals:{},best:{}};
+try{const s=JSON.parse(localStorage.getItem('spb-nevsky')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('spb-nevsky',JSON.stringify(S))}catch(e){}};
+const seals=()=>{$('#sc').textContent=Object.keys(S.seals).length};seals();
+const medal=id=>{if(!S.seals[id]){S.seals[id]=1;save();seals()}};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>MR.miss.add('n-'+id));
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'nevsky',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+let view='home';
+$('#home').onclick=()=>{if(view!=='home'){home()}else{location.href='../'}};
+const go=(t)=>{view='hall';$('#tt').textContent=t;scrollTo(0,0)};
+
+const HALLS=[
+ {k:'gal',i:'🖼',t:'Альбом видов',s:'Листай гравюры: что это и чем знаменито',f:gallery},
+ {k:'walk',i:'🚶',t:'Прогулка',s:'От Гостиного двора к Эрмитажу: слева, справа, впереди или не по пути?',f:()=>walk(false)},
+ {k:'back',i:'🔄',t:'Обратный путь',s:'Теперь от Эрмитажа назад. Осторожно: стороны поменялись!',f:()=>walk(true)},
+ {k:'order',i:'🧭',t:'Невская перспектива',s:'Расставь места по порядку, как они встретятся на пути',f:order},
+ {k:'scope',i:'🔭',t:'Подзорная труба',s:'Узнай место по кусочку. Чем раньше — тем больше звёзд',f:scope},
+ {k:'num',i:'🔢',t:'Загадка номеров',s:'Чётные, нечётные — и где же Пассаж?',f:numbers},
+ {k:'guide',i:'🎩',t:'Экскурсовод напутал',s:'Найди 9 ошибок в рассказе гида',f:guide}
+];
+function home(){view='home';$('#tt').textContent='Прогулка по Невскому';scrollTo(0,0);
+ const b=S.best;
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Гравюра: вид на Невский проспект с Казанским собором слева, Домом Зингера справа и шпилем Адмиралтейства вдали"></div>
+ <h1 style="margin-top:16px">Прогулка по Невской перспективе</h1>
+ <p class="scr">Сударь, извольте пройтись со мною!</p>
+ <p class="lead">Так в XVIII веке называли Невский проспект — «перспектива». Мы выходим из метро «Гостиный двор» и идём к Эрмитажу. По пути — церкви, дворцы, два моста и одна знаменитая арка. За каждое узнанное место — золотая медаль, их 21.</p>
+ <div class="chips"><span class="chip">идём к Адмиралтейству: золотой шпиль всё время впереди</span><span class="chip">две реки по пути</span><span class="chip">5 ловушек «не по пути»</span></div>
+ <div class="halls">${HALLS.map((h,i)=>`<button class="hall" data-k="${h.k}"><span class="n">${h.i}</span><div><b>${h.t}</b><span>${h.s}</span>${b[h.k]?`<em>Лучший результат: ${b[h.k]}</em>`:''}</div></button>`).join('')}</div>
+ <details><summary>Для взрослого</summary><p>Основа — упражнение Марка «Прогулка по Петербургу» из LearningApps (классификация «слева / справа / не по пути» на маршруте Гостиный двор → Эрмитаж). Механики переделаны так, чтобы тренировать пространственное мышление, а не память: обратный путь со сменой сторон, правило номеров домов (на Невском нечётные — на стороне Казанского собора, номера растут от Адмиралтейства), поиск ошибок в рассказе гида.</p>
+ <p>Гравюры нарисованы в ElevenLabs в стиле видов Петербурга середины XVIII века (елизаветинское барокко). Это стилизация: Дом Зингера, например, построен в 1904 году. Лучше всего пройти маршрут потом вживую — 1,5 км, около получаса пешком.</p>
+ <p>Результаты уходят в «Музей Саши», а пропущенные места попадают в повторение.</p></details>`;
+ m.querySelectorAll('.hall').forEach(x=>x.onclick=()=>HALLS.find(h=>h.k===x.dataset.k).f());
+}
+
+function gallery(){go('Альбом видов');
+ const list=[...P].sort((a,b)=>(a.o<0)-(b.o<0)||a.o-b.o);
+ m.innerHTML=`<h2>Альбом видов</h2><p>Нажми на гравюру — узнаешь, что это, где оно и чем знаменито. Открытые листы — с зелёной рамкой.</p><div id="pp"></div><div class="gal">${list.map(e=>`<button class="tile ${S.seen[e.id]?'seen':''}" data-id="${e.id}"><img src="${e.img}" alt="" loading="lazy"><span>${S.seen[e.id]?e.name:'Что это?'}</span></button>`).join('')}</div>`;
+ m.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const e=BY[b.dataset.id];S.seen[e.id]=1;save();b.classList.add('seen');b.querySelector('span').textContent=e.name;
+  $('#pp').innerHTML=`<div class="card pass" style="margin-bottom:14px"><img class="plate" src="${e.img}" alt="${e.name}"><div><h3>${e.name}</h3>
+  <p class="kv"><b>Где:</b> ${e.s==='X'?'не на нашем маршруте':e.s==='B'?'под ногами, переходим Мойку':e.s==='A'?'впереди, в конце пути':(SIDE[e.s].toLowerCase()+', если идти к Эрмитажу')}${e.n?` · Невский, ${e.n}`:''}</p><p>${e.fact}</p><button class="btn ghost" id="pc">Закрыть</button></div></div>`;
+  $('#pc').onclick=()=>{$('#pp').innerHTML='';b.scrollIntoView({block:'center'})};$('#pp').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+
+/* ПРОГУЛКА: идём по шагам, на реках — вопрос о реке; ловушки вставляются случайно */
+function walk(rev,retry){
+ go(rev?'Обратный путь':'Прогулка');
+ let steps=retry||(rev?BACK.slice():(()=>{const s=FWD.slice(),tr=shuffle(P.filter(e=>e.s==='X').map(e=>e.id)).slice(0,3);tr.forEach(t=>s.splice(2+Math.floor(Math.random()*(s.length-3)),0,t));return s})());
+ const flip=x=>rev?({L:'R',R:'L'}[x]||x):x;
+ let i=0,got=0,miss=[],res=[];
+ const route=rev?BACK:FWD;const pos=id=>{const k=route.indexOf(id);return k<0?null:k/(route.length-1)};
+ let last=0;
+ function step(){
+  const id=steps[i];const p=pos(id);if(p!==null)last=p;
+  const prog=`<div class="prog">${steps.map((_,j)=>`<i class="${res[j]===1?'ok':res[j]===0?'bad':j===i?'cur':''}"></i>`).join('')}</div>`;
+  const street=`<div class="street" aria-hidden="true"><span class="end" style="left:0">${rev?'Эрмитаж':'Гостиный двор'}</span><span class="end" style="right:0">${rev?'Гостиный двор':'Эрмитаж'}</span>
+   ${['R1','R2'].map(r=>`<span class="river" style="left:${route.indexOf(r)/(route.length-1)*100}%"><i>${r==='R1'?'канал':'Мойка'}</i></span>`).join('')}
+   <span class="walker" style="left:${6+last*88}%">🚶</span></div>`;
+  if(RIV[id]){const r=RIV[id];
+   m.innerHTML=`<h2>${rev?'Обратный путь':'Прогулка'}</h2>${prog}${street}<div class="card"><p class="q">Под ногами — ${r.bridge}! Через какую воду ты сейчас переходишь?</p><div class="opts">${shuffle(RIVERS).map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="fb"></div></div>`;
+   m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===r.ans;m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===r.ans)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+    done(ok,`${r.bridge} через ${r.ans==='Мойка'?'Мойку':r.ans}. ${r.fact}`,id==='R2'?'09':null)});
+   return}
+  const e=BY[id],ans=rev&&id==='12'?'A':flip(e.s);
+  const intro=id==='15'?'Посмотри вдаль, прямо вдоль проспекта. Где этот золотой шпиль?':rev&&id==='12'?'Мы стоим на Дворцовой площади спиной к Зимнему дворцу. Где арка?':'Что это за место и где оно будет?';
+  m.innerHTML=`<h2>${rev?'Обратный путь':'Прогулка'}</h2>${prog}${street}<div class="card"><img class="plate" src="${e.img}" alt="Гравюра"><p class="q"><b>${e.name}.</b> ${intro}</p>
+   <div class="road">${rev?'':'<button class="dir up" data-s="A">⬆ Впереди</button>'}<button class="dir l" data-s="L">⬅ Слева</button>${rev?'<button class="dir up" data-s="A">⬆ Впереди</button>':''}<button class="dir r" data-s="R">Справа ➡</button>${rev?'':'<button class="dir x" data-s="X">✖ Не по пути</button>'}</div><div id="fb"></div></div>`;
+  const pick=s=>{const ok=s===ans;m.querySelectorAll('.dir').forEach(x=>{x.disabled=true;if(x.dataset.s===ans)x.classList.add('ok')});if(!ok)m.querySelector(`.dir[data-s="${s}"]`).classList.add('bad');
+   let why=e.fact;if(rev&&id!=='12'&&(e.s==='L'||e.s==='R'))why=`Когда шли к Эрмитажу, это было ${SIDE[e.s].toLowerCase()}. Повернулись — и стороны поменялись. `+e.fact;
+   done(ok,why,e.id)};
+  m.querySelectorAll('.dir').forEach(b=>b.onclick=()=>pick(b.dataset.s));
+  document.onkeydown=ev=>{if(m.querySelector('.dir:not([disabled])')){const k={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'A',ArrowDown:rev?null:'X'}[ev.key];if(k){ev.preventDefault();pick(k)}}};
+ }
+ function done(ok,txt,eid){res[i]=ok?1:0;if(ok){got++;if(eid)medal(eid)}else if(eid)miss.push(eid);if(eid){S.seen[eid]=1;save()}
+  const id=steps[i];
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}" id="fbb"><h3>${ok?'Верно!':'Не совсем'}</h3><p>${RIV[id]?'':`<b>${BY[id].name}</b> — ${SIDE[rev&&id==='12'?'A':flip(BY[id].s)].toLowerCase()}. `}${txt}</p><div class="row"><button class="btn" id="nx">${i+1<steps.length?'Идём дальше →':'Пришли!'}</button></div></div>`;
+  $('#nx').focus({preventScroll:true});$('#fbb').scrollIntoView({behavior:'smooth',block:'nearest'});
+  $('#nx').onclick=()=>{i++;i<steps.length?step():finish()}}
+ function finish(){document.onkeydown=null;const k=rev?'back':'walk';const r=`${got} из ${steps.length}`;if(!retry)S.best[k]=r;save();report(got,steps.length,miss);
+  m.innerHTML=`<h2>${rev?'Мы снова у Гостиного двора!':'Мы у Эрмитажа!'}</h2><p class="scr">${got===steps.length?'Браво, сударь! Ни одной ошибки.':'Неплохо для первой прогулки!'}</p><p>Верно: ${r}. Медалей в коллекции: ${Object.keys(S.seals).length} из 21.</p>
+  ${miss.length?`<p class="muted">Повторить: ${miss.map(id=>BY[id].name).join(', ')}.</p>`:''}
+  <div class="row">${steps.length-got>0?'<button class="btn" id="rt">Пройти ошибки ещё раз</button>':''}<button class="btn ghost" id="ag">${rev?'Ещё раз обратно':'Ещё раз'}</button>${rev?'':'<button class="btn ghost" id="bk">А теперь обратно →</button>'}<button class="btn ghost" id="hm">В залы</button></div>`;
+  const wrong=steps.filter((_,j)=>res[j]===0);
+  if($('#rt'))$('#rt').onclick=()=>walk(rev,wrong);$('#ag').onclick=()=>walk(rev);if($('#bk'))$('#bk').onclick=()=>walk(true);$('#hm').onclick=home}
+ step();
+}
+
+/* НЕВСКАЯ ПЕРСПЕКТИВА: нажимай места в порядке пути */
+function order(){go('Невская перспектива');
+ const pool=P.filter(e=>e.o>0&&e.s!=='B');const pick=shuffle(pool).slice(0,7).sort((a,b)=>a.o-b.o);
+ let k=0,err=0;const errIds=new Set();
+ m.innerHTML=`<h2>Невская перспектива</h2><p>Мы идём от Гостиного двора к Эрмитажу. Нажимай гравюры в том порядке, в каком они встретятся по пути: сначала ближнее к Гостиному двору.</p>
+  <div class="path" id="path">${pick.map((_,j)=>`<div class="slot"><b>${j+1}</b></div>`).join('')}</div><div class="gal" id="g">${shuffle(pick).map(e=>`<button class="tile" data-id="${e.id}"><img src="${e.img}" alt="" loading="lazy"><span>${e.name}</span></button>`).join('')}</div><div id="fb"></div>`;
+ m.querySelectorAll('#g .tile').forEach(b=>b.onclick=()=>{const e=BY[b.dataset.id];
+  if(e.id===pick[k].id){b.disabled=true;b.classList.add('got');$('#path').children[k].innerHTML=`<img src="${e.img}" alt=""><span>${e.name}</span>`;if(!errIds.has(e.id))medal(e.id);k++;
+   if(k===pick.length){const r=err?`${err} ошибок`:'без ошибок';S.best.order=r;save();report(pick.length-errIds.size,pick.length,[...errIds]);
+    $('#fb').innerHTML=`<div class="fb ok"><h3>Маршрут готов!</h3><p>${pick.map(e=>e.name).join(' → ')}.</p><p>Подсказка на будущее: номера домов растут от Адмиралтейства, поэтому чем меньше номер, тем ближе к Эрмитажу.</p><div class="row"><button class="btn" id="ag">Новый маршрут</button><button class="btn ghost" id="hm">В залы</button></div></div>`;
+    $('#ag').onclick=order;$('#hm').onclick=home;$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+  else{err++;errIds.add(pick[k].id);b.classList.remove('no');void b.offsetWidth;b.classList.add('no');toast(`Не сейчас: «${e.name}» ${e.o>pick[k].o?'дальше по пути':'уже позади'}`)}});
+}
+
+/* ПОДЗОРНАЯ ТРУБА: круг расширяется, 3 звезды — узнал сразу */
+function scope(retry){go('Подзорная труба');
+ const items=retry||shuffle(P).slice(0,8);let i=0,stars=0,miss=[];
+ const R=[17,28,45];
+ function step(){const e=items[i];let lvl=0;
+  const cx=32+Math.random()*36,cy=48+Math.random()*14;
+  const opts=shuffle([e.name,...shuffle(P.filter(x=>x.id!==e.id).map(x=>x.name)).slice(0,3)]);
+  m.innerHTML=`<h2>Подзорная труба</h2><div class="prog">${items.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('')}</div><div class="card">
+   <div class="scope" id="sc2"><img id="si" src="${e.img}" alt="Кусочек гравюры"><span class="ring" id="rg"></span></div>
+   <p class="q">Что ты видишь в подзорную трубу? <span class="muted" id="st">★★★</span></p><div class="opts">${opts.map(o=>`<button class="opt">${o}</button>`).join('')}</div>
+   <div class="row"><button class="btn ghost" id="wd">Раздвинуть трубу</button></div><div id="fb"></div></div>`;
+  const draw=()=>{const r=R[lvl];$('#si').style.clipPath=`circle(${r}% at ${cx}% ${cy}%)`;const box=$('#sc2').getBoundingClientRect();const rp=r/100*Math.hypot(box.width,box.height)/Math.SQRT2;
+   Object.assign($('#rg').style,{left:(cx/100*box.width-rp)+'px',top:(cy/100*box.height-rp)+'px',width:2*rp+'px',height:2*rp+'px'});$('#st').textContent='★'.repeat(3-lvl)+'☆'.repeat(lvl)};
+  draw();
+  $('#wd').onclick=()=>{if(lvl<2){lvl++;draw()}if(lvl===2)$('#wd').disabled=true};
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===e.name;m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===e.name)x.classList.add('ok')});if(!ok)b.classList.add('bad');$('#wd').disabled=true;
+   $('#si').style.clipPath='circle(80% at 50% 50%)';$('#rg').style.opacity=0;
+   const st=ok?3-lvl:0;stars+=st;if(ok)medal(e.id);else miss.push(e.id);S.seen[e.id]=1;save();
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}" id="fbb"><h3>${ok?'★'.repeat(st)+' Верно!':'Не совсем'}</h3><p><b>${e.name}.</b> ${e.fact}</p><div class="row"><button class="btn" id="nx">${i+1<items.length?'Дальше':'Итог'}</button></div></div>`;
+   $('#nx').focus({preventScroll:true});$('#fbb').scrollIntoView({behavior:'smooth',block:'nearest'});$('#nx').onclick=()=>{i++;i<items.length?step():finish()}})}
+ function finish(){const r=`${stars} из ${items.length*3} звёзд`;if(!retry)S.best.scope=r;save();report(items.length-miss.length,items.length,miss);
+  m.innerHTML=`<h2>Труба сложена</h2><p>${r}. Медалей в коллекции: ${Object.keys(S.seals).length} из 21.</p><div class="row">${miss.length?'<button class="btn" id="rt">Ещё раз то, что не узнал</button>':''}<button class="btn ghost" id="ag">Новые виды</button><button class="btn ghost" id="hm">В залы</button></div>`;
+  if($('#rt'))$('#rt').onclick=()=>scope(shuffle(miss.map(id=>BY[id])));$('#ag').onclick=()=>scope();$('#hm').onclick=home}
+ step();
+}
+
+/* ЗАГАДКА НОМЕРОВ: логика без зубрёжки */
+const NUMQ=[
+ {q:'Казанский собор — Невский, 25, он слева (мы идём к Эрмитажу). Дом Зингера — Невский, 28, он справа. Пассаж — Невский, 48. С какой стороны будет Пассаж?',o:['Слева','Справа'],a:'Справа',w:'48 — чётное число, как 28 у Дома Зингера. Все чётные дома на одной стороне, справа.'},
+ {q:'Номера на Невском растут от Адмиралтейства. Что ближе к Эрмитажу: Гостиный двор (дом 35) или Строгановский дворец (дом 17)?',o:['Гостиный двор','Строгановский дворец'],a:'Строгановский дворец',w:'Чем меньше номер, тем ближе к Адмиралтейству и Эрмитажу.'},
+ {q:'Ты стоишь у дома 31 и идёшь к Эрмитажу. Какой номер будет у следующего дома на твоей стороне?',o:['29','33','32'],a:'29',w:'Мы идём к Адмиралтейству, номера уменьшаются. А на одной стороне — только нечётные: 31, 29, 27…'},
+ {q:'Елисеевский магазин — Невский, 56. Он впереди нас или позади, если мы стоим у Гостиного двора (дом 35) и смотрим на шпиль Адмиралтейства?',o:['Впереди','Позади'],a:'Позади',w:'56 больше, чем 35, значит дальше от Адмиралтейства — за спиной.'},
+ {q:'Строгановский дворец — дом 17. Литературное кафе — дом 18. Они на одной стороне проспекта?',o:['Да, рядом','Нет, напротив друг друга'],a:'Нет, напротив друг друга',w:'17 — нечётный (слева), 18 — чётный (справа). Они смотрят друг на друга через Невский.'},
+ {q:'Обратный путь: идёшь от Эрмитажа к Гостиному двору. С какой стороны теперь Казанский собор (дом 25)?',o:['Слева','Справа'],a:'Справа',w:'Развернулся — и лево с правом поменялись местами. Номер дома при этом остался прежним!'},
+ {q:'Дом книги и Казанский собор смотрят друг на друга через проспект. На стороне Казанского собора номера…',o:['чётные','нечётные'],a:'нечётные',w:'Казанский собор — дом 25, нечётный. На Невском нечётная сторона — та, где Гостиный двор и Казанский собор.'},
+ {q:'Голландская церковь — Невский, 20. Католическая церковь Святой Екатерины — Невский, 32–34. Какую из них мы увидим раньше, если идём от Гостиного двора?',o:['Голландскую','Католическую'],a:'Католическую',w:'От Гостиного двора номера уменьшаются: 34 встретится раньше, чем 20.'}
+];
+function numbers(){go('Загадка номеров');const qs=shuffle(NUMQ).slice(0,6);let i=0,got=0;
+ function step(){const q=qs[i];
+  m.innerHTML=`<h2>Загадка номеров</h2><div class="prog">${qs.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('')}</div><div class="card"><p class="scr">Номера домов на Невском считают от Адмиралтейства.</p><p class="q">${q.q}</p><div class="opts">${q.o.map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="fb"></div></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===q.a;if(ok)got++;m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(!ok)b.classList.add('bad');
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}" id="fbb"><h3>${ok?'Верно!':'Подумаем вместе'}</h3><p>${q.w}</p><div class="row"><button class="btn" id="nx">${i+1<qs.length?'Дальше':'Итог'}</button></div></div>`;
+   $('#nx').focus({preventScroll:true});$('#fbb').scrollIntoView({behavior:'smooth',block:'nearest'});$('#nx').onclick=()=>{i++;i<qs.length?step():finish()}})}
+ function finish(){const r=`${got} из ${qs.length}`;S.best.num=r;save();report(got,qs.length,[]);
+  m.innerHTML=`<h2>Загадки разгаданы</h2><p>Верно: ${r}.</p><p class="scr">Правило гида: нечётные — на стороне Гостиного двора, чётные — на стороне Дома книги; номера растут от Адмиралтейства.</p><div class="row"><button class="btn" id="ag">Ещё загадки</button><button class="btn ghost" id="hm">В залы</button></div>`;
+  $('#ag').onclick=numbers;$('#hm').onclick=home}
+ step();
+}
+
+/* ЭКСКУРСОВОД НАПУТАЛ: {неверно|верно} */
+const TALE=['Выходим из метро «Гостиный двор» и идём к шпилю Адмиралтейства. Слева от нас — Гостиный двор, справа — голубая Армянская церковь.',
+ 'У канала Грибоедова справа стоит Дом Зингера со стеклянным {кубом|глобусом} на башне.',
+ 'Переходим {Аничков|Казанский} мост, и слева открывается колоннада Казанского собора.',
+ 'Перед собором стоят памятники Кутузову и {Суворову|Барклаю де Толли}.',
+ 'Дальше по {левой|правой} стороне — две церкви: Лютеранская с двумя башнями и Голландская с колоннами.',
+ 'По Зелёному мосту переходим {Фонтанку|Мойку}.',
+ 'Слева — розовый Строгановский дворец, его построил {Росси|Растрелли}. Справа — Литературное кафе: отсюда Пушкин уехал на дуэль.',
+ 'Поворачиваем {налево|направо}, проходим под аркой Главного штаба — и мы на Дворцовой площади.',
+ 'В центре площади — Александровская колонна с {орлом|ангелом} наверху, а впереди — Зимний дворец, сейчас это {Русский музей|Эрмитаж}.'];
+function guide(){go('Экскурсовод напутал');
+ let mist=0,found=0,wrongTaps=0;
+ const html=TALE.map(p=>'<p>'+p.split(/(\{[^}]+\})/).map(chunk=>{
+   if(chunk.startsWith('{')){const [bad,good]=chunk.slice(1,-1).split('|');mist++;return `<button class="w" data-fix="${good}">${bad}</button>`}
+   return chunk.split(/(\s+)/).map(w=>/\S/.test(w)?`<button class="w">${w}</button>`:w).join('')}).join('')+'</p>').join('');
+ m.innerHTML=`<h2>Экскурсовод напутал</h2><p>Наш гид увлёкся и наговорил ерунды. Нажимай на неверные слова. Ошибок: <b id="left">${mist}</b>. Осторожно: лишние нажатия считаются.</p><div class="card guide" id="gd">${html}</div><div id="fb"></div>`;
+ m.querySelectorAll('#gd .w').forEach(b=>b.onclick=()=>{if(b.disabled)return;b.disabled=true;
+  if(b.dataset.fix){found++;b.classList.add('found');b.insertAdjacentHTML('afterend',`<span class="fix">${b.dataset.fix}</span>`);$('#left').textContent=mist-found;
+   if(found===mist)end()}
+  else{wrongTaps++;b.classList.add('miss');toast('Тут всё верно!')}});
+ function end(){const r=wrongTaps?`все ошибки, лишних нажатий: ${wrongTaps}`:'все ошибки без промаха';S.best.guide=r;save();report(Math.max(0,mist-wrongTaps),mist,[]);
+  $('#fb').innerHTML=`<div class="fb ok" id="fbb"><h3>Гид исправлен!</h3><p>Ты нашёл ${r}. Теперь рассказ можно читать вслух на настоящей прогулке.</p><div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">В залы</button></div></div>`;
+  $('#ag').onclick=guide;$('#hm').onclick=home;$('#fbb').scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
+home();
+</script>
+</body>
+</html>

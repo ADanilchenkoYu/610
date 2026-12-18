@@ -255,8 +255,16 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Где стоит?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Это памятник: ' + e.who + '. Где он стоит?'; Q.options = pickDistr(e.place, [places]); Q.answer = e.place; }
     else if (F === 3) { Q.kind = 'Вспомни сам'; Q.img = e.img; Q.prompt = e.story + ' Кому этот памятник? Напиши фамилию.'; Q.keys = e.key; }
     else { Q.kind = 'Формат 610: три улики'; Q.prompt = 'Три улики: ' + e.clue3 + '. Чей памятник? Напиши фамилию.'; Q.keys = e.key; }
+  } else if (e.t === 'art' && e.g === 'walk') {
+    const ws = others.filter(x => x.g === 'walk'), SD = { L: 'Слева', R: 'Справа', A: 'Впереди', X: 'Не по пути' }, OPP = { L: 'справа', R: 'слева' };
+    Q.reveal = e.name + (SD[e.side] ? ' — ' + SD[e.side].toLowerCase() + ' по пути к Эрмитажу' : ''); Q.fact = e.fact;
+    if (F === 1) { Q.kind = 'Узнай место'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что это за место в Петербурге?'; Q.options = pickDistr(e.name, [ws.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 2 && e.side === 'B') { Q.kind = 'Какая река?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Идём по Невскому к Эрмитажу. Через какую реку этот мост?'; Q.options = shuffle(['Мойка', 'Фонтанка', 'канал Грибоедова', 'Нева']); Q.answer = 'Мойка'; }
+    else if (F === 2) { Q.kind = 'Прогулка: где это?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Идёшь по Невскому от Гостиного двора к Эрмитажу. Где будет ' + e.name + '?'; Q.options = ['Слева', 'Справа', 'Впереди', 'Не по пути']; Q.answer = SD[e.side]; }
+    else if (F === 4 && OPP[e.side] && e.id !== 'n-12') { Q.kind = 'Обратный путь'; Q.prompt = 'Идёшь обратно: от Эрмитажа к Гостиному двору. С какой стороны будет ' + e.name + '? Напиши: слева или справа.'; Q.keys = [OPP[e.side]]; Q.reveal = e.name + ' — на обратном пути ' + OPP[e.side]; }
+    else { Q.kind = 'Вспомни сам'; Q.img = F === 3 ? '' : e.img; Q.prompt = 'Улики: ' + e.clue + '. Что это? Напиши.'; Q.keys = e.key; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
