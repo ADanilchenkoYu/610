@@ -383,7 +383,24 @@ function termOk(txt,k){const m=likeTerm(txt,k);return m>=0.7&&ALL.every(o=>o===k
 function okSaid(alts,k,mode){return alts.some(t=>mode==='mean'?KW[k].some(w=>nrm(t).includes(w)):termOk(t,k))}
 function seq(list){stopAll();let i=0;const nx=()=>{if(i>=list.length)return;play(list[i++],null,0,0,nx)};nx()}
 const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
-let SRlast=0,SRI=null,SRbusy=false,SRn=0,SRLOG=[];const dbg=m=>{SRLOG.push(new Date().toTimeString().slice(3,8)+' '+m);SRLOG=SRLOG.slice(-8);const el=document.getElementById('srlog');if(el)el.textContent=SRLOG.join('\n')};let micOff=!SRC,vMode='mean',DICT=null;
+let SRLOG=[];
+const LS=(()=>{let R=null,running=false,starting=false,armed=false,base=0,last=[],ui=null,sil=null,deaf=null,n=0,got=false;
+const aS=t=>{try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}};
+const txt=()=>last.slice(base).map(r=>r.t).join(' ').trim();
+const alts=()=>{const o=[txt()];last.slice(base).forEach(r=>r.a.forEach(x=>o.push(x)));return o};
+function ensure(){if(running||starting)return;aS('play-and-record');if(!R){R=new SRC();R.lang='ru-RU';R.continuous=true;R.interimResults=true;R.maxAlternatives=5;
+R.onstart=()=>{running=true;starting=false;dbg('сеанс '+n+' start')};R.onaudiostart=()=>dbg('сеанс '+n+' audio');R.onspeechstart=()=>dbg('речь');
+R.onresult=e=>{last=[];for(let i=0;i<e.results.length;i++){const r=e.results[i];const a=[];for(const x of r)a.push(x.transcript);last.push({t:r[0].transcript,a,f:r.isFinal})}
+if(!armed)return;const t=txt();if(!t)return;got=true;clearTimeout(deaf);ui&&ui.onText(t);clearTimeout(sil);sil=setTimeout(finish,1700)};
+R.onerror=e=>{dbg('ошибка: '+e.error);if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error)){const u=ui;disarm();R=null;u&&u.onDone(null)}};
+R.onend=()=>{dbg('сеанс '+n+' end');running=false;starting=false;last=[];base=0;if(armed){const t=got;finish();if(!t)ensure()}}}
+n++;starting=true;last=[];base=0;dbg('сеанс '+n+' запуск');try{R.start()}catch(e){starting=false;dbg('start() '+(e&&e.name))}}
+function arm(){ensure();armed=true;got=false;base=last.length;ui&&ui.mic.classList.add('on');clearTimeout(deaf);deaf=setTimeout(()=>{if(armed&&!got){dbg('8 с тишины');disarm();ui&&ui.onDeaf()}},8000)}
+function disarm(){armed=false;clearTimeout(sil);clearTimeout(deaf);if(ui&&ui.mic)ui.mic.classList.remove('on')}
+function finish(){if(!armed)return;const a=alts();disarm();base=last.length;dbg('ответ: «'+a[0]+'»');ui&&ui.onDone(a)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&R){disarm();try{R.abort()}catch(e){}}});
+return {arm,disarm,finish,bind:u=>{disarm();ui=u},get armed(){return armed}}})();
+let SRn=0;function dbg(m){SRLOG.push(new Date().toTimeString().slice(3,8)+' '+m);SRLOG=SRLOG.slice(-8);const el=document.getElementById('srlog');if(el)el.textContent=SRLOG.join('\n')};let micOff=!SRC,vMode='mean',DICT=null;
 try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micOff=true}catch(e){}
 try{if(/(^|\.)doc\.farm$/.test(location.hostname))micOff=true}catch(e){}
 try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(r=>{if(r.state==='denied')micOff=true}).catch(()=>{})}catch(e){}
@@ -411,26 +428,9 @@ if(how==='kbd'){const inp=document.getElementById('ans');const go=()=>{const v=i
 const mic=document.getElementById('mic');
 if(how==='dict'){let txt='',on=false;DICT.onFinal(({text})=>{txt+=' '+text});DICT.onState(({state})=>{if(state==='listening'){on=true;mic.classList.add('on');say('Слушаю… говори! Нажми ещё раз, когда закончишь.')}else if(on){on=false;mic.classList.remove('on');const a=txt.trim();txt='';judge([a])}});
 mic.onclick=()=>{stopAll();if(on){DICT.stop().catch(()=>{});return}txt='';DICT.start().catch(e=>{if(String(e&&e.code||e).includes('not_granted')){DICT=null;q()}else say('Микрофон не включился. Нажми ещё раз.')})};return}
-const aS=t=>{try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}};
-{const tk=document.getElementById('tokbd');if(tk)tk.onclick=()=>{if(rec&&rec.fin)rec.fin(true);micOff=true;q()}}
-mic.onclick=()=>{if(rec){dbg('tap: stop');try{SRI.stop()}catch(e){}const r1=rec;setTimeout(()=>{if(rec===r1&&r1.fin)r1.fin()},1200);return}stopAll();aS('play-and-record');
-mic.classList.add('on');say('Слушаю… говори! Нажми ещё раз, когда закончишь.');const wait=SRbusy?400:Math.max(0,500-(Date.now()-SRlast));if(SRbusy){dbg('busy→abort');try{SRI.abort()}catch(e){}}if(wait)setTimeout(go,wait);else go()};
-function go(){if(done)return;
-let fin='',tmp='',cand=[],alive=false,got=false,hard=false,done1=false,sil=null;
-if(!SRI){try{SRI=new SRC()}catch(e){micOff=true;return q()}}const R=SRI;R.lang='ru-RU';R.continuous=true;R.interimResults=true;R.maxAlternatives=5;
-const tok={};rec=tok;SRn++;const n=SRn;
-const finish=(quiet)=>{if(done1)return;done1=true;clearTimeout(wd);clearTimeout(cap);clearTimeout(sil);if(SRbusy){try{R.abort()}catch(e){}}SRlast=Date.now();if(rec===tok)rec=null;mic.classList.remove('on');
-dbg('#'+n+' конец: «'+(fin+tmp).trim()+'»');if(quiet===true)return;if(hard){micOff=true;return q()}const all=[(fin+' '+tmp).trim(),...cand];judge(all)};tok.fin=finish;
-R.onstart=()=>{alive=true;SRbusy=true;dbg('#'+n+' start')};R.onaudiostart=()=>{alive=true;dbg('#'+n+' audio')};R.onspeechstart=()=>dbg('#'+n+' речь');
-R.onresult=e=>{alive=true;got=true;fin='';tmp='';cand=[];for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){fin+=r[0].transcript+' ';for(const x of r)cand.push(x.transcript)}else tmp+=r[0].transcript}
-const h=document.getElementById('heard');if(h)h.innerHTML=`Слышу: <b>${esc((fin+tmp).trim())}</b>`;
-clearTimeout(sil);sil=setTimeout(()=>{try{R.stop()}catch(e){}setTimeout(finish,1200)},1600)};
-R.onerror=e=>{dbg('#'+n+' ошибка: '+e.error);if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error))hard=true};
-R.onend=()=>{SRbusy=false;dbg('#'+n+' end');finish()};
-const wd=setTimeout(()=>{if(!alive&&!got){dbg('#'+n+' не запустился');hard=true;finish()}},3500);
-const cap=setTimeout(()=>{try{R.stop()}catch(e){}setTimeout(finish,1200)},10000);
-dbg('#'+n+' запуск'+(navigator.audioSession?' ('+navigator.audioSession.type+')':''));
-try{R.start()}catch(e){dbg('#'+n+' start() ошибка: '+(e&&e.name));clearTimeout(wd);clearTimeout(cap);rec=null;mic.classList.remove('on');try{SRI.abort()}catch(x){}SRI=null;SRbusy=false;say('Нажми на микрофон ещё раз.')}}}
+{const tk=document.getElementById('tokbd');if(tk)tk.onclick=()=>{LS.disarm();micOff=true;q()}}
+LS.bind({mic,onText:t=>{const h=document.getElementById('heard');if(h)h.innerHTML=`Слышу: <b>${esc(t)}</b>`},onDone:all=>{if(done)return;if(all===null){micOff=true;return q()}judge(all)},onDeaf:()=>{if(done)return;say('Не слышу тебя. Нажми микрофон ещё раз или «Ответить через клавиатуру».')}});
+mic.onclick=()=>{if(LS.armed){LS.finish();return}stopAll();LS.arm();say('Слушаю… говори! Нажми ещё раз, когда закончишь.')}}
 q()}
 function pairs(){const ks=pick(ALL,5,[]);let sel=null,ok=0;
 shell('Найди пару',`<p class="ask">Нажми слово, потом его значение.</p><div class="match"><div class="col">${shuf(ks).map(k=>`<button class="mt it" data-l="${k}">${esc(T[k].it)}</button>`).join('')}</div><div class="col">${shuf(ks).map(k=>`<button class="mt" data-r="${k}">${esc(T[k].mean)}</button>`).join('')}</div></div>`);
