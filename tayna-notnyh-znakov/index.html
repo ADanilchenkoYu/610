@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тайна нотных знаков</title>
+<meta name="claude:search" content="Иллюстрированный интерактивный квиз для юного скрипача: композиторы Гвидо д'Ареццо, Вивальди, Монтеверди и Паганини помогают выучить итальянские музыкальные термины 3 класса. Карточки со смешными картинками-подсказками и озвучкой, испытания и игротека в духе LearningApps: мемори, полочки, лесенка темпа, собери слово, вставь слово, спринт «верно или нет», найди пару. Печати за пройденные главы. Оформлен как средневековая иллюминированная рукопись.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion for a child, but hushed and elegant: a book you open, not a toy
+   IDEA an illuminated Italian codex, "Книга Гвидо": folios, gold initials, red rubrics, wax seals
+   PICTURE each chapter opens with its composer's painted scene in an arched gold frame
+   COLOUR parchment ground, iron-gall ink, lapis blue leads, vermilion rubric accent, gold leaf
+   TYPE Cormorant Garamond for titles and Italian words, Alegreya for reading
+   LAYOUT picture across the top under a modest title, then cards and questions in one calm column; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#f3e8d0,#1a140f);--page:light-dark(#fbf4e3,#251d16);--ink:light-dark(#2b1e14,#efe3c8);--soft:light-dark(#6b5641,#bba98a);--lapis:light-dark(#1f3f8f,#8fa8ec);--lapisbg:light-dark(#1f3f8f,#2d4c9e);--red:light-dark(#b8321c,#ff8a6b);--gold:light-dark(#b88a22,#e2b84f);--line:light-dark(#dcc9a3,#4a3b2c);--ok:light-dark(#2f6b3a,#8fd49a);--okbg:light-dark(#e3efd9,#20331f);--nobg:light-dark(#f7ddd3,#3a1f17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.55 Alegreya,Georgia,serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 10px}
+.brand{background:none;border:0;padding:0;text-align:left}
+.brand b{display:block;font:700 clamp(30px,4.6vw,46px)/1.05 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em}
+.brand b::first-letter{color:var(--red)}
+.brand span{color:var(--soft);font-size:16px}
+.seals{display:flex;gap:10px;align-items:center}
+.seal{width:46px;height:46px}
+.seal circle{fill:var(--line)}.seal path{fill:var(--page)}
+.seal.on circle{fill:var(--red)}
+.seal text{font:700 15px "Cormorant Garamond",serif;fill:var(--page)}
+.folio{background:var(--page);border:1px solid var(--line);border-radius:6px;padding:clamp(16px,3vw,32px);margin:14px 0 26px;box-shadow:0 1px 0 var(--line)}
+.arch{position:relative;border-radius:999px 999px 10px 10px/220px 220px 10px 10px;overflow:hidden;border:6px solid var(--gold);outline:2px solid var(--line);outline-offset:3px;aspect-ratio:16/9;background:var(--line)}
+.arch img{width:100%;height:100%;object-fit:cover;display:block}
+.play{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:10px;background:var(--lapisbg);color:#fff;border:0;border-radius:999px;padding:10px 18px 10px 12px;min-height:48px;font-weight:600;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.play i{width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.play i::before{content:"";border-left:11px solid var(--lapisbg);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.play.on i::before{border:0;width:10px;height:10px;background:var(--lapisbg);margin:0}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:clamp(28px,3.6vw,38px);margin:22px 0 6px}
+h3{font-size:26px}
+.lead{font-size:19px;max-width:66ch}
+.speech{border-left:3px solid var(--gold);padding:4px 0 4px 16px;color:var(--soft);font-style:italic;max-width:68ch}
+.drop::first-letter{float:left;font:700 64px/0.8 "Cormorant Garamond",serif;color:var(--red);padding:6px 8px 0 0}
+.chapters{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:18px}
+.ch{display:grid;grid-template-rows:auto 1fr;text-align:left;background:var(--page);border:1px solid var(--line);border-radius:8px;padding:0;overflow:hidden}
+.ch img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.ch div{padding:12px 14px 14px}
+.ch b{display:block;font:700 24px/1.1 "Cormorant Garamond",serif}
+.ch small{color:var(--soft);font-size:15px}
+.ch:hover,.ch:focus-visible{border-color:var(--gold)}
+.ch .done{color:var(--red);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:14px}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px 18px;background:var(--page);display:flex;flex-direction:column;gap:6px}
+.term{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.term b{font:italic 700 30px/1 "Cormorant Garamond",serif;color:var(--red)}
+.term span{color:var(--soft);font-size:16px}
+.mean{font-weight:700;font-size:19px}
+.mn{background:light-dark(#efe2c3,#30261c);border-radius:6px;padding:8px 12px;font-size:17px}
+.snd{font-size:17px;color:var(--soft)}.snd::before{content:"Звучит как: ";font-weight:700;color:var(--red)}
+.snd b{color:var(--ink)}.story{border:2px dashed var(--gold);border-radius:8px;padding:14px 18px;margin:18px 0}.story h2{margin-top:0}
+.mn::before{content:"Представь: ";font-weight:700;color:var(--lapis)}
+.sym{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:15px}
+.sym svg{width:56px;height:40px;flex:none}
+.sym svg *{stroke:var(--ink);fill:none;stroke-width:2.2}
+.sym svg .f{fill:var(--ink);stroke:none}
+.sym svg text{fill:var(--ink);stroke:none;font:italic 700 22px "Cormorant Garamond",serif}
+.ear{align-self:flex-start;margin-top:auto;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;min-height:44px;font-size:16px;color:var(--lapis);font-weight:600}
+.ear:hover{border-color:var(--lapis)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:12px 26px;min-height:50px;font-weight:700;font-size:18px}
+.btn.alt{background:none;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px;align-items:center}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 18px}
+.bar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+.q{max-width:760px;margin:0 auto}
+.qhead{display:flex;justify-content:space-between;gap:12px;color:var(--soft);font-size:16px}
+.ask{font-size:21px;margin:8px 0 4px}
+.ask b{font:italic 700 clamp(36px,6vw,54px)/1.1 "Cormorant Garamond",serif;color:var(--red);display:block;margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.opt{background:var(--page);border:2px solid var(--line);border-radius:10px;padding:14px 16px;min-height:64px;text-align:left;font-size:18px;line-height:1.3}
+.opt.it{font:italic 700 26px/1.1 "Cormorant Garamond",serif}
+.opt:hover:not(:disabled){border-color:var(--lapis)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--red);background:var(--nobg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;border-radius:8px;padding:12px 16px;display:none}
+.fb.show{display:block}
+.fb.good{background:var(--okbg)}.fb.bad{background:var(--nobg)}
+.fb b{display:block;margin-bottom:2px}
+.match{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.match .col{display:grid;gap:10px;align-content:start}
+.mt{background:var(--page);border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:56px;text-align:left;font-size:17px;line-height:1.25}
+.mt.it{font:italic 700 24px/1.1 "Cormorant Garamond",serif;color:var(--red)}
+.mt.sel{border-color:var(--lapis);background:light-dark(#e3e9f8,#232f4d)}
+.mt.gone{opacity:.35;border-style:dashed;pointer-events:none}
+.mt.shake{border-color:var(--red)}
+.cert{text-align:center;max-width:720px;margin:0 auto}
+.cert .big{font:700 clamp(40px,7vw,64px)/1 "Cormorant Garamond",serif;color:var(--red);margin:14px 0 6px}
+.stars{font-size:28px;color:var(--gold);letter-spacing:4px}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--soft);font-size:15px}
+td.it{font:italic 700 22px/1.1 "Cormorant Garamond",serif;color:var(--red);white-space:nowrap}
+.scroll{overflow-x:auto}
+.note{color:var(--soft);font-size:15px;margin-top:10px}
+footer{color:var(--soft);font-size:15px;padding:10px 0 30px}
+.pic{width:calc(100% + 36px);margin:-16px -18px 6px;aspect-ratio:16/9;object-fit:cover;border-radius:8px 8px 0 0;display:block;background:var(--line)}
+.game div{padding:16px}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.mc{position:relative;aspect-ratio:4/3;border:0;padding:0;border-radius:10px;background:none}
+.mc span{position:absolute;inset:0;border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.mc .back{background:var(--lapisbg) radial-gradient(circle at 50% 50%,var(--gold) 0 10%,transparent 11%);border:3px solid var(--gold)}
+.mc .face{display:none;background:var(--page);border:2px solid var(--line)}
+.mc .face img{width:100%;height:100%;object-fit:cover}
+.mc .face em{font:italic 700 clamp(17px,2.6vw,26px)/1 "Cormorant Garamond",serif;color:var(--red);padding:4px;text-align:center}
+.mc.up .back{display:none}.mc.up .face{display:grid}
+.mc.got .face{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok)}
+.bigpic{width:100%;max-width:640px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;margin:6px auto 0;border:3px solid var(--gold)}
+.midpic{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:2px solid var(--gold)}
+.bw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:center}
+.shelves{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.shelf{border:2px solid var(--line);border-bottom:10px solid var(--gold);border-radius:10px;background:var(--page);padding:12px;min-height:150px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.shelf b{font:700 26px/1 "Cormorant Garamond",serif;color:var(--lapis)}
+.shelf span{font:italic 600 17px/1.35 "Cormorant Garamond",serif;color:var(--red)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ladder{display:flex;flex-direction:column-reverse;gap:8px;margin:16px 0}
+.step{border-bottom:4px solid var(--gold);padding:6px 10px;min-height:44px;width:60%}
+.step b{font:italic 700 24px/1 "Cormorant Garamond",serif;color:var(--red)}
+.step span{color:var(--soft);font-size:16px}.step .emp{opacity:.6}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{border:2px solid var(--line);background:var(--page);border-radius:999px;padding:8px 18px;min-height:48px;font-size:18px}
+.chip.it{font:italic 700 24px/1 "Cormorant Garamond",serif;color:var(--red)}
+.chip.tile{min-width:48px;font:700 24px/1 "Cormorant Garamond",serif;text-transform:lowercase}
+.chip:disabled{opacity:.35}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.slots span{width:38px;height:46px;border-bottom:3px solid var(--lapis);display:grid;place-items:center;font:italic 700 28px/1 "Cormorant Garamond",serif;color:var(--red)}
+.gapq{font-size:24px;line-height:1.5}
+.blank{display:inline-block;min-width:4em;border-bottom:3px dashed var(--lapis);text-align:center;color:var(--soft)}
+.blank.fill{border-bottom-style:solid;color:var(--red);font:italic 700 28px/1 "Cormorant Garamond",serif}
+.sprint{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0;text-align:center}
+.sprintw{font:italic 700 clamp(40px,7vw,60px)/1 "Cormorant Garamond",serif;color:var(--red)}
+.sprintm{font-size:24px;font-weight:700}
+.opt.big{text-align:center;font-weight:700;font-size:22px}
+@media(max-width:600px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}.bw{grid-template-columns:minmax(0,1fr)}.shelves{grid-template-columns:minmax(0,1fr)}.shelf{min-height:90px}.step{width:80%}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.play{left:10px;bottom:10px;padding:8px 14px 8px 10px}.arch{border-width:4px;border-radius:999px 999px 8px 8px/120px 120px 8px 8px}.seal{width:38px;height:38px}table{font-size:15px}td.it{font-size:19px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+.vmode{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.vmode .chip{font-size:16px;padding:6px 14px;min-height:42px}.vmode .chip.sel{background:var(--lapisbg);color:#fff;border-color:var(--lapisbg)}
+.vq{text-align:center;margin:10px 0}.vbig{display:block;font:700 clamp(28px,7vw,46px)/1.15 "Cormorant Garamond",serif;color:var(--red)}.vbig.it{font-style:italic}
+.vact{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0}.vact .note{text-align:center;margin:0}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--red);box-shadow:0 3px 0 rgba(0,0,0,.25);display:grid;place-items:center}
+.mic span{width:26px;height:40px;border-radius:13px;background:#fff;position:relative}.mic span::after{content:"";position:absolute;left:-9px;right:-9px;top:20px;height:26px;border:4px solid #fff;border-top:0;border-radius:0 0 22px 22px}
+.mic.on{animation:pulse 1s infinite}@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(184,50,28,.6)}100%{box-shadow:0 0 0 22px rgba(184,50,28,0)}}
+.heard{text-align:center;color:var(--soft);min-height:1.5em}
+.ansrow{display:flex;gap:8px;width:100%;max-width:460px}.ans{flex:1;min-width:0;font:inherit;font-size:20px;padding:10px 14px;border:2px solid var(--gold);border-radius:999px;background:var(--page);color:var(--ink);min-height:52px}
+.linkish{background:none;border:0;color:var(--lapis);text-decoration:underline;font:inherit;font-size:16px;padding:6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <button class="brand" id="home" aria-label="На первую страницу"><b>Тайна нотных знаков</b><span>Итальянские термины, 3 класс</span></button>
+  <div class="seals" id="seals" aria-label="Печати за главы"></div>
+</header>
+<main id="app"><p>Открываю книгу…</p></main>
+<footer>Иллюстрации и голоса героев созданы в ElevenLabs. Прогресс сохраняется в этом браузере.</footer>
+</div>
+<script>
+{
+const T={
+moderato:{it:"Moderato",ru:"модерато",mean:"умеренно",mn:"Робот-МОДЕРАТОР стоит на мосту со спидометром: стрелка ровно посередине. Гепарда он придерживает, улитку подталкивает, и все идут в меру. Модерато знает меру: не быстро и не медленно.",snd:"МОДЕРАТОР + латинское modus, «мера»",mq:"Робот-…Р стоит на мосту со спидометром: стрелка ровно посередине. Гепарда он придерживает, улитку подталкивает, и все идут в меру. … знает меру: не быстро и не медленно.",a:"vivaldi",t:[11.7,13.6]},
+andantino:{it:"Andantino",ru:"андантино",mean:"чуть быстрее, чем Andante",mn:"Папа идёт шагом: это Andante. Рядом семенит его малыш-БАМБИНО: шажки маленькие, но частые, и он даже чуть обгоняет папу. «-ино» значит «маленький», маленькое Andante выходит чуть быстрее.",snd:"АНДАНТЕ (шагом) + БАМБИНО (малыш)",mq:"Папа идёт шагом: это Andante. Рядом семенит его малыш-БАМБИНО: шажки маленькие, но частые, и он даже чуть обгоняет папу. «-ино» значит «маленький», маленькое Andante выходит чуть быстрее.",a:"vivaldi",t:[13.7,16.6]},
+adagio:{it:"Adagio",ru:"адажио",mean:"медленно, спокойно",mn:"Улитку зовут АДА. Она ЖИвёт Очень медленно: лежит в гамаке, пьёт чай и тянет смычок еле-еле. Ада-жи-о: медленно и спокойно.",snd:"АДА ЖИвёт Очень медленно",mq:"Улитку зовут АДА. Она ЖИвёт Очень медленно: лежит в гамаке, пьёт чай и тянет смычок еле-еле. …: медленно и спокойно.",a:"vivaldi",t:[16.7,19.5]},
+allegretto:{it:"Allegretto",ru:"аллегретто",mean:"оживлённо",mn:"Звонит телефон: «АЛЛЕ, ГРЕТТА?» Весёлая Гретта болтает и пританцовывает на носочках, живо, но не убегает. Allegro значит «быстро», а «-етто» значит «немножко»: оживлённо.",snd:"«АЛЛЕ, ГРЕТТА?»",mq:"Звонит телефон: «АЛЛЕ, ГРЕТТА?» Весёлая Гретта болтает и пританцовывает на носочках, живо, но не убегает. Allegro значит «быстро», а «-етто» значит «немножко»: оживлённо.",a:"vivaldi",t:[19.6,21.6]},
+rallentando:{it:"Rallentando",ru:"раллентандо",mean:"замедляя",mn:"Машина РАЛЛИ видит ЛЕНТУ финиша и тормозит не сразу, а постепенно: каждая следующая «тень» машины ближе к предыдущей. Ралли-лента-до: замедляем постепенно.",snd:"РАЛЛИ + ЛЕНТА ДО финиша",mq:"Машина РАЛЛИ видит ЛЕНТУ финиша и тормозит не сразу, а постепенно: каждая следующая «тень» машины ближе к предыдущей. Ралли-лента-до: замедляем постепенно.",a:"vivaldi",t:[21.9,23.9]},
+ritardando:{it:"Ritardando",ru:"ритардандо",mean:"запаздывая",mn:"РИТА несёт огромный ТАРТ, пятиэтажный торт. Он тяжёлый, и Рита идёт всё медленнее, следы всё ближе, а часы показывают, что она опаздывает. Rit. значит «запаздывая», постепенно медленнее.",snd:"РИТА + ТАРТ (по-итальянски торт)",mq:"РИТА несёт огромный ТАРТ, пятиэтажный торт. Он тяжёлый, и Рита идёт всё медленнее, следы всё ближе, а часы показывают, что она опаздывает. … значит «запаздывая», постепенно медленнее.",a:"vivaldi",t:[24.2,26.4]},
+poco:{it:"Poco",ru:"поко",mean:"немного, чуть-чуть",mn:"Бабушка достаёт из огромной банки всего ПО КОнфетке. Чуть-чуть! Poco cresc. значит «немного громче», poco rit. значит «немного медленнее».",snd:"ПО КОнфетке",mq:"Бабушка достаёт из огромной банки всего ПО КОнфетке. Чуть-чуть! … cresc. значит «немного громче», … rit. значит «немного медленнее».",a:"vivaldi",t:[26.5,28.2]},
+fermata:{it:"Fermata",ru:"фермата",mean:"остановка (нота длится в два раза дольше)",mn:"Посмотри на знак: дуга — это крыша ФЕРМЫ, а точка — корова, которая выглянула и стоит, жуёт и никуда не спешит. Пока корова стоит, нота тянется дольше.",snd:"ФЕРМА",mq:"Посмотри на знак: дуга — это крыша ФЕРМЫ, а точка — корова, которая выглянула и стоит, жуёт и никуда не спешит. Пока корова стоит, нота тянется дольше.",a:"vivaldi",t:[28.8,30.8],sym:"fermata"},
+espressivo:{it:"Espressivo",ru:"эспрессиво",mean:"выразительно",mn:"Чашечка ЭСПРЕССО маленькая, но вкус у неё яркий-яркий. Она поёт, как оперная певица, с огромным чувством. ЭКСПРЕССИЯ значит «выражение»: играем выразительно.",snd:"ЭСПРЕССО + ЭКСПРЕССИЯ",mq:"Чашечка ЭСПРЕССО маленькая, но вкус у неё яркий-яркий. Она поёт, как оперная певица, с огромным чувством. ЭКСПРЕССИЯ значит «выражение»: играем выразительно.",a:"monteverdi",t:[11.6,13.8]},
+cantabile:{it:"Cantabile",ru:"кантабиле",mean:"певуче",mn:"Канарейка на балконе поёт «би-ле-е-е», и песня тянется одной длинной шёлковой лентой без разрывов. По-итальянски «петь» будет cantare: играем певуче, как голос.",snd:"КАНТАре (по-итальянски «петь») + «би-ле-е-е»",mq:"Канарейка на балконе поёт «би-ле-е-е», и песня тянется одной длинной шёлковой лентой без разрывов. По-итальянски «петь» будет cantare: играем певуче, как голос.",a:"monteverdi",t:[13.9,15.8]},
+dolce:{it:"Dolce",ru:"дольче",mean:"нежно",mn:"Отломи ДОЛЬКУ шоколада: она сладкая и нежно тает во рту. По-итальянски dolce и значит «сладкий». Смычок касается струны так же нежно, как пёрышко.",snd:"ДОЛЬКА",mq:"Отломи ДОЛЬКУ шоколада: она сладкая и нежно тает во рту. По-итальянски … и значит «сладкий». Смычок касается струны так же нежно, как пёрышко.",a:"monteverdi",t:[16.0,18.7]},
+staccato:{it:"Staccato",ru:"стаккато",mean:"отрывисто",mn:"Из крана в СТАКАН падают капли по одной: кап! (тишина) кап! (тишина). Каждая капля коротенькая. Точка над нотой и есть такая капля: отрывисто.",snd:"СТАКАН + «кап-кап»",mq:"Из крана в СТАКАН падают капли по одной: кап! (тишина) кап! (тишина). Каждая капля коротенькая. Точка над нотой и есть такая капля: отрывисто.",a:"paganini",t:[8.6,10.3],sym:"staccato"},
+marcato:{it:"Marcato",ru:"маркато",mean:"подчёркивая",mn:"Жёлтый МАРКЕР проходит по нотам и подчёркивает КАЖДУЮ, ни одну не пропускает. Маркато: каждая нота подчёркнута.",snd:"МАРКЕР",mq:"Жёлтый МАРКЕР проходит по нотам и подчёркивает КАЖДУЮ, ни одну не пропускает. …: каждая нота подчёркнута.",a:"paganini",t:[10.4,12.4]},
+martele:{it:"Martelé",ru:"мартле",mean:"штрих с острым акцентом в начале и паузами между звуками",mn:"МАРТЫШКА-кузнец бьёт молотком (marteau): ТУК! Искры! Потом поднимает молоток: пауза. И снова ТУК! Резкий удар в начале, тишина между звуками.",snd:"МАРТЫШКА + молоток (marteau)",mq:"МАРТЫШКА-кузнец бьёт молотком (…): ТУК! Искры! Потом поднимает молоток: пауза. И снова ТУК! Резкий удар в начале, тишина между звуками.",a:"paganini",t:[12.5,15.1]},
+sautille:{it:"Sautillé",ru:"соттие",mean:"прыгающий штрих на струне",mn:"Пчела прыгает по СОТАМ мелко-мелко и быстро, но не улетает, лапки всё время рядом с сотами. Так и смычок в соттие сам подпрыгивает у самой струны.",snd:"СОТЫ",mq:"Пчела прыгает по СОТАМ мелко-мелко и быстро, но не улетает, лапки всё время рядом с сотами. Так и смычок в … сам подпрыгивает у самой струны.",a:"paganini",t:[15.2,17.8]},
+spiccato:{it:"Spiccato",ru:"спиккато",mean:"прыгающий штрих броском смычка на струну",mn:"Чиркни СПИЧКОЙ: бросок вниз по коробку, искра, и спичка отскакивает вверх. Смычок в спиккато мы так же бросаем на струну, и он отскакивает.",snd:"СПИЧКА",mq:"Чиркни СПИЧКОЙ: бросок вниз по коробку, искра, и спичка отскакивает вверх. Смычок в … мы так же бросаем на струну, и он отскакивает.",a:"paganini",t:[17.9,20.8]},
+accent:{it:"Акцент  >",ru:"акцент",mean:"выделение ноты",mn:"Знак > ты знаешь по математике: «больше». Нота под ним БОЛЬШЕ соседей, громче. А ещё он похож на клюв птицы, которая клюнула эту ноту: тук!",snd:"знак «больше» >",mq:"Знак > ты знаешь по математике: «больше». Нота под ним БОЛЬШЕ соседей, громче. А ещё он похож на клюв птицы, которая клюнула эту ноту: тук!",a:"paganini",t:[20.9,22.8],sym:"accent"},
+pizzicato:{it:"Pizzicato",ru:"пиццикато (pizz.)",mean:"игра щипком",mn:"Тянешь сыр с ПИЦЦЫ ЩИПКОМ двумя пальцами, отпускаешь, и он дрожит. Так же щипком дёргаем струну пальцем: пиццикато (в нотах pizz.).",snd:"ПИЦЦА + щипок",mq:"Тянешь сыр с ПИЦЦЫ ЩИПКОМ двумя пальцами, отпускаешь, и он дрожит. Так же щипком дёргаем струну пальцем: … (в нотах …).",a:"paganini",t:[22.9,24.5],sym:"pizz"},
+arco:{it:"Arco",ru:"арко",mean:"игра смычком",mn:"Смычок родился из охотничьего лука: он изогнут, как АРКА. По-итальянски arco значит и «лук», и «дуга». После pizz. снова берём смычок: arco.",snd:"АРКА + лук",mq:"Смычок родился из охотничьего лука: он изогнут, как АРКА. По-итальянски … значит и «лук», и «дуга». После pizz. снова берём смычок: ….",a:"paganini",t:[25.5,27.9],sym:"arco"}
+};
+const CH=[
+{id:"vivaldi",story:"Прогулка по Венеции. Утром на балконе в гамаке дремлет улитка Ада (Adagio). По набережной шагает папа, а рядом семенит бамбино (Andante, Andantino). На мосту робот-модератор держит стрелку посередине (Moderato). Под мостом звонит телефон: «Алле, Гретта?» (Allegretto). К площади мчится машина ралли и плавно тормозит у ленты (Rallentando), а за ней опаздывает Рита с тортом (Ritardando). Бабушка у кафе раздаёт по конфетке (Poco). А за городом, на ферме, корова стоит и не двигается (Fermata).",who:"Антонио Вивальди",where:"Венеция, 1700-е",title:"Темп: как быстро играть",keys:["moderato","andantino","adagio","allegretto","rallentando","ritardando","poco","fermata"],say:"Чао, Саша! Я — Антонио Вивальди из Венеции. Я написал «Времена года», и я обожаю скорость! Но настоящий музыкант чувствует темп."},
+{id:"monteverdi",story:"Вечер в опере Монтеверди. В буфете маленькая чашка эспрессо поёт ярче всех (Espressivo). На сцене канарейка тянет песню, как шёлковую ленту (Cantabile). А в антракте всем дают дольку шоколада, нежную и сладкую (Dolce).",who:"Клаудио Монтеверди",where:"Мантуя, около 1600 года",title:"Характер: как скрипка поёт",keys:["espressivo","cantabile","dolce"],say:"Добрый вечер, Саша. Я — Клаудио Монтеверди. Я написал одну из первых опер на свете. Скрипка умеет петь, как человеческий голос."},
+{id:"paganini",story:"Мастерская Паганини. На столе стакан, в него по капле: кап, кап (Staccato). Маркер подчёркивает каждую ноту (Marcato). В углу мартышка-кузнец бьёт молотком: тук, пауза, тук (Martelé). На окне пчела прыгает по сотам (Sautillé), а Паганини чиркает спичкой (Spiccato). Над дверью висит знак «больше» (Акцент). На ужин пицца, сыр тянут щипком (Pizzicato), а потом все выходят через арку со смычками (Arco).",who:"Никколо Паганини",where:"Генуя, 1800-е",title:"Штрихи: что делает смычок",keys:["staccato","marcato","martele","sautille","spiccato","accent","pizzicato","arco"],say:"Браво, Саша! Я — Никколо Паганини. Мой смычок умеет прыгать, стучать и танцевать. Это называется штрихи."}
+];
+const K2=[["Allegro","быстро"],["Andante","не спеша, в темпе шага"],["Crescendo","постепенное усиление звука"],["Diminuendo","постепенное уменьшение звука"],["Accelerando","постепенное ускорение темпа"],["Ritenuto","постепенное замедление темпа"],["f — forte","громко"],["mf — mezzo forte","не очень громко"],["ff — fortissimo","очень громко"],["p — piano","тихо"],["mp — mezzo piano","не очень тихо"],["pp — pianissimo","очень тихо"],["Legato","связно"],["Détaché","отделяя"],["V","играть смычком вверх"],["П","играть смычком вниз"]];
+const SYM={
+fermata:'<svg viewBox="0 0 56 40"><path d="M10 30 Q28 4 46 30"/><circle class="f" cx="28" cy="26" r="3.6"/></svg>',
+staccato:'<svg viewBox="0 0 56 40"><circle class="f" cx="28" cy="7" r="3"/><ellipse class="f" cx="24" cy="31" rx="7" ry="5" transform="rotate(-20 24 31)"/><path d="M30.5 29 V12"/></svg>',
+accent:'<svg viewBox="0 0 56 40"><path d="M16 8 L40 15 L16 22"/><ellipse class="f" cx="24" cy="32" rx="7" ry="5" transform="rotate(-20 24 32)"/></svg>',
+pizz:'<svg viewBox="0 0 56 40"><text x="4" y="27">pizz.</text></svg>',
+arco:'<svg viewBox="0 0 56 40"><text x="4" y="27">arco</text></svg>'
+};
+const SYMTXT={fermata:"Знак над нотой: дуга с точкой",staccato:"Точка над или под нотой",accent:"Знак «>» над нотой",pizz:"Так пишут в нотах",arco:"Так пишут в нотах"};
+const app=document.getElementById('app');
+let st={seals:{},best:{}};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem('tns3')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('tns3',JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(arr,n,not)=>shuf(arr.filter(x=>!not.includes(x))).slice(0,n);
+/* audio */
+const AU={};let cur=null,stopAt=0,curBtn=null;
+const aud=n=>{if(!AU[n]){AU[n]=new Audio('audio/'+n+'.mp3');AU[n].preload='auto';AU[n].onended=()=>{if(cur===AU[n])stopAll()}}return AU[n]};
+function stopAll(){if(cur){cur.pause()}if(curBtn){curBtn.classList.remove('on')}cur=null;curBtn=null;stopAt=0}
+function play(n,btn,from,to){const same=curBtn===btn&&cur&&!cur.paused;stopAll();if(same)return;const a=aud(n);cur=a;curBtn=btn||null;stopAt=to||0;try{a.currentTime=from||0}catch(e){}const p=a.play();if(p&&p.catch)p.catch(()=>{});if(btn)btn.classList.add('on')}
+function tick(){if(cur&&stopAt&&cur.currentTime>=stopAt){stopAll()}requestAnimationFrame(tick)}requestAnimationFrame(tick);
+/* seals */
+function seals(){const s=document.getElementById('seals');s.innerHTML=['vivaldi','monteverdi','paganini'].map((id,i)=>`<svg class="seal ${st.seals[id]?'on':''}" viewBox="0 0 46 46" role="img" aria-label="${st.seals[id]?'Печать получена':'Печать ещё не получена'}"><circle cx="23" cy="23" r="21"/><path d="M23 7 l3 4 5-1 1 5 4 3-3 4 1 5-5 1-2 5-4-3-4 3-2-5-5-1 1-5-3-4 4-3 1-5 5 1z" opacity=".18"/><text x="23" y="28" text-anchor="middle">${'ВМП'[i]}</text></svg>`).join('')}
+function hero(img,voice,label){return `<div class="arch"><img src="img/${img}.webp" alt=""><button class="play" data-voice="${voice}"><i></i>${label}</button></div>`}
+function bindPlay(){app.querySelectorAll('[data-voice]').forEach(b=>b.onclick=()=>play(b.dataset.voice,b));app.querySelectorAll('[data-ear]').forEach(b=>b.onclick=()=>play('t/'+b.dataset.ear,b))}
+function top(){window.scrollTo({top:0,behavior:'auto'})}
+/* views */
+function home(){stopAll();const got=Object.keys(st.seals).length;
+app.innerHTML=`<section class="folio">${hero('guido','guido','Послушать Гвидо')}
+<h1 style="margin-top:22px">Саша попадает в Ареццо, 1030 год</h1>
+<p class="lead drop">В тихой келье монах Гвидо из Ареццо рисует первые нотные линейки. Он придумал, как записывать музыку, чтобы её могли сыграть через тысячу лет. Итальянские слова в твоих нотах родом отсюда. Три великих итальянца научат тебя их понимать, а за каждую главу ты получишь восковую печать.</p>
+<p class="speech">«Собери три печати — и тайна нотных знаков откроется тебе!»</p>
+<div class="chapters">${CH.map(c=>`<button class="ch" data-ch="${c.id}"><img src="img/${c.id}.webp" alt=""><div><b>${c.who}</b><small>${c.title} · ${c.keys.length} ${c.keys.length>4?'слов':'слова'}</small><br>${st.seals[c.id]?'<span class="done">Печать получена</span>':'<small>Печать ждёт</small>'}</div></button>`).join('')}
+<button class="ch" data-final="1"><img src="img/finale.webp" alt=""><div><b>Большое испытание</b><small>Все 19 слов вперемешку и игра «Найди пару»</small><br>${got===3?'<span class="done">Все печати собраны</span>':'<small>Лучше после трёх глав</small>'}</div></button></div>
+<div class="row"><button class="btn" data-ch="${(CH.find(c=>!st.seals[c.id])||CH[0]).id}">${got?'Продолжить':'Начать путешествие'}</button><button class="btn alt" id="gm">Игротека: 9 игр</button><button class="btn alt" id="rev2">Повторить 2 класс</button><button class="btn alt" id="sheet">Шпаргалка всех слов</button></div></section>`;
+app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>chapter(b.dataset.ch));
+app.querySelector('[data-final]').onclick=()=>finalQuiz();
+document.getElementById('rev2').onclick=review2;document.getElementById('gm').onclick=games;document.getElementById('sheet').onclick=sheet;bindPlay();seals();top()}
+function card(k){const t=T[k];return `<article class="card"><img class="pic" src="img/m/${k}.webp" alt="Картинка-подсказка" loading="lazy"><div class="term"><b>${esc(t.it)}</b><span>${esc(t.ru)}</span></div><div class="mean">${esc(t.mean)}</div>${t.sym?`<div class="sym">${SYM[t.sym]}<span>${SYMTXT[t.sym]}</span></div>`:''}<div class="snd">${esc(t.snd)}</div><div class="mn">${esc(t.mn)}</div><button class="ear" data-ear="${k}">Послушать, как звучит</button></article>`}
+function chapter(id){stopAll();const c=CH.find(x=>x.id===id);
+app.innerHTML=`<section class="folio">${hero(c.id,c.id,'Послушать '+c.who.split(' ')[1])}
+<h1 style="margin-top:22px">${c.title}</h1><p class="note">${c.who} · ${c.where}</p><p class="speech">«${esc(c.say)}»</p>
+<h2>Прочитай карточки и послушай каждое слово</h2><p class="lead">Каждое слово запоминаем в два шага. Сначала <b>услышь</b>, на что оно похоже по звучанию. Потом <b>представь сцену</b>, где этот образ делает то, что значит слово. Закрой глаза на 5 секунд и «посмотри» её. Затем скажи слово вслух и нажми «Послушать».</p>
+<div class="cards">${c.keys.map(card).join('')}</div>
+<div class="story"><h2>Сказка-маршрут</h2><p>${esc(c.story)}</p><p class="note">Пройди этот маршрут в голове с закрытыми глазами и на каждой остановке назови слово. Добавь свою смешную деталь: что ещё делает каждый герой? Своя деталь запоминается крепче всего.</p></div>
+<div class="row"><button class="btn" id="go">Пройти испытание ${c.who.split(' ')[1]}</button><button class="btn alt" id="gm2">Поиграть в Игротеке</button><button class="btn alt" id="back">К оглавлению</button></div></section>`;
+document.getElementById('gm2').onclick=games;document.getElementById('go').onclick=()=>quiz(c.keys,{title:'Испытание: '+c.title,seal:c.id,ret:()=>chapter(id)});
+document.getElementById('back').onclick=home;bindPlay();top()}
+/* question building */
+const ALL=Object.keys(T);
+function mkQ(k,pool,mode){const t=T[k];const others=pick(pool.length>=4?pool:ALL,3,[k]);
+const kinds=t.sym?['tm','mt','mn','sym','pic']:['tm','mt','mn','pic'];const kind=mode||kinds[Math.floor(Math.random()*kinds.length)];
+if(kind==='tm')return{k,ask:`Что значит`,big:t.it,opts:shuf([k,...others]).map(x=>({k:x,txt:T[x].mean,it:0}))};
+if(kind==='mt')return{k,ask:`Какое слово значит «${t.mean}»?`,opts:shuf([k,...others]).map(x=>({k:x,txt:T[x].it,it:1}))};
+if(kind==='pic')return{k,ask:'Какое слово спряталось на картинке?',img:k,opts:shuf([k,...others]).map(x=>({k:x,txt:T[x].it,it:1}))};
+if(kind==='sym')return{k,ask:`Что означает этот знак в нотах?`,svg:SYM[t.sym],opts:shuf([k,...others]).map(x=>({k:x,txt:T[x].it+' — '+T[x].mean,it:0}))};
+return{k,ask:`Угадай слово по подсказке: «${(t.mq||t.mn)}»`,opts:shuf([k,...others]).map(x=>({k:x,txt:T[x].it,it:1}))}}
+function quiz(keys,o){stopAll();const pool=keys;let queue=shuf(keys).map(k=>mkQ(k,pool));if(o.extra)queue=queue.concat(o.extra);
+const total=queue.length;let done=0,first=0,missed=new Set();
+function show(){if(!queue.length)return finish();const q=queue[0];
+if(q.match)return matchRound(q);
+app.innerHTML=`<section class="folio q"><div class="qhead"><span>${esc(o.title)}</span><span>${done} из ${total}</span></div><div class="bar"><i style="width:${done/total*100}%"></i></div>
+<p class="ask">${esc(q.ask)}${q.big?`<b>${esc(q.big)}</b>`:''}</p>${q.img?`<img class="bigpic" src="img/m/${q.img}.webp" alt="">`:''}${q.svg?`<div class="sym" style="justify-content:flex-start">${q.svg.replace('viewBox','style="width:120px;height:86px" viewBox')}</div>`:''}
+<div class="opts">${q.opts.map((x,i)=>`<button class="opt ${x.it?'it':''}" data-i="${i}">${esc(x.txt)}</button>`).join('')}</div>
+<div class="fb" id="fb"></div><div class="row"><button class="btn" id="nx" hidden>Дальше</button><button class="btn alt" id="qx">Выйти</button></div></section>`;
+const fb=document.getElementById('fb'),nx=document.getElementById('nx');
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const x=q.opts[+b.dataset.i];const t=T[q.k];app.querySelectorAll('.opt').forEach(z=>z.disabled=true);
+if(x.k===q.k){b.classList.add('ok');if(!missed.has(q.k))first++;done++;queue.shift();fb.className='fb show good';fb.innerHTML=`<b>Верно! ${esc(t.it)} — ${esc(t.mean)}.</b>${esc(t.mn)}`;play("t/"+q.k)}
+else{b.classList.add('no');app.querySelectorAll('.opt').forEach((z,i)=>{if(q.opts[i].k===q.k)z.classList.add('ok')});missed.add(q.k);queue.shift();queue.splice(Math.min(2,queue.length),0,mkQ(q.k,pool));fb.className='fb show bad';fb.innerHTML=`<b>Почти! ${esc(t.it)} — это «${esc(t.mean)}».</b>${esc(t.mn)} Этот вопрос вернётся чуть позже.`}
+nx.hidden=false;nx.focus()});
+nx.onclick=show;document.getElementById('qx').onclick=o.ret;top()}
+function matchRound(q){const ks=q.keys;let left=shuf(ks),right=shuf(ks),sel=null,ok=0;
+app.innerHTML=`<section class="folio q"><div class="qhead"><span>${esc(o.title)}</span><span>${done} из ${total}</span></div><div class="bar"><i style="width:${done/total*100}%"></i></div>
+<p class="ask">Найди пару: нажми слово, потом его значение.</p><div class="match"><div class="col">${left.map(k=>`<button class="mt it" data-l="${k}">${esc(T[k].it)}</button>`).join('')}</div><div class="col">${right.map(k=>`<button class="mt" data-r="${k}">${esc(T[k].mean)}</button>`).join('')}</div></div>
+<div class="fb" id="fb"></div><div class="row"><button class="btn" id="nx" hidden>Дальше</button><button class="btn alt" id="qx">Выйти</button></div></section>`;
+const fb=document.getElementById('fb'),nx=document.getElementById('nx');
+app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-l]').forEach(z=>z.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.l});
+app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(!sel)return;const L=app.querySelector(`[data-l="${sel}"]`);
+if(b.dataset.r===sel){L.classList.add('gone');b.classList.add('gone');L.classList.remove('sel');const t=T[sel];play("t/"+sel);sel=null;ok++;if(ok===ks.length){done++;queue.shift();fb.className='fb show good';fb.innerHTML='<b>Все пары найдены!</b>';nx.hidden=false;nx.focus()}}
+else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),600);missed.add(sel)}});
+nx.onclick=show;document.getElementById('qx').onclick=o.ret;top()}
+function finish(){stopAll();const pct=first/Math.max(1,total-(o.extra?o.extra.length:0));const stars=pct>=.9?3:pct>=.6?2:1;
+if(o.seal){st.seals[o.seal]=1}st.best[o.title]=Math.max(st.best[o.title]||0,stars);save();seals();
+const all=Object.keys(st.seals).length===3;
+if(o.final){app.innerHTML=`<section class="folio cert">${hero('finale','finale','Послушать Гвидо')}<p class="big">Браво, Саша!</p><p class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p class="lead" style="margin:0 auto">Все 19 слов третьего класса пройдены. С первой попытки угадано ${first} из ${total-1}. Перед экзаменом можно пройти испытание ещё раз: слова, в которых была ошибка, запомнятся крепче.</p><div class="row" style="justify-content:center"><button class="btn" id="again">Ещё раз</button><button class="btn alt" id="hm">К оглавлению</button></div></section>`;}
+else{app.innerHTML=`<section class="folio cert"><svg class="seal on" viewBox="0 0 46 46" style="width:110px;height:110px"><circle cx="23" cy="23" r="21"/><text x="23" y="29" text-anchor="middle" style="font-size:18px">${o.seal?'ВМП'[['vivaldi','monteverdi','paganini'].indexOf(o.seal)]:'II'}</text></svg><p class="big">${o.seal?'Печать получена!':'Готово!'}</p><p class="stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</p><p class="lead" style="margin:0 auto">С первой попытки — ${first} из ${total}. ${stars<3?'Слова с ошибками стоит повторить завтра: память любит возвращаться.':'Отличная память!'}</p><div class="row" style="justify-content:center">${all&&o.seal?'<button class="btn" id="fin">К большому испытанию</button>':'<button class="btn" id="again">Ещё раз</button>'}<button class="btn alt" id="hm">К оглавлению</button></div></section>`;}
+const a=document.getElementById('again'),f=document.getElementById('fin');if(a)a.onclick=()=>quiz(keys,o);if(f)f.onclick=finalQuiz;document.getElementById('hm').onclick=home;bindPlay();
+if(o.final){const b=app.querySelector('[data-voice]');if(b)play('finale',b)}top()}
+show()}
+function finalQuiz(){const ks=shuf(ALL).slice(0,12);const kinds=['tm','mt','mn'];const m=pick(ALL,5,[]);
+quiz(ks,{title:'Большое испытание',final:1,ret:home,extra:[{match:1,keys:m,k:m[0]}]})}
+function review2(){stopAll();let qs=shuf(K2.map((x,i)=>i)).slice(0,10),i=0,ok=0;
+function show(){if(i>=qs.length){app.innerHTML=`<section class="folio cert"><p class="big">2 класс повторён</p><p class="lead" style="margin:0 auto">Верно с первой попытки: ${ok} из ${qs.length}.</p><div class="row" style="justify-content:center"><button class="btn" id="again">Ещё 10 слов</button><button class="btn alt" id="hm">К оглавлению</button></div></section>`;document.getElementById('again').onclick=review2;document.getElementById('hm').onclick=home;return}
+const n=qs[i],x=K2[n],rev=Math.random()<.5;const others=pick(K2.map((_,j)=>j),3,[n]);const opts=shuf([n,...others]);
+app.innerHTML=`<section class="folio q"><div class="qhead"><span>Повторение 2 класса</span><span>${i} из ${qs.length}</span></div><div class="bar"><i style="width:${i/qs.length*100}%"></i></div>
+<p class="ask">${rev?`Какое слово значит «${esc(x[1])}»?`:`Что значит`}${rev?'':`<b>${esc(x[0])}</b>`}</p><div class="opts">${opts.map(j=>`<button class="opt ${rev?'it':''}" data-j="${j}">${esc(rev?K2[j][0]:K2[j][1])}</button>`).join('')}</div>
+<div class="fb" id="fb"></div><div class="row"><button class="btn" id="nx" hidden>Дальше</button><button class="btn alt" id="qx">Выйти</button></div></section>`;
+let tried=0;const fb=document.getElementById('fb'),nx=document.getElementById('nx');
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===n){b.classList.add('ok');if(!tried)ok++;app.querySelectorAll('.opt').forEach(z=>z.disabled=true);fb.className='fb show good';fb.innerHTML=`<b>Верно! ${esc(x[0])} — ${esc(x[1])}.</b>`;nx.hidden=false;nx.focus()}else{b.classList.add('no');b.disabled=true;tried=1;fb.className='fb show bad';fb.innerHTML='<b>Попробуй ещё раз.</b>'}});
+nx.onclick=()=>{i++;show()};document.getElementById('qx').onclick=home;top()}
+show()}
+function sheet(){stopAll();app.innerHTML=`<section class="folio"><h1>Шпаргалка: 19 слов 3 класса</h1><p class="lead">Можно читать вслух перед сном: одно слово — одна картинка в голове.</p>
+${CH.map(c=>`<h2>${c.title}</h2><div class="scroll"><table class="stack"><thead><tr><th>Слово</th><th>Значение</th><th>Как запомнить</th><th></th></tr></thead><tbody>${c.keys.map(k=>`<tr><td class="it">${esc(T[k].it)}</td><td><b>${esc(T[k].mean)}</b><br><span class="note">${esc(T[k].ru)}</span></td><td><b>${esc(T[k].snd)}</b><br>${esc(T[k].mn)}</td><td><button class="ear" data-ear="${k}">Послушать</button></td></tr>`).join('')}</tbody></table></div>`).join('')}
+<h2>Повторение: 2 класс</h2><div class="scroll"><table><tbody>${K2.map(x=>`<tr><td class="it">${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</tbody></table></div>
+<div class="row"><button class="btn alt" id="hm">К оглавлению</button></div></section>`;document.getElementById('hm').onclick=home;bindPlay();top()}
+/* ---------- Игротека ---------- */
+const GAMES=[
+{id:'memory',name:'Мемори',d:'Переворачивай карточки и находи пары «картинка — слово».'},
+{id:'picture',name:'Угадай по картинке',d:'Смешная картинка-подсказка: какое это слово?'},
+{id:'shelves',name:'Разложи по полочкам',d:'Темп, характер или штрих? Отправь каждое слово на свою полку.'},
+{id:'ladder',name:'Лесенка темпа',d:'Построй лесенку от самого медленного темпа к самому быстрому.'},
+{id:'build',name:'Собери слово',d:'Составь итальянское слово из рассыпанных букв.'},
+{id:'gap',name:'Вставь слово',d:'Подставь пропущенное слово в музыкальную фразу.'},
+{id:'sprint',name:'Верно или нет',d:'Спринт на 60 секунд: успей ответить как можно больше.'},
+{id:'pairs',name:'Найди пару',d:'Соедини слово с его значением.'},
+{id:'voice',name:'Скажи вслух',d:'Гвидо спрашивает, ты отвечаешь голосом, а он проверяет.'}
+];
+const SHELF={vivaldi:'Темп',monteverdi:'Характер',paganini:'Штрих'};
+const GAP={fermata:'Над нотой нарисована дуга с точкой: это ___, нота звучит в два раза дольше.',pizzicato:'Струну нужно защипнуть пальцем, в нотах написано ___.',arco:'После щипка снова берём смычок: ___.',cantabile:'Мелодия должна петь, как голос: ___.',dolce:'Колыбельную играем ласково и нежно: ___.',ritardando:'В конце пьесы написано rit. Это слово ___, «запаздывая».',poco:'«___ cresc.» значит «чуть-чуть громче».',staccato:'Каждый звук короткий, точка над нотой: ___.',moderato:'Не быстро и не медленно, умеренно: ___.',adagio:'Медленно и спокойно, как улитка: ___.',accent:'Знак «>» над нотой называется ___.',andantino:'Чуть быстрее, чем Andante: ___.',allegretto:'Оживлённо, но спокойнее, чем Allegro: ___.',espressivo:'Играть ярко и выразительно: ___.',marcato:'Каждую ноту подчёркиваем: ___.',sautille:'Смычок сам прыгает у струны: ___.',spiccato:'Смычок бросаем на струну, и он отскакивает: ___.',martele:'Удар, пауза, удар, как молотком: ___.',rallentando:'rall. — это сокращение слова ___.'};
+const LADDER=[['Adagio','медленно, спокойно'],['Andante','не спеша, шагом'],['Andantino','чуть быстрее Andante'],['Moderato','умеренно'],['Allegretto','оживлённо'],['Allegro','быстро']];
+const word=k=>T[k].it.replace(/\s.*$/,'');
+function shell(title,body,extra){app.innerHTML=`<section class="folio q"><div class="qhead"><span>Игротека · ${esc(title)}</span><span id="sc"></span></div>${body}<div class="fb" id="fb"></div><div class="row"><button class="btn" id="nx" hidden>Ещё раз</button><button class="btn alt" id="gx">К играм</button></div></section>`;document.getElementById('gx').onclick=games;top()}
+function win(msg,again){const fb=document.getElementById('fb'),nx=document.getElementById('nx');fb.className='fb show good';fb.innerHTML=`<b>${msg}</b>`;nx.hidden=false;nx.onclick=again;nx.focus()}
+function say(k){if(T[k])play('t/'+k)}
+function games(){stopAll();app.innerHTML=`<section class="folio"><h1>Игротека</h1><p class="lead">Девять разных игр с теми же 19 словами. Чем больше способов, тем крепче запоминается: играй по одной-две в день.</p>
+<div class="chapters">${GAMES.map(g=>`<button class="ch game" data-g="${g.id}"><div><b>${g.name}</b><small>${g.d}</small>${st.best['g_'+g.id]?`<br><span class="done">Пройдено</span>`:''}</div></button>`).join('')}</div>
+<div class="row"><button class="btn alt" id="hm">К оглавлению</button></div></section>`;
+app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>({memory,picture,shelves,ladder,build,gap,sprint,pairs,voice})[b.dataset.g]());document.getElementById('hm').onclick=home;top()}
+function mark(g){st.best['g_'+g]=1;save()}
+function memory(){const ks=pick(ALL,6,[]);const cards=shuf(ks.flatMap(k=>[{k,p:1},{k,p:0}]));let open=[],found=0,moves=0,lock=false;
+shell('Мемори',`<p class="ask">Найди 6 пар: картинка и её слово.</p><div class="mem">${cards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="Карточка"><span class="back"></span><span class="face">${c.p?`<img src="img/m/${c.k}.webp" alt="">`:`<em>${esc(T[c.k].it)}</em>`}</span></button>`).join('')}</div>`);
+const sc=document.getElementById('sc');sc.textContent='Ходов: 0';
+app.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('up'))return;b.classList.add('up');open.push(b);if(open.length<2)return;moves++;sc.textContent='Ходов: '+moves;const[a,c]=open;const A=cards[a.dataset.i],C=cards[c.dataset.i];
+if(A.k===C.k&&A.p!==C.p){a.classList.add('got');c.classList.add('got');open=[];found++;say(A.k);if(found===6){mark('memory');win(`Все пары найдены за ${moves} ходов!`,memory)}}
+else{lock=true;setTimeout(()=>{a.classList.remove('up');c.classList.remove('up');open=[];lock=false},900)}})}
+function picture(){let ks=shuf(ALL).slice(0,8),i=0,ok=0;
+function q(){if(i>=ks.length){mark('picture');shell('Угадай по картинке',`<p class="ask">Угадано с первой попытки: ${ok} из ${ks.length}.</p>`);return win('Готово!',picture)}const k=ks[i];const opts=shuf([k,...pick(ALL,3,[k])]);let tried=0;
+shell('Угадай по картинке',`<div class="bar"><i style="width:${i/ks.length*100}%"></i></div><img class="bigpic" src="img/m/${k}.webp" alt="Картинка-подсказка"><p class="ask">Какое слово прячется на картинке?</p><div class="opts">${opts.map(x=>`<button class="opt it" data-k="${x}">${esc(T[x].it)}</button>`).join('')}</div>`);
+document.getElementById('sc').textContent=`${i+1} из ${ks.length}`;
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(b.dataset.k===k){b.classList.add('ok');if(!tried)ok++;app.querySelectorAll('.opt').forEach(z=>z.disabled=true);say(k);const fb=document.getElementById('fb');fb.className='fb show good';fb.innerHTML=`<b>${esc(T[k].it)} — ${esc(T[k].mean)}.</b>${esc(T[k].mn)}`;const nx=document.getElementById('nx');nx.textContent='Дальше';nx.hidden=false;nx.onclick=()=>{i++;q()};nx.focus()}else{b.classList.add('no');b.disabled=true;tried=1}})}
+q()}
+function shelves(){const ks=shuf(ALL);let i=0,ok=0;const box={vivaldi:[],monteverdi:[],paganini:[]};
+function draw(){const k=ks[i];shell('Разложи по полочкам',`<div class="bar"><i style="width:${i/ks.length*100}%"></i></div>${k?`<p class="ask">Куда поставить слово?<b>${esc(T[k].it)}</b></p>`:'<p class="ask">Все слова на полках!</p>'}<div class="shelves">${Object.keys(SHELF).map(s=>`<button class="shelf" data-s="${s}" ${k?'':'disabled'}><b>${SHELF[s]}</b><span>${box[s].map(x=>esc(word(x))).join(' · ')||'пока пусто'}</span></button>`).join('')}</div>`);
+document.getElementById('sc').textContent=`Верно: ${ok}`;if(!k){mark('shelves');return win(`Верно с первой попытки: ${ok} из ${ks.length}.`,shelves)}
+let tried=0;app.querySelectorAll('.shelf').forEach(b=>b.onclick=()=>{if(b.dataset.s===T[k].a){if(!tried)ok++;box[T[k].a].push(k);say(k);i++;draw()}else{b.classList.add('shake');tried=1;setTimeout(()=>b.classList.remove('shake'),500);const fb=document.getElementById('fb');fb.className='fb show bad';fb.innerHTML=`<b>Не та полка.</b>${esc(T[k].it)} — «${esc(T[k].mean)}». Подумай: это про скорость, про характер или про смычок?`}})}
+draw()}
+function ladder(){let pool=shuf(LADDER.map((x,i)=>i)),built=[],err=0;
+function draw(){shell('Лесенка темпа',`<p class="ask">Нажимай темпы по порядку: от самого медленного к самому быстрому.</p><div class="ladder">${LADDER.map((x,i)=>`<div class="step" style="margin-left:${i*6}%">${built[i]!=null?`<b>${esc(LADDER[built[i]][0])}</b> <span>${esc(LADDER[built[i]][1])}</span>`:`<span class="emp">ступенька ${i+1}</span>`}</div>`).join('')}</div><div class="chips">${pool.map(i=>`<button class="chip it" data-i="${i}">${esc(LADDER[i][0])}</button>`).join('')}</div>`);
+document.getElementById('sc').textContent=`Ошибок: ${err}`;if(!pool.length){mark('ladder');return win(err?`Лесенка построена! Ошибок: ${err}.`:'Лесенка построена без единой ошибки!',ladder)}
+app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===built.length){built.push(i);pool=pool.filter(x=>x!==i);draw()}else{err++;b.classList.add('shake');document.getElementById('sc').textContent=`Ошибок: ${err}`;setTimeout(()=>b.classList.remove('shake'),500)}})}
+draw()}
+function build(){const ks=shuf(ALL.filter(k=>k!=='accent')).slice(0,6);let i=0;
+function q(){if(i>=ks.length){mark('build');shell('Собери слово','<p class="ask">Все слова собраны!</p>');return win('Отлично, ты настоящий переписчик нот!',build)}const k=ks[i],w=word(k).toLowerCase();const tiles=shuf([...w].map((ch,j)=>({ch,j})));let typed=[];
+function draw(){shell('Собери слово',`<div class="bar"><i style="width:${i/ks.length*100}%"></i></div><div class="bw"><img class="midpic" src="img/m/${k}.webp" alt=""><div><p class="ask">Собери слово, которое значит «${esc(T[k].mean)}».</p><div class="slots">${[...w].map((_,j)=>`<span>${typed[j]!=null?esc(tiles[typed[j]].ch):''}</span>`).join('')}</div></div></div><div class="chips">${tiles.map((t,j)=>`<button class="chip tile" data-j="${j}" ${typed.includes(j)?'disabled':''}>${esc(t.ch)}</button>`).join('')}<button class="chip" id="del">⌫ стереть</button></div>`);
+document.getElementById('sc').textContent=`${i+1} из ${ks.length}`;
+app.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{typed.push(+b.dataset.j);const got=typed.map(j=>tiles[j].ch).join('');if(got.length===w.length){if(got===w){say(k);draw();const fb=document.getElementById('fb');fb.className='fb show good';fb.innerHTML=`<b>${esc(T[k].it)}!</b>${esc(T[k].mn)}`;app.querySelectorAll('.chip').forEach(z=>z.disabled=true);const nx=document.getElementById('nx');nx.textContent='Дальше';nx.hidden=false;nx.onclick=()=>{i++;q()};nx.focus();return}else{draw();const fb=document.getElementById('fb');fb.className='fb show bad';fb.innerHTML=`<b>Почти! Первая буква: «${esc(w[0])}».</b>Сотри и попробуй ещё.`;return}}draw()});
+document.getElementById('del').onclick=()=>{typed.pop();draw()}}
+draw()}
+q()}
+function gap(){const ks=shuf(ALL).slice(0,8);let i=0,ok=0;
+function q(){if(i>=ks.length){mark('gap');shell('Вставь слово',`<p class="ask">Верно с первой попытки: ${ok} из ${ks.length}.</p>`);return win('Все фразы дописаны!',gap)}const k=ks[i];const opts=shuf([k,...pick(ALL,2,[k])]);let tried=0;
+shell('Вставь слово',`<div class="bar"><i style="width:${i/ks.length*100}%"></i></div><p class="ask gapq">${esc(GAP[k]).replace('___','<span class="blank">?</span>')}</p><div class="chips">${opts.map(x=>`<button class="chip it" data-k="${x}">${esc(word(x))}</button>`).join('')}</div>`);
+document.getElementById('sc').textContent=`${i+1} из ${ks.length}`;
+app.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(b.dataset.k===k){if(!tried)ok++;app.querySelector('.blank').textContent=word(k);app.querySelector('.blank').classList.add('fill');app.querySelectorAll('.chip').forEach(z=>z.disabled=true);say(k);const nx=document.getElementById('nx');nx.textContent='Дальше';nx.hidden=false;nx.onclick=()=>{i++;q()};nx.focus()}else{tried=1;b.classList.add('shake');b.disabled=true}})}
+q()}
+function sprint(){let left=60,ok=0,bad=0,timer=null,cur2=null;
+function next(){const k=ALL[Math.floor(Math.random()*ALL.length)];const truth=Math.random()<.5;const m=truth?k:pick(ALL,1,[k])[0];cur2={k,truth};
+document.getElementById('st').innerHTML=`<b class="sprintw">${esc(T[k].it)}</b><span class="sprintm">${esc(T[m].mean)}</span>`}
+shell('Верно или нет',`<p class="ask">Слово и значение подходят друг другу?</p><div class="sprint" id="st"></div><div class="opts"><button class="opt big" id="yes">Верно</button><button class="opt big" id="no">Неверно</button></div><div class="bar"><i id="tb" style="width:100%"></i></div>`);
+const sc=document.getElementById('sc');const upd=()=>sc.textContent=`${left} c · верно ${ok}`;upd();next();
+const ans=v=>{if(left<=0)return;if(v===cur2.truth){ok++;}else{bad++;const fb=document.getElementById('fb');fb.className='fb show bad';fb.innerHTML=`<b>${esc(T[cur2.k].it)} — ${esc(T[cur2.k].mean)}.</b>`;setTimeout(()=>{fb.className='fb'},1400)}upd();next()};
+document.getElementById('yes').onclick=()=>ans(true);document.getElementById('no').onclick=()=>ans(false);
+timer=setInterval(()=>{if(!document.getElementById('st')){clearInterval(timer);return}left--;upd();document.getElementById('tb').style.width=(left/60*100)+'%';if(left<=0){clearInterval(timer);mark('sprint');const rec=Math.max(st.best.sprint||0,ok);st.best.sprint=rec;save();document.getElementById('yes').disabled=true;document.getElementById('no').disabled=true;win(`Время вышло! Верно: ${ok}, ошибок: ${bad}. Рекорд: ${rec}.`,sprint)}},1000)}
+/* ---------- Скажи вслух ---------- */
+const KW={moderato:['умерен','в меру'],andantino:['быстрее','анданте','andante'],adagio:['медлен','спокой'],allegretto:['оживл','живо','живен'],rallentando:['замедл','медленнее','тормоз'],ritardando:['запазд','замедл','опазд','медленнее'],poco:['немно','чуть','капельк','мало'],fermata:['останов','дольше','длинн','стоп','задерж'],espressivo:['выразит'],cantabile:['певуч','петь','поет','напевн','пение'],dolce:['нежн','ласков','сладк'],staccato:['отрыв','коротк'],marcato:['подчерк','выдел','отмеч'],martele:['акцент','молот','остр','удар'],sautille:['прыга','прыг','прыж','скач'],spiccato:['брос','прыга','прыг','отскок','скач'],accent:['выдел','громч','ударен','удар'],pizzicato:['щипк','щипо','щипа','щипл','щипн','пальц'],arco:['смычк','смычок']};
+const SAYV={moderato:['модерато'],andantino:['андантино'],adagio:['адажио','ададжио'],allegretto:['аллегретто','алегрето','аллегрето'],rallentando:['раллентандо','ралентандо'],ritardando:['ритардандо'],poco:['поко'],fermata:['фермата'],espressivo:['эспрессиво','экспрессиво','эспресиво'],cantabile:['кантабиле'],dolce:['дольче'],staccato:['стаккато','стакато'],marcato:['маркато'],martele:['мартле','мартеле'],sautille:['соттие','сотие','сотийе','сотье','сотилье','сотие'],spiccato:['спиккато','спикато'],accent:['акцент'],pizzicato:['пиццикато','пицикато','пиццикат'],arco:['арко']};
+const nrm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я ]+/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function likeTerm(txt,k){const vs=[...SAYV[k],nrm(word(k))];const ws=nrm(txt).split(' ');const cands=[...ws,ws.join('')];for(let i=0;i<ws.length-1;i++)cands.push(ws[i]+ws[i+1]);let m=0;cands.forEach(w=>{if(w)vs.forEach(v=>{m=Math.max(m,1-lev(w,v)/Math.max(w.length,v.length))})});return m}
+function termOk(txt,k){const m=likeTerm(txt,k);return m>=0.7&&ALL.every(o=>o===k||likeTerm(txt,o)<m)}
+function okSaid(alts,k,mode){return alts.some(t=>mode==='mean'?KW[k].some(w=>nrm(t).includes(w)):termOk(t,k))}
+function seq(list){stopAll();let i=0;const nx=()=>{if(i>=list.length)return;const n=list[i++];play(n);const a=AU[n];const h=()=>{a.removeEventListener('ended',h);if(!cur||cur===a)nx()};a.addEventListener('ended',h)};nx()}
+const SRC=window.SpeechRecognition||window.webkitSpeechRecognition;
+let micOff=!SRC,vMode='mean',DICT=null;
+try{if(document.featurePolicy&&!document.featurePolicy.allowsFeature('microphone'))micOff=true}catch(e){}
+try{if(/(^|\.)doc\.farm$/.test(location.hostname))micOff=true}catch(e){}
+try{navigator.permissions&&navigator.permissions.query({name:'microphone'}).then(r=>{if(r.state==='denied')micOff=true}).catch(()=>{})}catch(e){}
+let dictAsked=false;const getDict=()=>{if(DICT||dictAsked)return;try{if(window.claude&&claude.use){dictAsked=true;claude.use('dictation').then(d=>{if(d){DICT=d;if(micOff&&document.getElementById('ans'))voiceRe&&voiceRe()}}).catch(()=>{})}}catch(e){}};getDict();setTimeout(getDict,1500);let voiceRe=null;
+function voice(){const ks=shuf(ALL).slice(0,8);let i=0,ok=0;
+function q(){if(i>=ks.length){mark('voice');shell('Скажи вслух',`<p class="ask">Верно с первой попытки: ${ok} из ${ks.length}.</p>`);return win(ok>=6?'Браво! Ты отвечаешь, как настоящий маэстро.':'Хорошо! Повтори завтра ещё раз, слова закрепятся.',voice)}
+getDict();voiceRe=()=>{if(!done)q()};const k=ks[i],t=T[k];let tries=0,rec=null,done=false;const how=!micOff?'sr':DICT?'dict':'kbd';
+shell('Скажи вслух',`<div class="bar"><i style="width:${i/ks.length*100}%"></i></div>
+<div class="vmode"><button class="chip ${vMode==='mean'?'sel':''}" data-m="mean">Слово → значение</button><button class="chip ${vMode==='term'?'sel':''}" data-m="term">Значение → слово</button></div>
+<div class="vq">${vMode==='mean'?`<p class="ask">Что значит это слово? Скажи вслух.</p><b class="vbig it">${esc(t.it)}</b>`:`<p class="ask">Как это по-итальянски? Назови слово вслух.</p><b class="vbig">${esc(t.mean)}</b>`}</div>
+<div class="vact">${how==='kbd'?`<p class="note">Нажми на поле ниже, потом на клавиатуре нажми значок микрофона 🎤 и скажи ответ. Гвидо проверит.</p><div class="ansrow"><input id="ans" class="ans" type="text" inputmode="text" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="🎤 скажи ответ" aria-label="Ответ"><button class="btn" id="go">Проверить</button></div><p class="note" id="vst"></p><button class="linkish" id="slf">Нет микрофона? Скажи вслух и проверь себя</button>`:`<button class="mic" id="mic" aria-label="Нажми и говори"><span></span></button><p class="note" id="vst">Нажми на микрофон и скажи ответ.</p>`}<button class="btn alt" id="rep">Повторить вопрос</button></div><div class="heard" id="heard"></div>`);
+document.getElementById('sc').textContent=`${i+1} из ${ks.length} · верно: ${ok}`;
+app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{vMode=b.dataset.m;stopAll();q()});
+const ask=()=>seq([vMode==='mean'?'g_ask1':'g_ask2']);document.getElementById('rep').onclick=ask;ask();
+const reveal=(good)=>{done=true;const fb=document.getElementById('fb');fb.className='fb show '+(good?'good':'bad');fb.innerHTML=`<b>${esc(t.it)} — ${esc(t.mean)}.</b>${esc(t.mn)}`;const nx=document.getElementById('nx');nx.textContent='Дальше';nx.hidden=false;nx.onclick=()=>{stopAll();i++;q()}};
+const verdict=(good)=>{if(good&&!tries)ok++;tries++;seq([good?'g_ok':'g_no','t/'+k]);reveal(good);const va=app.querySelector('.vact');if(va)va.innerHTML=`<p class="note">${good?'Браво! Гвидо подтверждает ответ.':'Ничего, это слово ещё вернётся в конце.'}</p><button class="btn alt" id="again">Послушать ещё раз</button>`;const ag=document.getElementById('again');if(ag)ag.onclick=()=>seq(['t/'+k]);document.getElementById('sc').textContent=`${i+1} из ${ks.length} · верно: ${ok}`};
+const self=()=>{const box=app.querySelector('.vact');box.innerHTML=`<p class="note">Слушай Гвидо и сравни со своим ответом. Ты сказал верно?</p><div class="row" style="margin:0"><button class="btn" id="yes">Да, верно</button><button class="btn alt" id="no">Ошибся</button></div>`;
+seq(['t/'+k]);reveal(true);document.getElementById('fb').className='fb show';document.getElementById('nx').hidden=true;
+document.getElementById('yes').onclick=()=>{ok++;stopAll();i++;q()};document.getElementById('no').onclick=()=>{tries++;stopAll();ks.push(k);i++;q()}};
+const say=(m)=>{const v=document.getElementById('vst');if(v)v.textContent=m;else{const h=document.getElementById('heard');h.textContent=m}};
+const judge=(alts)=>{if(done)return;alts=alts.filter(x=>x&&x.trim());if(!alts.length){say('Не расслышал. Скажи ещё раз погромче.');return}
+document.getElementById('heard').innerHTML=`Гвидо услышал: <b>«${esc(alts[0])}»</b>`;
+if(okSaid(alts,k,vMode))verdict(true);else if(!tries){tries++;say('Хм, не совсем. Попробуй ещё раз или нажми «Не знаю».');if(!document.getElementById('idk')){const b=document.createElement('button');b.className='btn alt';b.id='idk';b.textContent='Не знаю';b.onclick=()=>{ks.push(k);verdict(false)};app.querySelector('.vact').appendChild(b)}}else{ks.push(k);verdict(false)}};
+if(how==='kbd'){const inp=document.getElementById('ans');const go=()=>{const v=inp.value;inp.value='';judge([v])};document.getElementById('go').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};document.getElementById('slf').onclick=self;return}
+const mic=document.getElementById('mic');
+if(how==='dict'){let txt='',on=false;DICT.onFinal(({text})=>{txt+=' '+text});DICT.onState(({state})=>{if(state==='listening'){on=true;mic.classList.add('on');say('Слушаю… говори! Нажми ещё раз, когда закончишь.')}else if(on){on=false;mic.classList.remove('on');const a=txt.trim();txt='';judge([a])}});
+mic.onclick=()=>{stopAll();if(on){DICT.stop().catch(()=>{});return}txt='';DICT.start().catch(e=>{if(String(e&&e.code||e).includes('not_granted')){DICT=null;q()}else say('Микрофон не включился. Нажми ещё раз.')})};return}
+mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){}return}stopAll();let alts=[];
+try{rec=new SRC()}catch(e){micOff=true;return q()}rec.lang='ru-RU';rec.interimResults=false;rec.maxAlternatives=5;
+rec.onresult=e=>{for(const r of e.results)for(const a of r)alts.push(a.transcript)};
+rec.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','network'].includes(e.error)){micOff=true;alts=null}};
+let alive=false,fin=false;const r0=rec;
+const finish=()=>{if(fin)return;fin=true;clearTimeout(wd);clearTimeout(cap);rec=null;mic.classList.remove('on');if(alts===null){q();return}judge(alts)};
+const dead=()=>{if(fin)return;try{r0.abort()}catch(e){}micOff=true;alts=null;finish()};
+rec.onstart=rec.onaudiostart=rec.onspeechstart=()=>{alive=true};
+rec.onend=finish;
+const wd=setTimeout(()=>{if(!alive&&!alts.length)dead()},3500);
+const cap=setTimeout(()=>{if(fin)return;try{r0.stop()}catch(e){}setTimeout(()=>{if(!fin){if(!alts.length)dead();else{try{r0.abort()}catch(e){}finish()}}},1500)},9000);
+mic.classList.add('on');say('Слушаю… говори!');try{rec.start()}catch(e){clearTimeout(wd);clearTimeout(cap);rec=null;mic.classList.remove('on');micOff=true;q()}}}
+q()}
+function pairs(){const ks=pick(ALL,5,[]);let sel=null,ok=0;
+shell('Найди пару',`<p class="ask">Нажми слово, потом его значение.</p><div class="match"><div class="col">${shuf(ks).map(k=>`<button class="mt it" data-l="${k}">${esc(T[k].it)}</button>`).join('')}</div><div class="col">${shuf(ks).map(k=>`<button class="mt" data-r="${k}">${esc(T[k].mean)}</button>`).join('')}</div></div>`);
+app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{app.querySelectorAll('[data-l]').forEach(z=>z.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.l});
+app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(!sel)return;const L=app.querySelector(`[data-l="${sel}"]`);if(b.dataset.r===sel){L.classList.add('gone');b.classList.add('gone');say(sel);sel=null;ok++;if(ok===ks.length){mark('pairs');win('Все пары найдены!',pairs)}}else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),600)}})}
+
+document.getElementById('home').onclick=home;
+home();
+}
+</script>
+</body>
+</html>
