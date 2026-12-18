@@ -271,8 +271,15 @@ function question(id, box) {
       Q.options = pickDistr(e.proof, [ss.filter(x => x.st !== e.st).map(x => x.proof)], 2); Q.answer = e.proof; }
     else if (F === 3) { Q.kind = 'Узнай здание'; Q.img = e.img; Q.prompt = 'Стиль — ' + e.st.toLowerCase() + ', построено: ' + e.years + '. Как называется это здание? Напиши.'; Q.keys = e.key; }
     else { Q.kind = 'Формат 610: кто построил?'; Q.prompt = 'Кто архитектор: ' + e.name + ' (' + e.st.toLowerCase() + ')? Напиши фамилию.'; Q.keys = e.akey; }
+  } else if (e.t === 'art' && e.g === 'trav') {
+    const ts = others.filter(x => x.g === 'trav');
+    Q.reveal = e.name + ' (' + e.when + ')'; Q.fact = e.deed + '. ' + e.fact;
+    if (F === 1) { Q.kind = 'Кто это?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Какой путешественник на этой картине?'; Q.options = pickDistr(e.name, [ts.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 2) { Q.kind = 'Что открыл?'; Q.typed = false; Q.prompt = (/ и /.test(e.name) ? 'Чем знамениты ' : 'Чем знаменит ') + e.name + '?'; Q.options = pickDistr(e.deed, [ts.map(x => x.deed)]); Q.answer = e.deed; }
+    else if (F === 3) { Q.kind = 'Вспомни сам'; Q.prompt = e.deed + '. Кто это? Напиши фамилию.'; Q.keys = e.key; }
+    else { Q.kind = 'Формат 610: три улики'; Q.prompt = 'Три улики: ' + e.clue3 + '. Кто это? Напиши фамилию.'; Q.keys = e.key; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
