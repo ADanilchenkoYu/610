@@ -248,8 +248,15 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Узнай сцену'; Q.typed = false; Q.prompt = e.story + ' Какая это сцена?'; Q.options = pickDistr(e.name, [vs.filter(x => x.poem === e.poem).map(x => x.name), vs.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 3 || !hasImg) { Q.kind = 'Вспомни сам'; Q.prompt = e.story + ' ' + e.tq; Q.keys = e.ta; }
     else { Q.kind = 'Формат 610: по картинке'; Q.img = e.img; Q.prompt = 'Сцена из поэмы «' + e.poem + '». ' + e.tq; Q.keys = e.ta; }
+  } else if (e.t === 'art' && e.g === 'mon') {
+    const ms = others.filter(x => x.g === 'mon'), same = ms.filter(x => x.grp === e.grp), places = ms.map(x => x.place).filter(p => p !== e.place && !(/Казанск/.test(p) && /Казанск/.test(e.place)));
+    Q.reveal = e.who + ' — ' + e.place; Q.fact = e.fact;
+    if (F === 1) { Q.kind = 'Чей памятник?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Кому этот памятник в Петербурге?'; Q.options = pickDistr(e.who, [same.map(x => x.who), ms.map(x => x.who)]); Q.answer = e.who; }
+    else if (F === 2) { Q.kind = 'Где стоит?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Это памятник: ' + e.who + '. Где он стоит?'; Q.options = pickDistr(e.place, [places]); Q.answer = e.place; }
+    else if (F === 3) { Q.kind = 'Вспомни сам'; Q.img = e.img; Q.prompt = e.story + ' Кому этот памятник? Напиши фамилию.'; Q.keys = e.key; }
+    else { Q.kind = 'Формат 610: три улики'; Q.prompt = 'Три улики: ' + e.clue3 + '. Чей памятник? Напиши фамилию.'; Q.keys = e.key; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }

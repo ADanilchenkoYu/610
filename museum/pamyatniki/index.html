@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Бронзовый Петербург — памятники для 610</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Kurale&family=PT+Serif:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: дворцовая экскурсия для 9-летнего: торжественно, но тепло и с юмором
+   IDEA: коронационный альбом — каждый памятник как гравюра в золотом картуше (нарисованы в ElevenLabs по фотографиям)
+   COLOUR and TYPE: слоновая кость #f6efdf, киноварь #b3261e, изумруд #1f5e4a, золото #b8892b, чернила #2a1d14; Ruslan Display + Kurale + PT Serif
+   LAYOUT: шапка с печатями, сверху гравюра, ответы под ней; на телефоне всё в одну колонку */
+:root{--bg:#f6efdf;--paper:#fffaf0;--ink:#2a1d14;--muted:#6f5a45;--red:#b3261e;--red2:#8e1c16;--green:#1f5e4a;--gold:#b8892b;--gold2:#e2c06a;--line:#dcc9a4;--ok:#1f6e4f;--bad:#b3261e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "PT Serif",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Ruslan Display",Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .4em;color:var(--red2);text-wrap:balance}
+h1{font-size:clamp(28px,5.4vw,46px)}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:21px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.orn{height:12px;background:repeating-linear-gradient(90deg,var(--gold) 0 10px,transparent 10px 14px,var(--red) 14px 20px,transparent 20px 24px,var(--green) 24px 30px,transparent 30px 34px)}
+header{position:sticky;top:0;z-index:20;background:rgba(246,239,223,.96);backdrop-filter:blur(6px);border-bottom:2px solid var(--gold)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);max-width:1000px;margin:0 auto}
+.bar .t{flex:1;font-family:"Ruslan Display",serif;font-size:18px;color:var(--red2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{min-width:44px;min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--paper);font-size:18px;white-space:nowrap}
+.seals{display:flex;align-items:center;gap:6px;font-weight:700;font-family:Kurale,serif;font-size:18px;white-space:nowrap}
+.seal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d9443a,#8e1c16 70%);color:#ffe7a6;font-size:14px;box-shadow:0 1px 0 #5c110d}
+main{max-width:1000px;margin:0 auto;padding:16px max(4vw,12px) 64px}
+.hero{border-radius:16px;overflow:hidden;border:2px solid var(--gold);background:var(--paper)}
+.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.lead{font-family:Kurale,serif;font-size:19px;margin:14px 0 6px;max-width:62ch}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 18px}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:15px}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.hall{display:flex;gap:14px;align-items:center;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:104px;transition:transform .15s,border-color .15s}
+.hall:hover{transform:translateY(-2px);border-color:var(--gold)}
+.hall .n{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:"Ruslan Display",serif;font-size:24px;color:#ffe7a6;background:radial-gradient(circle at 35% 30%,#2b7a60,#154536 75%);border:2px solid var(--gold)}
+.hall b{display:block;font-family:Kurale,serif;font-size:20px;line-height:1.15;color:var(--red2)}
+.hall span{display:block;font-size:14px;color:var(--muted)}
+.hall em{font-style:normal;font-size:13px;color:var(--green);font-weight:700}
+details{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:18px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 2px 0 var(--line)}
+.plate{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:10px;background:var(--bg)}
+.q{font-family:Kurale,serif;font-size:20px;margin:12px 0 10px}
+.big{font-family:Kurale,serif;font-size:24px;color:var(--red2);margin:6px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:56px;text-align:left;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;font-size:17px;line-height:1.25}
+.opt:hover{border-color:var(--gold)}
+.opt.ok{border-color:var(--ok);background:#e3f1e8}
+.opt.bad{border-color:var(--bad);background:#f8e1de}
+.opt[disabled]{cursor:default}
+.prog{display:flex;gap:4px;margin:0 0 12px}.prog i{flex:1;height:8px;border-radius:4px;background:var(--line)}.prog i.ok{background:var(--green)}.prog i.bad{background:var(--red)}.prog i.cur{background:var(--gold)}
+.fb{margin-top:14px;border-radius:14px;padding:12px 16px;border:2px solid}
+.fb.ok{border-color:var(--ok);background:#eef7f1}.fb.bad{border-color:var(--bad);background:#fbeeec}
+.fb h3{font-family:Kurale,serif;font-size:21px;margin:0 0 4px}.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{min-height:48px;padding:8px 18px;border-radius:999px;border:2px solid var(--red2);background:var(--red);color:#fff8e6;font-weight:700}
+.btn.ghost{background:transparent;color:var(--red2)}
+.inp{width:100%;min-height:52px;border-radius:12px;border:2px solid var(--line);padding:8px 14px;font:inherit;font-size:19px;background:#fff}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{padding:0;border:2px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper);text-align:left}
+.tile img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.tile span{display:block;padding:6px 8px;font-size:14px;line-height:1.2}
+.tile.seen{border-color:var(--green)}
+.tile.locked img{filter:grayscale(1) brightness(1.1) opacity(.45)}
+.memo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mc{position:relative;aspect-ratio:3/4;border-radius:12px;border:2px solid var(--gold);background:var(--paper);padding:0;overflow:hidden}
+.mc .back{position:absolute;inset:0;border:0;border-radius:0;background:radial-gradient(circle,#fff3cf 0 18%,transparent 19%),repeating-conic-gradient(from 45deg,var(--red) 0 25%,var(--green) 0 50%);background-size:100% 100%,26px 26px;display:grid;place-items:center;font-size:30px;color:#ffe7a6;min-height:0}
+.mc .face{position:absolute;inset:0;display:grid;place-items:center;padding:6px;text-align:center;font-family:Kurale,serif;font-size:15px;line-height:1.15}
+.mc .face img{width:100%;height:100%;object-fit:cover}
+.mc.open .back{display:none}
+.mc.done{border-color:var(--green);opacity:.75}
+.sortz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.zone{min-height:64px;border:2px dashed var(--gold);border-radius:14px;background:#fff;padding:10px;text-align:left}
+.zone b{display:block;font-family:Kurale,serif;color:var(--green)}
+.zone small{color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;z-index:50}
+.pass{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.kv{margin:4px 0}.kv b{color:var(--green)}
+@media (max-width:640px){
+ body{font-size:16px}
+ .opts{grid-template-columns:1fr}
+ .memo{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pass{grid-template-columns:1fr}
+ .bar .t{font-size:15px}
+ .plate{max-height:40vh}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="back" id="home" aria-label="В музей">⟵</button><div class="t" id="tt">Бронзовый Петербург</div><div class="seals" title="Царские печати"><span class="seal">♛</span><span id="sc">0</span>/16</div></div><div class="orn"></div></header>
+<main id="m"></main>
+<script>
+/* Памятники — из упражнения Марка «Памятники, которые нужно знать для поступления в 610» (LearningApps).
+   Картинки — гравюры в золотых картушах, нарисованы в ElevenLabs по фотографиям из упражнения. Факты сверены 18.12.2026. */
+const G={pen:'Писатели и поэты',sword:'Полководцы',crown:'Правители',comp:'Строители и мореплаватели'};
+const M=[
+{id:'00',who:'Максим Горький',key:['горьк','пешков'],g:'pen',place:'Каменноостровский проспект, у метро «Горьковская»',near:'метро «Горьковская»',year:1968,auth:'',
+ story:'Писатель, взявший себе псевдоним — «горький». Написал повесть «Детство» и «Песню о Буревестнике».',
+ clue3:'«Детство» – «Песня о Буревестнике» – станция метро его имени',
+ fact:'Настоящее имя писателя — Алексей Пешков. Памятник открыли в 1968 году, к его 100-летию. Ближайшая станция метро так и называется — «Горьковская».'},
+{id:'01',who:'Василий Жуковский',key:['жуковск'],g:'pen',place:'Александровский сад, у Адмиралтейства',near:'Адмиралтейство',year:1887,auth:'В. П. Крейтан',
+ story:'Поэт, мастер страшных баллад, учитель Пушкина и воспитатель будущего царя Александра II.',
+ clue3:'баллады – учитель Пушкина – воспитатель царского сына',
+ fact:'Жуковский подарил Пушкину свой портрет с надписью «Победителю-ученику от побеждённого учителя». Бюст открыт в 1887 году. Ловушка: в Александровском саду стоят и бюсты Гоголя, Лермонтова, Глинки.'},
+{id:'02',who:'Александр Грибоедов',key:['грибоедов'],g:'pen',place:'Пионерская площадь, перед ТЮЗом',near:'ТЮЗ',year:1959,auth:'В. В. Лишев',
+ story:'Автор комедии «Горе от ума», дипломат и композитор. Погиб послом в Персии.',
+ clue3:'«Горе от ума» – посол в Персии – сидит перед ТЮЗом',
+ fact:'Грибоедов был и дипломатом, и композитором — его вальсы играют до сих пор. Его именем назван канал Грибоедова. Памятник поставлен в 1959 году.'},
+{id:'03',who:'Александр Пушкин',key:['пушкин'],g:'pen',place:'площадь Искусств, перед Русским музеем',near:'Русский музей',year:1957,auth:'М. К. Аникушин',
+ story:'Поэт стоит, протянув руку вперёд, будто читает стихи. За его спиной — Михайловский дворец, где теперь Русский музей.',
+ clue3:'рука протянута вперёд – Русский музей – площадь Искусств',
+ fact:'Скульптор Михаил Аникушин работал над Пушкиным почти всю жизнь; памятник открыли в 1957 году. Последняя квартира Пушкина — на Мойке, 12, там теперь музей.'},
+{id:'04',who:'Николай Гоголь',key:['гогол'],g:'pen',place:'Малая Конюшенная улица, рядом с Невским',near:'Невский проспект',year:1997,auth:'М. В. Белов',
+ story:'Писатель стоит, сложив руки на груди, на пешеходной улице у Невского. Написал «Ночь перед Рождеством», «Шинель» и повесть «Невский проспект».',
+ clue3:'«Ночь перед Рождеством» – «Невский проспект» – руки сложены на груди',
+ fact:'Гоголь жил на Малой Морской и очень любил Невский проспект. Памятник открыт в 1997 году, вокруг него — четыре старинных фонаря.'},
+{id:'05',who:'Анна Ахматова',key:['ахматов'],g:'pen',place:'Воскресенская набережная, напротив «Крестов»',near:'Нева, «Кресты»',year:2006,auth:'Г. В. Додонова',
+ story:'Высокая худая фигура поэтессы Серебряного века смотрит через Неву на старую тюрьму «Кресты».',
+ clue3:'поэтесса Серебряного века – «Реквием» – смотрит через Неву на «Кресты»',
+ fact:'В поэме «Реквием» Ахматова попросила поставить ей памятник именно здесь: у этой тюрьмы она стояла в очередях с передачами для арестованного сына. Памятник открыт в 2006 году.'},
+{id:'06',who:'Михаил Лермонтов',key:['лермонтов'],g:'pen',place:'Лермонтовский проспект, у бывшего кавалерийского училища',near:'кавалерийское училище',year:1916,auth:'Б. М. Микешин',
+ story:'Бюст поэта в военном мундире стоит у здания училища, где он учился на офицера.',
+ clue3:'«Бородино» – «Парус» – бюст в военном мундире',
+ fact:'Лермонтов окончил Школу гвардейских подпрапорщиков и кавалерийских юнкеров. Памятник перед её зданием открыли в 1916 году на деньги выпускников. Проспект теперь носит имя поэта.'},
+{id:'07',who:'Фёдор Достоевский',key:['достоевск'],g:'pen',place:'Владимирская площадь, у метро «Владимирская» и «Достоевская»',near:'Владимирский собор',year:1997,auth:'Л. М. Холина',
+ story:'Писатель сидит в глубокой задумчивости. Рядом собор, а неподалёку — квартира, где он жил последние годы.',
+ clue3:'сидит задумавшись – «Мальчик у Христа на ёлке» – станция метро его имени',
+ fact:'Первый эскиз скульптор Любовь Холина сделала ещё в 1956 году, а памятник открыли только в 1997-м. В соседнем Кузнечном переулке — музей-квартира Достоевского.'},
+{id:'08',who:'Екатерина II',key:['екатерин'],g:'crown',place:'Екатерининский сквер на Невском, перед Александринским театром',near:'Александринский театр',year:1873,auth:'М. О. Микешин, М. А. Чижов, А. М. Опекушин',
+ story:'Императрица с державой и скипетром стоит высоко, а у её ног — девять знаменитых людей её времени: Суворов, Потёмкин, Державин, княгиня Дашкова и другие.',
+ clue3:'императрица – девять знаменитостей у ног – Александринский театр',
+ fact:'При Екатерине II в 1764 году появилась коллекция картин, с которой начался Эрмитаж. Памятник открыт в 1873 году.'},
+{id:'09',who:'Иван Крузенштерн',key:['крузенштерн'],g:'comp',place:'набережная Лейтенанта Шмидта, у Морского корпуса',near:'Нева, Морской корпус',year:1873,auth:'И. Н. Шрёдер',
+ story:'Адмирал стоит на берегу Невы, скрестив руки. Он руководил первым русским кругосветным плаванием.',
+ clue3:'первое русское кругосветное плавание – шлюп «Надежда» – Морской корпус',
+ fact:'В 1803–1806 годах шлюпы «Надежда» и «Нева» обогнули земной шар. Потом Крузенштерн стал директором Морского корпуса — памятник стоит прямо напротив него.'},
+{id:'10',who:'Иван Крылов',key:['крылов'],g:'pen',place:'Летний сад',near:'Летний сад',year:1855,auth:'П. К. Клодт',
+ story:'Баснописец сидит с книгой, а постамент со всех сторон окружают звери из его басен.',
+ clue3:'басни – звери на постаменте – Летний сад',
+ fact:'Петр Клодт — тот же скульптор, что сделал коней на Аничковом мосту. Найди на постаменте Ворону с сыром, Мартышку с очками, Слона и Моську.'},
+{id:'11',who:'Михаил Кутузов',key:['кутузов'],g:'sword',place:'у Казанского собора на Невском',near:'Казанский собор',year:1837,auth:'Б. И. Орловский',
+ story:'Фельдмаршал высоко поднял жезл, под ногами у него вражеские знамёна. Командовал армией при Бородине.',
+ clue3:'Бородино – поднятый фельдмаршальский жезл – Казанский собор',
+ fact:'Кутузов похоронен в самом Казанском соборе. Памятник открыли в 1837 году, к 25-летию войны 1812 года. В пару ему поставили Барклая де Толли.'},
+{id:'12',who:'Михаил Барклай де Толли',key:['барклай','толли'],g:'sword',place:'у Казанского собора на Невском',near:'Казанский собор',year:1837,auth:'Б. И. Орловский',
+ story:'Полководец в плаще с опущенным жезлом. В 1812 году он был военным министром и отступал, сберегая армию.',
+ clue3:'военный министр в 1812 году – отступал, сберегая армию – пара Кутузову',
+ fact:'Оба памятника у Казанского собора сделал один скульптор, Борис Орловский. Барклай — «тот, кто сберёг армию», Кутузов — «тот, кто привёл к победе».'},
+{id:'13',who:'Владимир Ленин',key:['ленин'],g:'crown',place:'Московская площадь',near:'Московский проспект',year:1970,auth:'М. К. Аникушин',
+ story:'Вождь революции 1917 года протягивает руку вперёд, стоя на огромном гранитном постаменте.',
+ clue3:'вождь революции 1917 года – Московская площадь – самый высокий его памятник в городе',
+ fact:'Это работа того же Аникушина, что сделал Пушкина на площади Искусств. А самый знаменитый памятник Ленину — «на броневике» у Финляндского вокзала (1926).'},
+{id:'14',who:'Доменико Трезини',key:['трезини'],g:'comp',place:'Васильевский остров, площадь Трезини у Университетской набережной',near:'Нева, Васильевский остров',year:2014,auth:'П. Игнатьев',
+ story:'Первый архитектор Петербурга в тёплой шубе и парике, с чертежом в руках.',
+ clue3:'первый архитектор Петербурга – Петропавловский собор – Двенадцать коллегий',
+ fact:'Швейцарец Трезини построил Петропавловский собор, Летний дворец Петра и здание Двенадцати коллегий (сейчас университет). Памятник открыт в 2014 году у дома, где жил зодчий.'},
+{id:'15',who:'Пётр I',key:['петр'],g:'crown',place:'Адмиралтейская набережная',near:'Нева, Адмиралтейство',year:1910,auth:'Л. А. Бернштам',
+ story:'Молодой царь в рабочей одежде строит лодку — с топором в руках. Этот памятник называют «Царь-плотник».',
+ clue3:'топор и лодка – учился строить корабли в Голландии – Адмиралтейская набережная',
+ fact:'Первый «Царь-плотник» стоял здесь с 1910 года, после революции его уничтожили, а в 1996 году поставили копию. Ловушка: главный памятник Петру — «Медный всадник» Фальконе на Сенатской площади.'}
+];
+const BY={};M.forEach(e=>{e.img='img/m'+e.id+'.jpg';e.mid='m-'+e.id;BY[e.id]=e});
+/* «Найди лишнего» — формат 610 */
+const ODD=[
+ {t:'Три памятника стоят на Невском проспекте или в двух шагах от него. Кто лишний?',ids:['08','11','04','09'],odd:'09',why:'Екатерина II — у Александринского театра, Кутузов — у Казанского собора, Гоголь — на Малой Конюшенной у Невского. А Крузенштерн стоит на набережной Невы, на Васильевском острове.'},
+ {t:'Три памятника стоят на берегу Невы. Кто лишний?',ids:['09','15','05','07'],odd:'07',why:'Крузенштерн, «Царь-плотник» и Ахматова смотрят на Неву. Достоевский сидит на Владимирской площади, далеко от реки.'},
+ {t:'Трое из них связаны с войной 1812 года. Кто лишний?',ids:['11','12','06','14'],odd:'14',why:'Кутузов и Барклай командовали армией, Лермонтов написал «Бородино». А Трезини жил на сто лет раньше — при Петре I.'},
+ {t:'В честь троих названы станции метро. Кто лишний?',ids:['00','07','03','10'],odd:'10',why:'Есть «Горьковская», «Достоевская» и «Пушкинская». Станции «Крыловской» в Петербурге нет.'},
+ {t:'Три памятника сделал один и тот же мастер или стоят парой. Кто лишний?',ids:['11','12','03','02'],odd:'02',why:'Кутузов и Барклай — пара работы Орловского у Казанского собора. Пушкина сделал Аникушин, а вот Грибоедова — В. Лишев.',alt:true},
+ {t:'Трое — писатели, их книги ты будешь читать. Кто лишний?',ids:['10','04','01','08'],odd:'08',why:'Крылов, Гоголь и Жуковский — писатели. Екатерина II тоже писала пьесы и сказки, но её памятник — памятник императрице.'}
+];
+ODD.splice(4,1); // пара «один мастер» слишком спорная для ребёнка — убрана
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z]/g,'');
+let S={seen:{},seals:{},best:{}};
+try{const s=JSON.parse(localStorage.getItem('spb-bronze')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('spb-bronze',JSON.stringify(S))}catch(e){}};
+const seals=()=>{$('#sc').textContent=Object.keys(S.seals).length};seals();
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+/* отчёт в «Музей Саши» — копим за визит, приложение заберёт при возвращении */
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>MR.miss.add('m-'+id));
+ const r=MR.got/MR.max,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'pamyatniki',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+$('#home').onclick=()=>{if(view!=='home'){home()}else{location.href='../'}};
+let view='home';
+const HALLS=[
+ {k:'gal',n:'I',b:'Галерея',s:'Познакомься со всеми 16 памятниками: кто, где, чем знаменит',f:gallery},
+ {k:'memo',n:'II',b:'Мемо',s:'Найди пары: гравюра ↔ имя',f:memo},
+ {k:'who',n:'III',b:'Чей памятник?',s:'Узнай бронзового героя по гравюре',f:()=>quiz('who')},
+ {k:'where',n:'IV',b:'Где стоит?',s:'Найди памятнику его место в городе',f:()=>quiz('where')},
+ {k:'sort',n:'V',b:'Четыре зала',s:'Разложи: писатели, полководцы, правители, строители',f:sortHall},
+ {k:'odd',n:'VI',b:'Найди лишнего',s:'Формат 610: трое похожи, один нет',f:odd},
+ {k:'clue',n:'VII',b:'Три улики',s:'Формат 610: по трём словам напиши, чей памятник',f:()=>quiz('clue')}
+];
+function home(){view='home';$('#tt').textContent='Бронзовый Петербург';scrollTo(0,0);
+ const nSeen=Object.keys(S.seen).length;
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Гравюра: Нева, Петропавловский собор и Адмиралтейство в золотой рамке"></div>
+ <h1 style="margin-top:16px">Бронзовый Петербург</h1>
+ <p class="lead">Шестнадцать памятников, которые стоит знать к экзамену в 610. Их нарисовали для тебя как гравюры из царского альбома. За каждый памятник, узнанный с первого раза в «Чей памятник?», «Где стоит?» или «Трёх уликах», ты получаешь царскую печать.</p>
+ <div class="chips"><span class="chip">Знакомых памятников: ${nSeen} из 16</span><span class="chip">Печатей: ${Object.keys(S.seals).length} из 16</span></div>
+ <div class="halls">${HALLS.map(h=>`<button class="hall" data-k="${h.k}"><span class="n">${h.n}</span><span><b>${h.b}</b><span>${h.s}</span>${S.best[h.k]?`<em>лучший результат: ${S.best[h.k]}</em>`:''}</span></button>`).join('')}</div>
+ <details><summary>Для взрослого</summary><p>Основа — упражнение Марка «Памятники, которые нужно знать для поступления в 610» из LearningApps (16 пар «фото — имя»). Гравюры нарисованы в ElevenLabs по фотографиям из упражнения, в стиле коронационных альбомов конца XIX века; надписей на них нет, чтобы картинка не подсказывала ответ. Место, год и скульптор сверены по справочникам 18.12.2026. Порядок: сначала Галерея и Мемо (узнавание), потом выбор, классификация, «лишний» и в конце ввод имени — как на экзамене. Ошибки уходят в повторения «Музея Саши».</p><p>Хорошо проверить вживую: Невский (Екатерина II, Кутузов, Барклай, Гоголь) — одна прогулка; набережные (Крузенштерн, Трезини, «Царь-плотник») — вторая.</p></details>`;
+ m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());
+}
+function head(t){view='hall';$('#tt').textContent=t;scrollTo(0,0)}
+function passHTML(e){return `<div class="pass"><img class="plate" src="${e.img}" alt="Памятник: ${e.who}"><div><h2>${e.who}</h2>
+ <p class="kv"><b>Где:</b> ${e.place}</p><p class="kv"><b>Когда:</b> ${e.year} год${e.auth?`, скульптор ${e.auth}`:''}</p><p>${e.story}</p><p class="muted">${e.fact}</p></div></div>`}
+/* I. Галерея */
+function gallery(){head('Галерея');
+ m.innerHTML=`<h2>Галерея</h2><p class="lead">Открой каждую гравюру: кто это, где стоит и чем знаменит. Открытые отмечены зелёной рамкой.</p><div class="gal">${M.map(e=>`<button class="tile ${S.seen[e.id]?'seen':''}" data-id="${e.id}"><img src="${e.img}" alt="" loading="lazy"><span>${S.seen[e.id]?e.who:'Кто это?'}</span></button>`).join('')}</div><div id="pp"></div>`;
+ m.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const e=BY[b.dataset.id];S.seen[e.id]=1;save();b.classList.add('seen');b.querySelector('span').textContent=e.who;
+  $('#pp').innerHTML=`<div class="card" style="margin-top:16px">${passHTML(e)}<div class="row"><button class="btn" id="pc">Закрыть</button></div></div>`;$('#pp').scrollIntoView({behavior:'smooth',block:'start'});
+  $('#pc').onclick=()=>{$('#pp').innerHTML='';b.scrollIntoView({block:'center'})};
+  if(Object.keys(S.seen).length===16&&!S.best.gal){S.best.gal='все 16';save();toast('Все 16 памятников открыты!')}});
+}
+/* II. Мемо */
+function memo(){head('Мемо');
+ const small=innerWidth<640,n=small?6:8,pick=shuffle(M).slice(0,n);
+ const cards=shuffle(pick.flatMap(e=>[{id:e.id,k:'i'},{id:e.id,k:'n'}]));
+ let open=[],done=0,moves=0,lock=false;
+ m.innerHTML=`<h2>Мемо</h2><p class="lead">Под узорными рубашками прячутся гравюры и имена. Открывай по две и ищи пары.</p><p class="muted" id="mv">Ходов: 0</p><div class="memo">${cards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="Карта"><span class="face">${c.k==='i'?`<img src="${BY[c.id].img}" alt="">`:BY[c.id].who}</span><span class="back">♛</span></button>`).join('')}</div><div id="fbm"></div>`;
+ m.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{if(lock||b.classList.contains('open'))return;b.classList.add('open');open.push(b);
+  if(open.length===2){moves++;$('#mv').textContent='Ходов: '+moves;const[a,c]=open.map(x=>cards[x.dataset.i]);
+   if(a.id===c.id&&a.k!==c.k){open.forEach(x=>x.classList.add('done'));open=[];done++;S.seen[a.id]=1;save();
+    const e=BY[a.id];$('#fbm').innerHTML=`<div class="fb ok"><h3>${e.who}</h3><p>${e.place}. ${e.fact.split('. ')[0]}.</p></div>`;
+    if(done===n){const r=moves+' ходов на '+n+' пар';S.best.memo=r;save();report(n,n,[]);$('#fbm').innerHTML+=`<div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">В залы</button></div>`;$('#ag').onclick=memo;$('#hm').onclick=home}}
+   else{lock=true;setTimeout(()=>{open.forEach(x=>x.classList.remove('open'));open=[];lock=false},900)}}});
+}
+/* III, IV, VII — вопросы */
+function mkQ(kind,e){const others=M.filter(x=>x.id!==e.id);
+ if(kind==='who'){const same=shuffle(others.filter(x=>x.g===e.g)),rest=shuffle(others.filter(x=>x.g!==e.g));
+  const d=[...same.slice(0,2),...rest].slice(0,3).map(x=>x.who);return{img:e.img,q:'Чей это памятник?',opts:shuffle([e.who,...d]),ans:e.who}}
+ if(kind==='where'){const pl=[...new Set(others.map(x=>x.place))].filter(p=>p!==e.place&&!(p.includes('Казанского')&&e.place.includes('Казанского')));
+  const showImg=Math.random()<.5;return{img:showImg?e.img:'',big:showImg?'':e.who,q:showImg?'Где стоит этот памятник?':'Где стоит памятник этому человеку?',opts:shuffle([e.place,...shuffle(pl).slice(0,3)]),ans:e.place}}
+ return{q:'Улики: '+e.clue3+'. Чей это памятник? Напиши фамилию.',typed:true}}
+function quiz(kind,list,retry){const ttl={who:'Чей памятник?',where:'Где стоит?',clue:'Три улики'}[kind];head(ttl);
+ const items=list||shuffle(M).slice(0,kind==='clue'?8:10);let i=0,got=0,miss=[],res=[];
+ const step=()=>{const e=items[i],Q=mkQ(kind,e);
+  m.innerHTML=`<h2>${ttl}${retry?' — возвращаем печати':''}</h2><div class="prog">${items.map((_,k)=>`<i class="${res[k]===1?'ok':res[k]===0?'bad':k===i?'cur':''}"></i>`).join('')}</div>
+  <div class="card">${Q.img?`<img class="plate" src="${Q.img}" alt="Гравюра с памятником">`:''}${Q.big?`<div class="big">${Q.big}</div>`:''}<p class="q">${Q.q}</p>
+  ${Q.typed?`<form id="tf"><input class="inp" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Фамилия"><div class="row"><button class="btn">Проверить</button><button type="button" class="btn ghost" id="dk">Не знаю</button></div></form>`:`<div class="opts">${Q.opts.map(o=>`<button class="opt">${o}</button>`).join('')}</div>`}
+  <div id="fb"></div></div>`;
+  const done=(ok,picked)=>{res[i]=ok?1:0;if(ok){got++;S.seals[e.id]=1}else miss.push(e.id);S.seen[e.id]=1;save();seals();
+   const last=i===items.length-1;
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Верно! Печать твоя ♛':'Не совсем'}</h3><p><b>${e.who}</b> — ${e.place}.</p><p>${e.fact}</p><div class="row"><button class="btn" id="nx">${last?'Итоги':'Дальше →'}</button></div></div>`;
+   const nx=$('#nx');nx.focus({preventScroll:true});$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});nx.onclick=()=>{i++;i<items.length?step():finish(kind,got,items.length,miss,retry)}};
+  if(Q.typed){$('#ti').focus();$('#tf').onsubmit=ev=>{ev.preventDefault();const v=norm($('#ti').value);if(!v)return;$('#ti').disabled=true;done(e.key.some(k=>v.includes(k)))};$('#dk').onclick=()=>{$('#ti').disabled=true;done(false)}}
+  else m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===Q.ans)x.classList.add('ok')});const ok=b.textContent===Q.ans;if(!ok)b.classList.add('bad');done(ok)})};
+ step()}
+function finish(kind,got,max,miss,retry){if(!retry)report(got,max,miss);
+ const prev=parseInt(S.best[kind])||0;if(!retry){S.best[kind]=Math.max(prev,got)+' из '+max;save()}
+ const pct=got/max;
+ m.innerHTML=`<h2>${pct===1?'Безупречно!':pct>=.7?'Отличная экскурсия!':'Экскурсия окончена'}</h2><p class="lead">Верно: ${got} из ${max}. Печатей в коллекции: ${Object.keys(S.seals).length} из 16.</p>
+ ${miss.length?`<p>Повторить: ${miss.map(id=>BY[id].who).join(', ')}.</p>`:''}
+ <div class="row">${miss.length?`<button class="btn" id="rt">Вернуть пропущенные печати</button>`:''}<button class="btn ${miss.length?'ghost':''}" id="ag">Пройти заново</button><button class="btn ghost" id="hm">В залы</button></div>`;
+ if(miss.length)$('#rt').onclick=()=>quiz(kind,shuffle(miss.map(id=>BY[id])),true);
+ $('#ag').onclick=()=>quiz(kind);$('#hm').onclick=home}
+/* V. Четыре зала — классификация */
+function sortHall(){head('Четыре зала');const items=shuffle(M).slice(0,8);let i=0,got=0,miss=[];
+ const step=()=>{const e=items[i];
+  m.innerHTML=`<h2>Четыре зала</h2><p class="lead">В какой зал музея поставить этот памятник?</p><div class="prog">${items.map((_,k)=>`<i class="${k<i?'ok':k===i?'cur':''}"></i>`).join('')}</div>
+  <div class="card"><img class="plate" src="${e.img}" alt="Гравюра"><div class="big">${e.who}</div>
+  <div class="sortz">${Object.entries(G).map(([k,v])=>`<button class="zone" data-g="${k}"><b>${v}</b><small>${{pen:'перо и книга',sword:'шпага и знамя',crown:'корона и держава',comp:'циркуль и компас'}[k]}</small></button>`).join('')}</div><div id="fb"></div></div>`;
+  m.querySelectorAll('.zone').forEach(b=>b.onclick=()=>{m.querySelectorAll('.zone').forEach(x=>x.disabled=true);const ok=b.dataset.g===e.g;if(ok)got++;else miss.push(e.id);
+   b.style.borderColor=ok?'var(--ok)':'var(--bad)';if(!ok)m.querySelector(`.zone[data-g="${e.g}"]`).style.borderColor='var(--ok)';
+   const last=i===items.length-1;
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Верно!':'Его зал — «'+G[e.g]+'»'}</h3><p>${e.story}</p><div class="row"><button class="btn" id="nx">${last?'Итоги':'Дальше →'}</button></div></div>`;
+   $('#nx').focus({preventScroll:true});$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});$('#nx').onclick=()=>{i++;i<items.length?step():finishSimple('sort',got,items.length,miss)}})};
+ step()}
+function finishSimple(k,got,max,miss){report(got,max,miss);const prev=parseInt(S.best[k])||0;S.best[k]=Math.max(prev,got)+' из '+max;save();
+ m.innerHTML=`<h2>${got===max?'Безупречно!':'Зал пройден'}</h2><p class="lead">Верно: ${got} из ${max}.</p>${miss.length?`<p>Повторить: ${miss.map(id=>BY[id].who).join(', ')}.</p>`:''}<div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">В залы</button></div>`;
+ $('#ag').onclick=HALLS.find(h=>h.k===k).f;$('#hm').onclick=home}
+/* VI. Найди лишнего */
+function odd(){head('Найди лишнего');const items=shuffle(ODD);let i=0,got=0,miss=[];
+ const step=()=>{const o=items[i];
+  m.innerHTML=`<h2>Найди лишнего</h2><div class="prog">${items.map((_,k)=>`<i class="${k<i?'ok':k===i?'cur':''}"></i>`).join('')}</div><p class="q">${o.t}</p>
+  <div class="gal">${shuffle(o.ids).map(id=>`<button class="tile" data-id="${id}"><img src="${BY[id].img}" alt=""><span>${BY[id].who}</span></button>`).join('')}</div><div id="fb"></div>`;
+  m.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{m.querySelectorAll('.tile').forEach(x=>{x.disabled=true;if(x.dataset.id===o.odd)x.style.borderColor='var(--ok)'});
+   const ok=b.dataset.id===o.odd;if(ok)got++;else{b.style.borderColor='var(--bad)';miss.push(o.odd)}
+   const last=i===items.length-1;
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Точно!':'Лишний — '+BY[o.odd].who}</h3><p>${o.why}</p><div class="row"><button class="btn" id="nx">${last?'Итоги':'Дальше →'}</button></div></div>`;
+   $('#nx').focus({preventScroll:true});$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});$('#nx').onclick=()=>{i++;i<items.length?step():finishSimple('odd',got,items.length,miss)}})};
+ step()}
+home();
+</script>
+</body>
+</html>
