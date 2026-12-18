@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans+Narrow:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: смотритель зала в музее исторической живописи: спокойно, точно, с любопытными подробностями для 9-летнего
-   IDEA: зал русской реалистической исторической живописи — каждое событие из текста Марка как большая картина в золочёной раме с музейной этикеткой
+   IDEA: зал русской реалистической исторической живописи — каждое событие из рассказа как большая картина в золочёной раме с музейной этикеткой
    COLOUR and TYPE: стена #2e3a32, рама #a8843a, этикетка #f3ede0, чернила #1f1c18, бордо #7d2b22; Playfair Display — заголовки, PT Serif — текст, PT Sans Narrow — этикетки
    LAYOUT: шапка с медалями, картина в раме, под ней этикетка и задание; на телефоне одна колонка */
 :root{--wall:#2e3a32;--wall2:#24302a;--frame:#a8843a;--frame2:#d8b866;--label:#f3ede0;--paper:#fbf8f1;--ink:#1f1c18;--muted:#6a6358;--wine:#7d2b22;--ok:#2f6b47;--bad:#a43a2c;--line:#ddd2bd}
@@ -98,7 +98,7 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 <header><div class="bar"><button class="back" id="home" aria-label="В музей">⟵</button><div class="t" id="tt">Как строили Петербург</div><div class="seals" title="Медали за события и найденные ошибки"><span class="medal">✦</span><span id="sc">0</span>/12</div></div></header>
 <main id="m"></main>
 <script>
-/* Основа — упражнение Марка «Строительство Санкт-Петербурга» (LearningApps, «Простой порядок»): текст и 9 событий.
+/* Основа — упражнение «Строительство Санкт-Петербурга» (LearningApps, «Простой порядок»): текст и 9 событий.
    Картины в духе русской реалистической исторической живописи нарисованы в ElevenLabs. Факты сверены 18.12.2026. */
 const EV=[
 {id:'1',mid:'b-1700',year:'1700',card:'Русский царь Пётр Первый начал Северную войну со Швецией.',title:'Начало Северной войны',
@@ -147,7 +147,7 @@ const go=t=>{view='hall';$('#tt').textContent=t;scrollTo(0,0)};
 const back=(again)=>`<div class="row on-wall"><button class="btn" id="ag">${again}</button><button class="btn ghost" id="hm">В залы</button></div>`;
 
 const HALLS=[
- {k:'gal',i:'🖼',t:'Картинная галерея',s:'Девять картин и рассказ Марка о том, как строили город',f:gallery},
+ {k:'gal',i:'🖼',t:'Картинная галерея',s:'Девять картин и рассказ о том, как строили город',f:gallery},
  {k:'line',i:'📜',t:'Лента событий',s:'Повесь картины по порядку: что было сначала, что потом',f:line},
  {k:'chron',i:'✒️',t:'Летописец',s:'Летопись с пропусками: подбери слово или дату',f:chron},
  {k:'hunt',i:'🔍',t:'Ошибка художника',s:'Художник перепутал века. Найди и ткни, что не так',f:hunt},
@@ -158,9 +158,9 @@ function home(){view='home';$('#tt').textContent='Как строили Пете
  m.innerHTML=`<div class="frame"><img src="img/cover.jpg" alt="Картина: Пётр Первый в лодке на Неве смотрит на строящийся город, слева Петропавловская крепость, справа верфь"></div>
  <div class="lbl"><b>Пётр Первый смотрит на свой город.</b> Нева, около 1705 года. <i>Холст, масло (нарисовано в ElevenLabs).</i></div>
  <h1 style="margin-top:20px">Как строили Петербург</h1>
- <p class="lead">Зал исторической живописи. Каждая картина — одно событие из рассказа Марка: от начала войны со Швецией до дворцов вокруг столицы. За каждое событие и за каждую найденную ошибку художника — медаль, их 12.</p>
+ <p class="lead">Зал исторической живописи. Каждая картина — одно событие из рассказа: от начала войны со Швецией до дворцов вокруг столицы. За каждое событие и за каждую найденную ошибку художника — медаль, их 12.</p>
  <div class="halls">${HALLS.map(h=>`<button class="hall" data-k="${h.k}"><span class="n">${h.i}</span><div><b>${h.t}</b><span>${h.s}</span>${b[h.k]?`<em>Лучший результат: ${b[h.k]}</em>`:''}</div></button>`).join('')}</div>
- <details><summary>Для взрослого</summary><p>Основа — упражнение Марка «Строительство Санкт-Петербурга» из LearningApps: текст и 9 событий, которые нужно расставить по порядку. Здесь тот же текст разобран шестью способами: порядок событий, летопись с пропусками (внимательное чтение), поиск анахронизмов на картинах (трамвай, пароход, Медный всадник — учит думать о времени), задачи на счёт по указу 1714 года, «правда или выдумка».</p>
+ <details><summary>Для взрослого</summary><p>Основа — упражнение «Строительство Санкт-Петербурга» из LearningApps: текст и 9 событий, которые нужно расставить по порядку. Здесь тот же текст разобран шестью способами: порядок событий, летопись с пропусками (внимательное чтение), поиск анахронизмов на картинах (трамвай, пароход, Медный всадник — учит думать о времени), задачи на счёт по указу 1714 года, «правда или выдумка».</p>
  <p>Картины нарисованы в ElevenLabs в манере русской реалистической исторической живописи XIX века. Это иллюстрации, а не документы: на некоторых шпиль Петропавловского собора каменный и высокий, хотя достроили его только в 1733 году.</p>
  <p>Пять событий с точными годами (1700, 1703, 1704, 1712, 1714) уходят в «Музей Саши» на ленту времени.</p></details>`;
  m.querySelectorAll('.hall').forEach(x=>x.onclick=()=>HALLS.find(h=>h.k===x.dataset.k).f());
@@ -171,14 +171,14 @@ function gallery(){go('Картинная галерея');let i=0;
   m.innerHTML=`<div class="prog">${EV.map((_,j)=>`<i class="${j<i?'ok':j===i?'cur':''}"></i>`).join('')}</div><div class="frame"><img src="${e.img}" alt="${e.title}"></div>
   <div class="lbl"><b>${e.title}.</b> ${e.lbl}</div>
   <div class="card" style="margin-top:16px"><p class="q" style="margin-top:0">${e.card}</p><p>${e.fact}</p>
-  <div class="row"><button class="btn ghost" id="pv" ${i?'':'disabled'}>← Назад</button><button class="btn" id="nx">${i<EV.length-1?'Следующая картина →':'Весь рассказ Марка'}</button></div></div>`;
+  <div class="row"><button class="btn ghost" id="pv" ${i?'':'disabled'}>← Назад</button><button class="btn" id="nx">${i<EV.length-1?'Следующая картина →':'Весь рассказ'}</button></div></div>`;
   $('#pv').onclick=()=>{i--;show()};$('#nx').onclick=()=>{if(i<EV.length-1){i++;show()}else story()}}
- function story(){m.innerHTML=`<div class="card story"><h2>Рассказ Марка</h2>${EV.map(e=>`<p><b>${e.year?e.year+'.':''}</b> ${e.card} ${e.fact}</p>`).join('')}</div>${back('Смотреть картины снова')}`;
+ function story(){m.innerHTML=`<div class="card story"><h2>Весь рассказ</h2>${EV.map(e=>`<p><b>${e.year?e.year+'.':''}</b> ${e.card} ${e.fact}</p>`).join('')}</div>${back('Смотреть картины снова')}`;
   $('#ag').onclick=gallery;$('#hm').onclick=home}
  show();
 }
 
-/* ЛЕНТА СОБЫТИЙ — задание Марка */
+/* ЛЕНТА СОБЫТИЙ — задание из упражнения */
 function line(){go('Лента событий');let k=0,err=0;const errIds=new Set();
  m.innerHTML=`<h2>Лента событий</h2><p>Повесь картины на стену по порядку: нажимай события от самого раннего к самому позднему.</p>
  <div class="tl" id="tl">${EV.map((_,j)=>`<div class="slot"><b>${j+1}</b></div>`).join('')}</div><div class="cards" id="cs">${shuffle(EV).map(e=>`<button class="ev" data-id="${e.id}"><img src="${e.img}" alt="" loading="lazy"><span>${e.card}</span></button>`).join('')}</div><div id="fb"></div>`;
@@ -186,7 +186,7 @@ function line(){go('Лента событий');let k=0,err=0;const errIds=new S
   if(e.id===EV[k].id){b.disabled=true;b.classList.add('got');$('#tl').children[k].innerHTML=`<img src="${e.img}" alt=""><span>${e.year||'…'}</span>`;if(!errIds.has(e.id))medal(e.id);k++;
    $('#tl').children[Math.min(k,EV.length-1)].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
    if(k===EV.length){const r=err?`ошибок: ${err}`:'без ошибок';S.best.line=r;save();report(EV.length-errIds.size,EV.length,[...errIds]);
-    $('#fb').innerHTML=`<div class="fb ok" style="margin-top:16px"><h3>Лента готова — ${r}!</h3><p>1700 — война, 1703 — Ниеншанц и крепость, 1704 — верфь, 1712 — столица, 1714 — указ о камне. Подсказка: события в рассказе Марка идут почти по порядку, но шведы мешали стройке ещё до того, как город стал столицей.</p></div>${back('Ещё раз')}`;
+    $('#fb').innerHTML=`<div class="fb ok" style="margin-top:16px"><h3>Лента готова — ${r}!</h3><p>1700 — война, 1703 — Ниеншанц и крепость, 1704 — верфь, 1712 — столица, 1714 — указ о камне. Подсказка: события в рассказе идут почти по порядку, но шведы мешали стройке ещё до того, как город стал столицей.</p></div>${back('Ещё раз')}`;
     $('#ag').onclick=line;$('#hm').onclick=home;$('#fb').scrollIntoView({behavior:'smooth',block:'start'})}}
   else{err++;errIds.add(EV[k].id);b.classList.remove('no');void b.offsetWidth;b.classList.add('no');toast(EV.indexOf(e)>k?'Это случилось позже':'Подумай ещё')}});
 }
@@ -212,7 +212,7 @@ function chron(){go('Летописец');let pi=0,got=0,tot=0;
     gi++;if(gi<gaps.length)ask();else{ $('#ch').innerHTML='';$('#fb').innerHTML=`<div class="row"><button class="btn" id="nx">${pi<CHR.length-1?'Дальше →':'Итог'}</button></div>`;$('#nx').onclick=()=>{pi++;pi<CHR.length?para():finish()}}})}
   ask()}
  function finish(){const r=`${got} из ${tot}`;S.best.chron=r;save();report(got,tot,[]);
-  m.innerHTML=`<div class="card"><h2>Летопись восстановлена</h2><p>Верно: ${r}.</p><p>${got===tot?'Ни одной кляксы!':'Перечитай рассказ Марка в «Картинной галерее» — и попробуй ещё раз.'}</p></div>${back('Ещё раз')}`;$('#ag').onclick=chron;$('#hm').onclick=home}
+  m.innerHTML=`<div class="card"><h2>Летопись восстановлена</h2><p>Верно: ${r}.</p><p>${got===tot?'Ни одной кляксы!':'Перечитай рассказ в «Картинной галерее» — и попробуй ещё раз.'}</p></div>${back('Ещё раз')}`;$('#ag').onclick=chron;$('#hm').onclick=home}
  para();
 }
 
