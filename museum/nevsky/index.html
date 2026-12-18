@@ -160,9 +160,26 @@ const P=[ // s: L слева, R справа, A впереди, X не по пу
  fact:'Не по пути: она на другом берегу Невы. С Дворцовой набережной её видно, но это уже другая прогулка.'}
 ];
 const BY={};P.forEach(e=>{e.img='img/n'+e.id+'.jpg';BY[e.id]=e});
+/* Места из упражнения Марка без своих гравюр: в прогулке — текстовые карточки (медалей не дают) */
+const MX=[
+{id:'x1',name:'Памятник Пушкину на площади Искусств',s:'R',img:'../pamyatniki/img/m03.jpg',fact:'Посмотри направо вдоль Михайловской улицы: в её конце, на площади Искусств, стоит Пушкин работы Аникушина (1957). Ты знаешь его по «Бронзовому Петербургу».'},
+{id:'x2',name:'Михайловский дворец (Русский музей)',s:'R',fact:'Он в конце Михайловской улицы, справа от Невского, за памятником Пушкину. Дворец построил Карло Росси — автор арки Главного штаба. Сейчас здесь Русский музей.'},
+{id:'x3',name:'Малый зал филармонии',s:'R',fact:'Невский, 30 — чётный номер, значит справа. В этом зале в XIX веке играли Ференц Лист и Гектор Берлиоз.'},
+{id:'x4',name:'Храм Василия Блаженного',s:'X',fact:'Ловушка Марка! Этот храм вообще в Москве, на Красной площади. А похожий на него петербургский — Спас на Крови.'},
+{id:'x5',name:'Соборная мечеть',s:'X',fact:'Не по пути: она на Петроградской стороне, у метро «Горьковская», за Невой.'},
+{id:'x6',name:'Большая хоральная синагога',s:'X',fact:'Не по пути: она на Лермонтовском проспекте, недалеко от Мариинского театра.'},
+{id:'x7',name:'Марсово поле',s:'X',fact:'Не по пути: оно у Летнего сада, севернее нашего маршрута.'},
+{id:'x8',name:'Александро-Невская лавра',s:'X',fact:'Не по пути: лавра в самом конце Невского, у площади Александра Невского, а мы идём в противоположную сторону.'},
+{id:'x9',name:'Капелла',s:'X',fact:'Не по пути: она на Мойке у Певческого моста. Это близко к Дворцовой, но мы туда не сворачиваем.'},
+{id:'x10',name:'Мариинский театр',s:'X',fact:'Не по пути: он на Театральной площади, далеко в стороне.'},
+{id:'x11',name:'Таврический дворец',s:'X',fact:'Не по пути: он у Таврического сада, далеко от Невского.'},
+{id:'x12',name:'Публичная библиотека',s:'X',fact:'Хитрая ловушка: библиотека стоит на Невском, на углу Садовой, но позади Гостиного двора. Мы идём от неё, а не к ней.'},
+{id:'x13',name:'Синий мост',s:'X',fact:'Не по пути: он на Мойке у Исаакиевской площади. Это самый широкий мост города, шире Казанского.'}];
+MX.forEach(e=>{e.mx=1;e.key=[];BY[e.id]=e});
+
 const SIDE={L:'Слева',R:'Справа',A:'Впереди',X:'Не по пути',B:'Под ногами — мост'};
-const FWD=['15','00','02','01','03','04','R1','05','06','07','08','R2','10','11','12','13','14'];
-const BACK=['12','11','10','R2','08','07','06','05','R1','04','03','01','02','00'];
+const FWD=['15','00','02','x1','x2','01','03','x3','04','R1','05','06','07','08','R2','10','11','12','13','14'];
+const BACK=['12','11','10','R2','08','07','06','05','R1','04','x3','03','01','x2','x1','02','00'];
 const RIV={R1:{ans:'канал Грибоедова',bridge:'Казанский мост',fact:'Казанский мост — один из самых широких в городе: он шире, чем длиннее.'},
            R2:{ans:'Мойка',bridge:'Зелёный мост',fact:'Зелёный мост — первый чугунный мост Петербурга (1806).'}};
 const RIVERS=['канал Грибоедова','Мойка','Фонтанка','Нева'];
@@ -174,10 +191,10 @@ let S={seen:{},seals:{},best:{}};
 try{const s=JSON.parse(localStorage.getItem('spb-nevsky')||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('spb-nevsky',JSON.stringify(S))}catch(e){}};
 const seals=()=>{$('#sc').textContent=Object.keys(S.seals).length};seals();
-const medal=id=>{if(!S.seals[id]){S.seals[id]=1;save();seals()}};
+const medal=id=>{if(id&&!BY[id]?.mx&&!S.seals[id]){S.seals[id]=1;save();seals()}};
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const MR={got:0,max:0,miss:new Set()};
-function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>MR.miss.add('n-'+id));
+function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>{if(!BY[id]?.mx)MR.miss.add('n-'+id)});
  const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
  try{localStorage.setItem('museum-result',JSON.stringify({q:'nevsky',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
 let view='home';
@@ -199,9 +216,9 @@ function home(){view='home';$('#tt').textContent='Прогулка по Невс
  <h1 style="margin-top:16px">Прогулка по Невской перспективе</h1>
  <p class="scr">Сударь, извольте пройтись со мною!</p>
  <p class="lead">Так в XVIII веке называли Невский проспект — «перспектива». Мы выходим из метро «Гостиный двор» и идём к Эрмитажу. По пути — церкви, дворцы, два моста и одна знаменитая арка. За каждое узнанное место — золотая медаль, их 21.</p>
- <div class="chips"><span class="chip">идём к Адмиралтейству: золотой шпиль всё время впереди</span><span class="chip">две реки по пути</span><span class="chip">5 ловушек «не по пути»</span></div>
+ <div class="chips"><span class="chip">идём к Адмиралтейству: золотой шпиль всё время впереди</span><span class="chip">две реки по пути</span><span class="chip">ловушки «не по пути» — от Марка</span></div>
  <div class="halls">${HALLS.map((h,i)=>`<button class="hall" data-k="${h.k}"><span class="n">${h.i}</span><div><b>${h.t}</b><span>${h.s}</span>${b[h.k]?`<em>Лучший результат: ${b[h.k]}</em>`:''}</div></button>`).join('')}</div>
- <details><summary>Для взрослого</summary><p>Основа — упражнение Марка «Прогулка по Петербургу» из LearningApps (классификация «слева / справа / не по пути» на маршруте Гостиный двор → Эрмитаж). Механики переделаны так, чтобы тренировать пространственное мышление, а не память: обратный путь со сменой сторон, правило номеров домов (на Невском нечётные — на стороне Казанского собора, номера растут от Адмиралтейства), поиск ошибок в рассказе гида.</p>
+ <details><summary>Для взрослого</summary><p>Основа — упражнение Марка «Прогулка по Петербургу» из LearningApps (классификация «слева / справа / не по пути» на маршруте Гостиный двор → Эрмитаж). В прогулку вошли все 20 объектов Марка: его места без своей гравюры показаны текстовыми карточками (например, ловушка «Храм Василия Блаженного»). Механики переделаны так, чтобы тренировать пространственное мышление, а не память: обратный путь со сменой сторон, правило номеров домов (на Невском нечётные — на стороне Казанского собора, номера растут от Адмиралтейства), поиск ошибок в рассказе гида.</p>
  <p>Гравюры нарисованы в ElevenLabs в стиле видов Петербурга середины XVIII века (елизаветинское барокко). Это стилизация: Дом Зингера, например, построен в 1904 году. Лучше всего пройти маршрут потом вживую — 1,5 км, около получаса пешком.</p>
  <p>Результаты уходят в «Музей Саши», а пропущенные места попадают в повторение.</p></details>`;
  m.querySelectorAll('.hall').forEach(x=>x.onclick=()=>HALLS.find(h=>h.k===x.dataset.k).f());
@@ -219,7 +236,7 @@ function gallery(){go('Альбом видов');
 /* ПРОГУЛКА: идём по шагам, на реках — вопрос о реке; ловушки вставляются случайно */
 function walk(rev,retry){
  go(rev?'Обратный путь':'Прогулка');
- let steps=retry||(rev?BACK.slice():(()=>{const s=FWD.slice(),tr=shuffle(P.filter(e=>e.s==='X').map(e=>e.id)).slice(0,3);tr.forEach(t=>s.splice(2+Math.floor(Math.random()*(s.length-3)),0,t));return s})());
+ let steps=retry||(rev?BACK.slice():(()=>{const s=FWD.slice(),tr=[...shuffle(P.filter(e=>e.s==='X').map(e=>e.id)).slice(0,2),...shuffle(MX.filter(e=>e.s==='X').map(e=>e.id)).slice(0,3)];tr.forEach(t=>s.splice(2+Math.floor(Math.random()*(s.length-3)),0,t));return s})());
  const flip=x=>rev?({L:'R',R:'L'}[x]||x):x;
  let i=0,got=0,miss=[],res=[];
  const route=rev?BACK:FWD;const pos=id=>{const k=route.indexOf(id);return k<0?null:k/(route.length-1)};
@@ -237,7 +254,7 @@ function walk(rev,retry){
    return}
   const e=BY[id],ans=rev&&id==='12'?'A':flip(e.s);
   const intro=id==='15'?'Посмотри вдаль, прямо вдоль проспекта. Где этот золотой шпиль?':rev&&id==='12'?'Мы стоим на Дворцовой площади спиной к Зимнему дворцу. Где арка?':'Что это за место и где оно будет?';
-  m.innerHTML=`<h2>${rev?'Обратный путь':'Прогулка'}</h2>${prog}${street}<div class="card"><img class="plate" src="${e.img}" alt="Гравюра"><p class="q"><b>${e.name}.</b> ${intro}</p>
+  m.innerHTML=`<h2>${rev?'Обратный путь':'Прогулка'}</h2>${prog}${street}<div class="card">${e.img?`<img class="plate" src="${e.img}" alt="Гравюра">`:`<div class="plate" style="display:grid;place-items:center;min-height:150px;padding:20px;text-align:center;border:2px dashed var(--gold2)"><span class="scr" style="font-size:30px">${e.name}</span></div>`}<p class="q"><b>${e.name}.</b> ${intro}</p>
    <div class="road">${rev?'':'<button class="dir up" data-s="A">⬆ Впереди</button>'}<button class="dir l" data-s="L">⬅ Слева</button>${rev?'<button class="dir up" data-s="A">⬆ Впереди</button>':''}<button class="dir r" data-s="R">Справа ➡</button>${rev?'':'<button class="dir x" data-s="X">✖ Не по пути</button>'}</div><div id="fb"></div></div>`;
   const pick=s=>{const ok=s===ans;m.querySelectorAll('.dir').forEach(x=>{x.disabled=true;if(x.dataset.s===ans)x.classList.add('ok')});if(!ok)m.querySelector(`.dir[data-s="${s}"]`).classList.add('bad');
    let why=e.fact;if(rev&&id!=='12'&&(e.s==='L'||e.s==='R'))why=`Когда шли к Эрмитажу, это было ${SIDE[e.s].toLowerCase()}. Повернулись — и стороны поменялись. `+e.fact;
