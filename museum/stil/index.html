@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стильный Петербург — архитектурный альбом</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Forum&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans+Narrow:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: учитель-архитектор в мастерской Академии художеств: «посмотри — найди примету — докажи»; коротко и точно, для 9-летнего
+   IDEA: альбом архитектурных листов XIX века (тушь и акварельная отмывка); каждый стиль — свой цвет-шифр: барокко лазурь, классицизм охра, эклектика кирпич, модерн майолика
+   METHOD: признак → контраст → классификация (упражнение Марка) → обоснование → перенос на новые здания; ошибки возвращаются в конце
+   COLOUR and TYPE: бумага #f3ead6, лист #fbf6ea, тушь #2f2519, сепия #6b5540; Forum — заголовки, PT Serif — текст, PT Sans Narrow — подписи
+   LAYOUT: шапка с печатями, лист-рисунок, под ним задание; на телефоне одна колонка */
+:root{--paper:#f3ead6;--sheet:#fbf6ea;--ink:#2f2519;--sepia:#6b5540;--rule:#cdb995;--B:#3a78ad;--K:#a9832a;--E:#a4432e;--M:#3b8564;--ok:#2f6b47;--bad:#a43a2c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--paper) radial-gradient(circle at 20% 0,#fbf3df,transparent 60%);color:var(--ink);font:17px/1.5 "PT Serif",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:Forum,"PT Serif",serif;font-weight:400;line-height:1.1;margin:0 0 .4em;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(34px,6vw,54px)}h2{font-size:clamp(26px,4.4vw,36px)}h3{font-size:23px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--K);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:rgba(47,37,25,.96);color:#f6ecd6;border-bottom:3px double var(--rule)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px max(4vw,12px);max-width:1000px;margin:0 auto}
+.bar .t{flex:1;font-family:Forum,serif;font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{min-width:44px;min-height:44px;padding:0 10px;border-radius:10px;border:1px solid var(--rule);background:transparent;color:#f6ecd6;font-size:18px}
+.seals{display:flex;align-items:center;gap:6px;font:700 19px "PT Sans Narrow",sans-serif;white-space:nowrap}
+.seal{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e8806b,#a4432e 55%,#5e2216 90%);color:#fde7c8;font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:18px max(4vw,12px) 64px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);box-shadow:0 1px 0 #fff inset,0 8px 22px rgba(80,60,30,.18);padding:10px}
+.sheet img{display:block;width:100%;height:auto}
+.cap{font:16px/1.35 "PT Sans Narrow",sans-serif;color:var(--sepia);margin:8px 2px 0}
+.cap b{color:var(--ink);font-size:17px}
+.lead{font-size:18px;max-width:66ch}
+.muted{color:var(--sepia)}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
+.hall{display:flex;gap:14px;align-items:center;text-align:left;background:var(--sheet);border:1px solid var(--rule);border-left:6px solid var(--ink);padding:12px 14px;min-height:96px;transition:transform .15s}
+.hall:hover{transform:translateY(-2px)}
+.hall .n{flex:none;width:46px;height:46px;display:grid;place-items:center;font:28px Forum,serif;border:1px solid var(--ink);border-radius:50%}
+.hall b{display:block;font:400 22px/1.1 Forum,serif}
+.hall span{display:block;font-size:14px;color:var(--sepia)}
+.hall em{font-style:normal;font-size:13px;color:var(--ok);font-weight:700}
+.hall.redo{border-left-color:var(--E);background:#fdf0ea}
+.step{font:700 13px "PT Sans Narrow",sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--sepia);margin:22px 0 4px}
+details{background:var(--sheet);border:1px solid var(--rule);padding:12px 16px;margin-top:20px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+.card{background:var(--sheet);border:1px solid var(--rule);padding:16px;box-shadow:0 6px 16px rgba(80,60,30,.12)}
+.q{font-size:19px;margin:12px 0 10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{min-height:54px;text-align:left;padding:10px 14px;border-radius:6px;border:2px solid var(--rule);background:#fff;font-size:17px;line-height:1.25}
+.opt:hover{border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:#e5f1e9}.opt.bad{border-color:var(--bad);background:#f7e2de}
+.opt[disabled]{cursor:default}
+.sty{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.sb{min-height:58px;border-radius:6px;border:0;color:#fff;font:400 21px Forum,serif;letter-spacing:.02em;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
+.sb.B{background:var(--B)}.sb.K{background:var(--K)}.sb.E{background:var(--E)}.sb.M{background:var(--M)}
+.sb.ok{outline:4px solid var(--ok);outline-offset:2px}.sb.bad{opacity:.45}
+.sb[disabled]{cursor:default}
+.tag{display:inline-block;padding:1px 9px;border-radius:3px;color:#fff;font:700 14px "PT Sans Narrow",sans-serif;letter-spacing:.04em;vertical-align:2px}
+.tag.B{background:var(--B)}.tag.K{background:var(--K)}.tag.E{background:var(--E)}.tag.M{background:var(--M)}
+.prog{display:flex;gap:3px;margin:0 0 12px}.prog i{flex:1;height:7px;background:#ddd0b3}.prog i.ok{background:#7fb593}.prog i.bad{background:#d27a69}.prog i.cur{background:var(--ink)}
+.fb{margin-top:14px;padding:12px 16px;border:2px solid}
+.fb.ok{border-color:var(--ok);background:#eef6f0}.fb.bad{border-color:var(--bad);background:#fbefec}
+.fb h3{margin:0 0 4px}.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--bad)}
+.fb p{margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.btn{min-height:48px;padding:8px 20px;border-radius:4px;border:2px solid var(--ink);background:var(--ink);color:#f6ecd6;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.hint{min-height:40px;padding:4px 14px;border-radius:999px;border:1px dashed var(--sepia);background:transparent;color:var(--sepia);font-size:15px}
+/* определитель */
+.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.key{background:#fff;border:1px solid var(--rule);padding:0;text-align:left}
+.key img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.key p{margin:0;padding:8px 10px;font-size:15.5px;line-height:1.3}
+.stylehead{border-left:8px solid;padding:4px 0 4px 14px;margin:6px 0 14px}
+.algo{counter-reset:a;list-style:none;padding:0;margin:10px 0 0}
+.algo li{counter-increment:a;position:relative;padding:8px 10px 8px 46px;margin:0 0 8px;background:#fff;border:1px solid var(--rule)}
+.algo li::before{content:counter(a);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#f6ecd6;display:grid;place-items:center;font:700 15px "PT Sans Narrow",sans-serif}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.tab{min-height:44px;padding:6px 16px;border-radius:999px;border:2px solid var(--rule);background:#fff;font:400 19px Forum,serif}
+.tab.on{color:#fff;border-color:transparent}
+/* пары */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pick{padding:6px;background:#fff;border:3px solid var(--rule);text-align:left}
+.pick img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.pick span{display:block;padding:6px 2px 0;font:15px/1.25 "PT Sans Narrow",sans-serif;color:var(--sepia)}
+.pick.ok{border-color:var(--ok)}.pick.bad{border-color:var(--bad)}
+.pick[disabled]{cursor:default}
+/* набережная */
+.quay{position:relative;cursor:crosshair}
+.quay .z{position:absolute;top:2%;bottom:22%;border:4px solid #ffd24a;box-shadow:0 0 0 3px rgba(0,0,0,.4);pointer-events:none}
+.quay .miss{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #fff;background:rgba(164,58,44,.75);pointer-events:none}
+/* лента */
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tl .slot{font:14px/1.15 "PT Sans Narrow",sans-serif;text-align:center;color:var(--sepia)}
+.tl .slot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--ink)}
+.tl .slot b{display:grid;place-items:center;width:100%;aspect-ratio:4/3;border:2px dashed var(--rule);font-weight:400}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ev{padding:6px;background:#fff;border:2px solid var(--rule)}
+.ev img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.ev.got{opacity:.3}
+.ev.no{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px;font:15px "PT Sans Narrow",sans-serif;text-align:center}
+.tally div{padding:4px;border-top:5px solid;background:#fff}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;border-radius:8px;padding:10px 16px;z-index:50;max-width:90vw}
+table.res{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+table.res td{border-top:1px solid var(--rule);padding:5px 4px;vertical-align:top}
+@media (max-width:640px){
+ body{font-size:16px}
+ .opts{grid-template-columns:1fr}
+ .sty{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .keys{grid-template-columns:1fr 1fr}
+ .key p{font-size:14px}
+ .sheet{padding:5px}
+ .tl{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .tl .slot{font-size:12px}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="back" id="home" aria-label="В музей">⟵</button><div class="t" id="tt">Стильный Петербург</div><div class="seals" title="Печати мастерской"><span class="seal">✦</span><span id="sc">0</span></div></div></header>
+<main id="m"></main>
+<script>
+/* Основа — упражнение Марка «Стильный Петербург» (LearningApps, 33 фотографии по четырём стилям).
+   Архитектурные листы нарисованы в ElevenLabs: редкие здания — по фотографиям из упражнения Марка, известные — по описанию. Факты сверены 18.12.2026. */
+const DATA={"B": [{"id": "b1", "st": "B", "name": "Петропавловский собор", "auth": "Доменико Трезини", "akey": ["трезини"], "years": "1712–1733", "y0": 1712, "key": ["петропавлов"], "proof": "ярусная колокольня с высоким золотым шпилем", "fact": "Шпиль с ангелом поднимается на 122,5 метра — двести лет это было самое высокое здание России. В соборе похоронены императоры от Петра I."}, {"id": "b2", "st": "B", "name": "Кунсткамера", "auth": "Георг Маттарнови и др.", "akey": ["маттарнов", "киавер", "земцов"], "years": "1718–1734", "y0": 1718, "key": ["кунсткамер"], "proof": "многоярусная башня над центром, пилястры на цветной стене", "fact": "Первый музей России, его основал Пётр I. В башне была обсерватория и знаменитый Готторпский глобус."}, {"id": "b3", "st": "B", "name": "Двенадцать коллегий", "auth": "Доменико Трезини", "akey": ["трезини"], "years": "1722–1742", "y0": 1722, "key": ["коллеги"], "proof": "красная стена с белыми пилястрами, у каждой секции свой высокий фигурный фронтон", "fact": "Двенадцать одинаковых корпусов для двенадцати коллегий — так при Петре называли министерства. Здание тянется почти на 400 метров, сейчас здесь Петербургский университет."}, {"id": "b4", "st": "B", "name": "Меншиковский дворец", "auth": "Джованни Фонтана и Готфрид Шедель", "akey": ["фонтан", "шедел"], "years": "1710–1727", "y0": 1710, "key": ["меншиков"], "proof": "фигурные фронтоны с вазами, высокая ломаная крыша", "fact": "Первое каменное здание города. Дворец Меншикова был богаче царского — здесь Пётр принимал послов. Сейчас это филиал Эрмитажа."}, {"id": "b5", "st": "B", "name": "Кикины палаты", "auth": "архитектор неизвестен (возможно, Андреас Шлютер)", "akey": ["шлютер"], "years": "1714", "y0": 1714, "key": ["кикин"], "proof": "белые фигурные наличники и пилястры на красной стене, высокая крыша", "fact": "Одно из старейших зданий города. Хозяина, Александра Кикина, казнили по делу царевича Алексея, а в его палатах устроили первую Кунсткамеру."}, {"id": "b6", "st": "B", "name": "Смольный собор", "auth": "Франческо Бартоломео Растрелли", "akey": ["растрелли"], "years": "1748–1764", "y0": 1748, "key": ["смольн"], "proof": "пять глав-луковок и белые колонны пучками на голубой стене", "fact": "Рядом Растрелли хотел поставить колокольню выше Петропавловской, но денег не хватило. Достраивал собор Василий Стасов почти через 70 лет."}, {"id": "b7", "st": "B", "name": "Зимний дворец", "auth": "Франческо Бартоломео Растрелли", "akey": ["растрелли"], "years": "1754–1762", "y0": 1754, "key": ["зимн"], "proof": "колонны в два яруса, статуи и вазы над крышей, пышные наличники", "fact": "Все четыре фасада дворца разные. Это был главный дом русских царей, а сейчас — главное здание Эрмитажа."}, {"id": "b8", "st": "B", "name": "Екатерининский дворец в Царском Селе", "auth": "Франческо Бартоломео Растрелли", "akey": ["растрелли"], "years": "1752–1756", "y0": 1752, "key": ["екатеринин"], "proof": "лазурная стена, белые колонны и позолоченные атланты", "fact": "Фасад длиной больше 300 метров. Внутри — воссозданная Янтарная комната, «восьмое чудо света»."}, {"id": "b9", "st": "B", "name": "Строгановский дворец", "auth": "Франческо Бартоломео Растрелли", "akey": ["растрелли"], "years": "1753–1754", "y0": 1753, "key": ["строганов"], "proof": "изогнутый фронтон с гербом над центром, колонны группами", "fact": "Стоит на углу Невского проспекта и Мойки. Сейчас это филиал Русского музея."}, {"id": "k1", "st": "K", "name": "Таврический дворец", "auth": "Иван Старов", "akey": ["старов"], "years": "1783–1789", "y0": 1783, "key": ["тавричес"], "proof": "портик из шести колонн с треугольным фронтоном, плоский купол", "fact": "Екатерина II подарила дворец Потёмкину, присоединившему Тавриду — Крым. Позже здесь заседала Государственная дума."}, {"id": "k2", "st": "K", "name": "Здание Академии наук", "auth": "Джакомо Кваренги", "akey": ["кваренги"], "years": "1783–1789", "y0": 1783, "key": ["академи"], "proof": "портик из восьми колонн, строгие ровные ряды окон", "fact": "Стоит на Университетской набережной. На лестнице — мозаика Ломоносова «Полтавская баталия»."}, {"id": "k3", "st": "K", "name": "Усадьба Александрино", "auth": "приписывают Жану-Батисту Валлен-Деламоту", "akey": ["деламот", "валлен"], "years": "вторая половина XVIII века", "y0": 1765, "key": ["александрин"], "proof": "центральный портик с колоннами и фронтоном, симметричные флигели", "fact": "Загородная усадьба графов Чернышёвых на юго-западе города. Главный дом похож на маленький Таврический дворец."}, {"id": "k4", "st": "K", "name": "Конногвардейский манеж", "auth": "Джакомо Кваренги", "akey": ["кваренги"], "years": "1804–1807", "y0": 1804, "key": ["манеж"], "proof": "портик из восьми колонн и античные статуи Диоскуров", "fact": "Здесь учили выездке конную гвардию. Перед манежем — мраморные Диоскуры, сыновья Зевса, укрощающие коней."}, {"id": "k5", "st": "K", "name": "Смольный институт", "auth": "Джакомо Кваренги", "akey": ["кваренги"], "years": "1806–1808", "y0": 1806, "key": ["смольн"], "proof": "длинный строгий фасад, портик на арках, одинаковые окна", "fact": "Здесь была первая в России школа для девушек — Институт благородных девиц."}, {"id": "k6", "st": "K", "name": "Адмиралтейство", "auth": "Андреян Захаров", "akey": ["захаров"], "years": "1806–1823", "y0": 1806, "key": ["адмиралтейств"], "proof": "строгая башня с колоннадой над аркой, гладкие стены", "fact": "Шпиль с корабликом — символ города. От Адмиралтейства расходятся три луча: Невский проспект, Гороховая улица и Вознесенский проспект."}, {"id": "k7", "st": "K", "name": "Стрелка Васильевского острова: Биржа и Ростральные колонны", "auth": "Жан-Франсуа Тома де Томон", "akey": ["томон"], "years": "1805–1810", "y0": 1805, "key": ["стрелк", "бирж", "ростральн"], "proof": "здание-храм в кольце колонн, как в Древней Греции", "fact": "Ростральные колонны украшены носами кораблей — рострами — и служили маяками для порта."}, {"id": "k8", "st": "K", "name": "Дворцовая площадь: Главный штаб и Александровская колонна", "auth": "Карло Росси и Огюст Монферран", "akey": ["росси", "монферран"], "years": "1819–1834", "y0": 1819, "key": ["дворцов", "главн", "александровск"], "proof": "триумфальная арка с колесницей Славы, ровный изгиб фасада", "fact": "Арка Главного штаба — памятник победе 1812 года. Александровская колонна держится без всяких креплений — под собственной тяжестью."}, {"id": "k9", "st": "K", "name": "Исаакиевский собор", "auth": "Огюст Монферран", "akey": ["монферран"], "years": "1818–1858", "y0": 1818, "key": ["исаак"], "proof": "портики-храмы с треугольными фронтонами и купол на барабане с колоннами", "fact": "Строили сорок лет. Ловушка: золотой купол не значит «барокко» — смотри на строгие портики и симметрию."}, {"id": "k10", "st": "K", "name": "Нарвские триумфальные ворота", "auth": "Василий Стасов", "akey": ["стасов"], "years": "1827–1834", "y0": 1827, "key": ["нарвск"], "proof": "триумфальная арка, колесница Славы, воины в античных доспехах", "fact": "Ворота в честь победы над Наполеоном. Первые, деревянные, построил Кваренги в 1814 году, чтобы встретить гвардию из Парижа."}, {"id": "e1", "st": "E", "name": "Дворец Белосельских-Белозерских", "auth": "Андрей Штакеншнейдер", "akey": ["штакеншнейдер"], "years": "1846–1848", "y0": 1846, "key": ["белосельск"], "proof": "атланты и пышный декор «под барокко», но построен через сто лет после Растрелли", "fact": "Штакеншнейдер нарочно повторил приёмы Растрелли — это необарокко. Отличить помогает дата: барокко в Петербурге закончилось к 1760-м."}, {"id": "e2", "st": "E", "name": "Екатерининский собор в Пушкине", "auth": "Константин Тон", "akey": ["тон"], "years": "1835–1840", "y0": 1835, "key": ["екатеринин"], "proof": "русско-византийский стиль: пять глав и полукруглые закомары", "fact": "Собор взорвали в 1939 году и воссоздали по чертежам Тона в 2010-м."}, {"id": "e3", "st": "E", "name": "Московский вокзал", "auth": "Константин Тон", "akey": ["тон"], "years": "1844–1851", "y0": 1844, "key": ["московск"], "proof": "фасад «под итальянское Возрождение» с часовой башней", "fact": "Его близнец — Ленинградский вокзал в Москве: оба построены по проекту Тона для первой большой железной дороги между столицами."}, {"id": "e4", "st": "E", "name": "«Готическая» капелла в Петергофе", "auth": "Карл Фридрих Шинкель", "akey": ["шинкел"], "years": "1831–1834", "y0": 1831, "key": ["капелл"], "proof": "стрельчатые окна, роза, шпили-пинакли — готика, построенная в XIX веке", "fact": "Домашняя церковь Николая I в парке Александрия. Готика — стиль Средних веков, а капелла построена в XIX веке: это повтор, значит эклектика."}, {"id": "e5", "st": "E", "name": "«Греческое» крыльцо Нового Эрмитажа", "auth": "Лео фон Кленце", "akey": ["кленце"], "years": "1842–1851", "y0": 1842, "key": ["эрмитаж", "атлант"], "proof": "портик на десяти гранитных атлантах — Древняя Греция «по учебнику»", "fact": "Атлантов высекли по модели скульптора Александра Теребенёва. Новый Эрмитаж — первое в России здание, построенное специально для музея."}, {"id": "e6", "st": "E", "name": "Музей училища Штиглица", "auth": "Максимилиан Месмахер", "akey": ["месмахер"], "years": "1885–1896", "y0": 1885, "key": ["штиглиц"], "proof": "фасад «под итальянский дворец Возрождения», много ниш и руста", "fact": "Барон Штиглиц основал училище технического рисования. Залы музея сделаны в разных стилях — как учебник истории искусства."}, {"id": "e7", "st": "E", "name": "Иоанновский монастырь", "auth": "Николай Никонов", "akey": ["никонов"], "years": "1900–1908", "y0": 1900, "key": ["иоаннов"], "proof": "русско-византийский стиль: полосатая кладка, главки, арки", "fact": "Монастырь на набережной реки Карповки основал Иоанн Кронштадтский; там он и похоронен."}, {"id": "e8", "st": "E", "name": "Особняк Шрётера на Мойке", "auth": "Виктор Шрётер", "akey": ["шретер"], "years": "1890-е", "y0": 1891, "key": ["шретер"], "proof": "красный кирпич, башенка и эркер, детали «под старую Европу»", "fact": "Главный архитектор императорских театров (он перестраивал Мариинский театр) построил этот дом для своей семьи на Мойке, 114."}, {"id": "e9", "st": "E", "name": "Спас на Крови", "auth": "Альфред Парланд", "akey": ["парланд"], "years": "1883–1907", "y0": 1883, "key": ["спас"], "proof": "кокошники, шатёр, луковицы, изразцы и мозаика — «как в старой Руси»", "fact": "Храм стоит на месте, где в 1881 году был смертельно ранен Александр II. Стены внутри покрыты мозаикой — больше 7000 квадратных метров."}, {"id": "e10", "st": "E", "name": "Музей Суворова", "auth": "Александр фон Гоген и Герман Гримм", "akey": ["гоген", "гримм"], "years": "1901–1904", "y0": 1901, "key": ["суворов"], "proof": "здание-крепость в древнерусском духе: башня с шатром, мозаики", "fact": "Первый в России музей одного полководца. На фасаде две мозаики: Суворов уходит в Итальянский поход и переходит через Альпы."}, {"id": "m1", "st": "M", "name": "Дом компании «Зингер» — «Дом книги»", "auth": "Павел Сюзор", "akey": ["сюзор"], "years": "1902–1904", "y0": 1902, "key": ["зингер", "дом книги"], "proof": "стеклянный глобус на башне, огромные окна, плавные линии", "fact": "Компания швейных машинок хотела небоскрёб, но в центре нельзя было строить выше Зимнего дворца. Тогда появилась башня с глобусом."}, {"id": "m2", "st": "M", "name": "Витебский вокзал", "auth": "Станислав Бржозовский", "akey": ["бржозовск"], "years": "1902–1904", "y0": 1902, "key": ["витебск"], "proof": "огромные полукруглые окна, кованые детали, плавные линии", "fact": "Наследник Царскосельского вокзала — начала первой железной дороги России (1837). На перроне стоит копия первого паровоза."}, {"id": "m3", "st": "M", "name": "Особняк Кшесинской", "auth": "Александр фон Гоген", "akey": ["гоген"], "years": "1904–1906", "y0": 1904, "key": ["кшесинск"], "proof": "асимметрия, окна всех форм, майолика, кованые решётки", "fact": "Особняк балерины Матильды Кшесинской. Сейчас здесь Музей политической истории России."}, {"id": "m4", "st": "M", "name": "Дача Гаусвальд", "auth": "Владимир Чагин", "akey": ["чагин"], "years": "1898–1899", "y0": 1898, "key": ["гаусвальд"], "proof": "асимметрия, башенка, окна разной формы, «сказочные» объёмы", "fact": "Дача на Каменном острове — один из первых домов модерна в Петербурге."}], "T": [{"id": "t1", "st": "B", "name": "Никольский морской собор", "auth": "Савва Чевакинский", "years": "1753–1762", "proof": "пять золотых глав и белые колонны пучками на голубой стене", "fact": "Собор моряков. Рядом стоит отдельная четырёхъярусная колокольня."}, {"id": "t2", "st": "K", "name": "Казанский собор", "auth": "Андрей Воронихин", "years": "1801–1811", "proof": "полукруглая колоннада, купол на барабане, строгость", "fact": "Колоннада из 96 колонн. Перед собором — памятники Кутузову и Барклаю-де-Толли."}, {"id": "t3", "st": "E", "name": "Дом Мурузи", "auth": "Алексей Серебряков", "years": "1874–1877", "proof": "подковообразные арки и восточный узор — «мавританский» стиль", "fact": "Князь Мурузи хотел дом, как во дворцах Востока. Здесь жил поэт Иосиф Бродский."}, {"id": "t4", "st": "M", "name": "Елисеевский магазин", "auth": "Гавриил Барановский", "years": "1902–1903", "proof": "огромные стеклянные витрины, бронзовые скульптуры, плавные линии", "fact": "Магазин купцов Елисеевых. В этом же здании — Театр Комедии."}, {"id": "t5", "st": "K", "name": "Михайловский дворец — Русский музей", "auth": "Карло Росси", "years": "1819–1825", "proof": "портик из колонн с треугольным фронтоном, строгая симметрия", "fact": "С 1898 года здесь Русский музей — первый государственный музей русского искусства."}, {"id": "t6", "st": "E", "name": "Исторический музей в Москве", "auth": "Владимир Шервуд", "years": "1875–1881", "proof": "башни-шатры и кокошники — «русский стиль» XIX века", "fact": "Стоит на Красной площади. Шатры повторяют кремлёвские башни, но построен музей в XIX веке."}, {"id": "t7", "st": "M", "name": "Особняк Рябушинского в Москве", "auth": "Фёдор Шехтель", "years": "1900–1903", "proof": "мозаичный фриз с ирисами, окна разной формы, асимметрия", "fact": "Здесь последние годы жил Максим Горький. Внутри — знаменитая лестница-«волна»."}]};
+const SN={B:'Барокко',K:'Классицизм',E:'Эклектика',M:'Модерн'},ORD=['B','K','E','M'];
+const STY={
+ B:{yrs:'1700–1760-е',who:'Доменико Трезини, Франческо Растрелли',when:'Пётр I и Елизавета',
+  idea:'Пышно, празднично, всё в движении. Стена изгибается, колонны собираются в пучки, всюду завитки, раковины и золото.',
+  early:'Петровское (раннее) барокко скромнее: красные или жёлтые стены с белыми пилястрами, высокие крыши и ярусные башни со шпилем.',
+  f:['Изогнутые, «разорванные» фронтоны с лепным картушем','Колонны пучками на ярком фасаде — лазурном, зелёном, розовом','Окно в пышной рамке, на замке — лепное лицо-маскарон','Пять золотых глав-луковок на барабанах']},
+ K:{yrs:'1780–1840-е',who:'Кваренги, Старов, Захаров, Росси, Стасов, Монферран',when:'Екатерина II, Александр I, Николай I',
+  idea:'Строго, спокойно, «как в Древней Греции и Риме». Всё симметрично, ничего лишнего.',
+  early:'Поздний классицизм — ампир: торжественный, с военной славой: арки, колесницы, доспехи.',
+  f:['Портик: колонны и треугольный фронтон','Купол на барабане в кольце колонн','Гладкая спокойная стена, одинаковые окна ровными рядами','Античная слава: триумфальная арка и колесница']},
+ E:{yrs:'1830–1900-е',who:'Штакеншнейдер, Тон, Месмахер, Парланд',when:'Николай I, Александр II, Александр III',
+  idea:'Архитекторы XIX века «берут» стили прошлого: готику, древнюю Русь, Возрождение, барокко, Восток — и смешивают их.',
+  early:'Главная проверка — время: если здание похоже на старый стиль, но построено после 1830-х, это повтор, то есть эклектика.',
+  f:['Неоготика: стрельчатые окна, розы, шпили-пинакли','«Русский стиль»: кокошники, шатры, пёстрые изразцы','Необарокко и неоренессанс: атланты, руст, обилие декора','Смесь: мавританская арка, готическое окно и колонны на одном фасаде']},
+ M:{yrs:'1898–1914',who:'Сюзор, фон Гоген, Лидваль, Чагин, Бржозовский',when:'Николай II',
+  idea:'Новый стиль без повторов прошлого: плавные линии, как у растений, асимметрия и новые материалы — стекло, металл, керамика.',
+  early:'Модерн любит, чтобы здание было разным с разных сторон: окна разной формы, башенки, эркеры.',
+  f:['Окна разной формы и размера, асимметрия','Кованые решётки, изогнутые как стебли и лилии','Майолика и мозаика: ирисы, волны','Башенка со шлемом или глобусом, плавные углы']}
+};
+const FK={B:'fb',K:'fk',E:'fe',M:'fm'};
+const ALL=DATA.B.concat(DATA.T),BY={};ALL.forEach(e=>{e.img='img/'+e.id+'.jpg';BY[e.id]=e});
+const IRR=['здание стоит у воды','здание очень большое','у здания есть окна и двери','перед зданием гуляют люди','здание находится в центре города','у здания есть крыша и стены','здание старое'];
+
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={seals:{},best:{},miss:{}};
+try{const s=JSON.parse(localStorage.getItem('spb-stil')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('spb-stil',JSON.stringify(S))}catch(e){}};
+const seals=()=>{$('#sc').textContent=Object.keys(S.seals).length};seals();
+const seal=id=>{if(!S.seals[id]){S.seals[id]=1;save();seals()}};
+const lose=(sid,bid)=>{if(!S.seals[sid]&&bid){S.miss[sid]=bid;save()}};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>{if(BY[id]&&!/^t/.test(id))MR.miss.add('ar-'+id)});
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'stil',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+let view='home';
+$('#home').onclick=()=>{if(view!=='home')home();else location.href='../'};
+const go=t=>{view='hall';$('#tt').textContent=t;scrollTo(0,0)};
+const back=again=>`<div class="row"><button class="btn" id="ag">${again}</button><button class="btn ghost" id="hm">В альбом</button></div>`;
+const tag=k=>`<span class="tag ${k}">${SN[k]}</span>`;
+const styleBtns=()=>`<div class="sty">${ORD.map(k=>`<button class="sb ${k}" data-k="${k}">${SN[k]}</button>`).join('')}</div>`;
+const info=e=>`<p><b>${e.name}</b> — ${tag(e.st)}<br><span class="muted">${e.auth}, ${e.years}</span></p><p><b>Примета:</b> ${e.proof}.</p><p>${e.fact}</p>`;
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+
+const HALLS=[
+ {k:'keys',i:'I',t:'Определитель стилей',s:'Четыре стиля, шестнадцать примет и правило в четыре шага',f:keys,stage:'Смотрю и узнаю'},
+ {k:'detail',i:'II',t:'Чья деталь?',s:'Шестнадцать фрагментов: узнай стиль по одной детали',f:detail},
+ {k:'quay',i:'III',t:'Набережная четырёх стилей',s:'Одна улица — четыре эпохи. Найди нужный дом',f:quay},
+ {k:'pairs',i:'IV',t:'Близнецы-обманщики',s:'Два похожих здания: какое из них того стиля? И почему?',f:pairs,stage:'Сравниваю и сортирую'},
+ {k:'sort',i:'V',t:'Сортировка Марка',s:'Все 33 здания из упражнения Марка — по четырём шкафам',f:sorter},
+ {k:'prove',i:'VI',t:'Докажи!',s:'Стиль известен. Найди примету, которая это доказывает',f:prove,stage:'Доказываю и переношу'},
+ {k:'line',i:'VII',t:'Лента времени',s:'По стилю угадай, что построено раньше',f:line},
+ {k:'trans',i:'VIII',t:'Новые улицы',s:'Семь зданий, которых не было у Марка, — даже в Москве',f:trans}
+];
+function home(){view='home';$('#tt').textContent='Стильный Петербург';scrollTo(0,0);const b=S.best,nm=Object.keys(S.miss).length;
+ let stage='';
+ m.innerHTML=`<div class="sheet"><img src="img/cover.jpg" alt="Рисунок: набережная из четырёх домов — голубой барочный дворец, жёлтый классический дом с портиком, кирпичный эклектичный дом с готическим окном и атлантами, дом модерна с мозаикой из ирисов и башенкой с глобусом"></div>
+ <p class="cap"><b>Набережная четырёх стилей.</b> Воображаемая улица: слева направо — барокко, классицизм, эклектика, модерн. <i>Тушь, акварель (нарисовано в ElevenLabs).</i></p>
+ <h1 style="margin-top:18px">Стильный Петербург</h1>
+ <p class="lead">Архитектурный альбом по упражнению Марка. Сначала научимся видеть приметы четырёх стилей, потом сравним похожие здания, разложим все 33 здания Марка и докажем свой ответ. А в конце — новые улицы, где здания ещё ни разу не встречались.</p>
+ <div class="halls">${HALLS.map(h=>(h.stage?`<div class="step" style="grid-column:1/-1">${h.stage}</div>`:'')+`<button class="hall" data-k="${h.k}"><span class="n">${h.i}</span><div><b>${h.t}</b><span>${h.s}</span>${b[h.k]?`<em>Лучший результат: ${b[h.k]}</em>`:''}</div></button>`).join('')}
+ ${nm?`<div class="step" style="grid-column:1/-1">Работа над ошибками</div><button class="hall redo" id="redo"><span class="n">↺</span><div><b>Вернуть пропущенные печати</b><span>Здания, на которых ты ошибся: ${nm}. Верный ответ возвращает печать</span></div></button>`:''}</div>
+ <details><summary>Для взрослого: как устроен альбом</summary>
+ <p>Основа — упражнение Марка «Стильный Петербург» из LearningApps: 33 здания, которые нужно разложить по четырём стилям (барокко 9, классицизм 10, эклектика 10, модерн 4).</p>
+ <p>Методика идёт от понятия к применению: <b>признак</b> (определитель: по четыре приметы на стиль и правило проверки в четыре шага, с ловушкой «похоже на старое, но построено в XIX веке — значит эклектика») → <b>узнавание детали</b> → <b>контраст</b> (пары похожих зданий разных стилей и выбор причины) → <b>классификация</b> (упражнение Марка целиком, вперемешку) → <b>обоснование</b> (выбрать примету, которая доказывает стиль, среди «пустых» признаков вроде «здание большое») → <b>связь стиля и времени</b> → <b>перенос</b> на семь новых зданий, в том числе в Москве. Такой порядок тренирует то, что проверяет экзамен 610: умение объяснить свой ответ, а не только угадать его.</p>
+ <p>Ошибки собираются в «Вернуть пропущенные печати». В «Музей Саши» уходят 33 здания Марка: позже они вернутся вопросами «Какой стиль?», «Докажи стиль», «Узнай здание», «Кто построил?».</p>
+ <p>Рисунки — архитектурная отмывка тушью и акварелью в манере листов XIX века. Редкие здания перерисованы с фотографий упражнения Марка, остальные — по описанию; это иллюстрации, мелкие детали могут отличаться от натуры. Точные стилевые границы спорны (Исаакиевский собор иногда относят к позднему классицизму с чертами эклектики; Александрино приписывают Валлен-Деламоту предположительно) — в альбоме принята разметка Марка.</p></details>`;
+ m.querySelectorAll('.hall[data-k]').forEach(x=>x.onclick=()=>HALLS.find(h=>h.k===x.dataset.k).f());
+ if(nm)$('#redo').onclick=redo;
+}
+
+/* I. ОПРЕДЕЛИТЕЛЬ */
+function keys(){go('Определитель стилей');let cur='B';
+ function show(){const s=STY[cur];
+  m.innerHTML=`<h2>Определитель стилей</h2><p>Выбери стиль и рассмотри его приметы. Это твой «ключ» для всех остальных залов.</p>
+  <div class="tabs">${ORD.map(k=>`<button class="tab ${k===cur?'on':''}" data-k="${k}" style="${k===cur?'background:var(--'+k+')':''}">${SN[k]}</button>`).join('')}<button class="tab ${cur==='A'?'on':''}" data-k="A" style="${cur==='A'?'background:var(--ink)':''}">Правило в 4 шага</button></div>
+  ${cur==='A'?algo():`<div class="stylehead" style="border-color:var(--${cur})"><h3 style="margin:0;color:var(--${cur})">${SN[cur]} · ${s.yrs}</h3><p style="margin:4px 0 0">${s.idea}</p><p class="muted" style="margin:4px 0 0">Время: ${s.when}. Архитекторы: ${s.who}.</p></div>
+  <div class="keys">${s.f.map((t,i)=>`<figure class="key" style="margin:0"><img src="img/${FK[cur]}${i+1}.jpg" alt="${t}" loading="lazy"><p><b>${i+1}.</b> ${t}</p></figure>`).join('')}</div>
+  <p class="card" style="margin-top:12px">${s.early}</p>
+  <p class="cap">Примеры из упражнения Марка: ${DATA.B.filter(e=>e.st===cur).map(e=>e.name).join(', ')}.</p>`}
+  <div class="row"><button class="btn" id="nx">${cur==='A'?'К заданиям: «Чья деталь?»':'Следующий →'}</button><button class="btn ghost" id="hm">В альбом</button></div>`;
+  m.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{cur=t.dataset.k;show()});
+  $('#nx').onclick=()=>{if(cur==='A')detail();else{cur=ORD[ORD.indexOf(cur)+1]||'A';show();scrollTo(0,0)}};$('#hm').onclick=home}
+ function algo(){return `<div class="card"><h3>Как определить стиль: правило в четыре шага</h3><ol class="algo">
+  <li><b>Новое и плавное?</b> Окна разной формы, асимметрия, линии-стебли, стекло, майолика, башенка с глобусом → ${tag('M')}</li>
+  <li><b>Повтор чужого прошлого?</b> Готические стрельчатые окна, древнерусские шатры и кокошники, восточные арки, всё вперемешку — и построено в XIX веке → ${tag('E')}</li>
+  <li><b>Строго и спокойно?</b> Портик с треугольным фронтоном, симметрия, гладкие стены, античная слава → ${tag('K')}</li>
+  <li><b>Пышно и в движении?</b> Изгибы, колонны пучками, завитки, яркая стена с белым и золотом → ${tag('B')}</li></ol>
+  <p style="margin-top:12px"><b>Ловушки.</b> Золото бывает у всех стилей (Исаакий — классицизм). Шпиль бывает у всех (Адмиралтейство — классицизм, Петропавловский собор — барокко). Луковицы бывают у барокко и у эклектики: смотри, есть ли кокошники и шатры. И главное: если дом «как барокко», но построен в 1840-х — это эклектика.</p></div>`}
+ show();
+}
+
+/* II. ЧЬЯ ДЕТАЛЬ? */
+function detail(){go('Чья деталь?');const D=shuffle(ORD.flatMap(k=>[1,2,3,4].map(i=>({k,i,id:FK[k]+i,t:STY[k].f[i-1]}))));let i=0,got=0;const res=[];
+ function ask(){const d=D[i];
+  m.innerHTML=`<h2>Чья деталь?</h2>${prog(D.length,i,res)}<div class="sheet" style="max-width:560px"><img src="img/${d.id}.jpg" alt="Фрагмент здания"></div><p class="q">Какому стилю принадлежит эта деталь?</p>${styleBtns()}<div id="fb"></div>`;
+  m.querySelectorAll('.sb').forEach(b=>b.onclick=()=>{const ok=b.dataset.k===d.k;res[i]=ok;if(ok){got++;seal('d-'+d.id)}
+   m.querySelectorAll('.sb').forEach(x=>{x.disabled=true;if(x.dataset.k===d.k)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Верно!':'Это '+SN[d.k].toLowerCase()}</h3><p>${tag(d.k)} ${d.t}.</p></div><div class="row"><button class="btn" id="nx">${i<D.length-1?'Дальше →':'Итог'}</button></div>`;
+   $('#nx').onclick=()=>{i++;i<D.length?ask():end()};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})})}
+ function end(){const r=`${got} из ${D.length}`;S.best.detail=r;save();report(got,D.length,[]);
+  m.innerHTML=`<div class="card"><h2>Детали разобраны</h2><p>Верно: ${r}.</p><p>${got>=14?'Глаз архитектора! Теперь — целые здания.':'Загляни ещё раз в «Определитель»: каждая деталь там подписана.'}</p></div>${back('Ещё раз')}`;
+  $('#ag').onclick=detail;$('#hm').onclick=home}
+ ask();
+}
+
+/* III. НАБЕРЕЖНАЯ */
+const QZ={B:[0,.27],K:[.27,.555],E:[.555,.755],M:[.755,1]};
+function quay(){go('Набережная четырёх стилей');const Q=shuffle(ORD);let i=0,got=0,tries=0;
+ function ask(){const k=Q[i];tries=0;
+  m.innerHTML=`<h2>Набережная четырёх стилей</h2>${prog(4,i,[])}<p class="q">Найди на набережной дом в стиле ${tag(k)} и нажми на него.</p>
+  <div class="sheet"><div class="quay" id="qy"><img src="img/cover.jpg" alt="Набережная из четырёх домов разных стилей"></div></div><div id="fb"></div>`;
+  $('#qy').onclick=ev=>{const r=$('#qy').getBoundingClientRect(),x=(ev.clientX-r.left)/r.width,y=(ev.clientY-r.top)/r.height;if($('#qy').dataset.done)return;
+   const hit=ORD.find(s=>x>=QZ[s][0]&&x<QZ[s][1]);
+   if(y>.78||!hit){toast('Нажми на сам дом');return}
+   if(hit===k){$('#qy').dataset.done=1;if(!tries){got++;seal('q-'+k)}
+    $('#qy').insertAdjacentHTML('beforeend',`<div class="z" style="left:${QZ[k][0]*100}%;width:${(QZ[k][1]-QZ[k][0])*100}%"></div>`);
+    $('#fb').innerHTML=`<div class="fb ok"><h3>Нашёл!</h3><p>${STY[k].f.slice(0,2).join('; ')}.</p></div><div class="row"><button class="btn" id="nx">${i<3?'Дальше →':'Последний вопрос'}</button></div>`;
+    $('#nx').onclick=()=>{i++;i<4?ask():order()}}
+   else{tries++;$('#qy').insertAdjacentHTML('beforeend',`<div class="miss" style="left:${x*100}%;top:${y*100}%"></div>`);toast('Это '+SN[hit].toLowerCase()+'. Ищи дальше')}}}
+ function order(){
+  m.innerHTML=`<h2>Набережная четырёх стилей</h2><div class="sheet"><img src="img/cover.jpg" alt="Набережная"></div><p class="q">Художник поставил дома по порядку. В каком порядке стили сменяли друг друга в Петербурге?</p>
+  <div class="opts" id="op">${shuffle(['Барокко → классицизм → эклектика → модерн','Классицизм → барокко → модерн → эклектика','Барокко → эклектика → классицизм → модерн','Модерн → эклектика → классицизм → барокко']).map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="fb"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent.startsWith('Барокко → классицизм');if(ok){got++;seal('q-order')}
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent.startsWith('Барокко → классицизм'))x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+   const r=`${got} из 5`;S.best.quay=r;save();report(got,5,[]);
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Верно!':'Порядок такой'}</h3><p>Барокко (при Петре и Елизавете) → классицизм (Екатерина II, Александр I) → эклектика (XIX век) → модерн (начало XX века). Художник шёл по набережной слева направо — как по времени.</p><p>Итог зала: ${r}.</p></div>${back('Ещё раз')}`;
+   $('#ag').onclick=quay;$('#hm').onclick=home})}
+ ask();
+}
+
+/* IV. БЛИЗНЕЦЫ-ОБМАНЩИКИ */
+const PAIRS=[
+ {a:'b6',b:'k9',want:'B',r:['колонны пучками, изгибы, яркая голубая стена','золотой купол','здание очень большое'],note:'Золотые купола были и у барокко, и у классицизма. Исаакий выдают строгие портики с треугольными фронтонами.'},
+ {a:'k1',b:'b8',want:'K',r:['портик с треугольным фронтоном и почти нет украшений','длинный фасад','дворец стоит в парке'],note:'Оба дворца длинные и стоят в парках. Различает их «спокойствие»: у Старова ничего лишнего.'},
+ {a:'e9',b:'b6',want:'E',r:['шатры, кокошники и пёстрые изразцы — «как в старой Руси»','луковичные главы','храм стоит у воды'],note:'Луковицы есть у обоих! Спас на Крови выдают кокошники, шатёр и пестрота — это «русский стиль» XIX века.'},
+ {a:'e4',b:'b1',want:'E',r:['стрельчатые окна и пинакли — готика, построенная в XIX веке','высокий шпиль','белые стены'],note:'Шпиль есть у обоих. Готика — стиль Средних веков, а капелла построена в 1830-х: это повтор, эклектика.'},
+ {a:'b7',b:'e1',want:'B',r:['колонны в два яруса, статуи над крышей — подлинный Растрелли, 1750-е','атланты у входа','красный цвет стен'],note:'Дворец Белосельских — «необарокко» 1840-х: Штакеншнейдер повторил Растрелли через сто лет. Атланты как раз у него.'},
+ {a:'m1',b:'e6',want:'M',r:['плавные линии, огромные окна и стеклянный глобус','много украшений','угловое здание'],note:'Украшений много у обоих. Модерн — это плавность, стекло и металл; музей Штиглица повторяет итальянское Возрождение.'},
+ {a:'m3',b:'e8',want:'M',r:['окна всех форм, майолика и кованые решётки-«стебли»','асимметрия','кирпич'],note:'Ловушка: асимметричен и особняк Шрётера, и он тоже кирпичный. Но у Кшесинской — новые материалы и окна всех форм.'},
+ {a:'k6',b:'b2',want:'K',r:['строгая колоннада и гладкие стены над аркой','башня со шпилем','жёлтый цвет'],note:'Башни со шпилем есть у обоих. Кунсткамера — петровское барокко с ярусной «пагодой», Адмиралтейство — строгий ампир Захарова.'}
+];
+function pairs(){go('Близнецы-обманщики');const P=shuffle(PAIRS);let i=0,got=0;const res=[];
+ function ask(){const p=P[i],two=shuffle([p.a,p.b]);let step=1,ok1;
+  m.innerHTML=`<h2>Близнецы-обманщики</h2>${prog(P.length,i,res)}<p class="q">Какое из двух зданий — ${tag(p.want)}?</p>
+  <div class="pair">${two.map(id=>`<button class="pick" data-id="${id}"><img src="${BY[id].img}" alt="Здание"><span>&nbsp;</span></button>`).join('')}</div><div id="st2"></div>`;
+  m.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{if(step!==1)return;step=2;const want=p.a;ok1=b.dataset.id===want;
+   m.querySelectorAll('.pick').forEach(x=>{x.disabled=true;const e=BY[x.dataset.id];x.querySelector('span').innerHTML=`${e.name} · ${SN[e.st]}, ${e.years}`;if(x.dataset.id===want)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+   $('#st2').innerHTML=`<p class="q">${ok1?'Верно!':'Это другое здание.'} А почему «${BY[want].name}» — ${SN[p.want].toLowerCase()}? Выбери главную причину.</p><div class="opts">${shuffle(p.r).map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="fb"></div>`;
+   $('#st2').scrollIntoView({behavior:'smooth',block:'start'});
+   m.querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const ok2=o.textContent===p.r[0],ok=ok1&&ok2;res[i]=ok;if(ok){got++;seal('p-'+p.a)}else lose('p-'+p.a,p.a);
+    m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===p.r[0])x.classList.add('ok');else if(x===o)x.classList.add('bad')});
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Печать твоя!':ok2?'Причина верная':'Причина другая'}</h3><p>${p.note}</p></div><div class="row"><button class="btn" id="nx">${i<P.length-1?'Следующая пара →':'Итог'}</button></div>`;
+    $('#nx').onclick=()=>{i++;i<P.length?ask():end()}})})}
+ function end(){const r=`${got} из ${P.length}`;S.best.pairs=r;save();report(got,P.length,P.filter((_,j)=>!res[j]).map(p=>p.a));
+  m.innerHTML=`<div class="card"><h2>Обманщики разоблачены</h2><p>Обе части верно: ${r}.</p><p>Запомни ловушки: золото, шпиль и луковицы бывают у разных стилей. Смотри на то, что отличает: портик или изгибы, кокошники или колонны пучками.</p></div>${back('Ещё раз')}`;
+  $('#ag').onclick=pairs;$('#hm').onclick=home}
+ ask();
+}
+
+/* V. СОРТИРОВКА МАРКА */
+function sorter(){go('Сортировка Марка');const L=shuffle(DATA.B.map(e=>e.id));let i=0,got=0;const res=[],T={B:0,K:0,E:0,M:0},bad=[];
+ function ask(){const e=BY[L[i]];let hinted=false;
+  m.innerHTML=`<h2>Сортировка Марка</h2>${prog(L.length,i,res)}<div class="tally">${ORD.map(k=>`<div style="border-color:var(--${k})">${SN[k]}: <b>${T[k]}</b></div>`).join('')}</div>
+  <div class="sheet"><img src="${e.img}" alt="Здание Петербурга"></div><p class="q">В какой шкаф положить это здание?</p>${styleBtns()}<div class="row" id="hr"><button class="hint" id="hy">Подсказка: когда построено?</button></div><div id="fb"></div>`;
+  $('#hy').onclick=()=>{hinted=true;$('#hr').innerHTML=`<span class="muted">Построено: <b>${e.years}</b>. Вспомни: барокко до 1760-х, классицизм 1780–1840-е, эклектика 1830–1900-е, модерн после 1898.</span>`};
+  m.querySelectorAll('.sb').forEach(b=>b.onclick=()=>{const ok=b.dataset.k===e.st;res[i]=ok;if(ok){got++;T[e.st]++;seal('s-'+e.id)}else{bad.push(e.id);lose('s-'+e.id,e.id)}
+   m.querySelectorAll('.sb').forEach(x=>{x.disabled=true;if(x.dataset.k===e.st)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Верно!':'Это '+SN[e.st].toLowerCase()}</h3>${info(e)}</div><div class="row"><button class="btn" id="nx">${i<L.length-1?'Следующее →':'Итог'}</button></div>`;
+   $('#nx').onclick=()=>{i++;i<L.length?ask():end()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})})}
+ function end(){const r=`${got} из ${L.length}`;S.best.sort=r;save();report(got,L.length,bad);
+  m.innerHTML=`<div class="card"><h2>Шкафы заполнены</h2><p>Верно: ${r}.</p>${bad.length?`<p>Ошибки — они уже ждут в «Вернуть пропущенные печати»:</p><table class="res">${bad.map(id=>`<tr><td>${BY[id].name}</td><td>${tag(BY[id].st)}</td></tr>`).join('')}</table>`:'<p>Ни одной ошибки — как у Марка!</p>'}</div>${back('Сортировать снова')}`;
+  $('#ag').onclick=sorter;$('#hm').onclick=home}
+ ask();
+}
+
+/* VI. ДОКАЖИ! */
+const PROVE=['b3','b6','b9','k2','k5','k8','k10','e2','e7','e10','m2','m4'];
+function prove(){go('Докажи!');const L=shuffle(PROVE);let i=0,got=0;const res=[],bad=[];
+ function ask(){const e=BY[L[i]],o=shuffle(DATA.B.filter(x=>x.st!==e.st))[0],opts=shuffle([e.proof,o.proof,shuffle(IRR)[0]]);
+  m.innerHTML=`<h2>Докажи!</h2>${prog(L.length,i,res)}<div class="sheet"><img src="${e.img}" alt="${e.name}"></div>
+  <p class="q"><b>${e.name}</b> — это ${tag(e.st)}. Какая примета на рисунке это доказывает?</p><div class="opts">${opts.map(t=>`<button class="opt">${t}</button>`).join('')}</div><div id="fb"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===e.proof;res[i]=ok;if(ok){got++;seal('v-'+e.id)}else{bad.push(e.id);lose('v-'+e.id,e.id)}
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===e.proof)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+   const why=b.textContent===o.proof?`Эта примета — из другого стиля: так выглядит ${o.name} (${SN[o.st].toLowerCase()}).`:IRR.includes(b.textContent)?'Это правда про многие здания любого стиля, поэтому ничего не доказывает.':'';
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Доказано!':'Не доказывает'}</h3>${why?`<p>${why}</p>`:''}<p>${e.fact}</p></div><div class="row"><button class="btn" id="nx">${i<L.length-1?'Дальше →':'Итог'}</button></div>`;
+   $('#nx').onclick=()=>{i++;i<L.length?ask():end()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})})}
+ function end(){const r=`${got} из ${L.length}`;S.best.prove=r;save();report(got,L.length,bad);
+  m.innerHTML=`<div class="card"><h2>Все доказательства собраны</h2><p>Верно: ${r}.</p><p>На экзамене в 610 спрашивают не только «что это?», но и «почему ты так думаешь?». Доказательство — это примета, которой нет у других стилей.</p></div>${back('Ещё раз')}`;
+  $('#ag').onclick=prove;$('#hm').onclick=home}
+ ask();
+}
+
+/* VII. ЛЕНТА ВРЕМЕНИ */
+const ROUNDS=[['b4','k4','e3','m1'],['b9','k6','e9','m3'],['b2','k10','e6','m2'],['b8','k1','e7','m4'],['b5','k9','e4','m1']];
+function line(){go('Лента времени');let r=0,got=0;
+ function round(){const R=ROUNDS[r],ord=R.slice().sort((a,b)=>BY[a].y0-BY[b].y0);let k=0,err=0;
+  m.innerHTML=`<h2>Лента времени</h2>${prog(ROUNDS.length,r,[])}<p>Четыре здания четырёх стилей. Нажимай от построенного раньше всех к самому новому. Годы не написаны — помогает стиль!</p>
+  <div class="tl" id="tl">${R.map((_,j)=>`<div class="slot"><b>${j+1}</b></div>`).join('')}</div><div class="cards">${shuffle(R).map(id=>`<button class="ev" data-id="${id}"><img src="${BY[id].img}" alt="Здание"></button>`).join('')}</div><div id="fb"></div>`;
+  m.querySelectorAll('.ev').forEach(b=>b.onclick=()=>{const e=BY[b.dataset.id];if(b.disabled)return;
+   if(e.id===ord[k]){b.disabled=true;b.classList.add('got');$('#tl').children[k].innerHTML=`<img src="${e.img}" alt=""><span>${SN[e.st]}, ${e.years}</span>`;k++;
+    if(k===4){if(!err){got++;seal('l-'+r)}
+     $('#fb').innerHTML=`<div class="fb ${err?'bad':'ok'}" style="margin-top:14px"><h3>${err?'Лента собрана, ошибок: '+err:'Без ошибок!'}</h3><p>${ord.map(id=>BY[id].name+' — '+BY[id].years).join('; ')}.</p></div><div class="row"><button class="btn" id="nx">${r<ROUNDS.length-1?'Следующая лента →':'Итог'}</button></div>`;
+     $('#nx').onclick=()=>{r++;r<ROUNDS.length?round():end()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})}}
+   else{err++;b.classList.remove('no');void b.offsetWidth;b.classList.add('no');toast('Это построили позже — подумай, какой стиль старше')}})}
+ function end(){const res=`${got} из ${ROUNDS.length}`;S.best.line=res;save();report(got,ROUNDS.length,[]);
+  m.innerHTML=`<div class="card"><h2>Время по стилю</h2><p>Лент без ошибок: ${res}.</p><p>Стиль — это часы города: увидел барокко — значит XVIII век, модерн — начало XX века.</p></div>${back('Ещё раз')}`;
+  $('#ag').onclick=line;$('#hm').onclick=home}
+ round();
+}
+
+/* VIII. НОВЫЕ УЛИЦЫ — перенос */
+function trans(){go('Новые улицы');const L=shuffle(DATA.T.map(e=>e.id));let i=0,got=0;const res=[];
+ function ask(){const e=BY[L[i]];let ok1;
+  m.innerHTML=`<h2>Новые улицы</h2>${prog(L.length,i,res)}<p class="muted">Этих зданий не было у Марка. Определи стиль сам.</p><div class="sheet"><img src="${e.img}" alt="Здание"></div>
+  <p class="q"><b>${e.name}</b>. Какой это стиль?</p>${styleBtns()}<div id="st2"></div>`;
+  m.querySelectorAll('.sb').forEach(b=>b.onclick=()=>{ok1=b.dataset.k===e.st;
+   m.querySelectorAll('.sb').forEach(x=>{x.disabled=true;if(x.dataset.k===e.st)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+   const o=shuffle(ALL.filter(x=>x.st!==e.st&&x.id!==e.id))[0],opts=shuffle([e.proof,o.proof,shuffle(IRR)[0]]);
+   $('#st2').innerHTML=`<p class="q">${ok1?'Верно!':'Это '+SN[e.st].toLowerCase()+'.'} Какая примета это доказывает?</p><div class="opts">${opts.map(t=>`<button class="opt">${t}</button>`).join('')}</div><div id="fb"></div>`;
+   $('#st2').scrollIntoView({behavior:'smooth',block:'start'});
+   m.querySelectorAll('.opt').forEach(c=>c.onclick=()=>{const ok2=c.textContent===e.proof,ok=ok1&&ok2;res[i]=ok;if(ok){got++;seal('t-'+e.id)}else lose('t-'+e.id,e.id);
+    m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===e.proof)x.classList.add('ok');else if(x===c)x.classList.add('bad')});
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Ты переносишь знание на новые здания!':'Разберём'}</h3>${info(e)}</div><div class="row"><button class="btn" id="nx">${i<L.length-1?'Следующая улица →':'Итог'}</button></div>`;
+    $('#nx').onclick=()=>{i++;i<L.length?ask():end()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})})})}
+ function end(){const r=`${got} из ${L.length}`;S.best.trans=r;save();report(got,L.length,[]);
+  m.innerHTML=`<div class="card"><h2>${got>=6?'Диплом архитектора!':'Прогулка окончена'}</h2><p>Стиль и примета верно: ${r}.</p><p>Теперь на прогулке по любому городу можно спросить себя: что это — пышное барокко, строгий классицизм, повтор прошлого или новый модерн? И почему?</p></div>${back('Ещё раз')}`;
+  $('#ag').onclick=trans;$('#hm').onclick=home}
+ ask();
+}
+
+/* ВЕРНУТЬ ПРОПУЩЕННЫЕ ПЕЧАТИ */
+function redo(){go('Вернуть пропущенные печати');
+ function ask(){const ks=Object.keys(S.miss);if(!ks.length){m.innerHTML=`<div class="card"><h2>Все печати возвращены!</h2><p>Ошибок не осталось. Мастерская гордится тобой.</p></div><div class="row"><button class="btn" id="hm">В альбом</button></div>`;$('#hm').onclick=home;return}
+  const sid=shuffle(ks)[0],e=BY[S.miss[sid]];
+  m.innerHTML=`<h2>Вернуть пропущенные печати</h2><p class="muted">Осталось: ${ks.length}</p><div class="sheet"><img src="${e.img}" alt="Здание"></div><p class="q">Какой это стиль?</p>${styleBtns()}<div id="fb"></div>`;
+  m.querySelectorAll('.sb').forEach(b=>b.onclick=()=>{const ok=b.dataset.k===e.st;
+   m.querySelectorAll('.sb').forEach(x=>{x.disabled=true;if(x.dataset.k===e.st)x.classList.add('ok');else if(x===b)x.classList.add('bad')});
+   if(ok){delete S.miss[sid];save();seal(sid)}
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Печать вернулась!':'Пока нет — это '+SN[e.st].toLowerCase()+'. Вопрос вернётся'}</h3>${info(e)}</div><div class="row"><button class="btn" id="nx">Дальше →</button><button class="btn ghost" id="hm">В альбом</button></div>`;
+   $('#nx').onclick=ask;$('#hm').onclick=home;$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})})}
+ ask();
+}
+home();
+</script>
+</body>
+</html>

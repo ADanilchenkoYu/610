@@ -263,8 +263,16 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Прогулка: где это?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Идёшь по Невскому от Гостиного двора к Эрмитажу. Где будет ' + e.name + '?'; Q.options = ['Слева', 'Справа', 'Впереди', 'Не по пути']; Q.answer = SD[e.side]; }
     else if (F === 4 && OPP[e.side] && e.id !== 'n-12') { Q.kind = 'Обратный путь'; Q.prompt = 'Идёшь обратно: от Эрмитажа к Гостиному двору. С какой стороны будет ' + e.name + '? Напиши: слева или справа.'; Q.keys = [OPP[e.side]]; Q.reveal = e.name + ' — на обратном пути ' + OPP[e.side]; }
     else { Q.kind = 'Вспомни сам'; Q.img = F === 3 ? '' : e.img; Q.prompt = 'Улики: ' + e.clue + '. Что это? Напиши.'; Q.keys = e.key; }
+  } else if (e.t === 'art' && e.g === 'style') {
+    const ss = others.filter(x => x.g === 'style'), STL = ['Барокко', 'Классицизм', 'Эклектика', 'Модерн'];
+    Q.reveal = e.name + ' — ' + e.st.toLowerCase() + ' (' + e.auth + ', ' + e.years + ')'; Q.fact = 'Примета: ' + e.proof + '. ' + e.fact;
+    if (F === 1) { Q.kind = 'Какой стиль?'; Q.typed = false; Q.img = e.img; Q.prompt = 'В каком стиле построено это здание?'; Q.options = STL.slice(); Q.answer = e.st; }
+    else if (F === 2) { Q.kind = 'Докажи стиль'; Q.typed = false; Q.img = e.img; Q.prompt = e.name + ' — это ' + e.st.toLowerCase() + '. Какая примета это доказывает?';
+      Q.options = pickDistr(e.proof, [ss.filter(x => x.st !== e.st).map(x => x.proof)], 2); Q.answer = e.proof; }
+    else if (F === 3) { Q.kind = 'Узнай здание'; Q.img = e.img; Q.prompt = 'Стиль — ' + e.st.toLowerCase() + ', построено: ' + e.years + '. Как называется это здание? Напиши.'; Q.keys = e.key; }
+    else { Q.kind = 'Формат 610: кто построил?'; Q.prompt = 'Кто архитектор: ' + e.name + ' (' + e.st.toLowerCase() + ')? Напиши фамилию.'; Q.keys = e.akey; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
