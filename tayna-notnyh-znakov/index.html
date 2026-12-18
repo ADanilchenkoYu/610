@@ -409,18 +409,21 @@ if(how==='kbd'){const inp=document.getElementById('ans');const go=()=>{const v=i
 const mic=document.getElementById('mic');
 if(how==='dict'){let txt='',on=false;DICT.onFinal(({text})=>{txt+=' '+text});DICT.onState(({state})=>{if(state==='listening'){on=true;mic.classList.add('on');say('Слушаю… говори! Нажми ещё раз, когда закончишь.')}else if(on){on=false;mic.classList.remove('on');const a=txt.trim();txt='';judge([a])}});
 mic.onclick=()=>{stopAll();if(on){DICT.stop().catch(()=>{});return}txt='';DICT.start().catch(e=>{if(String(e&&e.code||e).includes('not_granted')){DICT=null;q()}else say('Микрофон не включился. Нажми ещё раз.')})};return}
-mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){}return}stopAll();let alts=[];
-try{rec=new SRC()}catch(e){micOff=true;return q()}rec.lang='ru-RU';rec.interimResults=false;rec.maxAlternatives=5;
-rec.onresult=e=>{for(const r of e.results)for(const a of r)alts.push(a.transcript)};
-rec.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture','network'].includes(e.error)){micOff=true;alts=null}};
-let alive=false,fin=false;const r0=rec;
-const finish=()=>{if(fin)return;fin=true;clearTimeout(wd);clearTimeout(cap);rec=null;mic.classList.remove('on');if(alts===null){q();return}judge(alts)};
-const dead=()=>{if(fin)return;try{r0.abort()}catch(e){}micOff=true;alts=null;finish()};
-rec.onstart=rec.onaudiostart=rec.onspeechstart=()=>{alive=true};
+const aS=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+mic.onclick=()=>{if(rec){try{rec.stop()}catch(e){}const r1=rec;setTimeout(()=>{if(rec===r1&&r1.fin)r1.fin()},1200);return}stopAll();aS('play-and-record');
+let fin='',tmp='',cand=[],alive=false,got=false,hard=false,done1=false,sil=null;
+try{rec=new SRC()}catch(e){micOff=true;return q()}const r0=rec;rec.lang='ru-RU';rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=5;
+const finish=()=>{if(done1)return;done1=true;clearTimeout(wd);clearTimeout(cap);clearTimeout(sil);if(rec===r0)rec=null;mic.classList.remove('on');aS('auto');
+if(hard){micOff=true;return q()}const all=[(fin+' '+tmp).trim(),...cand];judge(all)};r0.fin=finish;
+rec.onstart=rec.onaudiostart=()=>{alive=true};
+rec.onresult=e=>{alive=true;got=true;fin='';tmp='';cand=[];for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){fin+=r[0].transcript+' ';for(const x of r)cand.push(x.transcript)}else tmp+=r[0].transcript}
+const h=document.getElementById('heard');if(h)h.innerHTML=`Слышу: <b>${esc((fin+tmp).trim())}</b>`;
+clearTimeout(sil);sil=setTimeout(()=>{try{r0.stop()}catch(e){}setTimeout(finish,1200)},1600)};
+rec.onerror=e=>{if(['not-allowed','service-not-allowed','audio-capture'].includes(e.error))hard=true};
 rec.onend=finish;
-const wd=setTimeout(()=>{if(!alive&&!alts.length)dead()},3500);
-const cap=setTimeout(()=>{if(fin)return;try{r0.stop()}catch(e){}setTimeout(()=>{if(!fin){if(!alts.length)dead();else{try{r0.abort()}catch(e){}finish()}}},1500)},9000);
-mic.classList.add('on');say('Слушаю… говори!');try{rec.start()}catch(e){clearTimeout(wd);clearTimeout(cap);rec=null;mic.classList.remove('on');micOff=true;q()}}}
+const wd=setTimeout(()=>{if(!alive&&!got){hard=true;try{r0.abort()}catch(e){}finish()}},3500);
+const cap=setTimeout(()=>{try{r0.stop()}catch(e){}setTimeout(finish,1200)},10000);
+mic.classList.add('on');say('Слушаю… говори! Нажми ещё раз, когда закончишь.');try{rec.start()}catch(e){clearTimeout(wd);clearTimeout(cap);rec=null;mic.classList.remove('on');aS('auto');micOff=true;q()}}}
 q()}
 function pairs(){const ks=pick(ALL,5,[]);let sel=null,ok=0;
 shell('Найди пару',`<p class="ask">Нажми слово, потом его значение.</p><div class="match"><div class="col">${shuf(ks).map(k=>`<button class="mt it" data-l="${k}">${esc(T[k].it)}</button>`).join('')}</div><div class="col">${shuf(ks).map(k=>`<button class="mt" data-r="${k}">${esc(T[k].mean)}</button>`).join('')}</div></div>`);
