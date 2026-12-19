@@ -71,15 +71,19 @@ main{max-width:960px;margin:0 auto;padding:18px max(4vw,14px) 96px}
 /* схема вод */
 .map{position:relative;background:var(--land);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--granite2);margin:12px 0}
 .map svg{display:block;width:100%;height:auto;touch-action:manipulation}
-.map .wv{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s,stroke .25s}
+.map .wv{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s}
+.map .wv path{fill:none}
 .map .hit{fill:none;stroke:transparent;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;pointer-events:stroke}
-.map.mono .wv{stroke:#7fa2c2!important}
-.map.dim .wv{opacity:.28}
+.map.mono .wv .bk{stroke:#7d9bb8!important}.map.mono .wv .in{stroke:#c3d4e3!important}
+.map.dim .wv{opacity:.4}
 .map .wv.on{opacity:1!important}
-.map.mono .wv.on{stroke:var(--night)!important}
-.map .wv.good{stroke:var(--ok)!important;opacity:1!important}
-.map .wv.wrong{stroke:var(--bad)!important;opacity:1!important}
-.map .lb{font:700 24px 'PT Sans Caption',sans-serif;paint-order:stroke;stroke:var(--land);stroke-width:7px;pointer-events:none}
+.map.mono .wv.on .bk{stroke:var(--night)!important}.map.mono .wv.on .in{stroke:#3b5f8a!important}
+.map .wv.good,.map .wv.wrong{opacity:1!important}.map .wv.good .bk{stroke:var(--ok)!important}.map .wv.good .in{stroke:#9fd0b3!important}
+.map .wv.wrong .bk{stroke:var(--bad)!important}.map .wv.wrong .in{stroke:#eab0a2!important}
+.map .lb{font:italic 700 22px 'PT Serif',serif;letter-spacing:.02em;paint-order:stroke;stroke:#f2ecdf;stroke-width:6px;stroke-linejoin:round;pointer-events:none}
+.map .lb.inw{fill:#173456;stroke:none;font-size:19px;letter-spacing:.08em}
+.map.dim .lb{opacity:.5}
+.map .st.sm{font-size:17px}
 .map .st{font:italic 20px 'PT Serif',serif;fill:var(--muted);pointer-events:none}
 .map .dot{stroke:#fff;stroke-width:3}
 .map .pin text{font:700 22px 'PT Sans Caption',sans-serif;paint-order:stroke;stroke:#fff;stroke-width:6px}
@@ -188,20 +192,40 @@ function lampsUI(){$('#lamps').innerHTML=HALLS.filter(h=>h.lamp).map(h=>lampSVG(
 /* ---------- схема вод ---------- */
 function mapSVG(o={}){
  const labels=o.labels!==false, hl=o.hl||[], dots=o.dots||[], hit=!!o.hit;
- const LBL={neva:[620,140],fon:[676,392,'rotate(78 676 392)'],moi:[590,290],gri:[418,412,'rotate(-28 418 412)'],kry:[236,436,'rotate(-90 236 436)'],leb:[570,218,'rotate(-90 570 218)'],zim:[478,226,'rotate(-90 478 226)'],obv:[560,640]};
- const LN={neva:'Нева',fon:'Фонтанка',moi:'Мойка',gri:'кан. Грибоедова',kry:'Крюков к.',leb:'Лебяжья',zim:'Зимняя',obv:'Обводный канал'};
+ const uid='m'+(mapSVG.n=(mapSVG.n||0)+1);
+ /* подписи: пути для textPath (в воде — белым, у узких — цветом реки рядом с руслом) */
+ const LP={
+  neva:[['M600 172 L760 168','Нева',1],['M372 196 C336 222 300 242 240 258','Большая Нева',1,15],['M372 168 C344 134 310 108 250 86','Малая Нева',1,15]],
+  fon:[['M392 606 C470 594 530 572 590 536','Фонтанка'],['M670 190 L670 300','Фонтанка']],
+  moi:[['M300 374 C330 366 356 356 392 342','Мойка']],
+  gri:[['M300 460 C322 448 350 434 384 428 C416 422 444 408 462 384','канал Грибоедова',0,19]],
+  kry:[['M238 372 L242 500','Крюков канал',0,19]]
+ };
+ const CALL={zim:{t:['Зимняя','канавка'],x:404,y:104,to:[454,180]},leb:{t:['Лебяжья','канавка'],x:604,y:104,to:[548,176]}};
+ const light=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=v=>Math.round(v+(255-v)*.55);return `rgb(${f(r)},${f(g)},${f(b)})`};
  let s=`<svg viewBox="0 0 1000 700" role="img" aria-label="Схема рек и каналов центра Петербурга">
- <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#d8cfbb" stroke-width="1"/></pattern></defs>
- <rect width="1000" height="700" fill="url(#hatch)" opacity=".5"/>
- <path d="M398 222 L428 298 L493 336 L646 432 L760 484 L948 642" fill="none" stroke="#b9ae97" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
- <text class="st" x="700" y="452" transform="rotate(25 700 452)">Невский проспект</text>
- <rect x="384" y="206" width="30" height="16" rx="2" fill="#c9b994"/><text class="st" x="372" y="234" text-anchor="end">Адмиралтейство</text>
- <text class="st" x="140" y="150">Васильевский остров</text><text class="st" x="560" y="70">Петроградская сторона</text>`;
+ <defs><pattern id="${uid}h" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#ddd3bf" stroke-width="1"/></pattern>
+ ${Object.entries(LP).flatMap(([w,a])=>a.map((l,j)=>`<path id="${uid}${w}${j}" d="${l[0]}"/>`)).join('')}</defs>
+ <rect width="1000" height="700" fill="url(#${uid}h)" opacity=".55"/>
+ <rect x="553" y="178" width="82" height="80" rx="3" fill="#cfd8b4" opacity=".75"/>
+ <rect x="464" y="182" width="78" height="76" rx="3" fill="#e3dcc0"/>
+ <path d="M398 224 L428 298 L493 336 L646 432 L760 484 L948 642" fill="none" stroke="#bfb39a" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
+ <text class="st" x="0" y="0" transform="translate(760 470) rotate(24)">Невский проспект</text>
+ <rect x="384" y="206" width="30" height="14" rx="2" fill="#c9b994"/>
+ <text class="st" x="90" y="200">Васильевский</text><text class="st" x="90" y="224">остров</text>
+ <text class="st" x="790" y="78">Петроградская</text><text class="st" x="790" y="102">сторона</text>`;
  for(const w of W){const cls='wv'+(hl.includes(w.id)?' on':'')+(o.good===w.id?' good':'')+(o.wrong===w.id?' wrong':'');
   const ds=[w.d,...(w.extra||[])];
-  s+=`<g class="${cls}" data-w="${w.id}" stroke="${w.c}" stroke-width="${w.w}">`+ds.map(d=>`<path d="${d}"/>`).join('')+'</g>'}
- s+=`<ellipse cx="480" cy="160" rx="30" ry="8" fill="var(--land)" stroke="#c9b994"/>`;
- if(labels)for(const w of W){const L=LBL[w.id];s+=`<text class="lb" x="${L[0]}" y="${L[1]}" ${L[2]?`transform="${L[2]}"`:''} fill="${w.c}" text-anchor="middle">${LN[w.id]}</text>`}
+  s+=`<g class="${cls}" data-w="${w.id}"><g class="bk" stroke="${w.c}" stroke-width="${w.w+5}">${ds.map(d=>`<path d="${d}"/>`).join('')}</g><g class="in" stroke="${light(w.c)}" stroke-width="${Math.max(2,w.w-1)}">${ds.map(d=>`<path d="${d}"/>`).join('')}</g></g>`}
+ s+=`<ellipse cx="480" cy="160" rx="31" ry="8" fill="var(--land)" stroke="#9e8f6c" stroke-width="1.5"/>`;
+ if(labels){
+  for(const [w,a] of Object.entries(LP))a.forEach((l,j)=>{const inW=l[2],c=WN[w].c;
+   s+=`<text class="lb${inW?' inw':''}" ${inW?'':`fill="${c}"`} ${l[3]?`style="font-size:${l[3]}px"`:''}><textPath href="#${uid}${w}${j}" startOffset="50%" text-anchor="middle">${l[1]}</textPath></text>`});
+  for(const [w,k] of Object.entries(CALL)){const c=WN[w].c;
+   s+=`<path d="M${k.x} ${k.y+8} L${k.to[0]} ${k.to[1]-4}" stroke="${c}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><circle cx="${k.to[0]}" cy="${k.to[1]-4}" r="3" fill="${c}"/>
+   <text class="lb" fill="${c}" text-anchor="middle" x="${k.x}" y="${k.y-22}">${k.t[0]}</text><text class="lb" fill="${c}" text-anchor="middle" x="${k.x}" y="${k.y}">${k.t[1]}</text>`}
+  s+=`<text class="lb" fill="${WN.obv.c}" text-anchor="middle" x="560" y="644">Обводный канал</text>
+   <text class="st sm" x="406" y="284" text-anchor="end">Адмиралтейство</text>`}
  for(const d of dots){const p=PL[d.id]||d;s+=`<g class="pin">${d.pulse?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="10" fill="${d.c||'#b4472f'}"/>`:''}<circle class="dot" cx="${p.x}" cy="${p.y}" r="${d.r||11}" fill="${d.c||'#b4472f'}"/>${d.t?`<text x="${p.x+(d.dx||16)}" y="${p.y+8}" text-anchor="${d.anchor||'start'}">${esc(d.t)}</text>`:''}</g>`}
  if(hit)for(const w of W)[w.d,...(w.extra||[])].forEach(d=>s+=`<path class="hit" data-w="${w.id}" d="${d}" stroke-width="${Math.max(60,w.w+34)}"/>`);
  return s+'</svg>'}
