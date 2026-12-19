@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Райок крылатых слов — фразеологизмы для 610</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: раёшник с ярмарки: весёлый зазывала с прибаутками, но объясняет точно; хвалит за точность, ошибку разбирает без насмешки
+   IDEA: ярмарочный райок — ящик с окошком, где показывают лубочные картинки. Картинка рисует выражение буквально или его историю, а смысл — переносный: на этом контрасте и построено обучение
+   COLOUR and TYPE: бумага #f4ead3, чернила #1d1a16, малина #b3283f, шафран #e0a22b, трава #4b7a35, лазурь #4f7fae; Ruslan Display — заголовки, PT Serif — текст
+   LAYOUT: узкая колонка; картинка в «окошке райка» с ставнями; на телефоне одна колонка, кнопки не меньше 48 px */
+:root{--paper:#f4ead3;--paper2:#fbf5e6;--ink:#1d1a16;--muted:#6a5d49;--line:#cdbb93;--rasp:#b3283f;--saff:#e0a22b;--grass:#4b7a35;--azure:#4f7fae;--okbg:#e2ecd6;--badbg:#f5d9d9}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:72px}
+body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.55 "PT Serif",Georgia,serif;overflow-x:clip;
+ background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3,.disp{font-family:"Ruslan Display",Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 .35em;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(34px,7.4vw,62px);color:var(--rasp)}h2{font-size:clamp(25px,4.6vw,36px)}h3{font-size:22px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--azure);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--rasp);color:var(--paper2);box-shadow:0 3px 0 var(--saff),0 6px 0 var(--ink)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:880px;margin:0 auto;min-height:58px}
+.bar .t{flex:1;font-family:"Ruslan Display",serif;font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:46px;min-height:46px;border:2px solid var(--paper2);background:transparent;color:var(--paper2);font-size:20px;padding:0 10px;border-radius:10px}
+.ib[aria-pressed="false"]{opacity:.55}
+.rank{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px}
+.rank .rk{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.pr{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f3c55e,var(--saff) 60%,#a86f10);color:var(--ink);font:700 15px "PT Serif",serif;box-shadow:0 0 0 2px var(--paper2)}
+main{max-width:880px;margin:0 auto;padding:24px max(4vw,12px) 90px}
+.kicker{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.kicker b{color:var(--rasp)}
+.lead{font-size:20px;max-width:36em;margin:0 0 10px}
+.muted{color:var(--muted)}
+/* лубочная рамка */
+.frame{background:var(--paper2);padding:10px;border:3px solid var(--ink);position:relative;box-shadow:6px 6px 0 var(--saff)}
+.frame::before{content:"";position:absolute;inset:4px;border:1px solid var(--ink);pointer-events:none}
+.frame img{display:block;width:100%;height:auto}
+.orn{height:14px;margin:22px 0;background:
+ radial-gradient(circle at 7px 7px,var(--rasp) 3px,transparent 3.5px) 0 0/28px 14px,
+ radial-gradient(circle at 21px 7px,var(--grass) 2.5px,transparent 3px) 0 0/28px 14px,
+ linear-gradient(var(--ink),var(--ink)) 0 50%/100% 1px no-repeat}
+/* окошко райка */
+.window{position:relative;max-width:520px;margin:0 auto 16px;border:3px solid var(--ink);background:var(--ink);box-shadow:6px 6px 0 var(--saff);overflow:hidden;aspect-ratio:16/9}
+.window img{display:block;width:100%;height:100%;object-fit:cover}
+.window .sh{position:absolute;top:0;bottom:0;width:50.5%;background:
+ repeating-linear-gradient(90deg,#8e2033 0 22px,#a52a3e 22px 44px);border:3px solid var(--ink);transition:transform .7s cubic-bezier(.6,.05,.3,1);display:grid;place-items:center}
+.window .sh::after{content:"";width:46%;aspect-ratio:1;border-radius:50%;border:3px solid var(--saff);background:radial-gradient(circle,var(--saff) 18%,transparent 20%)}
+.window .l{left:0;transform-origin:left}.window .r{right:0;transform-origin:right}
+.window.open .l{transform:translateX(-101%)}.window.open .r{transform:translateX(101%)}
+@media (prefers-reduced-motion:reduce){.window .sh{transition:none}}
+/* залы */
+.themes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{min-height:44px;padding:6px 14px;border:2px solid var(--ink);background:var(--paper2);border-radius:999px;font-size:16px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper2)}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:16px}
+.hall{display:flex;gap:14px;align-items:center;text-align:left;background:var(--paper2);border:2px solid var(--ink);border-radius:4px;padding:12px;min-height:108px;transition:transform .15s,box-shadow .15s;position:relative;box-shadow:4px 4px 0 var(--line)}
+.hall:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--saff)}
+.hall .n{flex:none;width:74px;height:74px;border:2px solid var(--ink);overflow:hidden;background:var(--paper)}
+.hall .n img{width:100%;height:100%;object-fit:cover}
+.hall .no{display:block;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--rasp);font-weight:700}
+.hall b{display:block;font-family:"Ruslan Display",serif;font-weight:400;font-size:21px;line-height:1.12}
+.hall span.s{display:block;font-size:15px;color:var(--muted);line-height:1.35;margin-top:3px}
+.hall em{display:block;font-style:normal;font-size:14px;color:var(--grass);margin-top:4px;font-weight:700}
+.hall .pr{position:absolute;top:-10px;right:-8px;transform:rotate(12deg)}
+.note{border-left:4px solid var(--rasp);padding:4px 0 4px 16px;margin:26px 0 0;max-width:40em}
+.note p{margin:0 0 6px}
+.lesson{background:var(--ink);color:var(--paper2);padding:14px 16px;margin:0 0 18px;box-shadow:5px 5px 0 var(--saff)}
+.lesson b{color:var(--saff)}
+.route{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:15px}
+.route span{padding:3px 10px;border:1px solid var(--paper2);border-radius:999px;opacity:.6}
+.route span.on{opacity:1;background:var(--saff);color:var(--ink);border-color:var(--saff)}
+.route span.done{opacity:1;text-decoration:line-through}
+/* задание */
+.prog{display:flex;gap:4px;margin:0 0 16px}.prog i{flex:1;height:6px;background:var(--line);border-radius:3px}.prog i.ok{background:var(--grass)}.prog i.bad{background:var(--rasp)}.prog i.cur{background:var(--saff)}
+.qno{font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.qno b{color:var(--rasp)}
+.q{font-size:clamp(21px,4vw,26px);line-height:1.3;margin:0 0 16px;max-width:32em}
+.sent{font-size:clamp(21px,4vw,25px);line-height:1.4;background:var(--paper2);border:2px dashed var(--line);padding:14px 16px;margin:0 0 16px}
+.sent mark{background:linear-gradient(transparent 55%,#f2cf7a 55%);color:inherit;font-weight:700;padding:0 2px}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin:0 0 14px}
+.opt{text-align:left;min-height:56px;padding:12px 16px;border:2px solid var(--ink);background:var(--paper2);border-radius:6px;font-size:19px;line-height:1.3;box-shadow:3px 3px 0 var(--line);transition:transform .1s}
+.opt:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--saff)}
+.opt:disabled{cursor:default}
+.opt.ok{background:var(--okbg);border-color:var(--grass);box-shadow:3px 3px 0 var(--grass)}
+.opt.bad{background:var(--badbg);border-color:var(--rasp);box-shadow:3px 3px 0 var(--rasp)}
+.opt.dim{opacity:.55}
+.fb{padding:12px 16px;margin:0 0 14px;border-left:5px solid var(--grass);background:var(--okbg)}
+.fb.bad{border-color:var(--rasp);background:var(--badbg)}
+.fb p{margin:0 0 6px}.fb p:last-child{margin:0}
+.card{display:grid;grid-template-columns:160px 1fr;gap:16px;align-items:start;background:var(--paper2);border:2px solid var(--ink);padding:14px;margin:0 0 14px}
+.card img{width:100%;border:2px solid var(--ink)}
+.card h3{color:var(--rasp);margin-bottom:6px}
+.card p{margin:0 0 6px}
+@media (max-width:520px){.card{grid-template-columns:1fr}.card img{max-width:240px}}
+.btn{min-height:52px;padding:10px 22px;border:2px solid var(--ink);background:var(--rasp);color:var(--paper2);font-size:19px;border-radius:6px;box-shadow:4px 4px 0 var(--ink)}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn.ghost{background:var(--paper2);color:var(--ink)}
+.btn.sm{min-height:44px;padding:6px 14px;font-size:16px;box-shadow:2px 2px 0 var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.say{border:2px solid var(--ink);background:var(--saff);border-radius:999px;min-height:44px;padding:4px 14px;font-size:16px}
+/* половинки */
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.pairs .col{display:grid;gap:10px;align-content:start}
+.pc{min-height:56px;padding:8px 12px;border:2px solid var(--ink);background:var(--paper2);border-radius:6px;font-size:18px;line-height:1.25;text-align:left}
+.pc.sel{background:#f6e2a9;border-color:var(--saff);box-shadow:0 0 0 3px var(--saff)}
+.pc.done{background:var(--okbg);border-color:var(--grass);opacity:.75}
+.pc.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* сундуки */
+.chests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chest{min-height:84px;border:2px solid var(--ink);border-radius:8px 8px 4px 4px;padding:10px;font-size:18px;line-height:1.25;color:var(--paper2);text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.chest[data-s=myth]{background:var(--azure)}.chest[data-s=fable]{background:var(--grass)}.chest[data-s=folk]{background:var(--rasp)}.chest[data-s=hist]{background:#7a5a2a}
+.chest.ok{outline:4px solid var(--saff)}.chest.bad{opacity:.5}
+/* почини */
+.words{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.wd{min-height:54px;padding:8px 16px;border:2px solid var(--ink);background:var(--paper2);border-radius:6px;font-size:22px}
+.wd.bad{background:var(--badbg);border-color:var(--rasp);text-decoration:line-through}
+.wd.ok{background:var(--okbg);border-color:var(--grass)}
+.inp{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:0 0 14px}
+.inp input,.fld input{flex:1 1 220px;min-height:54px;font:21px "PT Serif",serif;padding:8px 4px;border:0;border-bottom:3px solid var(--ink);background:transparent;border-radius:0;outline:none;color:var(--ink)}
+/* лист 610 */
+.sheet{background:#fffdf6;border:1px solid var(--line);box-shadow:0 8px 22px rgba(60,40,10,.15);padding:20px 18px;background-image:linear-gradient(90deg,transparent 38px,#e7b3b3 38px,#e7b3b3 40px,transparent 40px)}
+.sheet h3{font-family:"PT Serif",serif;font-weight:700;padding-left:34px}
+.task{padding:10px 0 14px 34px;border-bottom:1px dashed var(--line);position:relative}
+.task .nn{position:absolute;left:0;top:10px;font-weight:700;color:var(--rasp)}
+.task p{margin:0 0 6px}
+.fld{display:flex;flex-direction:column}
+.fld input{font-size:19px;min-height:48px;flex:none;width:100%}
+.mk{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-size:15px;font-weight:700}
+.mk.ok{background:var(--okbg);color:var(--grass)}.mk.half{background:#f6e7c1;color:#8a5a00}.mk.bad{background:var(--badbg);color:var(--rasp)}
+.res{font-family:"Ruslan Display",serif;font-size:72px;line-height:1;color:var(--rasp);margin:10px 0}
+.res small{font-size:30px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper2);padding:12px 20px;border-radius:999px;box-shadow:0 0 0 3px var(--saff);z-index:50;font-size:17px;max-width:92vw;text-align:center}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.gallery button{padding:0;border:2px solid var(--ink);background:var(--paper2);text-align:left}
+.gallery img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.gallery span{display:block;padding:6px 8px;font-size:15px;line-height:1.25}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="ib" id="home" aria-label="Назад">←</button><span class="t" id="tt">Райок крылатых слов</span><button class="ib" id="vo" aria-pressed="true" aria-label="Голос раёшника">🔊</button><span class="rank"><span class="rk" id="rk">Зевака</span><span class="pr" id="sc">0</span></span></div></header>
+<main id="m"></main>
+<script src="../catalog.js"></script>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s),m=$('#m');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const low=s=>s.charAt(0).toLowerCase()+s.slice(1);
+const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/[«»"'.,!?;:—–-]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return p[b.length]}
+
+/* ---------- данные: экспонаты f01–f48 из каталога музея + дополнения ---------- */
+const R=window.RAEK;
+const D=window.CATALOG.ex.filter(e=>e.t==='phrase'&&R.X[e.id]).map(e=>Object.assign({},e,R.X[e.id],{img:'img/'+e.id+'.jpg',au:'audio/'+e.id+'.mp3'}));
+const byId=id=>D.find(d=>d.id===id);
+const STOP=new Set(['в','на','с','со','про','из','и','между','не','от','до','за','по']);
+const stems=d=>norm(d.phrase).split(' ').filter(w=>!STOP.has(w)).map(w=>w.slice(0,Math.max(3,Math.min(5,w.length-2))));
+/* засчитать выражение, написанное своими словами: все опорные основы — 1, половина и больше — 0,5 */
+function grade(inp,d){const words=norm(inp).split(' ').filter(Boolean);if(!words.length)return 0;const st=stems(d);
+ const hit=st.filter(s=>words.some(w=>w.startsWith(s)||(s.length>=5&&lev(w.slice(0,s.length),s)<=1))).length;
+ return hit===st.length?1:hit*2>=st.length?.5:0}
+
+const HALLS=[
+ {k:'look',n:'Райок',s:'Окошко открывается — по картинке узнай выражение и послушай раёшника',im:'img/f21.jpg'},
+ {k:'mean',n:'Буквально или по-настоящему?',s:'Выражение в предложении: выбери смысл, не попадись на буквальный',im:'img/f23.jpg'},
+ {k:'twin',n:'Близнецы',s:'Похожие выражения: какое подходит точно',im:'img/f24.jpg'},
+ {k:'half',n:'Половинки',s:'Собери выражение: начало и слово-половинку',im:'img/f05.jpg'},
+ {k:'src',n:'Откуда родом?',s:'Миф, басня, старинный быт или история: разложи по сундукам',im:'img/f40.jpg'},
+ {k:'fix',n:'Почини выражение',s:'В выражение забралось чужое слово: найди и замени',im:'img/f46.jpg'},
+ {k:'sheet',n:'Лист 610',s:'Как на экзамене: впиши выражение в предложение, частичные баллы',im:'img/f45.jpg'}
+];
+const RANKS=['Зевака','Слушатель','Подмастерье','Балагур','Грамотей','Краснобай','Мастер красного словца','Хранитель крылатых слов'];
+/* уроки из «Музея Саши»: прежние упражнения LearningApps теперь ведут сюда */
+const LESS={};[1,2,3,4,5].forEach(t=>{LESS['fr'+t+'a']={th:[t],kind:'a',route:['look','mean'],t:'Фразеологизмы '+t+'а. '+R.TH[t]+' — пойми'};LESS['fr'+t+'b']={th:[t],kind:'b',route:['half','fix','sheet'],t:'Фразеологизмы '+t+'б. '+R.TH[t]+' — вспомни'}});
+LESS.fr6={th:[1,2,3,4,5],kind:'mix',route:['twin','src','sheet'],t:'Фразеологизмы 6. Повторение вперемешку'};
+
+let S={best:{},seals:{},miss:{},seen:{},voice:true,th:0};
+try{const s=JSON.parse(localStorage.getItem('raek-slov')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('raek-slov',JSON.stringify(S))}catch(e){}};
+function seals(){const n=Object.keys(S.seals).length;$('#sc').textContent=n;$('#rk').textContent=RANKS[Math.min(n,7)]}seals();
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+const top0=()=>window.scrollTo({top:0,behavior:'instant'});
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+
+/* ---------- голос раёшника ---------- */
+const player=new Audio();
+function vo(){$('#vo').setAttribute('aria-pressed',S.voice?'true':'false');$('#vo').textContent=S.voice?'🔊':'🔈'}vo();
+$('#vo').onclick=()=>{S.voice=!S.voice;save();vo();if(!S.voice)stopV()};
+function stopV(){try{player.pause()}catch(e){}}
+function say(src,force){if(!S.voice&&!force)return;try{player.pause();player.src=src;player.currentTime=0;const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){say(b.dataset.say,true)}});
+const sayBtn=d=>`<button class="say" data-say="${d.au}">🔊 Послушать историю</button>`;
+
+/* ---------- урок или свободный режим ---------- */
+const LID=(location.hash||'').slice(1);const L=LESS[LID]||null;let LP=0;
+const MR={got:0,max:0,miss:new Set()};
+function pool(){const th=L?L.th:S.th?[S.th]:[1,2,3,4,5];return D.filter(d=>th.includes(d.th))}
+function report(got,max,missIds){MR.got+=got;MR.max+=max;missIds.forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+ if(!L)return;const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:LID,rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+const solved=id=>{if(S.miss[id]){delete S.miss[id];save()}};
+let view='home';
+$('#home').onclick=()=>{stopV();if(view!=='home')home();else location.href='../'};
+function enter(k){view=k;top0();const h=HALLS.find(x=>x.k===k);$('#tt').textContent=h?h.n:'Забытые слова'}
+const H={look:hLook,mean:hMean,twin:hTwin,half:hHalf,src:hSrc,fix:hFix,sheet:hSheet,rep:hRep};
+function lessonBar(){if(!L)return'';return`<div class="lesson"><b>Урок из Музея:</b> ${esc(L.t)}<div class="route">${L.route.map((k,i)=>`<span class="${i<LP?'done':i===LP?'on':''}">${i+1}. ${esc(HALLS.find(h=>h.k===k).n)}</span>`).join('')}</div></div>`}
+
+/* ---------- главная ---------- */
+function home(){view='home';top0();$('#tt').textContent='Райок крылатых слов';const missN=Object.keys(S.miss).length;
+ if(L&&LP<L.route.length){m.innerHTML=`${lessonBar()}<p class="kicker"><b>Райок</b> · фразеологизмы для 610</p><h1>Райок крылатых слов</h1>
+  <div class="frame"><img src="img/cover.jpg" alt="Ярмарочный раёк: ящик с окошками, раёшник и дети"></div>
+  <p class="lead" style="margin-top:18px">${L.kind==='a'?'Сегодня — понять: узнаём выражения по картинкам и разбираемся, что они значат на самом деле.':L.kind==='b'?'Сегодня — вспомнить: собрать, починить и вписать выражения самому.':'Сегодня — всё вперемешку: тонкие различия, происхождение и экзаменационный лист.'} Займёт ${L.kind==='mix'?'10–12':'6–8'} минут.</p>
+  <div class="row"><button class="btn" id="go">${LP?'Дальше по уроку':'Начать урок'}</button><button class="btn ghost" id="free">Все залы</button></div>`;
+  $('#go').onclick=()=>H[L.route[LP]]();$('#free').onclick=()=>{LP=L.route.length;home()};
+  if(!LP&&!S.greeted){S.greeted=1;save();say('audio/intro.mp3')}return}
+ m.innerHTML=`${L?lessonBar():''}<p class="kicker"><b>Ярмарка</b> · фразеологизмы для 610</p>
+ <h1>Райок крылатых слов</h1>
+ <div class="frame"><img src="img/cover.jpg" alt="Ярмарочный раёк: ящик с окошками, раёшник и дети"></div>
+ <p class="lead" style="margin-top:18px">В райке картинки нарисованы <b>буквально</b>: медведь и правда наступает на ухо. А выражение значит совсем другое. Кто увидит разницу — тот поймёт, а кто поймёт — тот запомнит.</p>
+ <div class="row"><button class="say" data-say="audio/intro.mp3">🔊 Зазывала раёшника</button></div>
+ <p class="kicker" style="margin-top:16px">Какие картинки показывать</p>
+ <div class="themes">${[0,1,2,3,4,5].map(t=>`<button class="chip" data-t="${t}" aria-pressed="${S.th===t}">${t?esc(R.TH[t]):'Все 48'}</button>`).join('')}</div>
+ <div class="halls">${HALLS.map((h,i)=>`<button class="hall" data-k="${h.k}"><span class="n"><img src="${h.im}" alt=""></span><span><span class="no">Зал ${['I','II','III','IV','V','VI','VII'][i]}</span><b>${h.n}</b><span class="s">${h.s}</span>${S.best[h.k]?`<em>лучший результат ${S.best[h.k]}</em>`:''}</span>${S.seals[h.k]?'<span class="pr" title="Зал пройден">✓</span>':''}</button>`).join('')}
+ ${missN?`<button class="hall" data-k="rep"><span class="n"><img src="img/f08.jpg" alt=""></span><span><span class="no">Кладовая</span><b>Забытые слова</b><span class="s">Выражения, на которых ты споткнулся: ${missN}</span></span></button>`:''}</div>
+ <div class="orn"></div>
+ <h2>Все картинки райка</h2>
+ <div class="gallery">${pool().map(d=>`<button data-g="${d.id}"><img src="${d.img}" alt="" loading="lazy"><span>${esc(d.phrase)}</span></button>`).join('')}</div>
+ <div class="note"><p><b>Звание:</b> ${RANKS[Math.min(Object.keys(S.seals).length,7)]}. Пряников ${Object.keys(S.seals).length} из 7 — по одному за каждый зал, пройденный на 70% и больше.</p><p class="muted">Русская лексика — самый большой блок второй части экзамена в 610. Там спрашивают не «назови выражение», а точность: что значит, где уместно, чем отличается от похожего. Экзамен нормированный: частичный ответ тоже приносит баллы.</p></div>`;
+ m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>H[b.dataset.k]());
+ m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.th=+b.dataset.t;save();home()});
+ m.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>showCard(byId(b.dataset.g)))}
+
+function showCard(d){view='card';top0();$('#tt').textContent=d.phrase;
+ m.innerHTML=`<div class="window open" style="max-width:420px"><img src="${d.img}" alt=""></div>${cardHtml(d)}<div class="row"><button class="btn ghost" id="hm">Назад к райку</button></div>`;
+ $('#hm').onclick=home;say(d.au)}
+const cardHtml=(d,noImg)=>`<div class="card"${noImg?' style="grid-template-columns:1fr"':''}>${noImg?'':`<img src="${d.img}" alt="">`}<div><h3>${esc(d.phrase)}</h3><p><b>Значит:</b> ${esc(d.mean)}.</p><p><i>${esc(d.sent)}</i></p><p class="muted">${esc(d.fact)}</p>${sayBtn(d)}</div></div>`;
+
+function finish(k,got,max,missIds,note){report(got,max,missIds);stopV();const sc=Math.round(got*10)/10;
+ if(k!=='rep'){const old=S.best[k]?parseFloat(S.best[k]):-1;if(sc>old)S.best[k]=sc+'/'+max;
+  if(got/max>=.7&&!S.seals[k]){S.seals[k]=1;save();seals();toast('Пряник за зал! Звание: '+RANKS[Math.min(Object.keys(S.seals).length,7)])}save()}
+ top0();const r=max?got/max:1;const inL=L&&L.route[LP]===k;if(inL)LP++;const more=inL&&LP<L.route.length;
+ m.innerHTML=`${inL?lessonBar():''}<p class="kicker"><b>Итог</b> · ${esc(k==='rep'?'забытые слова':HALLS.find(h=>h.k===k).n)}</p>
+ <div class="res">${sc}<small> / ${max}</small></div>
+ <p class="lead">${r===1?'Без единой ошибки! Вот это краснобай.':r>=.7?'Хорошо сказано — пряник твой.':r>=.5?'Больше половины: на нормированном экзамене это уже хороший результат. Ошибки отложены в кладовую «Забытые слова».':'Трудные слова — не беда. Они в кладовой «Забытые слова»: загляни туда завтра.'}</p>
+ ${note||''}${inL&&!more?'<p class="note">Урок пройден. Возвращайся в Музей — результат запишется в журнал сам.</p>':''}
+ <div class="row">${more?`<button class="btn" id="nx">Дальше: ${esc(HALLS.find(h=>h.k===L.route[LP]).n)}</button>`:''}${inL&&!more?'<button class="btn" id="mu">В Музей</button>':`<button class="btn ${more?'ghost':''}" id="ag">Ещё раз</button>`}<button class="btn ghost" id="hm">Все залы</button></div>`;
+ const ag=$('#ag');if(ag)ag.onclick=()=>H[k]();const nx=$('#nx');if(nx)nx.onclick=()=>H[L.route[LP]]();const mu=$('#mu');if(mu)mu.onclick=()=>location.href='../';
+ $('#hm').onclick=()=>{if(L&&!more)LP=L.route.length;home()}}
+
+
+/* ---------- I. Райок: узнай по картинке ---------- */
+function hLook(){enter('look');const list=shuffle(pool()).slice(0,L?99:10);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish('look',got,list.length,miss,'<p class="muted">Картинка в райке рисует слова буквально или историю выражения. Запомни картинку — и выражение вспомнится само.</p>');
+  const d=list[i];top0();const others=shuffle(D.filter(x=>x!==d&&x.th===d.th)).slice(0,3);const opts=shuffle([d,...others]);
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Картинка ${i+1}</b> из ${list.length}</p>
+  <div class="window" id="w"><img src="${d.img}" alt="Лубочная картинка к выражению"><div class="sh l"></div><div class="sh r"></div></div>
+  <p class="q">Какое выражение показывает раёшник?</p><div class="opts">${opts.map(o=>`<button class="opt" data-id="${o.id}">${esc(o.phrase)}</button>`).join('')}</div><div id="after"></div>`;
+  requestAnimationFrame(()=>setTimeout(()=>$('#w').classList.add('open'),120));
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===d.id;res.push(ok);if(ok){got++;solved(d.id)}else miss.push(d.id);S.seen[d.id]=1;
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.id===d.id?'ok':x===b?'bad':'dim')});
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p>${ok?'Верно!':'Это «'+esc(d.phrase)+'».'}</p></div>${cardHtml(d,1)}<div class="row"><button class="btn" id="nx">${i+1<list.length?'Следующая картинка':'Итог'}</button></div>`;
+   say(d.au);$('#nx').onclick=()=>{stopV();i++;step()};$('#after').scrollIntoView({behavior:'smooth',block:'start'})})};
+ step()}
+
+/* ---------- II. Буквально или по-настоящему ---------- */
+const TRAP={lit:'Это буквальный смысл слов. Фразеологизм понимают целиком, а не по отдельным словам — в этом вся хитрость.',near:'Близко, но неточно. На экзамене в 610 спрашивают именно точный смысл.',opp:'Совсем наоборот!'};
+function markPhrase(sent,d){const st=stems(d);const ws=sent.split(/(\s+)/);let first=-1,last=-1;
+ ws.forEach((w,j)=>{if(st.some(s=>norm(w).startsWith(s))){if(first<0)first=j;last=j}});
+ if(first<0)return esc(sent);return esc(ws.slice(0,first).join(''))+'<mark>'+esc(ws.slice(first,last+1).join(''))+'</mark>'+esc(ws.slice(last+1).join(''))}
+function meanRun(k,list){enter(k);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish(k,got,list.length,miss,'<p class="muted">Главная ловушка с фразеологизмами — понять их буквально. Вторая — выбрать «почти то же самое».</p>');
+  const d=list[i];top0();const opts=shuffle([['ok',d.mean],['lit',d.lit],['near',d.near],['opp',d.opp]]);
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Вопрос ${i+1}</b> из ${list.length}</p>
+  <p class="sent">${markPhrase(d.sent,d)}</p><p class="q">Что здесь значит «${esc(low(d.phrase))}»?</p>
+  <div class="opts">${opts.map(o=>`<button class="opt" data-t="${o[0]}">${esc(cap(o[1]))}</button>`).join('')}</div><div id="after"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.dataset.t,ok=t==='ok';res.push(ok);if(ok){got++;solved(d.id)}else miss.push(d.id);
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.t==='ok'?'ok':x===b?'bad':'dim')});
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?'Точно!':esc(TRAP[t])}</b></p><p>«${esc(d.phrase)}» — ${esc(d.mean)}.</p></div><div class="card"><img src="${d.img}" alt=""><div><p class="muted">${esc(d.fact)}</p>${sayBtn(d)}</div></div><div class="row"><button class="btn" id="nx">${i+1<list.length?'Дальше':'Итог'}</button></div>`;
+   if(!ok)say(d.au);$('#nx').onclick=()=>{stopV();i++;step()};$('#after').scrollIntoView({behavior:'smooth',block:'start'})})};
+ step()}
+function hMean(){meanRun('mean',shuffle(pool()).slice(0,L?99:10))}
+
+/* ---------- III. Близнецы ---------- */
+function hTwin(){enter('twin');const ids=new Set(pool().map(d=>d.id));let items=R.TW.filter(t=>ids.has(t.a));if(items.length<6)items=R.TW;
+ const list=shuffle(items).slice(0,10);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish('twin',got,list.length,miss,'<p class="muted">Близнецы похожи, но не одинаковы. На экзамене выигрывает тот, кто чувствует оттенок.</p>');
+  const t=list[i];top0();
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Пара ${i+1}</b> из ${list.length}</p>
+  <p class="sent">${esc(t.s).replace('___','<mark>&nbsp;…&nbsp;</mark>')}</p><p class="q">Какое выражение подходит точнее всего?</p>
+  <div class="opts">${shuffle(t.o).map(id=>`<button class="opt" data-id="${id}">${esc(byId(id).phrase)}</button>`).join('')}</div><div id="after"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===t.a;res.push(ok);if(ok){got++;solved(t.a)}else{miss.push(t.a)}
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.id===t.a?'ok':x===b?'bad':'dim')});
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?'Точно в цель!':'Подходит «'+esc(byId(t.a).phrase)+'».'}</b></p><p>${esc(t.w)}</p></div><div class="row"><button class="btn" id="nx">${i+1<list.length?'Следующая пара':'Итог'}</button></div>`;
+   $('#nx').onclick=()=>{i++;step()};$('#after').scrollIntoView({behavior:'smooth',block:'start'})})};
+ step()}
+
+/* ---------- IV. Половинки ---------- */
+function hHalf(){enter('half');const all=shuffle(pool());const rounds=[];for(let j=0;j<all.length&&rounds.length<2;j+=6)rounds.push(all.slice(j,j+6));
+ if(rounds.length>1&&rounds[1].length<3)rounds.pop();let r=0,got=0,max=0;const miss=new Set();
+ const head=d=>esc(d.gap.replace(/\[[^\]]+\]/,'…'));
+ const step=()=>{if(r>=rounds.length)return finish('half',got,max,[...miss],'<p class="muted">Очко — за половинку, найденную с первой попытки.</p>');
+  const set=rounds[r];max+=set.length;let sel=null,left=set.length;const tried=new Set();top0();
+  const words=shuffle(set.map(d=>({id:d.id,w:d.blank})));
+  m.innerHTML=`${lessonBar()}<p class="qno"><b>Раунд ${r+1}</b> из ${rounds.length}</p><p class="q">Нажми на начало выражения, а потом на его недостающее слово.</p>
+  <div class="pairs"><div class="col">${set.map(d=>`<button class="pc" data-h="${d.id}">${head(d)}</button>`).join('')}</div>
+  <div class="col">${words.map(x=>`<button class="pc" data-w="${x.id}">${esc(x.w)}</button>`).join('')}</div></div><div id="after"></div>`;
+  const ok=(hid,wid)=>{const h=byId(hid),w=byId(wid);return norm(h.gap.replace(/\[[^\]]+\]/,w.blank))===norm(h.phrase)};
+  m.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;m.querySelectorAll('[data-h]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.h});
+  m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;if(!sel){toast('Сначала выбери начало выражения слева');return}
+   const hb=m.querySelector(`[data-h="${sel}"]`);
+   if(ok(sel,b.dataset.w)){if(!tried.has(sel)){got++;solved(sel)}hb.classList.remove('sel');hb.classList.add('done');b.classList.add('done');hb.textContent=byId(sel).phrase;b.disabled=true;hb.disabled=true;sel=null;left--;
+    if(!left){$('#after').innerHTML=`<div class="fb"><p>Все выражения собраны.</p></div><div class="row"><button class="btn" id="nx">${r+1<rounds.length?'Следующий раунд':'Итог'}</button></div>`;$('#nx').onclick=()=>{r++;step()}}}
+   else{tried.add(sel);miss.add(sel);b.classList.add('shake');hb.classList.add('shake');setTimeout(()=>{b.classList.remove('shake');hb.classList.remove('shake')},400)}})};
+ step()}
+
+/* ---------- V. Откуда родом ---------- */
+function hSrc(){enter('src');const list=shuffle(pool()).slice(0,L?12:10);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish('src',got,list.length,miss,'<p class="muted">Знать, откуда выражение, — значит понимать его, а не зубрить.</p>');
+  const d=list[i];top0();
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Выражение ${i+1}</b> из ${list.length}</p>
+  <h2 style="color:var(--rasp)">${esc(d.phrase)}</h2><p class="q">В какой сундук его положить — откуда оно родом?</p>
+  <div class="chests">${Object.entries(R.SRC).map(([k,v])=>`<button class="chest" data-s="${k}">${esc(v)}</button>`).join('')}</div><div id="after" style="margin-top:14px"></div>`;
+  m.querySelectorAll('.chest').forEach(b=>b.onclick=()=>{const ok=b.dataset.s===d.src;res.push(ok);if(ok){got++;solved(d.id)}else miss.push(d.id);
+   m.querySelectorAll('.chest').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.s===d.src?'ok':'bad')});
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?'Верно!':'Его сундук — «'+esc(R.SRC[d.src])+'».'}</b></p></div>${cardHtml(d)}<div class="row"><button class="btn" id="nx">${i+1<list.length?'Дальше':'Итог'}</button></div>`;
+   say(d.au);$('#nx').onclick=()=>{stopV();i++;step()};$('#after').scrollIntoView({behavior:'smooth',block:'start'})})};
+ step()}
+
+/* ---------- VI. Почини выражение ---------- */
+function hFix(){enter('fix');const list=shuffle(pool()).slice(0,L?99:8);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish('fix',got,list.length,miss,'<p class="muted">Половина очка — найти чужое слово, половина — вписать верное.</p>');
+  const d=list[i];top0();const [wrong,right]=d.bad;
+  const broken=d.phrase.replace(new RegExp(right,'i'),m0=>m0[0]===m0[0].toUpperCase()?cap(wrong):wrong);
+  const ws=broken.split(' ');let pts=0;
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Выражение ${i+1}</b> из ${list.length}</p>
+  <p class="q">В выражение забралось чужое слово. Нажми на него.</p><div class="words">${ws.map((w,j)=>`<button class="wd" data-j="${j}">${esc(w)}</button>`).join('')}</div><div id="st2"></div>`;
+  const wj=ws.findIndex(w=>norm(w)===norm(wrong));
+  m.querySelectorAll('.wd').forEach(b=>b.onclick=()=>{const hit=+b.dataset.j===wj;if(hit)pts+=.5;
+   m.querySelectorAll('.wd').forEach(x=>{x.disabled=true});m.querySelector(`[data-j="${wj}"]`).classList.add('bad');if(!hit)b.classList.add('shake');
+   $('#st2').innerHTML=`<div class="fb ${hit?'':'bad'}"><p>${hit?'Нашёл! Чужое слово — «'+esc(wrong)+'».':'Чужое слово здесь — «'+esc(wrong)+'».'}</p></div>
+   <p class="q">Каким словом его заменить?</p><form class="inp" id="f"><input id="a" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Верное слово"><button class="btn">Проверить</button></form><div id="after"></div>`;
+   const inp=$('#a');inp.focus({preventScroll:true});
+   $('#f').onsubmit=e=>{e.preventDefault();const v=norm(inp.value);if(!v)return;const rr=norm(right),ww=norm(wrong);
+    const ok=v!==ww&&(v===rr||(rr.length>=6&&lev(v,rr)<=1));if(ok)pts+=.5;got+=pts;const full=pts===1;res.push(full);if(full)solved(d.id);else miss.push(d.id);
+    inp.disabled=true;$('#f').querySelector('button').disabled=true;m.querySelector(`[data-j="${wj}"]`).classList.remove('bad');m.querySelector(`[data-j="${wj}"]`).classList.add('ok');m.querySelector(`[data-j="${wj}"]`).textContent=right;
+    $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?'Починено!':'Правильно: «'+esc(d.phrase)+'».'}</b> ${esc(cap(d.mean))}.</p></div><div class="row"><button class="btn" id="nx">${i+1<list.length?'Дальше':'Итог'}</button></div>`;
+    $('#nx').onclick=()=>{i++;step()}}})};
+ step()}
+
+/* ---------- VII. Лист 610 ---------- */
+function hSheet(){enter('sheet');const n=L?(L.kind==='mix'?10:Math.min(6,pool().length)):8;const list=shuffle(pool()).slice(0,n).map((d,j)=>({d,pl:j%2===1}));top0();
+ m.innerHTML=`${lessonBar()}<p class="kicker"><b>Экзаменационный лист</b> · без подсказок</p>
+ <div class="sheet"><h3>Задание. Впишите подходящий фразеологизм. Где слова выделены — замените их фразеологизмом.</h3>
+ ${list.map((t,j)=>`<div class="task"><span class="nn">${j+1}.</span><p>${t.pl?esc(t.d.pl).replace(/\{(.+?)\}/,'<mark style="background:#f2cf7a">$1</mark>'):esc(t.d.s2).replace('___','<b>__________</b>')}</p>
+ <div class="fld"><input data-j="${j}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ответ ${j+1}" placeholder="${t.pl?'выражение вместо выделенного':'выражение на месте пропуска'}"></div><div class="mkw"></div></div>`).join('')}
+ <div class="row"><button class="btn" id="go">Сдать лист</button></div></div>`;
+ $('#go').onclick=()=>{let got=0;const miss=[];list.forEach((t,j)=>{const inp=m.querySelector(`[data-j="${j}"]`),g=grade(inp.value,t.d);got+=g;inp.disabled=true;if(g===1)solved(t.d.id);else miss.push(t.d.id);
+   inp.parentElement.nextElementSibling.innerHTML=`<span class="mk ${g===1?'ok':g?'half':'bad'}">${g===1?'1 балл':g?'0,5 балла':'0'}</span> <span class="muted">«${esc(t.d.phrase)}» — ${esc(t.d.mean)}</span>`});
+  $('#go').outerHTML=`<button class="btn" id="ok2">Итог</button>`;$('#ok2').onclick=()=>finish('sheet',got,list.length,miss,'<p class="muted">Целый балл — за всё выражение, половина — если вспомнил его частично. Как в 610: пустое поле — ноль, частичный ответ — баллы.</p>');toast('Лист проверен: '+Math.round(got*10)/10+' из '+list.length)}}
+
+/* ---------- кладовая: забытые слова ---------- */
+function hRep(){const list=shuffle(Object.keys(S.miss).map(byId).filter(Boolean)).slice(0,10);if(!list.length)return home();meanRun('rep',list)}
+
+home();
+</script>
+</body>
+</html>
