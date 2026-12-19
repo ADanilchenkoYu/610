@@ -285,8 +285,20 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Кто где живёт?'; Q.typed = false; Q.prompt = 'Где живут ' + e.animals.join(', ') + ' и растут ' + e.plants.join(', ') + '?'; Q.options = pickDistr(e.name, [zs.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 3) { Q.kind = 'Вспомни сам'; Q.prompt = 'Её называют «' + e.sea + '». Что это за природная зона? Напиши.'; Q.keys = e.key; }
     else { Q.kind = 'Формат 610: три улики'; Q.prompt = 'Три улики: ' + e.clue3 + '. Какая это природная зона? Напиши.'; Q.keys = e.key; }
+  } else if (e.t === 'art' && e.g === 'lw') {
+    const ls = others.filter(x => x.g === 'lw' && x.k === e.k); Q.fact = e.fact; Q.typed = false;
+    if (e.k === 'word') { Q.reveal = e.name;
+      if (F === 1) { Q.kind = 'Найди связь'; Q.prompt = 'Какое одно слово связывает: ' + e.c.join(' · ') + '?'; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
+      else if (F === 2) { Q.kind = 'Ещё одна связь'; Q.prompt = 'Слово «' + e.name.toLowerCase() + '» связано с «' + e.c[0] + '» и «' + e.c[1] + '». Что ещё с ним связано?'; Q.options = pickDistr(e.c[2], [ls.map(x => x.c[2])]); Q.answer = e.c[2]; }
+      else { Q.typed = true; Q.kind = F === 3 ? 'Вспомни сам' : 'Формат 610: найди связь'; Q.prompt = 'Одно слово для трёх подсказок: ' + e.c.join(' · ') + '. Напиши его.'; Q.keys = e.key; } }
+    else if (e.k === 'pun') { Q.reveal = e.name + ' — ' + e.l;
+      if (F <= 2 || F === 4) { Q.kind = F === 4 ? 'Формат 610: знаки' : 'Как правильно?'; Q.prompt = 'В каком варианте все знаки стоят верно?'; Q.options = shuffle([e.ok, ...e.bad]); Q.answer = e.ok; }
+      else { Q.kind = 'Какая схема?'; Q.prompt = e.ok.split('\n')[0] + ' — какая схема?'; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; } }
+    else { const q = e.q || e.name; Q.reveal = e.n + (e.k === 'num' ? ' — ' + e.name : '');
+      if (F <= 2 || e.k === 'trick') { Q.kind = e.k === 'trick' ? 'Вопрос с подвохом' : 'Сколькометр'; Q.prompt = q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
+      else { Q.kind = F === 3 ? 'Сколькометр наоборот' : 'Формат 610: число'; Q.prompt = 'Где ответ — ' + e.n + '?'; Q.options = pickDistr(e.name, [ls.filter(x => x.n !== e.n).map(x => x.name)]); Q.answer = e.name; } }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
