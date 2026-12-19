@@ -71,6 +71,8 @@ main{max-width:960px;margin:0 auto;padding:18px max(4vw,14px) 96px}
 /* схема вод */
 .map{position:relative;background:var(--land);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--granite2);margin:12px 0}
 .map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+@media(max-width:700px){.map{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}.map svg{width:720px;max-width:none;touch-action:pan-x pan-y}.map-tip{display:block!important}}
+.map-tip{display:none;margin:-6px 0 8px;font:700 12px 'PT Sans Caption',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .map .wv{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s}
 .map .wv path{fill:none}
 .map .hit{fill:none;stroke:transparent;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;pointer-events:stroke}
@@ -84,7 +86,9 @@ main{max-width:960px;margin:0 auto;padding:18px max(4vw,14px) 96px}
 .map .lb.inw{fill:#173456;stroke:none;font-size:19px;letter-spacing:.08em}
 .map.dim .lb{opacity:.5}
 .map .st.sm{font-size:17px}
-.map .st{font:italic 20px 'PT Serif',serif;fill:var(--muted);pointer-events:none}
+.map .st{font:italic 20px 'PT Serif',serif;fill:var(--muted);pointer-events:none;letter-spacing:.04em}
+.map .st.halo{paint-order:stroke;stroke:#efe8d6;stroke-width:5px;stroke-linejoin:round}
+.map .scale text{font:700 15px 'PT Sans Caption',sans-serif;fill:#5a5040}
 .map .dot{stroke:#fff;stroke-width:3}
 .map .pin text{font:700 22px 'PT Sans Caption',sans-serif;paint-order:stroke;stroke:#fff;stroke-width:6px}
 .map .pulse{animation:pulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -191,46 +195,46 @@ function lampsUI(){$('#lamps').innerHTML=HALLS.filter(h=>h.lamp).map(h=>lampSVG(
 
 /* ---------- схема вод ---------- */
 function mapSVG(o={}){
+ /* Карта по OpenStreetMap: русла рек и каналов в масштабе (1 км ≈ 146 единиц), север сверху. */
  const labels=o.labels!==false, hl=o.hl||[], dots=o.dots||[], hit=!!o.hit;
- const uid='m'+(mapSVG.n=(mapSVG.n||0)+1);
- /* подписи: пути для textPath (в воде — белым, у узких — цветом реки рядом с руслом) */
- const LP={
-  neva:[['M600 172 L760 168','Нева',1],['M372 196 C336 222 300 242 240 258','Большая Нева',1,15],['M372 168 C344 134 310 108 250 86','Малая Нева',1,15]],
-  fon:[['M392 606 C470 594 530 572 590 536','Фонтанка'],['M670 190 L670 300','Фонтанка']],
-  moi:[['M300 374 C330 366 356 356 392 342','Мойка']],
-  gri:[['M300 460 C322 448 350 434 384 428 C416 422 444 408 462 384','канал Грибоедова',0,19]],
-  kry:[['M238 372 L242 500','Крюков канал',0,19]]
- };
- const CALL={zim:{t:['Зимняя','канавка'],x:404,y:104,to:[454,180]},leb:{t:['Лебяжья','канавка'],x:604,y:104,to:[548,176]}};
+ const uid='m'+(mapSVG.n=(mapSVG.n||0)+1), VH=844, VY=-56;
+ const LP=[["neva", "M600 60 L660 67 L689 67 L698 66 L729 58 L743 53 L768 42 L773 38 L778 36 L785 31 L792 28", "Нева", 1, 22], ["neva", "M940 442 L940 439 L939 438 L939 435 L938 433 L939 425 L951 374 L960 344 L972 310 L986 256 L997 191 L1005 132", "Нева", 1, 22], ["neva", "M42 355 L52 349 L80 335 L107 320 L135 304 L161 288 L199 263 L210 254 L251 225", "Большая Нева", 1, 19], ["neva", "M10 77 L36 92 L46 99 L86 122 L116 134 L131 139 L146 143 L162 146 L194 150 L251 155", "Малая Нева", 1, 16], ["fon", "M212 626 L214 626 L239 613 L263 602 L305 581 L330 567 L363 546 L372 538 L392 524 L467 466 L479 458 L486 452", "река Фонтанка", 0, 20], ["fon", "M515 242 L527 261 L537 285 L539 291 L543 315 L543 338 L540 353 L536 371 L531 382 L528 391 L527 392 L527 394 L526 395", "Фонтанка", 0, 18], ["moi", "M195 390 L195 389 L203 389 L204 388 L207 388 L221 381 L225 380 L255 366 L260 363 L275 358 L289 351 L291 349 L295 347", "Мойка", 0, 20], ["gri", "M418 235 L417 237 L399 330 L390 374 L389 376", "канал Грибоедова", 0, 17], ["kry", "M78 411 L89 455 L101 494 L111 520 L114 530 L119 540 L133 574 L136 583 L146 605", "Крюков канал", 0, 17], ["obv", "M543 624 L567 632 L601 642 L650 655 L677 659 L711 658 L722 656 L728 656 L736 654 L740 654 L775 644 L841 620 L851 617 L888 603 L896 601 L912 594 L914 594", "Обводный канал", 0, 20], ["nv", "M524 355 L585 369 L634 382 L662 392 L687 403 L698 409 L708 416 L731 429 L842 499 L852 506 L872 518", "Невский проспект", 0, 18]];
+ const CALL={zim:{t:['Зимняя','канавка'],x:366,y:186,to:[318,224]},leb:{t:['Лебяжья','канавка'],x:572,y:184,to:[446,170]}};
  const light=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255,f=v=>Math.round(v+(255-v)*.55);return `rgb(${f(r)},${f(g)},${f(b)})`};
- let s=`<svg viewBox="0 0 1000 700" role="img" aria-label="Схема рек и каналов центра Петербурга">
+ let s=`<svg viewBox="0 ${VY} 1000 ${VH-VY}" role="img" aria-label="Карта рек и каналов центра Петербурга">
  <defs><pattern id="${uid}h" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#ddd3bf" stroke-width="1"/></pattern>
- ${Object.entries(LP).flatMap(([w,a])=>a.map((l,j)=>`<path id="${uid}${w}${j}" d="${l[0]}"/>`)).join('')}</defs>
- <rect width="1000" height="700" fill="url(#${uid}h)" opacity=".55"/>
- <rect x="553" y="178" width="82" height="80" rx="3" fill="#cfd8b4" opacity=".75"/>
- <rect x="464" y="182" width="78" height="76" rx="3" fill="#e3dcc0"/>
- <path d="M398 224 L428 298 L493 336 L646 432 L760 484 L948 642" fill="none" stroke="#bfb39a" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>
- <text class="st" x="0" y="0" transform="translate(760 470) rotate(24)">Невский проспект</text>
- <rect x="384" y="206" width="30" height="14" rx="2" fill="#c9b994"/>
- <text class="st" x="90" y="200">Васильевский</text><text class="st" x="90" y="224">остров</text>
- <text class="st" x="790" y="78">Петроградская</text><text class="st" x="790" y="102">сторона</text>`;
+ ${LP.map((l,j)=>`<path id="${uid}l${j}" d="${l[1]}"/>`).join('')}</defs>
+ <rect y="${VY}" width="1000" height="${VH-VY}" fill="url(#${uid}h)" opacity=".55"/>
+ <path d="M385 175 L415 141 L433 187 L438 221 L402 232 Z" fill="#e6dcbc" stroke="#cbbd94" stroke-width="1.5"/>
+ <path d="M424 104 L450 89 L472 149 L474 167 L478 217 L467 229 Z" fill="#c9d6a8" stroke="#a8b884" stroke-width="1.5"/>
+ <path d="M279 307 L331 313 L384 326 L523 362 L660 394 L740 443 L868 524" fill="none" stroke="#c4b596" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/>
+ <rect x="${242-26}" y="${284-6}" width="52" height="12" rx="2" fill="#c9b994" stroke="#a8966c"/>
+ ${labels?`
+<text class="st" x="548" y="-22">Выборгская сторона</text>
+ <text class="st" x="26" y="222">Васильевский</text><text class="st" x="26" y="246">остров</text>
+ <text class="st" x="40" y="26">Петроградская сторона</text>
+ <text class="st" x="602" y="134">Литейная часть</text>`:''}`;
  for(const w of W){const cls='wv'+(hl.includes(w.id)?' on':'')+(o.good===w.id?' good':'')+(o.wrong===w.id?' wrong':'');
-  const ds=[w.d,...(w.extra||[])];
-  s+=`<g class="${cls}" data-w="${w.id}"><g class="bk" stroke="${w.c}" stroke-width="${w.w+5}">${ds.map(d=>`<path d="${d}"/>`).join('')}</g><g class="in" stroke="${light(w.c)}" stroke-width="${Math.max(2,w.w-1)}">${ds.map(d=>`<path d="${d}"/>`).join('')}</g></g>`}
- s+=`<ellipse cx="480" cy="160" rx="31" ry="8" fill="var(--land)" stroke="#9e8f6c" stroke-width="1.5"/>`;
+  const ds=[w.d,...(w.extra||[])], ws=ds.map((_,j)=>j?(w.ew||[])[j-1]||w.w:w.w);
+  s+=`<g class="${cls}" data-w="${w.id}"><g class="bk" stroke="${w.c}">${ds.map((d,j)=>`<path d="${d}" stroke-width="${ws[j]+5}"/>`).join('')}</g><g class="in" stroke="${light(w.c)}">${ds.map((d,j)=>`<path d="${d}" stroke-width="${Math.max(2,ws[j]-1)}"/>`).join('')}</g></g>`}
+ s+=`<path d="M233 110 L242 76 L272 50 L315 47 L351 63 L370 89 L333 105 L276 125 L242 122 Z" fill="var(--land)" stroke="#9e8f6c" stroke-width="1.5"/><path d="M262 92 l9 -14 l16 -2 l9 13 l-8 12 l-17 2 Z" fill="none" stroke="#8a7a58" stroke-width="2"/>`;
  if(labels){
-  for(const [w,a] of Object.entries(LP))a.forEach((l,j)=>{const inW=l[2],c=WN[w].c;
-   s+=`<text class="lb${inW?' inw':''}" ${inW?'':`fill="${c}"`} ${l[3]?`style="font-size:${l[3]}px"`:''}><textPath href="#${uid}${w}${j}" startOffset="50%" text-anchor="middle">${l[1]}</textPath></text>`});
+  s+=`<text class="st sm halo" style="font-size:15px" text-anchor="end" x="${242+26}" y="${284+24}">Адмиралтейство</text>`;
+  LP.forEach((l,j)=>{const [w,,t,inW,fs]=l,c=w==='nv'?'#8f7f5c':WN[w].c;
+   s+=`<text class="lb${inW?' inw':''}" ${inW?'':`fill="${c}"`} style="font-size:${fs}px"><textPath href="#${uid}l${j}" startOffset="50%" text-anchor="middle">${t}</textPath></text>`});
   for(const [w,k] of Object.entries(CALL)){const c=WN[w].c;
-   s+=`<path d="M${k.x} ${k.y+8} L${k.to[0]} ${k.to[1]-4}" stroke="${c}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><circle cx="${k.to[0]}" cy="${k.to[1]-4}" r="3" fill="${c}"/>
-   <text class="lb" fill="${c}" text-anchor="middle" x="${k.x}" y="${k.y-22}">${k.t[0]}</text><text class="lb" fill="${c}" text-anchor="middle" x="${k.x}" y="${k.y}">${k.t[1]}</text>`}
-  s+=`<text class="lb" fill="${WN.obv.c}" text-anchor="middle" x="560" y="644">Обводный канал</text>
-   <text class="st sm" x="406" y="284" text-anchor="end">Адмиралтейство</text>`}
- for(const d of dots){const p=PL[d.id]||d;s+=`<g class="pin">${d.pulse?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="10" fill="${d.c||'#b4472f'}"/>`:''}<circle class="dot" cx="${p.x}" cy="${p.y}" r="${d.r||11}" fill="${d.c||'#b4472f'}"/>${d.t?`<text x="${p.x+(d.dx||16)}" y="${p.y+8}" text-anchor="${d.anchor||'start'}">${esc(d.t)}</text>`:''}</g>`}
- if(hit)for(const w of W)[w.d,...(w.extra||[])].forEach(d=>s+=`<path class="hit" data-w="${w.id}" d="${d}" stroke-width="${Math.max(60,w.w+34)}"/>`);
+   s+=`<path d="M${k.x+(k.to[0]<k.x?-40:40)} ${k.y-6} L${k.to[0]} ${k.to[1]}" stroke="${c}" stroke-width="1.6" stroke-dasharray="3 3" fill="none"/><circle cx="${k.to[0]}" cy="${k.to[1]}" r="3.5" fill="${c}"/>
+   <text class="lb" fill="${c}" style="font-size:18px" text-anchor="middle" x="${k.x}" y="${k.y-14}">${k.t[0]}</text><text class="lb" fill="${c}" style="font-size:18px" text-anchor="middle" x="${k.x}" y="${k.y+6}">${k.t[1]}</text>`}
+ }
+ s+=`<g class="scale" transform="translate(800 790)"><path d="M0 0h73M0 -6v12M73 -6v12M36.5 -4v8" stroke="#5a5040" stroke-width="2" fill="none"/><text x="36.5" y="26" text-anchor="middle">500 м</text>
+  <g transform="translate(150 -14)"><path d="M0 -28 L8 0 L0 -6 L-8 0 Z" fill="#24507f"/><path d="M0 22 L8 0 L0 6 L-8 0 Z" fill="#b9ad92"/><text y="-34" text-anchor="middle">С</text></g></g>`;
+ for(const d of dots){const p=PL[d.id]||d;s+=`<g class="pin">${d.pulse?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="10" fill="${d.c||'#b4472f'}"/>`:''}<circle class="dot" cx="${p.x}" cy="${p.y}" r="${d.r||10}" fill="${d.c||'#b4472f'}"/>${d.t?`<text x="${p.x+(d.dx||16)}" y="${p.y+8+(d.dy||0)}" text-anchor="${d.anchor||'start'}">${esc(d.t)}</text>`:''}</g>`}
+ if(hit)for(const w of W)[w.d,...(w.extra||[])].forEach((d,j)=>{const ww=j?(w.ew||[])[j-1]||w.w:w.w;s+=`<path class="hit" data-w="${w.id}" d="${d}" stroke-width="${Math.max(34,ww+18)}"/>`});
  return s+'</svg>'}
-function mapBox(o={}){return `<div class="map${o.mono?' mono':''}${o.dim?' dim':''}" id="${o.id||'mp'}">${mapSVG(o)}</div>`}
-function setMap(o,id='mp'){const el=document.getElementById(id);if(!el)return;el.className='map'+(o.mono?' mono':'')+(o.dim?' dim':'');el.innerHTML=mapSVG(o)}
+const mapCx=o=>{const d=(o.dots||[]).map(d=>(PL[d.id]||d).x).filter(x=>x!=null);return d.length?d.reduce((a,b)=>a+b,0)/d.length:330};
+function fitMaps(){document.querySelectorAll('.map').forEach(m=>{if(m.dataset.fit||m.scrollWidth<=m.clientWidth+2)return;const k=m.scrollWidth/1000;m.scrollLeft=Math.max(0,(+m.dataset.cx||300)*k-m.clientWidth/2);m.dataset.fit=1})}
+function mapBox(o={}){setTimeout(fitMaps,0);return `<div class="map${o.mono?' mono':''}${o.dim?' dim':''}" id="${o.id||'mp'}" data-cx="${mapCx(o)}">${mapSVG(o)}</div><div class="map-tip">← карту можно двигать пальцем →</div>`}
+function setMap(o,id='mp'){const el=document.getElementById(id);if(!el)return;el.className='map'+(o.mono?' mono':'')+(o.dim?' dim':'');el.innerHTML=mapSVG(o);if(o.dots&&o.dots.length){el.dataset.cx=mapCx(o);delete el.dataset.fit;fitMaps()}}
 function onWater(cb,id='mp'){const el=document.getElementById(id);el.onclick=e=>{const t=e.target.closest('[data-w]');if(t)cb(t.dataset.w)}}
 const chip=(w,cls='')=>`<button class="chip ${cls}" data-w="${w.id}"><i style="background:${w.c}"></i>${w.n}</button>`;
 
@@ -257,8 +261,8 @@ function finish(k,got,max,miss){
 /* ---------- залы ---------- */
 const HALLS=[
  {k:'lotsia',i:'I',t:'Лоция',s:'Восемь вод центра: где течёт, как зовут, что на берегах',f:hLotsia},
- {k:'imena',i:'II',t:'Имена воды',s:'Узнай реку на схеме и найди её сам',f:hImena,lamp:1},
- {k:'bereg',i:'III',t:'Кто у какой воды',s:'Гравюра → найди её воду на схеме',f:hBereg,lamp:1},
+ {k:'imena',i:'II',t:'Имена воды',s:'Узнай реку на карте и найди её сам',f:hImena,lamp:1},
+ {k:'bereg',i:'III',t:'Кто у какой воды',s:'Гравюра → найди её воду на карте',f:hBereg,lamp:1},
  {k:'tri',i:'IV',t:'Три берега',s:'Формат 610: три картинки — одна вода; найди лишнего',f:hTri,lamp:1},
  {k:'dve',i:'V',t:'На двух водах',s:'Места, которые стоят сразу у нескольких рек',f:hDve,lamp:1},
  {k:'mosty',i:'VI',t:'Мосты',s:'Три моста Невского, цветные мосты, стражи мостов',f:hMosty,lamp:1},
@@ -284,7 +288,7 @@ function home(){view='home';$('#tt').textContent='Петербург на вод
 /* I. Лоция */
 function hLotsia(){go('Лоция');let cur=null;
  const draw=()=>{m.innerHTML=`<p class="cap">Зал I · изучаем</p><h2>Лоция: восемь вод</h2>
- <p class="lead">Нажми на реку на схеме или на её имя. Лоцман расскажет о ней, а внизу появятся места на её берегах.</p>
+ <p class="lead">Нажми на реку на карте или на её имя. Лоцман расскажет о ней, а внизу появятся места на её берегах.</p>
  ${mapBox({hit:1,hl:cur?[cur]:[],dim:!!cur,dots:cur?P.filter(p=>p.ws.includes(cur)).map(p=>({id:p.id,c:WN[cur].c,r:7})):[]})}
  <div class="legend">${W.map(w=>chip(w,(cur===w.id?'on ':'')+(S.seen[w.id]?'seen':''))).join('')}</div>
  <div id="info">${cur?info(cur):`<div class="tip">Подсказка: Невский проспект (пунктир) перешагивает три воды. Найди их!</div>`}</div>
@@ -302,10 +306,10 @@ function hImena(){go('Имена воды');const qs=[...shuffle(W).map(w=>({w:w
  const N=qs.length,res=[],miss=[];let i=0;
  const q=()=>{const Q=qs[i];
   if(Q.t==='name'){const opts=shuffle([Q.w,...pick(W.filter(x=>x.id!==Q.w),3).map(x=>x.id)]);
-   m.innerHTML=`<p class="cap">Зал II · ${i+1} из ${N}</p>${prog(N,i,res)}<p class="q">Как называется вода, отмеченная на схеме?</p>
+   m.innerHTML=`<p class="cap">Зал II · ${i+1} из ${N}</p>${prog(N,i,res)}<p class="q">Как называется вода, отмеченная на карте?</p>
    ${mapBox({labels:false,mono:1,dim:1,hl:[Q.w]})}<div class="opts">${opts.map(o=>`<button class="opt" data-w="${o}">${WN[o].n}</button>`).join('')}</div><div id="fb"></div>`;
    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.w===Q.w;m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.w===Q.w)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok,Q.w)})}
-  else{m.innerHTML=`<p class="cap">Зал II · ${i+1} из ${N}</p>${prog(N,i,res)}<p class="q">Найди на схеме: <b class="disp" style="font-size:30px">${WN[Q.w].full}</b></p>
+  else{m.innerHTML=`<p class="cap">Зал II · ${i+1} из ${N}</p>${prog(N,i,res)}<p class="q">Найди на карте: <b class="disp" style="font-size:30px">${WN[Q.w].full}</b></p>
    ${mapBox({labels:false,mono:1,hit:1})}<div id="fb"></div>`;let lock=false;
    onWater(id=>{if(lock)return;lock=true;const ok=id===Q.w;setMap({labels:true,mono:0,dim:1,hl:[Q.w],good:Q.w,wrong:ok?null:id});done(ok,Q.w,ok?'':'Ты нажал: '+WN[id].n+'.')})}};
  const done=(ok,w,extra='')=>{res[i]=ok;if(!ok)miss.push(w);
@@ -317,10 +321,10 @@ function hImena(){go('Имена воды');const qs=[...shuffle(W).map(w=>({w:w
 function hBereg(){go('Кто у какой воды');const qs=pick(P,12),N=qs.length,res=[],miss=[];let i=0;
  const q=()=>{const p=qs[i],lab=i<6;
   m.innerHTML=`<p class="cap">Зал III · ${i+1} из ${N}${lab?'':' · без подписей'}</p>${prog(N,i,res)}
-  <img class="pic" src="${img(p.id)}" alt=""><p class="q"><b>${p.n}</b>. У какой воды это стоит? Нажми на неё на схеме.</p>
+  <img class="pic" src="${img(p.id)}" alt=""><p class="q"><b>${p.n}</b>. У какой воды это стоит? Нажми на неё на карте.</p>
   ${mapBox({labels:lab,hit:1})}<div id="fb"></div>`;let lock=false;
   onWater(id=>{if(lock)return;lock=true;const ok=p.ws.includes(id);res[i]=ok;if(!ok)miss.push(p.id);
-   setMap({labels:true,dim:1,hl:p.ws,good:ok?id:p.w,wrong:ok?null:id,dots:[{id:p.id,t:p.n,pulse:1,anchor:p.x>700?'end':'start',dx:p.x>700?-16:16}]});
+   setMap({labels:true,dim:1,hl:p.ws,good:ok?id:p.w,wrong:ok?null:id,dots:[{id:p.id,t:p.n,pulse:1,anchor:p.x>620?'end':'start',dx:p.x>620?-16:16}]});
    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Верно!':'Нет, это '+p.ws.map(w=>WN[w].n).join(' и ')}</b>${p.ws.length>1?' — сразу у '+p.ws.length+' вод!':''}<br>${p.fact}</div>${nextBtn(i===N-1)}`;
    $('#nx').onclick=()=>{i++;i<N?q():finish('bereg',res.filter(Boolean).length,N,miss)};$('#mp').scrollIntoView({behavior:'smooth',block:'start'})})};
  q()}
@@ -362,7 +366,7 @@ function hDve(){go('На двух водах');const qs=shuffle([...P.filter(p=>
   $('#ck').onclick=()=>{$('#ck').disabled=true;const right=[...sel].filter(w=>p.ws.includes(w)).length,wrong=[...sel].filter(w=>!p.ws.includes(w)).length;
    const pts=Math.max(0,right-wrong);got+=pts;max+=p.ws.length;res[i]=pts===p.ws.length;if(!res[i])miss.push(p.id);
    m.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const w=b.dataset.w;if(p.ws.includes(w))b.classList.add('ok');else if(sel.has(w))b.classList.add('no')});
-   setMap({labels:true,dim:1,hl:p.ws,dots:[{id:p.id,t:p.n,c:'#16263c',anchor:p.x>700?'end':'start',dx:p.x>700?-16:16}]});
+   setMap({labels:true,dim:1,hl:p.ws,dots:[{id:p.id,t:p.n,c:'#16263c',anchor:p.x>620?'end':'start',dx:p.x>620?-16:16}]});
    $('#fb').innerHTML=`<div class="fb ${res[i]?'ok':'no'}"><b>${pts} из ${p.ws.length}</b><br>${p.n}: ${p.ws.map(w=>WN[w].full).join(', ')}. ${p.fact||''}</div>${nextBtn(i===N-1)}`;
    $('#nx').onclick=()=>{i++;i<N?q():finish('dve',got,max,miss)};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}};
  q()}
@@ -370,15 +374,15 @@ function hDve(){go('На двух водах');const qs=shuffle([...P.filter(p=>
 /* VI. Мосты: три моста Невского → цветные мосты → стражи */
 function hMosty(){go('Мосты');let got=0,max=0;const miss=[];
  // часть 1
- const ORD=['moi','gri','fon'],BR={moi:'Зелёный мост',gri:'Казанский мост',fon:'Аничков мост'},BX={moi:'x04',gri:'x08',fon:'v09'};let step=0;const picked=[];
+ const ORD=['moi','gri','fon'],BR={moi:'Зелёный мост',gri:'Казанский мост',fon:'Аничков мост'},BX={moi:'x04',gri:'x08',fon:'v09'},BP={moi:{anchor:'end',dx:-16,dy:-6},gri:{dy:-12},fon:{dy:14}};let step=0;const picked=[];
  const p1=()=>{m.innerHTML=`<p class="cap">Зал VI · часть 1 из 3</p><h2>Три моста Невского</h2>
-  <p class="lead">Идём по Невскому от Адмиралтейства к Аничкову дворцу. Невский перешагивает три воды. Нажимай их на схеме <b>по порядку</b>: какую встретим первой, второй, третьей?</p>
-  ${mapBox({labels:false,hit:1,dots:picked.map((w,j)=>({id:BX[w],t:(j+1)+'. '+BR[w],c:WN[w].c}))})}
+  <p class="lead">Идём по Невскому от Адмиралтейства к Аничкову дворцу. Невский перешагивает три воды. Нажимай их на карте <b>по порядку</b>: какую встретим первой, второй, третьей?</p>
+  ${mapBox({labels:false,hit:1,dots:picked.map((w,j)=>({id:BX[w],t:(j+1)+'. '+BR[w],c:WN[w].c,...BP[w]}))})}
   <p class="q" id="ask">${['Первая вода?','Вторая вода?','Третья вода?'][step]||''}</p><div id="fb"></div>`;
   onWater(id=>{if(step>=3)return;if(!['moi','gri','fon'].includes(id)){toast('Эта вода Невский не пересекает. Смотри на пунктир.');return}if(picked.includes(id))return;
    picked.push(id);step++;if(step<3){p1();return}
    const pts=picked.filter((w,j)=>w===ORD[j]).length;got+=pts;max+=3;
-   setMap({labels:true,dim:1,hl:ORD,dots:ORD.map((w,j)=>({id:BX[w],t:(j+1)+'. '+BR[w]+' — '+WN[w].n,c:WN[w].c}))});
+   setMap({labels:true,dim:1,hl:ORD,dots:ORD.map((w,j)=>({id:BX[w],t:(j+1)+'. '+BR[w]+' — '+WN[w].n,c:WN[w].c,...BP[w]}))});
    $('#ask').textContent='';
    $('#fb').innerHTML=`<div class="fb ${pts===3?'ok':'no'}"><b>${pts} из 3</b><br>От Адмиралтейства: <b style="font-size:19px">Мойка</b> (Зелёный мост) → <b style="font-size:19px">канал Грибоедова</b> (Казанский мост) → <b style="font-size:19px">Фонтанка</b> (Аничков мост).<div class="tip">Запоминалка: «<b style="font-size:19px">М</b>ама <b style="font-size:19px">Г</b>отовит <b style="font-size:19px">Ф</b>рикадельки» — Мойка, Грибоедова, Фонтанка.</div></div>${nextBtn(false)}`;
    $('#nx').onclick=p2;$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})})};
