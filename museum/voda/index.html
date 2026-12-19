@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#16263c">
+<title>Петербург на воде — реки, каналы и мосты для 610</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans+Caption:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA: Петербург — город на воде. На экзамене 610 петербургские задания всё чаще про воду: 2011 № 8 — «памятники у рек и каналов»
+   (три картинки в ряд — одна река), 2026 № 7 — «мосты, реки и каналы» по письму путешественника, 2012 № 5 — «театр, музей, улица
+   или собор?», 2008 № 9 — топонимы. Опора — схема вод: место запоминается не списком, а точкой на своей реке.
+   METHOD: изучи (лоция) → назови воду → привяжи место к воде на схеме (с подписями, потом без) → перенос в формат 610 (три
+   картинки — одна вода; найди лишнего) → места на двух водах (частичные баллы) → мосты (порядок, цвета, стражи) → городской
+   словарь → письмо путешественницы (формат 2026) → правда или нет. Ошибки уходят в «Вернуть пропущенные» и в повторы Музея.
+   STYLE: цветная гравюра на дереве в духе петербургских мирискусников: белая ночь, прусская синь, морская зелень, охра,
+   гранит. Шрифты: Oranienbaum (петербургская антиква) + PT Serif + PT Sans Caption для подписей.
+   VOICE: лоцман (ElevenLabs, голос Igor, петербургский выговор): приветствие, восемь вод, финал. Награда — 8 фонарей на набережной. */
+:root{--paper:#f4efe3;--paper2:#fbf8f0;--ink:#1a2433;--ink2:#46505e;--muted:#7d7a72;--night:#16263c;--prus:#24507f;--sea:#3f8a83;
+ --ochre:#d9a441;--gold:#e6b94a;--granite:#8b8780;--granite2:#c9c4b8;--ok:#2f7a55;--okbg:#e1efe5;--bad:#b4472f;--badbg:#f7e0d8;--land:#ece4d2}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:80px}
+body{margin:0;min-height:100vh;color:var(--ink);font:19px/1.55 'PT Serif',Georgia,serif;overflow-x:clip;
+ background:linear-gradient(180deg,#eef1ef 0,var(--paper) 340px)}
+h1,h2,h3,.disp{font-family:Oranienbaum,'PT Serif',serif;font-weight:400;line-height:1.02;margin:0 0 .3em;text-wrap:balance}
+h1{font-size:clamp(46px,11vw,92px);letter-spacing:.01em}
+h2{font-size:clamp(32px,6.4vw,48px)}
+h3{font-size:28px}
+.cap{font:700 13px/1.2 'PT Sans Caption',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--prus)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--ochre);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:var(--night);color:#f3ead2;box-shadow:0 2px 0 #0d1828}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:960px;margin:0 auto;min-height:64px}
+.bar .t{flex:1;font-family:Oranienbaum,serif;font-size:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:48px;min-height:48px;border:1.5px solid rgba(243,234,210,.55);background:transparent;color:#f3ead2;font-size:20px;border-radius:10px;padding:0 10px}
+.ib[aria-pressed="false"]{opacity:.45}
+.lamps{display:flex;gap:3px;align-items:flex-end}
+.lamps svg{width:17px;height:30px}
+@media(max-width:520px){.lamps svg{width:12px;height:24px}.bar .t{font-size:21px}}
+main{max-width:960px;margin:0 auto;padding:18px max(4vw,14px) 96px}
+.lead{font-size:20px;max-width:40em}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0;align-items:center}
+.btn{min-height:54px;padding:10px 24px;border:0;background:var(--prus);color:#fff;font:700 17px/1 'PT Sans Caption',sans-serif;letter-spacing:.06em;border-radius:12px;box-shadow:0 3px 0 #163659;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 #163659}
+.btn.ghost{background:transparent;color:var(--prus);box-shadow:inset 0 0 0 2px var(--prus)}
+.btn.gold{background:var(--ochre);color:var(--night);box-shadow:0 3px 0 #a87b24}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.say{min-height:44px;border:1.5px solid var(--prus);color:var(--prus);background:var(--paper2);border-radius:999px;padding:4px 16px;font:700 14px 'PT Sans Caption',sans-serif}
+/* обложка */
+.hero{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(22,38,60,.25);margin:4px 0 22px;background:var(--night)}
+.hero img{display:block;width:100%;aspect-ratio:16/8.2;object-fit:cover}
+.hero .ov{position:absolute;inset:auto 0 0 0;padding:70px max(4vw,18px) 18px;background:linear-gradient(transparent,rgba(13,24,40,.88));color:#fbf3dc}
+.hero .ov h1{color:#fbf3dc;margin:0}
+.hero .ov p{margin:.2em 0 0;font-size:18px;opacity:.92}
+/* набережная с фонарями */
+.quay{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;padding:14px 16px 0;background:linear-gradient(180deg,transparent 70%,var(--granite2) 70%,var(--granite2) 82%,var(--granite) 82%);border-radius:12px;margin:10px 0 6px;max-width:620px}
+.quay svg{width:clamp(28px,8vw,48px);height:auto}
+.rankline{font-size:17px;margin:6px 0 0}
+.rankline b{font-family:Oranienbaum,serif;font-size:26px;font-weight:400;color:var(--prus)}
+/* залы */
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;margin:18px 0}
+.hall{display:grid;grid-template-columns:54px 1fr 28px;gap:12px;align-items:center;text-align:left;padding:14px 16px;border:0;border-radius:14px;background:var(--paper2);box-shadow:0 1px 0 var(--granite2),0 4px 14px rgba(22,38,60,.07);min-height:96px}
+.hall:active{transform:translateY(2px)}
+.hall .num{font:30px/1 Oranienbaum,serif;color:var(--prus);text-align:center;border-right:1.5px solid var(--granite2);padding-right:8px}
+.hall b{display:block;font:22px/1.15 Oranienbaum,serif;font-weight:400;margin-bottom:3px}
+.hall small{display:block;font-size:15px;line-height:1.35;color:var(--ink2)}
+.hall svg{width:22px;height:40px}
+.hall.rep{background:#fff6df;box-shadow:inset 0 0 0 2px var(--ochre)}
+/* схема вод */
+.map{position:relative;background:var(--land);border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 1.5px var(--granite2);margin:12px 0}
+.map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.map .wv{fill:none;stroke-linecap:round;stroke-linejoin:round;transition:opacity .25s,stroke .25s}
+.map .hit{fill:none;stroke:transparent;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;pointer-events:stroke}
+.map.mono .wv{stroke:#7fa2c2!important}
+.map.dim .wv{opacity:.28}
+.map .wv.on{opacity:1!important}
+.map.mono .wv.on{stroke:var(--night)!important}
+.map .wv.good{stroke:var(--ok)!important;opacity:1!important}
+.map .wv.wrong{stroke:var(--bad)!important;opacity:1!important}
+.map .lb{font:700 24px 'PT Sans Caption',sans-serif;paint-order:stroke;stroke:var(--land);stroke-width:7px;pointer-events:none}
+.map .st{font:italic 20px 'PT Serif',serif;fill:var(--muted);pointer-events:none}
+.map .dot{stroke:#fff;stroke-width:3}
+.map .pin text{font:700 22px 'PT Sans Caption',sans-serif;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.map .pulse{animation:pulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 10px;border:1.5px solid var(--granite2);background:var(--paper2);border-radius:999px;font:700 15px 'PT Sans Caption',sans-serif}
+.chip i{width:22px;height:8px;border-radius:4px;display:inline-block}
+.chip.on{border-color:var(--night);box-shadow:inset 0 0 0 1.5px var(--night);background:#fff}
+.chip.seen::after{content:'✓';color:var(--ok)}
+/* карточки и вопросы */
+.card{background:var(--paper2);border-radius:16px;padding:18px;box-shadow:0 1px 0 var(--granite2),0 6px 18px rgba(22,38,60,.08);margin:14px 0}
+.pic{display:block;width:100%;border-radius:10px;aspect-ratio:16/9;object-fit:cover;background:#dfe3df;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.q{font-size:21px;margin:10px 0 4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.opt{min-height:56px;padding:10px 14px;border:1.5px solid var(--granite2);background:#fff;border-radius:12px;font:700 17px/1.25 'PT Sans Caption',sans-serif;text-align:left;display:flex;align-items:center;gap:10px}
+.opt i{flex:none;width:14px;height:14px;border-radius:50%}
+.opt:hover{border-color:var(--prus)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--badbg);border-color:var(--bad)}
+.opt.sel{border-color:var(--night);box-shadow:inset 0 0 0 2px var(--night);background:#eef3f8}
+.opt[disabled]{cursor:default}
+.fb{border-radius:12px;padding:12px 16px;margin:12px 0;font-size:18px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}
+.fb.no{background:var(--badbg);border-left:5px solid var(--bad)}
+.fb b{font-family:Oranienbaum,serif;font-weight:400;font-size:23px}
+.prog{display:flex;gap:4px;margin:6px 0 10px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--granite2)}
+.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--prus)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.quad{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.tile{position:relative;padding:0;border:3px solid transparent;border-radius:12px;background:none;overflow:hidden}
+.tile img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.tile.ok{border-color:var(--ok)}.tile.no{border-color:var(--bad)}
+.tile .nm{position:absolute;left:0;right:0;bottom:0;padding:4px 8px;background:rgba(251,248,240,.93);font:700 13px/1.2 'PT Sans Caption',sans-serif;text-align:left}
+.tile .no-{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;background:var(--night);color:#fff;display:grid;place-items:center;font:700 16px 'PT Sans Caption',sans-serif}
+@media(max-width:560px){.trio{grid-template-columns:1fr}.trio .tile img{aspect-ratio:16/8}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0}
+.gal figure{margin:0}.gal img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;display:block}
+.gal figcaption{font:700 13px/1.25 'PT Sans Caption',sans-serif;margin-top:4px}
+.letter{background:#fffdf6;border-radius:6px;padding:22px 22px 18px;box-shadow:0 2px 0 var(--granite2),0 10px 24px rgba(0,0,0,.07);font-size:19px;line-height:2.05;background-image:repeating-linear-gradient(transparent 0 38px,rgba(36,80,127,.12) 38px 39px)}
+.letter select{font:700 18px 'PT Sans Caption',sans-serif;min-height:40px;min-width:62px;border:2px solid var(--prus);border-radius:8px;background:#fff;color:var(--prus);padding:0 4px;vertical-align:middle}
+.letter select.ok{border-color:var(--ok);background:var(--okbg)}.letter select.no{border-color:var(--bad);background:var(--badbg)}
+input.tx{font:18px 'PT Serif',serif;width:100%;min-height:48px;padding:6px 12px;border:2px solid var(--granite2);border-radius:10px;background:#fff}
+input.tx.ok{border-color:var(--ok);background:var(--okbg)}input.tx.no{border-color:var(--bad);background:var(--badbg)}
+.big{font:clamp(30px,7vw,46px)/1.1 Oranienbaum,serif;margin:10px 0}
+.big u{text-decoration:none;display:inline-block;min-width:3.4em;border-bottom:3px solid var(--prus);text-align:center;color:var(--prus)}
+.score{font:clamp(54px,14vw,96px)/1 Oranienbaum,serif;color:var(--prus)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--night);color:#fbf3dc;padding:12px 20px;border-radius:12px;z-index:50;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.tip{border-left:4px solid var(--ochre);padding:6px 0 6px 14px;margin:12px 0;color:var(--ink2)}
+.colorb{display:grid;grid-template-columns:100px 1fr;gap:10px;align-items:center;margin:10px 0}
+.colorb .sw{height:48px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 15px 'PT Sans Caption',sans-serif;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.colorb select{font:700 16px 'PT Sans Caption',sans-serif;min-height:48px;border:2px solid var(--granite2);border-radius:10px;background:#fff;padding:0 8px;width:100%}
+.colorb select.ok{border-color:var(--ok);background:var(--okbg)}.colorb select.no{border-color:var(--bad);background:var(--badbg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+ <button class="ib" id="home" aria-label="Назад">⚓</button>
+ <div class="t" id="tt">Петербург на воде</div>
+ <div class="lamps" id="lamps" aria-label="Фонари"></div>
+ <button class="ib" id="snd" aria-pressed="true" aria-label="Голос лоцмана">🔊</button>
+</div></header>
+<main id="m"></main>
+<script src="data.js"></script>
+<script>
+const {W,WN,P,X,COLOR,GUARD,DICT,TRUTH,LETTER}=window.VODA;
+const PL={};[...P,...X].forEach(p=>PL[p.id]=p);
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const img=id=>'img/'+id+'.jpg';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const norm=s=>(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9 \-]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const M=a.length,N=b.length;if(!M)return N;if(!N)return M;let p=Array.from({length:N+1},(_,i)=>i);for(let i=1;i<=M;i++){const c=[i];for(let j=1;j<=N;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[N]}
+function typedOk(input,keys){const x=norm(input);if(!x)return false;const words=x.split(' ');
+ return keys.some(k0=>{const k=norm(k0);if(x.includes(k))return true;
+  return words.some(w=>{if(lev(w,k)<=(k.length>5?2:1))return true;const st=Math.max(3,k.length-2);return w.length>=3&&Math.abs(w.length-k.length)<=2&&w.slice(0,st)===k.slice(0,st)})})}
+
+/* ---------- состояние ---------- */
+let S={lamps:{},best:{},miss:{},seen:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem('spb-voda')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('spb-voda',JSON.stringify(S))}catch(e){}};
+const RANKS=['Пассажир','Юнга','Матрос','Рулевой','Боцман','Штурман','Капитан','Смотритель мостов','Лоцман Невы'];
+const nLamps=()=>Object.keys(S.lamps).length;
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>{if(/^v\d\d$/.test(id))MR.miss.add('vd-'+id.slice(1))});
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'voda',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+
+/* ---------- звук ---------- */
+const player=new Audio();
+function say(src,force){if(!S.sound&&!force)return;try{player.pause();player.src='audio/'+src+'.mp3';player.currentTime=0;player.play().catch(()=>{})}catch(e){}}
+const sndBtn=$('#snd');const sndUI=()=>{sndBtn.setAttribute('aria-pressed',S.sound?'true':'false');sndBtn.textContent=S.sound?'🔊':'🔈'};sndUI();
+sndBtn.onclick=()=>{S.sound=!S.sound;save();sndUI();if(!S.sound)player.pause()};
+
+/* ---------- фонари ---------- */
+const lampSVG=(on,big,lt)=>{const k=lt?'#c9d3e0':'#1b2636';return `<svg viewBox="0 0 24 44" aria-hidden="true">${on?`<circle cx="12" cy="9" r="9" fill="#f6d36b" opacity=".35"/>`:''}
+ <path d="M7 4h10l-2 10H9z" fill="${on?'#f6d36b':'#58606b'}" stroke="${k}" stroke-width="1.4"/><path d="M6 4h12M8 14h8" stroke="${k}" stroke-width="1.6"/>
+ <path d="M12 15v24" stroke="${k}" stroke-width="${big?2.4:2}"/><path d="M8 40h8" stroke="${k}" stroke-width="2.4"/></svg>`};
+function lampsUI(){$('#lamps').innerHTML=HALLS.filter(h=>h.lamp).map(h=>lampSVG(!!S.lamps[h.k],false,true)).join('')}
+
+/* ---------- схема вод ---------- */
+function mapSVG(o={}){
+ const labels=o.labels!==false, hl=o.hl||[], dots=o.dots||[], hit=!!o.hit;
+ const LBL={neva:[620,140],fon:[676,392,'rotate(78 676 392)'],moi:[590,290],gri:[418,412,'rotate(-28 418 412)'],kry:[236,436,'rotate(-90 236 436)'],leb:[570,218,'rotate(-90 570 218)'],zim:[478,226,'rotate(-90 478 226)'],obv:[560,640]};
+ const LN={neva:'Нева',fon:'Фонтанка',moi:'Мойка',gri:'кан. Грибоедова',kry:'Крюков к.',leb:'Лебяжья',zim:'Зимняя',obv:'Обводный канал'};
+ let s=`<svg viewBox="0 0 1000 700" role="img" aria-label="Схема рек и каналов центра Петербурга">
+ <defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="#d8cfbb" stroke-width="1"/></pattern></defs>
+ <rect width="1000" height="700" fill="url(#hatch)" opacity=".5"/>
+ <path d="M398 222 L428 298 L493 336 L646 432 L760 484 L948 642" fill="none" stroke="#b9ae97" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
+ <text class="st" x="700" y="452" transform="rotate(25 700 452)">Невский проспект</text>
+ <rect x="384" y="206" width="30" height="16" rx="2" fill="#c9b994"/><text class="st" x="372" y="234" text-anchor="end">Адмиралтейство</text>
+ <text class="st" x="140" y="150">Васильевский остров</text><text class="st" x="560" y="70">Петроградская сторона</text>`;
+ for(const w of W){const cls='wv'+(hl.includes(w.id)?' on':'')+(o.good===w.id?' good':'')+(o.wrong===w.id?' wrong':'');
+  const ds=[w.d,...(w.extra||[])];
+  s+=`<g class="${cls}" data-w="${w.id}" stroke="${w.c}" stroke-width="${w.w}">`+ds.map(d=>`<path d="${d}"/>`).join('')+'</g>'}
+ s+=`<ellipse cx="480" cy="160" rx="30" ry="8" fill="var(--land)" stroke="#c9b994"/>`;
+ if(labels)for(const w of W){const L=LBL[w.id];s+=`<text class="lb" x="${L[0]}" y="${L[1]}" ${L[2]?`transform="${L[2]}"`:''} fill="${w.c}" text-anchor="middle">${LN[w.id]}</text>`}
+ for(const d of dots){const p=PL[d.id]||d;s+=`<g class="pin">${d.pulse?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="10" fill="${d.c||'#b4472f'}"/>`:''}<circle class="dot" cx="${p.x}" cy="${p.y}" r="${d.r||11}" fill="${d.c||'#b4472f'}"/>${d.t?`<text x="${p.x+(d.dx||16)}" y="${p.y+8}" text-anchor="${d.anchor||'start'}">${esc(d.t)}</text>`:''}</g>`}
+ if(hit)for(const w of W)[w.d,...(w.extra||[])].forEach(d=>s+=`<path class="hit" data-w="${w.id}" d="${d}" stroke-width="${Math.max(60,w.w+34)}"/>`);
+ return s+'</svg>'}
+function mapBox(o={}){return `<div class="map${o.mono?' mono':''}${o.dim?' dim':''}" id="${o.id||'mp'}">${mapSVG(o)}</div>`}
+function setMap(o,id='mp'){const el=document.getElementById(id);if(!el)return;el.className='map'+(o.mono?' mono':'')+(o.dim?' dim':'');el.innerHTML=mapSVG(o)}
+function onWater(cb,id='mp'){const el=document.getElementById(id);el.onclick=e=>{const t=e.target.closest('[data-w]');if(t)cb(t.dataset.w)}}
+const chip=(w,cls='')=>`<button class="chip ${cls}" data-w="${w.id}"><i style="background:${w.c}"></i>${w.n}</button>`;
+
+/* ---------- каркас ---------- */
+let view='home';
+$('#home').onclick=()=>{player.pause();if(view!=='home')home();else location.href='../'};
+const go=t=>{view='hall';$('#tt').textContent=t;scrollTo(0,0)};
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+const nextBtn=(last)=>`<div class="row"><button class="btn" id="nx">${last?'Итог':'Дальше →'}</button></div>`;
+function finish(k,got,max,miss){
+ report(got,max,miss);miss.forEach(id=>{if(PL[id]&&/^v/.test(id))S.miss[id]=1});
+ const r=max?got/max:0,h=HALLS.find(x=>x.k===k);let fresh=false;
+ S.best[k]=Math.max(S.best[k]||0,Math.round(r*100));
+ if(h.lamp&&r>=.7&&!S.lamps[k]){S.lamps[k]=1;fresh=true}
+ save();lampsUI();
+ m.innerHTML=`<p class="cap">${h.t}</p><div class="score">${got} из ${max}</div>
+ <p class="lead">${r>=.9?'Отличное плавание!':r>=.7?'Хороший курс. Пара мелей — не беда.':'Тут ещё есть мели. Пройди зал ещё раз — лоцман подождёт.'}</p>
+ ${fresh?`<div class="card" style="display:flex;gap:16px;align-items:center"><div style="width:44px">${lampSVG(true,true)}</div><div><b class="disp" style="font-size:26px">Зажёгся фонарь!</b><br>Звание: ${RANKS[nLamps()]}</div></div>`:''}
+ ${miss.length?`<p class="muted">Ошибки ушли в «Вернуть пропущенные» и в повторы Музея.</p>`:''}
+ <div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">К набережной</button></div>`;
+ $('#ag').onclick=()=>h.f();$('#hm').onclick=home;
+ if(fresh&&nLamps()===8)setTimeout(()=>say('finale',true),400);else if(fresh)toast('Фонарь '+nLamps()+' из 8 горит. Звание: '+RANKS[nLamps()]);}
+
+/* ---------- залы ---------- */
+const HALLS=[
+ {k:'lotsia',i:'I',t:'Лоция',s:'Восемь вод центра: где течёт, как зовут, что на берегах',f:hLotsia},
+ {k:'imena',i:'II',t:'Имена воды',s:'Узнай реку на схеме и найди её сам',f:hImena,lamp:1},
+ {k:'bereg',i:'III',t:'Кто у какой воды',s:'Гравюра → найди её воду на схеме',f:hBereg,lamp:1},
+ {k:'tri',i:'IV',t:'Три берега',s:'Формат 610: три картинки — одна вода; найди лишнего',f:hTri,lamp:1},
+ {k:'dve',i:'V',t:'На двух водах',s:'Места, которые стоят сразу у нескольких рек',f:hDve,lamp:1},
+ {k:'mosty',i:'VI',t:'Мосты',s:'Три моста Невского, цветные мосты, стражи мостов',f:hMosty,lamp:1},
+ {k:'slovar',i:'VII',t:'Городской словарь',s:'Заячий — остров, Марсово — поле: допиши адрес',f:hSlovar,lamp:1},
+ {k:'pismo',i:'VIII',t:'Письмо путешественницы',s:'Формат 610 (2026): номера картинок в тексте и подписи',f:hPismo,lamp:1},
+ {k:'pravda',i:'IX',t:'Лоцман проверяет',s:'Правда или нет? Ловушки, на которых ошибаются',f:hPravda,lamp:1}
+];
+
+function home(){view='home';$('#tt').textContent='Петербург на воде';lampsUI();scrollTo(0,0);
+ const n=nLamps(),miss=Object.keys(S.miss).filter(id=>PL[id]);
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Нева белой ночью, разведённый мост и шпиль Петропавловской крепости — цветная гравюра">
+ <div class="ov"><p class="cap" style="color:var(--gold)">Зал «Петербург» · для 610</p><h1>Петербург на воде</h1><p>Реки, каналы и мосты: у какой воды стоит дворец, собор или памятник</p></div></div>
+ <p class="lead">Петербург стоит на воде. На экзамене 610 дают три картинки и спрашивают, какая река их связывает, или просят расставить мосты и каналы в письме путешественника. Лоцман научит читать город по воде.</p>
+ <div class="row"><button class="btn gold" id="hi">▶ Послушать лоцмана</button></div>
+ <div class="quay">${HALLS.filter(h=>h.lamp).map(h=>lampSVG(!!S.lamps[h.k],true)).join('')}</div>
+ <p class="rankline">Звание: <b>${RANKS[n]}</b> · фонарей ${n} из 8</p>
+ <div class="halls">${HALLS.map(h=>`<button class="hall" data-k="${h.k}"><span class="num">${h.i}</span><span><b>${h.t}</b><small>${h.s}${S.best[h.k]!=null?` · лучший ${S.best[h.k]}%`:''}</small></span>${h.lamp?lampSVG(!!S.lamps[h.k]):`<span style="font-size:20px">${Object.keys(S.seen).length>=8?'✓':''}</span>`}</button>`).join('')}
+ ${miss.length?`<button class="hall rep" id="rep"><span class="num">↺</span><span><b>Вернуть пропущенные</b><small>${miss.length} мест ждут повторения</small></span><span></span></button>`:''}</div>
+ <p class="muted" style="font-size:15px">По упражнениям LearningApps «Я знаю мой родной город», «Цветные мосты», «Знай и люби родной город!» и петербургским заданиям 610 (2008, 2011, 2012, 2026). Схема упрощена: это не карта, а подсказка для памяти.</p>`;
+ m.querySelectorAll('.hall[data-k]').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());
+ $('#hi').onclick=()=>say('hello',true);if($('#rep'))$('#rep').onclick=hRep}
+
+/* I. Лоция */
+function hLotsia(){go('Лоция');let cur=null;
+ const draw=()=>{m.innerHTML=`<p class="cap">Зал I · изучаем</p><h2>Лоция: восемь вод</h2>
+ <p class="lead">Нажми на реку на схеме или на её имя. Лоцман расскажет о ней, а внизу появятся места на её берегах.</p>
+ ${mapBox({hit:1,hl:cur?[cur]:[],dim:!!cur,dots:cur?P.filter(p=>p.ws.includes(cur)).map(p=>({id:p.id,c:WN[cur].c,r:7})):[]})}
+ <div class="legend">${W.map(w=>chip(w,(cur===w.id?'on ':'')+(S.seen[w.id]?'seen':''))).join('')}</div>
+ <div id="info">${cur?info(cur):`<div class="tip">Подсказка: Невский проспект (пунктир) перешагивает три воды. Найди их!</div>`}</div>
+ <div class="row"><button class="btn ghost" id="hm">К набережной</button>${Object.keys(S.seen).length>=8?'<button class="btn" id="nxh">В зал II →</button>':''}</div>`;
+ onWater(sel);m.querySelectorAll('.legend .chip').forEach(b=>b.onclick=()=>sel(b.dataset.w));$('#hm').onclick=home;if($('#nxh'))$('#nxh').onclick=hImena};
+ const info=id=>{const w=WN[id],ps=P.filter(p=>p.ws.includes(id)),xs=X.filter(x=>x.ws.includes(id));return `<div class="card"><p class="cap" style="color:${w.c}">${w.full}</p><h3>${w.n}</h3><p>${w.fact}</p>
+  <button class="say" id="ag2">▶ Послушать ещё раз</button>
+  ${ps.length?`<div class="gal">${ps.map(p=>`<figure><img src="${img(p.id)}" alt="${esc(p.n)}" loading="lazy"><figcaption>${p.n}</figcaption></figure>`).join('')}</div>`:''}
+  ${xs.length?`<p class="muted" style="font-size:16px">Ещё на берегах: ${xs.map(x=>x.n).join(', ')}.</p>`:''}</div>`};
+ const sel=id=>{cur=id;S.seen[id]=1;save();say(id);draw();const a=$('#ag2');if(a)a.onclick=()=>say(id,true);document.getElementById('info').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ draw()}
+
+/* II. Имена воды */
+function hImena(){go('Имена воды');const qs=[...shuffle(W).map(w=>({w:w.id,t:'name'})),...pick(W,6).map(w=>({w:w.id,t:'tap'}))].slice(0,12);
+ const N=qs.length,res=[],miss=[];let i=0;
+ const q=()=>{const Q=qs[i];
+  if(Q.t==='name'){const opts=shuffle([Q.w,...pick(W.filter(x=>x.id!==Q.w),3).map(x=>x.id)]);
+   m.innerHTML=`<p class="cap">Зал II · ${i+1} из ${N}</p>${prog(N,i,res)}<p class="q">Как называется вода, отмеченная на схеме?</p>
+   ${mapBox({labels:false,mono:1,dim:1,hl:[Q.w]})}<div class="opts">${opts.map(o=>`<button class="opt" data-w="${o}">${WN[o].n}</button>`).join('')}</div><div id="fb"></div>`;
+   m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.w===Q.w;m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.w===Q.w)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok,Q.w)})}
+  else{m.innerHTML=`<p class="cap">Зал II · ${i+1} из ${N}</p>${prog(N,i,res)}<p class="q">Найди на схеме: <b class="disp" style="font-size:30px">${WN[Q.w].full}</b></p>
+   ${mapBox({labels:false,mono:1,hit:1})}<div id="fb"></div>`;let lock=false;
+   onWater(id=>{if(lock)return;lock=true;const ok=id===Q.w;setMap({labels:true,mono:0,dim:1,hl:[Q.w],good:Q.w,wrong:ok?null:id});done(ok,Q.w,ok?'':'Ты нажал: '+WN[id].n+'.')})}};
+ const done=(ok,w,extra='')=>{res[i]=ok;if(!ok)miss.push(w);
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Верно!':'Это '+WN[w].n}</b><br>${extra} ${WN[w].short}.</div>${nextBtn(i===N-1)}`;
+  $('#nx').onclick=()=>{i++;i<N?q():finish('imena',res.filter(Boolean).length,N,[])};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ q()}
+
+/* III. Кто у какой воды */
+function hBereg(){go('Кто у какой воды');const qs=pick(P,12),N=qs.length,res=[],miss=[];let i=0;
+ const q=()=>{const p=qs[i],lab=i<6;
+  m.innerHTML=`<p class="cap">Зал III · ${i+1} из ${N}${lab?'':' · без подписей'}</p>${prog(N,i,res)}
+  <img class="pic" src="${img(p.id)}" alt=""><p class="q"><b>${p.n}</b>. У какой воды это стоит? Нажми на неё на схеме.</p>
+  ${mapBox({labels:lab,hit:1})}<div id="fb"></div>`;let lock=false;
+  onWater(id=>{if(lock)return;lock=true;const ok=p.ws.includes(id);res[i]=ok;if(!ok)miss.push(p.id);
+   setMap({labels:true,dim:1,hl:p.ws,good:ok?id:p.w,wrong:ok?null:id,dots:[{id:p.id,t:p.n,pulse:1,anchor:p.x>700?'end':'start',dx:p.x>700?-16:16}]});
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Верно!':'Нет, это '+p.ws.map(w=>WN[w].n).join(' и ')}</b>${p.ws.length>1?' — сразу у '+p.ws.length+' вод!':''}<br>${p.fact}</div>${nextBtn(i===N-1)}`;
+   $('#nx').onclick=()=>{i++;i<N?q():finish('bereg',res.filter(Boolean).length,N,miss)};$('#mp').scrollIntoView({behavior:'smooth',block:'start'})})};
+ q()}
+
+/* IV. Три берега — формат 610 (2011 № 8) */
+function hTri(){go('Три берега');
+ const byW={};P.forEach(p=>{if(p.ws.length===1)(byW[p.w]=byW[p.w]||[]).push(p)});
+ const ws=Object.keys(byW).filter(w=>byW[w].length>=3);
+ const rounds=[...pick(ws,4).map(w=>({t:'trio',w,ps:pick(byW[w],3)})),...pick(ws,4).map(w=>{const odd=pick(P.filter(p=>!p.ws.includes(w)),1)[0];return{t:'odd',w,ps:shuffle([...pick(byW[w],3),odd]),odd:odd.id}})];
+ const N=rounds.length,res=[],miss=[];let i=0;
+ const q=()=>{const R=rounds[i];
+  if(R.t==='trio'){const opts=shuffle([R.w,...pick(W.filter(x=>x.id!==R.w&&x.id!=='obv'),3).map(x=>x.id)]);
+   m.innerHTML=`<p class="cap">Зал IV · ${i+1} из ${N} · как на экзамене 2011</p>${prog(N,i,res)}
+   <p class="q">Эти три места стоят у одной воды. У какой?</p><div class="trio">${R.ps.map(p=>`<div class="tile"><img src="${img(p.id)}" alt=""></div>`).join('')}</div>
+   <div class="opts">${opts.map(o=>`<button class="opt" data-w="${o}"><i style="background:${WN[o].c}"></i>${cap(WN[o].full)}</button>`).join('')}</div><div id="fb"></div>`;
+   m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.w===R.w;m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.w===R.w)x.classList.add('ok')});if(!ok){b.classList.add('no');R.ps.forEach(p=>miss.push(p.id))}
+    m.querySelectorAll('.tile').forEach((t,j)=>t.insertAdjacentHTML('beforeend',`<span class="nm">${R.ps[j].n}</span>`));
+    res[i]=ok;fb(ok,`${ok?'Верно!':'Это '+WN[R.w].full}`,R.ps.map(p=>p.n).join(', ')+' — '+WN[R.w].n+'.')})}
+  else{m.innerHTML=`<p class="cap">Зал IV · ${i+1} из ${N} · найди лишнего</p>${prog(N,i,res)}
+   <p class="q">Три места стоят у одной воды, а одно — у другой. Нажми на лишнее.</p>
+   <div class="quad">${R.ps.map(p=>`<button class="tile" data-id="${p.id}"><img src="${img(p.id)}" alt=""></button>`).join('')}</div><div id="fb"></div>`;
+   m.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===R.odd;res[i]=ok;if(!ok)miss.push(R.odd);
+    m.querySelectorAll('.tile').forEach(t=>{t.disabled=true;const p=PL[t.dataset.id];t.insertAdjacentHTML('beforeend',`<span class="nm">${p.n} · ${WN[p.w].n}</span>`);if(t.dataset.id===R.odd)t.classList.add('ok')});if(!ok)b.classList.add('no');
+    const o=PL[R.odd];fb(ok,ok?'Верно!':'Лишнее — '+o.n,`Три места — у воды «${WN[R.w].n}», а ${o.n} — ${o.ws.map(w=>WN[w].full).join(' и ')}.`)})}};
+ const fb=(ok,h,t)=>{$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${h}</b><br>${t}</div>${nextBtn(i===N-1)}`;
+  $('#nx').onclick=()=>{i++;i<N?q():finish('tri',res.filter(Boolean).length,N,miss)};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ q()}
+
+/* V. На двух водах — множественный выбор, частичные баллы */
+function hDve(){go('На двух водах');const qs=shuffle([...P.filter(p=>p.ws.length>1),PL.x01,PL.x13]);const N=qs.length;let i=0,got=0,max=0;const res=[],miss=[];
+ const q=()=>{const p=qs[i],sel=new Set();
+  m.innerHTML=`<p class="cap">Зал V · ${i+1} из ${N} · несколько ответов</p>${prog(N,i,res)}
+  ${p.id[0]==='v'?`<img class="pic" src="${img(p.id)}" alt="">`:''}<p class="q"><b>${p.n}</b>. У каких вод стоит это место? Отметь <b>все</b>, а потом нажми «Проверить».</p>
+  ${mapBox({labels:true,hit:1,dots:[{id:p.id,pulse:1,c:'#16263c'}]})}
+  <div class="opts">${W.map(w=>`<button class="opt" data-w="${w.id}"><i style="background:${w.c}"></i>${cap(w.full)}</button>`).join('')}</div>
+  <div class="row"><button class="btn" id="ck">Проверить</button></div><div id="fb"></div>`;
+  const tg=id=>{if($('#ck').disabled)return;sel.has(id)?sel.delete(id):sel.add(id);m.querySelectorAll('.opt').forEach(b=>b.classList.toggle('sel',sel.has(b.dataset.w)));setMap({labels:true,hit:1,dim:sel.size>0,hl:[...sel],dots:[{id:p.id,pulse:1,c:'#16263c'}]})};
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>tg(b.dataset.w));onWater(tg);
+  $('#ck').onclick=()=>{$('#ck').disabled=true;const right=[...sel].filter(w=>p.ws.includes(w)).length,wrong=[...sel].filter(w=>!p.ws.includes(w)).length;
+   const pts=Math.max(0,right-wrong);got+=pts;max+=p.ws.length;res[i]=pts===p.ws.length;if(!res[i])miss.push(p.id);
+   m.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const w=b.dataset.w;if(p.ws.includes(w))b.classList.add('ok');else if(sel.has(w))b.classList.add('no')});
+   setMap({labels:true,dim:1,hl:p.ws,dots:[{id:p.id,t:p.n,c:'#16263c',anchor:p.x>700?'end':'start',dx:p.x>700?-16:16}]});
+   $('#fb').innerHTML=`<div class="fb ${res[i]?'ok':'no'}"><b>${pts} из ${p.ws.length}</b><br>${p.n}: ${p.ws.map(w=>WN[w].full).join(', ')}. ${p.fact||''}</div>${nextBtn(i===N-1)}`;
+   $('#nx').onclick=()=>{i++;i<N?q():finish('dve',got,max,miss)};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+ q()}
+
+/* VI. Мосты: три моста Невского → цветные мосты → стражи */
+function hMosty(){go('Мосты');let got=0,max=0;const miss=[];
+ // часть 1
+ const ORD=['moi','gri','fon'],BR={moi:'Зелёный мост',gri:'Казанский мост',fon:'Аничков мост'},BX={moi:'x04',gri:'x08',fon:'v09'};let step=0;const picked=[];
+ const p1=()=>{m.innerHTML=`<p class="cap">Зал VI · часть 1 из 3</p><h2>Три моста Невского</h2>
+  <p class="lead">Идём по Невскому от Адмиралтейства к Аничкову дворцу. Невский перешагивает три воды. Нажимай их на схеме <b>по порядку</b>: какую встретим первой, второй, третьей?</p>
+  ${mapBox({labels:false,hit:1,dots:picked.map((w,j)=>({id:BX[w],t:(j+1)+'. '+BR[w],c:WN[w].c}))})}
+  <p class="q" id="ask">${['Первая вода?','Вторая вода?','Третья вода?'][step]||''}</p><div id="fb"></div>`;
+  onWater(id=>{if(step>=3)return;if(!['moi','gri','fon'].includes(id)){toast('Эта вода Невский не пересекает. Смотри на пунктир.');return}if(picked.includes(id))return;
+   picked.push(id);step++;if(step<3){p1();return}
+   const pts=picked.filter((w,j)=>w===ORD[j]).length;got+=pts;max+=3;
+   setMap({labels:true,dim:1,hl:ORD,dots:ORD.map((w,j)=>({id:BX[w],t:(j+1)+'. '+BR[w]+' — '+WN[w].n,c:WN[w].c}))});
+   $('#ask').textContent='';
+   $('#fb').innerHTML=`<div class="fb ${pts===3?'ok':'no'}"><b>${pts} из 3</b><br>От Адмиралтейства: <b style="font-size:19px">Мойка</b> (Зелёный мост) → <b style="font-size:19px">канал Грибоедова</b> (Казанский мост) → <b style="font-size:19px">Фонтанка</b> (Аничков мост).<div class="tip">Запоминалка: «<b style="font-size:19px">М</b>ама <b style="font-size:19px">Г</b>отовит <b style="font-size:19px">Ф</b>рикадельки» — Мойка, Грибоедова, Фонтанка.</div></div>${nextBtn(false)}`;
+   $('#nx').onclick=p2;$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})})};
+ // часть 2
+ const p2=()=>{const places=shuffle(COLOR.map(c=>c.at));scrollTo(0,0);
+  m.innerHTML=`<p class="cap">Зал VI · часть 2 из 3</p><h2>Цветные мосты Мойки</h2>
+  <p class="lead">Четыре моста через Мойку носят цвета. Где стоит каждый?</p>
+  ${COLOR.map((c,j)=>`<div class="colorb"><div class="sw" style="background:${c.col}">${c.c}</div><select data-j="${j}"><option value="">— выбери —</option>${places.map(p=>`<option>${p}</option>`).join('')}</select></div>`).join('')}
+  <div class="row"><button class="btn" id="ck">Проверить</button></div><div id="fb"></div>`;
+  $('#ck').onclick=()=>{let pts=0;m.querySelectorAll('select').forEach(s=>{const c=COLOR[+s.dataset.j],ok=s.value===c.at;if(ok)pts++;s.classList.add(ok?'ok':'no');s.disabled=true});got+=pts;max+=4;$('#ck').disabled=true;
+   $('#fb').innerHTML=`<div class="fb ${pts===4?'ok':'no'}"><b>${pts} из 4</b><br>${COLOR.map(c=>`<b style="font-size:18px;color:${c.col}">${c.c}</b> (${c.now==c.c?'так и зовётся':'теперь '+c.now}) — ${c.at}. ${c.fact}`).join('<br>')}
+   <div class="tip">По течению Мойки от Фонтанки: Жёлтый → Зелёный → Красный → Синий. «<b style="font-size:19px">Ж</b>ираф <b style="font-size:19px">З</b>агорал <b style="font-size:19px">К</b>расным <b style="font-size:19px">С</b>олнцем».</div></div>
+   ${mapBox({id:'mp2',labels:true,dim:1,hl:['moi'],dots:COLOR.map(c=>({id:c.id,c:c.col,t:c.c,r:8,anchor:'end',dx:-16}))})}${nextBtn(false)}`;
+   $('#nx').onclick=p3;$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})}};
+ // часть 3
+ const gs=shuffle(GUARD);let k=0;
+ const p3=()=>{const g=gs[k];scrollTo(0,0);const opts=shuffle(GUARD.map(x=>x.b));
+  m.innerHTML=`<p class="cap">Зал VI · часть 3 из 3 · стражи мостов · ${k+1} из ${gs.length}</p>${prog(gs.length,k,[])}
+  <p class="q">Какой мост сторожат <b>${g.g}</b>?</p><div class="opts">${opts.map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="fb"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===g.b;if(ok)got++;else miss.push(g.img);max++;
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===g.b)x.classList.add('ok')});if(!ok)b.classList.add('no');
+   $('#fb').innerHTML=`<img class="pic" src="${img(g.img)}" alt="${g.b}"><div class="fb ${ok?'ok':'no'}"><b>${g.b}</b> — ${WN[g.w].full}.<br>${PL[g.img].fact}</div>${nextBtn(k===gs.length-1)}`;
+   $('#nx').onclick=()=>{k++;k<gs.length?p3():finish('mosty',got,max,miss)};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})})};
+ p1()}
+
+/* VII. Городской словарь */
+function hSlovar(){go('Городской словарь');const qs=pick(DICT,10),N=qs.length,res=[];let i=0;
+ const q=()=>{const d=qs[i],opts=shuffle([d.a,...d.o]);
+  m.innerHTML=`<p class="cap">Зал VII · ${i+1} из ${N}</p>${prog(N,i,res)}<p class="q">Какое слово пропущено в названии?</p>
+  <div class="big">${d.pre?`<u>?</u> ${d.n}`:`${d.n} <u>?</u>`}</div><div class="opts">${opts.map(o=>`<button class="opt">${o}</button>`).join('')}</div><div id="fb"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===d.a;res[i]=ok;
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===d.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+   const full=d.pre?cap(d.a)+' '+d.n:d.n+' '+d.a;$('.big u').textContent=d.a;
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${full}</b>${ok?'':'<br>Проверь себя: «'+d.n+' '+b.textContent+'» — такого названия в Петербурге нет.'}</div>${nextBtn(i===N-1)}`;
+   $('#nx').onclick=()=>{i++;i<N?q():finish('slovar',res.filter(Boolean).length,N,[])};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})})};
+ q()}
+
+/* VIII. Письмо путешественницы — формат 610 (2026 № 7) */
+function hPismo(){go('Письмо путешественницы');const ids=LETTER.ids,nums=shuffle(ids.map((_,j)=>j));// nums[j] — номер картинки (0..9) для ids[j]
+ const order=[];nums.forEach((n,j)=>order[n]=ids[j]);// order[номер] = id
+ const sign=pick(ids,4);
+ m.innerHTML=`<p class="cap">Зал VIII · формат 610 (2026)</p><h2>Письмо путешественницы</h2>
+ <p class="lead">${LETTER.who} прислала письмо о прогулке по Петербургу. <b>а)</b> Поставь в каждый пропуск номер картинки. <b>б)</b> Подпиши четыре картинки. Как на экзамене: за каждый верный ответ — балл.</p>
+ <div class="gal">${order.map((id,n)=>`<figure style="position:relative"><img src="${img(id)}" alt="картинка ${n+1}"><span class="no-" style="position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;background:var(--night);color:#fff;display:grid;place-items:center;font:700 16px 'PT Sans Caption',sans-serif">${n+1}</span><figcaption>${sign.includes(id)?`<input class="tx" data-id="${id}" placeholder="Что это?" autocomplete="off">`:'&nbsp;'}</figcaption></figure>`).join('')}</div>
+ <div class="letter"><i>Дорогой Саша!</i> ${LETTER.text.replace(/\{(\d)\}/g,(_,j)=>`<select data-j="${j}"><option value="">№</option>${ids.map((_,n)=>`<option>${n+1}</option>`).join('')}</select>`)}<br><i>Твоя ${LETTER.who.split(' ')[0]}</i></div>
+ <div class="row"><button class="btn" id="ck">Проверить</button></div><div id="fb"></div>`;
+ $('#ck').onclick=()=>{let a=0,b=0;const miss=[];
+  m.querySelectorAll('.letter select').forEach(s=>{const id=ids[+s.dataset.j],right=String(nums[+s.dataset.j]+1),ok=s.value===right;if(ok)a++;else{miss.push(id);s.insertAdjacentHTML('afterend',`<b style="color:var(--ok);font:700 16px 'PT Sans Caption',sans-serif"> ${right}</b>`)}s.classList.add(ok?'ok':'no');s.disabled=true});
+  m.querySelectorAll('input.tx').forEach(t=>{const p=PL[t.dataset.id],ok=typedOk(t.value,p.key);if(ok)b++;else miss.push(p.id);t.classList.add(ok?'ok':'no');t.disabled=true;if(!ok)t.insertAdjacentHTML('afterend',`<span style="color:var(--ok)">${p.n}</span>`)});
+  $('#ck').disabled=true;
+  $('#fb').innerHTML=`<div class="fb ${a+b>=11?'ok':'no'}"><b>${a+b} из 14</b><br>Пропуски: ${a} из 10, подписи: ${b} из 4.<div class="tip">Как решать на экзамене: сначала подпиши все картинки, которые узнаёшь, потом ищи в тексте подсказки — вода (Мойка, Фонтанка), мост, площадь. Последний пропуск реши исключением.</div></div>
+  <div class="row"><button class="btn" id="nx">Итог</button></div>`;
+  $('#nx').onclick=()=>finish('pismo',a+b,14,[...new Set(miss)])}}
+
+/* IX. Лоцман проверяет */
+function hPravda(){go('Лоцман проверяет');const qs=pick(TRUTH,10),N=qs.length,res=[];let i=0;
+ const q=()=>{const t=qs[i];
+  m.innerHTML=`<p class="cap">Зал IX · ${i+1} из ${N}</p>${prog(N,i,res)}<p class="q">Лоцман говорит:</p><div class="big" style="font-size:clamp(26px,5.5vw,36px)">«${t.s}»</div>
+  <div class="opts"><button class="opt" data-a="1">✓ Правда</button><button class="opt" data-a="0">✗ Неправда</button></div><div id="fb"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=(b.dataset.a==='1')===t.a;res[i]=ok;
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if((x.dataset.a==='1')===t.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'Верно!':'Не попадись!'}</b><br>${t.f}</div>${nextBtn(i===N-1)}`;
+   $('#nx').onclick=()=>{i++;i<N?q():finish('pravda',res.filter(Boolean).length,N,[])};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})})};
+ q()}
+
+/* Вернуть пропущенные */
+function hRep(){go('Вернуть пропущенные');const qs=shuffle(Object.keys(S.miss).filter(id=>PL[id])).slice(0,10);if(!qs.length){home();return}
+ const N=qs.length,res=[];let i=0;
+ const q=()=>{const p=PL[qs[i]],opts=shuffle([p.w,...pick(W.filter(w=>!p.ws.includes(w.id)),3).map(w=>w.id)]);
+  m.innerHTML=`<p class="cap">Повторение · ${i+1} из ${N}</p>${prog(N,i,res)}<img class="pic" src="${img(p.id)}" alt="">
+  <p class="q">Что это и у какой воды стоит?</p><div class="opts">${opts.map(o=>`<button class="opt" data-w="${o}"><i style="background:${WN[o].c}"></i>${cap(WN[o].full)}</button>`).join('')}</div><div id="fb"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=p.ws.includes(b.dataset.w);res[i]=ok;if(ok){delete S.miss[p.id];save()}
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(p.ws.includes(x.dataset.w))x.classList.add('ok')});if(!ok)b.classList.add('no');
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${p.n}</b> — ${p.ws.map(w=>WN[w].full).join(', ')}.<br>${p.fact}</div>${nextBtn(i===N-1)}`;
+   $('#nx').onclick=()=>{i++;if(i<N)q();else{report(res.filter(Boolean).length,N,qs.filter((_,j)=>!res[j]));toast('Вернул '+res.filter(Boolean).length+' из '+N);home()}};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})})};
+ q()}
+
+lampsUI();
+const H0=location.hash.slice(1);const h0=HALLS.find(h=>h.k===H0);if(h0)h0.f();else home();
+</script>
+</body>
+</html>
