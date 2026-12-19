@@ -77,14 +77,22 @@ main{max-width:960px;margin:0 auto;padding:18px max(4vw,14px) 96px}
 .map .wv path{fill:none}
 .map .hit{fill:none;stroke:transparent;stroke-linecap:round;stroke-linejoin:round;cursor:pointer;pointer-events:stroke}
 .map.mono .wv .bk{stroke:#7d9bb8!important}.map.mono .wv .in{stroke:#c3d4e3!important}
-.map.dim .wv{opacity:.4}
+.map.dim .wv{opacity:1}
 .map .wv.on{opacity:1!important}
 .map.mono .wv.on .bk{stroke:var(--night)!important}.map.mono .wv.on .in{stroke:#3b5f8a!important}
 .map .wv.good,.map .wv.wrong{opacity:1!important}.map .wv.good .bk{stroke:var(--ok)!important}.map .wv.good .in{stroke:#9fd0b3!important}
 .map .wv.wrong .bk{stroke:var(--bad)!important}.map .wv.wrong .in{stroke:#eab0a2!important}
+/* старинная карта: русла нарисованы на гравюре, вектор — лишь подкраска и подсветка */
+.map{background:#efe3c8}
+.map .wv .bk{opacity:0;mix-blend-mode:multiply;transition:opacity .25s}.map .wv .in{opacity:.5;mix-blend-mode:multiply;transition:opacity .25s}
+.map.mono .wv .in{opacity:0}
+.map.dim .wv:not(.on):not(.good):not(.wrong) .in{opacity:.1}
+.map .wv.on .bk,.map .wv.good .bk,.map .wv.wrong .bk{opacity:.7}.map .wv.on .in,.map .wv.good .in,.map .wv.wrong .in{opacity:.45}
+.map .lb{stroke:#f3e7cc}.map .lb.inw{fill:#1d2f45}.map .st{fill:#4a3826;paint-order:stroke;stroke:#f3e7cc;stroke-width:5px;stroke-linejoin:round}.map .st.halo{stroke:#f3e7cc}
+.map .scale path{stroke:#3b2a1a}.map .scale text{fill:#3b2a1a}
 .map .lb{font:italic 700 22px 'PT Serif',serif;letter-spacing:.02em;paint-order:stroke;stroke:#f2ecdf;stroke-width:6px;stroke-linejoin:round;pointer-events:none}
 .map .lb.inw{fill:#173456;stroke:none;font-size:19px;letter-spacing:.08em}
-.map.dim .lb{opacity:.5}
+.map.dim .lb{opacity:.85}
 .map .st.sm{font-size:17px}
 .map .st{font:italic 20px 'PT Serif',serif;fill:var(--muted);pointer-events:none;letter-spacing:.04em}
 .map .st.halo{paint-order:stroke;stroke:#efe8d6;stroke-width:5px;stroke-linejoin:round}
@@ -204,11 +212,8 @@ function mapSVG(o={}){
  let s=`<svg viewBox="0 ${VY} 1000 ${VH-VY}" role="img" aria-label="Карта рек и каналов центра Петербурга">
  <defs><pattern id="${uid}h" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9L9 0" stroke="#ddd3bf" stroke-width="1"/></pattern>
  ${LP.map((l,j)=>`<path id="${uid}l${j}" d="${l[1]}"/>`).join('')}</defs>
- <rect y="${VY}" width="1000" height="${VH-VY}" fill="url(#${uid}h)" opacity=".55"/>
- <path d="M385 175 L415 141 L433 187 L438 221 L402 232 Z" fill="#e6dcbc" stroke="#cbbd94" stroke-width="1.5"/>
- <path d="M424 104 L450 89 L472 149 L474 167 L478 217 L467 229 Z" fill="#c9d6a8" stroke="#a8b884" stroke-width="1.5"/>
- <path d="M279 307 L331 313 L384 326 L523 362 L660 394 L740 443 L868 524" fill="none" stroke="#c4b596" stroke-width="5" stroke-dasharray="1 9" stroke-linecap="round"/>
- <rect x="${242-26}" y="${284-6}" width="52" height="12" rx="2" fill="#c9b994" stroke="#a8966c"/>
+ <image href="img/karta.jpg" x="0" y="${VY}" width="1000" height="${VH-VY}" preserveAspectRatio="none"/>
+ <path d="M279 307 L331 313 L384 326 L523 362 L660 394 L740 443 L868 524" fill="none" stroke="#5b3d22" stroke-width="5" opacity=".75" stroke-dasharray="1 9" stroke-linecap="round"/>
  ${labels?`
 <text class="st" x="548" y="-22">Выборгская сторона</text>
  <text class="st" x="26" y="222">Васильевский</text><text class="st" x="26" y="246">остров</text>
@@ -217,7 +222,7 @@ function mapSVG(o={}){
  for(const w of W){const cls='wv'+(hl.includes(w.id)?' on':'')+(o.good===w.id?' good':'')+(o.wrong===w.id?' wrong':'');
   const ds=[w.d,...(w.extra||[])], ws=ds.map((_,j)=>j?(w.ew||[])[j-1]||w.w:w.w);
   s+=`<g class="${cls}" data-w="${w.id}"><g class="bk" stroke="${w.c}">${ds.map((d,j)=>`<path d="${d}" stroke-width="${ws[j]+5}"/>`).join('')}</g><g class="in" stroke="${light(w.c)}">${ds.map((d,j)=>`<path d="${d}" stroke-width="${Math.max(2,ws[j]-1)}"/>`).join('')}</g></g>`}
- s+=`<path d="M233 110 L242 76 L272 50 L315 47 L351 63 L370 89 L333 105 L276 125 L242 122 Z" fill="var(--land)" stroke="#9e8f6c" stroke-width="1.5"/><path d="M262 92 l9 -14 l16 -2 l9 13 l-8 12 l-17 2 Z" fill="none" stroke="#8a7a58" stroke-width="2"/>`;
+ s+=``;
  if(labels){
   s+=`<text class="st sm halo" style="font-size:15px" text-anchor="end" x="${242+26}" y="${284+24}">Адмиралтейство</text>`;
   LP.forEach((l,j)=>{const [w,,t,inW,fs]=l,c=w==='nv'?'#8f7f5c':WN[w].c;
@@ -228,7 +233,7 @@ function mapSVG(o={}){
  }
  s+=`<g class="scale" transform="translate(800 790)"><path d="M0 0h73M0 -6v12M73 -6v12M36.5 -4v8" stroke="#5a5040" stroke-width="2" fill="none"/><text x="36.5" y="26" text-anchor="middle">500 м</text>
   <g transform="translate(150 -14)"><path d="M0 -28 L8 0 L0 -6 L-8 0 Z" fill="#24507f"/><path d="M0 22 L8 0 L0 6 L-8 0 Z" fill="#b9ad92"/><text y="-34" text-anchor="middle">С</text></g></g>`;
- for(const d of dots){const p=PL[d.id]||d;s+=`<g class="pin">${d.pulse?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="10" fill="${d.c||'#b4472f'}"/>`:''}<circle class="dot" cx="${p.x}" cy="${p.y}" r="${d.r||10}" fill="${d.c||'#b4472f'}"/>${d.t?`<text x="${p.x+(d.dx||16)}" y="${p.y+8+(d.dy||0)}" text-anchor="${d.anchor||'start'}">${esc(d.t)}</text>`:''}</g>`}
+ for(const d of dots){const p=PL[d.id]||d;s+=`<g class="pin">${d.pulse?`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="10" fill="${d.c||'#b4472f'}"/>`:''}<circle class="dot" cx="${p.x}" cy="${p.y}" r="${d.r||10}" fill="${d.c||'#b4472f'}"/>${d.t?`<text x="${p.x+(d.dx||16)}" y="${p.y+8}" text-anchor="${d.anchor||'start'}">${esc(d.t)}</text>`:''}</g>`}
  if(hit)for(const w of W)[w.d,...(w.extra||[])].forEach((d,j)=>{const ww=j?(w.ew||[])[j-1]||w.w:w.w;s+=`<path class="hit" data-w="${w.id}" d="${d}" stroke-width="${Math.max(34,ww+18)}"/>`});
  return s+'</svg>'}
 const mapCx=o=>{const d=(o.dots||[]).map(d=>(PL[d.id]||d).x).filter(x=>x!=null);return d.length?d.reduce((a,b)=>a+b,0)/d.length:330};
