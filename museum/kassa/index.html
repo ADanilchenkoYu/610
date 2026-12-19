@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Наборная касса — слова по областям для 610</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@500;700;800;900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet">
+<style>
+/* IDEA: старая типография. Каждое слово — металлическая литера, у каждой области знания — своя ячейка наборной кассы.
+   Разложить слова по кассам = понять, из какого мира слово. Это прямой тренажёр задания 610 «распредели слова по областям»
+   (в архиве 2006, 2007, 2012, 2013, 2018, 2021, 2022; в 2022-м — 140 баллов из 2000, по 5 за слово).
+   VOICE: мастер наборной кассы — басовитый, спокойный, произносит каждое слово с верным ударением.
+   COLOUR and TYPE: газетная бумага #f2ead9, типографская краска #1b1a17, киноварь #c8341f; у каждой кассы своя краска
+   (как в многоцветных афишах из деревянного шрифта). Alumni Sans — афишный деревянный шрифт, Literata — книжный текст.
+   Почти без картинок: литеры, ячейки, эмблемы-«клише» нарисованы CSS и SVG. Кнопки не меньше 48 px, одна колонка на телефоне. */
+:root{--paper:#f2ead9;--paper2:#fbf6ea;--ink:#1b1a17;--ink2:#4a463d;--muted:#7b7465;--red:#c8341f;--blue:#2b4c9b;--wood:#b98a55;--wood2:#8c6337;--wood3:#5e3f1f;--metal:#9a9ca1;--ok:#2e6b4f;--okbg:#e2eee3;--badbg:#f7ddd6}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:74px}
+body{margin:0;min-height:100vh;color:var(--ink);font:19px/1.55 Literata,Georgia,serif;overflow-x:clip;
+ background:
+  radial-gradient(circle at 20% 10%,rgba(255,255,255,.55),transparent 40%),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.018) 0 1px,transparent 1px 3px),
+  var(--paper)}
+h1,h2,h3,.disp{font-family:'Alumni Sans',Impact,sans-serif;font-weight:800;line-height:.95;margin:0 0 .3em;letter-spacing:.02em;text-wrap:balance}
+h1{font-size:clamp(58px,15vw,124px);text-transform:uppercase;letter-spacing:.04em;color:var(--ink);text-shadow:3px 2px 0 rgba(200,52,31,.85)}
+h2{font-size:clamp(36px,7.5vw,58px);text-transform:uppercase}
+h3{font-size:30px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--paper);border-bottom:4px solid var(--red)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:900px;margin:0 auto;min-height:60px}
+.bar .t{flex:1;font-family:'Alumni Sans',sans-serif;font-weight:700;font-size:27px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:48px;min-height:48px;border:2px solid var(--paper);background:transparent;color:var(--paper);font-size:20px;padding:0 10px;border-radius:4px}
+.ib[aria-pressed="false"]{opacity:.45}
+.rank{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;opacity:.9}
+.rank b{font-family:'Alumni Sans',sans-serif;font-size:24px;background:var(--red);color:#fff;padding:0 8px;border-radius:3px}
+@media(max-width:560px){.rank .rk{display:none}}
+main{max-width:900px;margin:0 auto;padding:18px max(4vw,14px) 90px}
+.kicker{font:700 15px/1.2 'Alumni Sans',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin:6px 0 4px}
+.kicker b{color:var(--ink)}
+.lead{font-size:20px;max-width:40em}
+.muted{color:var(--muted)}
+.rule{height:0;border-top:3px solid var(--ink);border-bottom:1px solid var(--ink);padding-top:3px;margin:26px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.btn{min-height:52px;padding:10px 22px;border:2.5px solid var(--ink);background:var(--ink);color:var(--paper);font:700 25px/1 'Alumni Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:3px;box-shadow:4px 4px 0 var(--red);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--red)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:4px 4px 0 rgba(27,26,23,.18)}
+.say{min-height:44px;border:1.5px solid var(--ink2);background:var(--paper2);border-radius:999px;padding:4px 14px;font-size:16px}
+/* верстатка с буквами НАБОРЩИК */
+.stick{display:flex;gap:4px;align-items:flex-end;padding:10px 12px 12px;background:linear-gradient(#c9cbd0,#8d9096);border-radius:4px;box-shadow:inset 0 2px 0 #e9eaee,inset 0 -3px 0 #6d7076,0 3px 0 #555;margin:10px 0 4px;max-width:520px}
+.stick span{flex:1;aspect-ratio:.72;display:grid;place-items:center;font:800 clamp(26px,6vw,40px)/1 'Alumni Sans',sans-serif;border-radius:2px;background:rgba(0,0,0,.08);color:rgba(0,0,0,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.stick span.on{background:linear-gradient(#5b5d62,#2c2d30);color:#f6f1e3;box-shadow:inset 0 1px 0 #8a8c91,0 2px 0 #1a1a1a}
+.stick span.on.new{animation:drop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes drop{from{transform:translateY(-40px);opacity:0}to{transform:none;opacity:1}}
+/* наборная касса */
+.case{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px;background:linear-gradient(var(--wood),var(--wood2));border-radius:6px;box-shadow:inset 0 0 0 3px var(--wood3),0 6px 0 var(--wood3),0 10px 18px rgba(0,0,0,.2);margin:14px 0 22px}
+.case.n3{grid-template-columns:repeat(3,1fr)}
+.case.n2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:620px){.case,.case.n3{grid-template-columns:repeat(2,1fr)}}
+.cell{position:relative;min-height:118px;border:0;border-radius:3px;padding:8px 6px 10px;background:linear-gradient(#7d5531,#9c7045 30%,#a97b4d);box-shadow:inset 0 6px 10px rgba(0,0,0,.45),inset 0 -1px 0 rgba(255,255,255,.2);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;color:var(--ink);text-align:center}
+.cell .lab{background:var(--paper2);border:2px solid #c9a24a;box-shadow:0 0 0 1px #6b5220;border-radius:2px;padding:3px 8px 4px;font:700 18px/1.05 'Alumni Sans',sans-serif;letter-spacing:.05em;text-transform:uppercase;width:100%}
+.cell .lab small{display:block;font:400 12px/1.2 Literata,serif;letter-spacing:0;text-transform:none;color:var(--muted)}
+.cell svg{width:52px;height:52px;padding:6px;background:var(--paper2);border-radius:50%;box-shadow:0 0 0 2px #c9a24a,0 2px 3px rgba(0,0,0,.35)}
+.cell .cnt{position:absolute;right:7px;top:4px;font:700 15px 'Alumni Sans',sans-serif;color:#f7ecd4;opacity:.9}
+.cell .pile{display:flex;flex-wrap:wrap;gap:3px;justify-content:center}
+.cell .pile i{font-style:normal;font:600 12px/1 Literata,serif;background:#d9d8d3;color:#222;padding:3px 4px;border-radius:2px;box-shadow:0 1px 0 #555}
+button.cell{cursor:pointer}
+button.cell:hover .lab,button.cell.hot .lab{border-color:var(--red)}
+.cell.shake{animation:shake .4s}
+.cell.glow{animation:glow .6s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+@keyframes glow{50%{box-shadow:inset 0 6px 10px rgba(0,0,0,.45),0 0 0 4px #f2d36b}}
+/* литеры */
+.sorts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;min-height:60px}
+.sort{min-height:48px;padding:7px 13px 9px;border:0;border-radius:3px;font:600 19px/1.1 Literata,serif;color:#1b1a17;
+ background:linear-gradient(#e7e7e4,#bfc0bd 55%,#a7a8a6);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #8b8c8a,0 3px 0 #5b5c5a,0 5px 8px rgba(0,0,0,.18);position:relative}
+.sort::after{content:'';position:absolute;left:8px;right:8px;bottom:5px;height:2px;background:rgba(0,0,0,.14)}
+.sort.sel{transform:translateY(-5px);box-shadow:inset 0 1px 0 #fff,inset 0 -3px 0 #8b8c8a,0 0 0 3px var(--red),0 9px 12px rgba(0,0,0,.25)}
+.sort.bad{animation:shake .4s;background:linear-gradient(#f3d6cf,#d9a397)}
+.sort.gone{animation:fly .35s forwards}
+@keyframes fly{to{transform:translateY(30px) scale(.6);opacity:0}}
+.hint{min-height:28px;font-size:17px;color:var(--ink2)}
+/* залы — афишные билеты */
+.halls{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:620px){.halls{grid-template-columns:1fr}}
+.hall{display:flex;gap:12px;align-items:center;text-align:left;min-height:84px;padding:12px 14px;border:2.5px solid var(--ink);background:var(--paper2);border-radius:3px;box-shadow:5px 5px 0 var(--ink);position:relative}
+.hall:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--ink)}
+.hall .n{flex:none;width:50px;height:50px;display:grid;place-items:center;font:800 36px/1 'Alumni Sans',sans-serif;color:#fff;border-radius:2px}
+.hall b{display:block;font:800 25px/1 'Alumni Sans',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.hall small{display:block;font-size:15px;line-height:1.3;color:var(--ink2);margin-top:3px}
+.hall .bs{position:absolute;right:8px;top:6px;font:700 15px 'Alumni Sans',sans-serif;color:var(--muted)}
+/* вопросы */
+.prog{display:flex;gap:4px;margin:10px 0 16px}
+.prog i{flex:1;height:8px;background:#ddd5c2;border-radius:1px}
+.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--red)}.prog i.cur{background:var(--ink)}
+.qk{font:700 16px 'Alumni Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--red)}
+.q{font-size:22px;margin:4px 0 12px}
+.big{font:800 clamp(46px,11vw,84px)/1 'Alumni Sans',sans-serif;letter-spacing:.03em;margin:10px 0 6px;word-break:break-word}
+.opts{display:grid;gap:10px;margin:12px 0}
+.opt{min-height:54px;text-align:left;padding:10px 16px;border:2px solid var(--ink);background:var(--paper2);border-radius:3px;font-size:19px;line-height:1.3}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--red);text-decoration:line-through}
+.opt.dim{opacity:.45}
+.opts.g2{grid-template-columns:repeat(2,1fr)}
+.opts.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:560px){.opts.g3{grid-template-columns:1fr}}
+.opts.words .opt{font:800 30px/1 'Alumni Sans',sans-serif;letter-spacing:.03em;text-align:center}
+/* словарная статья */
+.entry{border-left:6px solid var(--ink);background:var(--paper2);padding:12px 16px;margin:14px 0;border-radius:0 3px 3px 0}
+.entry .hw{font:700 24px/1.2 Literata,serif}
+.entry .pm{font-style:italic;color:var(--red);margin:0 4px}
+.entry p{margin:6px 0}
+.entry.ok{border-color:var(--ok)}.entry.bad{border-color:var(--red)}
+.verdict{font:800 30px/1 'Alumni Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:12px 0 0}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--red)}
+/* плакаты правил */
+.posters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+@media(max-width:700px){.posters{grid-template-columns:1fr}}
+.poster{border:3px solid var(--ink);padding:12px;background:var(--paper2);text-align:center}
+.poster .lng{font:900 40px/1 'Alumni Sans',sans-serif;text-transform:uppercase;color:#fff;padding:6px 4px;margin:-12px -12px 10px}
+.poster .ex{font:700 26px/1.1 'Alumni Sans',sans-serif;letter-spacing:.04em}
+.poster p{font-size:15px;line-height:1.35;margin:8px 0 0}
+/* лист 610 */
+.sheet{background:#fff;border:1px solid #cfc6b0;box-shadow:0 2px 0 #d9d0bb,0 12px 24px rgba(0,0,0,.12);padding:18px 18px 22px;margin:14px 0;font-family:Literata,serif;position:relative}
+.sheet .hd{display:flex;justify-content:space-between;font-size:14px;color:#555;border-bottom:1px solid #999;padding-bottom:6px;margin-bottom:10px}
+.sheet ol{margin:6px 0 14px;padding-left:24px;columns:2;column-gap:28px}
+@media(max-width:560px){.sheet ol{columns:1}}
+.sheet table{width:100%;border-collapse:collapse}
+.sheet td{border:1px solid #bbb;padding:6px 8px;font-size:18px}
+.sheet td:last-child{width:118px;text-align:left;white-space:nowrap}
+.sheet input{width:54px;min-height:44px;font:700 24px 'Alumni Sans',sans-serif;text-align:center;border:1.5px solid #888;border-radius:3px;background:#fffdf6}
+.sheet .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:560px){.sheet .grid2{grid-template-columns:1fr}}
+.pen{font-family:'Alumni Sans',sans-serif;font-weight:800;color:var(--red);font-size:22px}
+.res{font:900 clamp(80px,22vw,150px)/.9 'Alumni Sans',sans-serif;margin:8px 0}
+.res small{font-size:.35em;color:var(--muted)}
+.lesson{border:2.5px solid var(--ink);background:var(--paper2);padding:10px 14px;margin:0 0 14px;font-size:16px}
+.lesson .route{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.lesson .route span{padding:3px 9px;border:1.5px solid var(--ink);border-radius:2px;font-size:14px}
+.lesson .route span.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.lesson .route span.on{background:var(--ink);color:var(--paper)}
+.note{background:#fff5cf;border-left:5px solid #d9a51e;padding:10px 14px;margin:12px 0;font-size:17px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:3px;z-index:50;font-size:17px;box-shadow:4px 4px 0 var(--red);max-width:92vw}
+.proof{display:grid;gap:8px;margin:12px 0}
+.proof .entry{margin:0}
+.chip{display:inline-block;font:700 14px/1 'Alumni Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;padding:4px 7px 3px;border-radius:2px;vertical-align:middle}
+.cover{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px;opacity:.95}
+.cover .sort{min-height:0;padding:5px 10px 6px;font-size:16px;cursor:default}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="ib" id="home" aria-label="Назад">←</button><span class="t" id="tt">Наборная касса</span><button class="ib" id="vo" aria-pressed="true" aria-label="Голос мастера">🔊</button><span class="rank"><span class="rk" id="rk">Ученик</span><b id="sc">0</b></span></div></header>
+<main id="m"></main>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s),m=$('#m');
+const K=window.KASSA,FI={},WI={};K.F.forEach(f=>FI[f.k]=f);K.D.forEach(d=>WI[d.id]=d);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const PM={ast:'астр.',sea:'мор.',geo:'геол.',bal:'балет.',art:'жив.',arh:'архит.',mus:'муз.',med:'мед.'};
+
+/* эмблемы-клише ячеек */
+const EM={
+ ast:'<path d="M24 3l4.2 13.8L42 21l-13.8 4.2L24 39l-4.2-13.8L6 21l13.8-4.2z" fill="currentColor"/><circle cx="38" cy="8" r="3" fill="currentColor"/><circle cx="9" cy="40" r="2" fill="currentColor"/>',
+ sea:'<g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="24" cy="8" r="4"/><path d="M24 12v30M14 19h20M8 28c2 9 9 14 16 14s14-5 16-14"/><path d="M5 31l3-4 4 3M43 31l-3-4-4 3"/></g>',
+ geo:'<g stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M10 40l4-22 6-12 5 13-3 21z" fill="currentColor" fill-opacity=".85"/><path d="M22 40l3-21 7-13 6 14-2 20z" fill="currentColor" fill-opacity=".55"/><path d="M33 40l3-14 5-8 3 10-1 12z" fill="currentColor" fill-opacity=".3"/><path d="M6 41h37"/></g>',
+ bal:'<g fill="currentColor"><circle cx="24" cy="7" r="4"/><path d="M21 12h6l2 10h-10z"/><path d="M8 24c5-4 27-4 32 0-5 3-27 3-32 0z"/><path d="M21.5 26l-2.5 16h2.6l2.4-13 2.4 13h2.6l-2.5-16z"/><path d="M20 14l-9-4-1 2 9 5zM28 14l9-4 1 2-9 5z"/></g>',
+ art:'<g><path d="M24 6C12 6 5 14 5 23c0 9 7 15 14 15 4 0 4-3 3-5s0-5 4-5h6c6 0 11-4 11-10C43 11 35 6 24 6z" fill="currentColor"/><circle cx="14" cy="19" r="3" fill="#f2ead9"/><circle cx="22" cy="13" r="3" fill="#f2ead9"/><circle cx="31" cy="14" r="3" fill="#f2ead9"/><circle cx="36" cy="21" r="2.6" fill="#f2ead9"/><path d="M31 44l13-17" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></g>',
+ arh:'<g fill="currentColor"><path d="M4 16L24 5l20 11z"/><rect x="5" y="17" width="38" height="3"/><rect x="8" y="21" width="5" height="17"/><rect x="17" y="21" width="5" height="17"/><rect x="26" y="21" width="5" height="17"/><rect x="35" y="21" width="5" height="17"/><rect x="4" y="39" width="40" height="4"/></g>',
+ mus:'<g fill="currentColor"><ellipse cx="13" cy="36" rx="6.5" ry="5" transform="rotate(-20 13 36)"/><ellipse cx="35" cy="32" rx="6.5" ry="5" transform="rotate(-20 35 32)"/><rect x="17.6" y="9" width="3.2" height="27"/><rect x="39.6" y="5" width="3.2" height="27"/><path d="M17.6 9l25.2-4v7L17.6 16z"/></g>',
+ med:'<g><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="M19 11h10v8h8v10h-8v8H19v-8h-8V19h8z" fill="currentColor"/></g>',
+ his:'<g fill="currentColor"><path d="M8 34l-3-20 10 8 9-14 9 14 10-8-3 20z"/><rect x="8" y="36" width="32" height="5"/></g>',
+ mat:'<g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linejoin="round"><path d="M14 12h20l9 26H5z"/></g>'
+};
+const em=(k,c)=>`<svg viewBox="0 0 48 48" aria-hidden="true" style="color:${c}">${EM[k]||''}</svg>`;
+
+const HALLS=[
+ {k:'kassa',n:'Разложи по кассам',s:'Литера за литерой: каждое слово — в свою ячейку'},
+ {k:'slovar',n:'Толковый словарь',s:'Слово ↔ значение, со словарной пометой области'},
+ {k:'lishnee',n:'Корректура',s:'В строку попала чужая литера — найди лишнее слово'},
+ {k:'origin',n:'Откуда приплыло слово',s:'Морские слова — голландские, балетные — французские. Угадай незнакомые!'},
+ {k:'twins',n:'Двойной оттиск',s:'Похожие слова-близнецы и слова-оборотни из двух касс'},
+ {k:'tsiya',n:'Одинаковый хвост',s:'Все на «-ция», а кассы разные: смотри на корень'},
+ {k:'sheet',n:'Лист 610',s:'Как на экзамене: впиши номер области, по баллу за слово'},
+ {k:'rep',n:'Рассыпанный набор',s:'Слова, на которых ошибся, — собери заново'}
+];
+const HC=['#c8341f','#2b4c9b','#1b1a17','#1f6f78','#c2416b','#5c6b3a','#7a3fa0','#8a5a2b'];
+const WORD='НАБОРЩИК';
+const RANKS=['Ученик','Тискальщик','Подмастерье','Наборщик','Верстальщик','Корректор','Метранпаж','Печатник','Мастер наборной кассы'];
+
+/* уроки из «Музея Саши» */
+const LESS={
+ sl1:{f:['ast','sea','geo','bal'],route:['kassa','slovar','lishnee'],t:'Слова по областям 1. Небо, море, камни, балет'},
+ sl2:{f:['art','arh','mus','med'],route:['kassa','slovar','lishnee'],t:'Слова по областям 2. Живопись, архитектура, музыка, медицина'},
+ sl3:{f:K.F.map(f=>f.k),route:['origin','twins','tsiya','sheet'],t:'Слова по областям 3. Примени: происхождение, оборотни, лист 610'}
+};
+
+let S={best:{},seals:{},miss:{},seen:{},voice:true};
+try{const s=JSON.parse(localStorage.getItem('nabornaya-kassa')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('nabornaya-kassa',JSON.stringify(S))}catch(e){}};
+const nSeals=()=>Object.keys(S.seals).length;
+function seals(){const n=nSeals();$('#sc').textContent=n;$('#rk').textContent=RANKS[Math.min(n,8)]}seals();
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+const top0=()=>window.scrollTo({top:0,behavior:'instant'});
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+
+/* ---------- голос мастера ---------- */
+const player=new Audio();
+function vo(){$('#vo').setAttribute('aria-pressed',S.voice?'true':'false');$('#vo').textContent=S.voice?'🔊':'🔈'}vo();
+$('#vo').onclick=()=>{S.voice=!S.voice;save();vo();if(!S.voice)stopV()};
+function stopV(){try{player.pause()}catch(e){}}
+function say(src,force){if(!S.voice&&!force)return;try{player.pause();player.src=src;player.currentTime=0;const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+const au=d=>'audio/'+d.id+'.mp3';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say,true)});
+const sayBtn=d=>`<button class="say" data-say="${au(d)}" aria-label="Послушать, как произносится «${esc(d.w)}»">🔊 как звучит</button>`;
+const entry=(d,cls)=>`<div class="entry ${cls||''}"><span class="hw">${esc(cap(d.st))}</span><span class="pm">${PM[d.f]}</span> ${sayBtn(d)}<p>${esc(cap(d.d))}.</p><p class="muted" style="font-size:16px">${esc(d.x)}</p></div>`;
+const chip=f=>`<span class="chip" style="background:${FI[f].c}">${esc(FI[f].n)}</span>`;
+
+/* ---------- урок или свободный режим ---------- */
+const LID=(location.hash||'').slice(1);const L=LESS[LID]||null;let LP=0;
+const MR={got:0,max:0,miss:new Set()};
+const fields=()=>L?L.f:K.F.map(f=>f.k);
+const pool=()=>K.D.filter(d=>fields().includes(d.f));
+function report(got,max,missIds){MR.got+=got;MR.max+=max;missIds.forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+ if(!L)return;const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:LID,rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+const solved=id=>{if(S.miss[id]){delete S.miss[id];save()}};
+let view='home';
+$('#home').onclick=()=>{stopV();if(view!=='home')home();else location.href='../'};
+function enter(k){view=k;top0();const h=HALLS.find(x=>x.k===k);$('#tt').textContent=h?h.n:'Наборная касса'}
+const H={kassa:hKassa,slovar:hSlovar,lishnee:hLishnee,origin:hOrigin,twins:hTwins,tsiya:hTsiya,sheet:hSheet,rep:hRep};
+const hn=k=>HALLS.find(h=>h.k===k).n;
+function lessonBar(){if(!L)return'';return`<div class="lesson"><b>Урок из Музея:</b> ${esc(L.t)}<div class="route">${L.route.map((k,i)=>`<span class="${i<LP?'done':i===LP?'on':''}">${i+1}. ${esc(hn(k))}</span>`).join('')}</div></div>`}
+function nextBtn(i,n,step){$('#after').insertAdjacentHTML('beforeend',`<div class="row"><button class="btn" id="nx">${i+1<n?'Дальше':'Итог'}</button></div>`);$('#nx').onclick=()=>{stopV();step()};$('#nx').scrollIntoView({behavior:'smooth',block:'center'})}
+function lockOpts(isOk,b){m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.classList.add(isOk(x)?'ok':x===b?'bad':'dim')})}
+const stickHtml=(fresh)=>`<div class="stick" aria-label="Верстатка: собрано ${nSeals()} из 8 литер слова НАБОРЩИК">${[...WORD].map((c,i)=>{const k=HALLS[i].k;return`<span class="${S.seals[k]?'on':''} ${fresh===k?'new':''}" title="${esc(HALLS[i].n)}">${c}</span>`}).join('')}</div>`;
+
+/* ---------- главная ---------- */
+function home(){view='home';top0();$('#tt').textContent='Наборная касса';const missN=Object.keys(S.miss).length;
+ const cov=shuffle(K.D).slice(0,9).map(d=>`<span class="sort">${esc(d.w)}</span>`).join('');
+ const caseHtml=`<div class="case">${K.F.map(f=>{const ws=K.D.filter(d=>d.f===f.k),got=ws.filter(d=>S.seen[d.id]&&!S.miss[d.id]).length;return`<div class="cell">${em(f.k,f.c)}<span class="lab">${esc(f.n)}<small>${esc(f.s)}</small></span><span class="cnt">${got}/${ws.length}</span></div>`}).join('')}</div>`;
+ if(L&&LP<L.route.length){m.innerHTML=`${lessonBar()}<p class="kicker"><b>Типография</b> · слова по областям для 610</p><h1>Наборная касса</h1>
+  <p class="lead">Сегодня ${L.route.length} ${L.route.length<5?'зала':'залов'}: ${L.f.length===8?'все восемь касс':L.f.map(k=>FI[k].n.toLowerCase()).join(', ')}. Иди по порядку — после последнего результат сам запишется в Музей.</p>
+  <div class="row"><button class="btn" id="go">Начать: ${esc(hn(L.route[LP]))}</button><button class="btn ghost" id="hi">🔊 Слово мастера</button></div>`;
+  $('#go').onclick=()=>H[L.route[LP]]();$('#hi').onclick=()=>say('audio/hello.mp3',true);return}
+ m.innerHTML=`<p class="kicker"><b>Типография</b> · слова по областям для 610</p><h1>Наборная касса</h1>
+ <div class="cover">${cov}</div>
+ <p class="lead">В старой типографии каждая буква — металлическая литера, и у каждой своя ячейка в наборной кассе. Со словами так же: <i>камбуз</i> живёт в морской кассе, <i>фуэте</i> — в балетной, <i>офорт</i> — у художников. Научись с одного взгляда узнавать, из какого мира слово.</p>
+ <div class="row"><button class="btn ghost" id="hi">🔊 Слово мастера</button></div>
+ ${caseHtml}
+ <p class="kicker">Верстатка · за каждый зал — литера</p>${stickHtml()}
+ <div class="rule"></div>
+ <div class="halls">${HALLS.filter(h=>h.k!=='rep'||missN).map((h,i)=>`<button class="hall" data-k="${h.k}"><span class="n" style="background:${HC[i]}">${WORD[i]}</span><span><b>${esc(h.n)}</b><small>${h.k==='rep'?missN+' '+(missN%10===1&&missN%100!==11?'слово ждёт':'слов ждут')+' повторения':esc(h.s)}</small></span>${S.best[h.k]?`<span class="bs">${esc(S.best[h.k])}</span>`:''}</button>`).join('')}</div>
+ <div class="rule"></div>
+ <p class="muted" style="font-size:16px">Зачем это для 610: задание «распредели слова по областям» в архиве вступительных встречается семь раз: в 2006, 2007, 2012, 2013, 2018, 2021 и 2022 годах — одно из самых частых заданий по русской лексике. В 2022-м оно стоило 140 баллов из 2000 — по 5 за каждое верно разложенное слово. Здесь 48 слов из двух исходных упражнений LearningApps «Распредели слова по группам» и «…по шести областям»: недетские слова заменены, ошибки исправлены, хвосты на «-ция» вынесены в отдельный зал.</p>`;
+ m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>H[b.dataset.k]());$('#hi').onclick=()=>say('audio/hello.mp3',true)}
+
+function finish(k,got,max,missIds,note){report(got,max,missIds);stopV();const sc=Math.round(got*10)/10;let fresh='';
+ if(k!=='rep'){const old=S.best[k]?parseFloat(S.best[k]):-1;if(sc>old)S.best[k]=sc+'/'+max;
+  if(got/max>=.7&&!S.seals[k]){S.seals[k]=1;fresh=k;save();seals();toast('Литера «'+WORD[HALLS.findIndex(h=>h.k===k)]+'» в верстатке! Звание: '+RANKS[Math.min(nSeals(),8)]);if(nSeals()===8)say('audio/finale.mp3')}save()}
+ top0();const r=max?got/max:1;const inL=L&&L.route[LP]===k;if(inL)LP++;const more=inL&&LP<L.route.length;
+ m.innerHTML=`${inL?lessonBar():''}<p class="kicker"><b>Оттиск</b> · ${esc(hn(k))}</p>
+ <div class="res">${sc}<small> / ${max}</small></div>
+ <p class="lead">${r===1?'Ни одной опечатки — чистый оттиск!':r>=.7?'Хороший набор: литера за этот зал твоя.':r>=.5?'Больше половины. На экзамене баллы ставят за каждое верное слово, так что это уже заметный результат. Ошибки отложены в «Рассыпанный набор».':'Набор рассыпался — не беда. Трудные слова ждут в «Рассыпанном наборе»: загляни туда завтра.'}</p>
+ ${note||''}${stickHtml(fresh)}${inL&&!more?'<p class="note">Урок пройден. Возвращайся в Музей — результат запишется в журнал сам.</p>':''}
+ <div class="row">${more?`<button class="btn" id="nx">Дальше: ${esc(hn(L.route[LP]))}</button>`:''}${inL&&!more?'<button class="btn" id="mu">В Музей</button>':`<button class="btn ${more?'ghost':''}" id="ag">Ещё раз</button>`}<button class="btn ghost" id="hm">Все залы</button></div>`;
+ const ag=$('#ag');if(ag)ag.onclick=()=>H[k]();const nx=$('#nx');if(nx)nx.onclick=()=>H[L.route[LP]]();const mu=$('#mu');if(mu)mu.onclick=()=>location.href='../';
+ $('#hm').onclick=()=>{if(L&&!more)LP=L.route.length;home()}}
+
+/* ---------- общая сортировка «литеры → ячейки» ---------- */
+function sorter(o){/* o:{title,intro,words:[{key,label,cell,after}],cells:[{k,n,s,c,emk}],onDone(firstOk[]),hintBad(w)} */
+ let sel=null;const first={},placed={};
+ m.innerHTML=`${lessonBar()}${o.head}<div class="hint" id="hint">Нажми на литеру, потом — на ячейку кассы.</div>
+ <div class="sorts" id="sorts">${o.words.map((w,i)=>`<button class="sort" data-i="${i}">${esc(w.label)}</button>`).join('')}</div>
+ <div class="case ${o.cells.length===3?'n3':o.cells.length===2?'n2':''}" id="case">${o.cells.map(c=>`<button class="cell" data-c="${c.k}" aria-label="Ячейка ${esc(c.n)}">${em(c.emk||c.k,c.c)}<span class="lab">${esc(c.n)}${c.s?`<small>${esc(c.s)}</small>`:''}</span><span class="pile"></span></button>`).join('')}</div><div id="after"></div>`;
+ const hint=$('#hint');
+ m.querySelectorAll('.sort').forEach(b=>b.onclick=()=>{m.querySelectorAll('.sort').forEach(x=>x.classList.remove('sel'));sel=+b.dataset.i;b.classList.add('sel');hint.textContent='Литера «'+o.words[sel].label+'» в руке. Куда её?'});
+ m.querySelectorAll('.cell').forEach(c=>c.onclick=()=>{if(sel===null){hint.textContent='Сначала возьми литеру — нажми на слово.';return}
+  const w=o.words[sel],b=m.querySelector(`.sort[data-i="${sel}"]`);
+  if(c.dataset.c===w.cell){if(!(sel in first))first[sel]=true;placed[sel]=1;b.classList.add('gone');c.classList.add('glow');setTimeout(()=>c.classList.remove('glow'),650);
+   c.querySelector('.pile').insertAdjacentHTML('beforeend',`<i>${esc(w.label)}</i>`);if(w.say)say(w.say);
+   hint.innerHTML=w.after||'Верно!';const s0=sel;sel=null;setTimeout(()=>{b.remove();if(Object.keys(placed).length===o.words.length)o.onDone(o.words.map((_,i)=>!!first[i]))},360)}
+  else{first[sel]=false;c.classList.add('shake');b.classList.add('bad');setTimeout(()=>{c.classList.remove('shake');b.classList.remove('bad')},450);hint.innerHTML=o.hintBad(w,c.dataset.c)}})}
+
+/* ---------- 1. Разложи по кассам ---------- */
+function hKassa(){enter('kassa');const fs=fields(),R=3;let r=0,got=0,max=0;const miss=[];
+ function round(){const pick=shuffle(fs).slice(0,3),decoy=shuffle(K.F.map(f=>f.k).filter(k=>!pick.includes(k)))[0];
+  const ws=shuffle(pick.flatMap(k=>shuffle(K.D.filter(d=>d.f===k)).slice(0,3)));
+  sorter({head:`<p class="kicker"><b>Набор ${r+1} из ${R}</b> · разложи по кассам</p><h2>Разложи литеры</h2><p class="q">Девять слов из трёх касс. Одна ячейка — лишняя, в неё ничего не ляжет.</p>`,
+   words:ws.map(d=>({label:d.w,cell:d.f,say:au(d),d,after:`<b>${esc(d.w)}</b> — ${esc(d.d)}.`})),
+   cells:shuffle([...pick,decoy]).map(k=>FI[k]),
+   hintBad:(w,c)=>`Не сюда. Подсказка: <b>${esc(w.d.w)}</b> — ${esc(w.d.d)}.`,
+   onDone:res=>{res.forEach((ok,i)=>{const d=ws[i];S.seen[d.id]=1;if(ok){got++;solved(d.id)}else miss.push(d.id)});max+=res.length;save();
+    $('#after').innerHTML=`<p class="kicker">Оттиск набора</p><div class="proof">${ws.map((d,i)=>entry(d,res[i]?'ok':'bad')).join('')}</div>`;
+    nextBtn(r,R,()=>{r++;if(r<R)round();else finish('kassa',got,max,miss)})}})}
+ round()}
+
+/* ---------- 2. Толковый словарь ---------- */
+function hSlovar(){enter('slovar');const P=pool(),qs=shuffle(P).slice(0,10),res=[],miss=[];let i=0;
+ function q(){const d=qs[i],mode=i%2;const same=shuffle(P.filter(x=>x.f===d.f&&x.id!==d.id)),other=shuffle(P.filter(x=>x.f!==d.f));
+  const ds=shuffle([d,...same.slice(0,2),...other.slice(0,1)]);
+  m.innerHTML=`${lessonBar()}${prog(qs.length,i,res)}<p class="qk">${mode?'Слово → значение':'Значение → слово'} · помета <i>${PM[d.f]}</i></p>
+  ${mode?`<p class="q">Что значит слово?</p><div class="big">${esc(d.w)}</div><div class="row" style="margin:4px 0">${sayBtn(d)}</div><div class="opts">${ds.map(x=>`<button class="opt" data-id="${x.id}">${esc(cap(x.d))}</button>`).join('')}</div>`
+  :`<p class="q">Какое слово стоит в словаре с таким толкованием?</p><div class="entry"><span class="hw">?</span><span class="pm">${PM[d.f]}</span><p>${esc(cap(d.d))}.</p></div><div class="opts g2 words">${ds.map(x=>`<button class="opt" data-id="${x.id}">${esc(x.w)}</button>`).join('')}</div>`}
+  <div id="after"></div>`;if(mode)say(au(d));
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===d.id;res.push(ok);S.seen[d.id]=1;if(ok)solved(d.id);else miss.push(d.id);lockOpts(x=>x.dataset.id===d.id,b);if(!mode||!ok)say(au(d));
+   $('#after').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Верно':'Опечатка'}</p>${entry(d,ok?'ok':'bad')}${ok?'':`<p class="muted" style="font-size:16px">Ловушки были из той же кассы — ${esc(FI[d.f].n.toLowerCase())}. Это и есть точность, которую проверяют в 610.</p>`}`;
+   save();nextBtn(i,qs.length,()=>{i++;if(i<qs.length)q();else finish('slovar',res.filter(Boolean).length,qs.length,miss)})})}
+ q()}
+
+/* ---------- 3. Корректура: лишнее слово ---------- */
+function hLishnee(){enter('lishnee');const fs=fields(),N=8,res=[],miss=[];let i=0;
+ const plan=Array.from({length:N},(_,j)=>{const a=fs[j%fs.length],b=shuffle(fs.filter(k=>k!==a))[0];return{a,b}});
+ function q(){const {a,b}=plan[i];const four=shuffle(K.D.filter(d=>d.f===a)).slice(0,4),odd=shuffle(K.D.filter(d=>d.f===b))[0],line=shuffle([...four,odd]);
+  m.innerHTML=`${lessonBar()}${prog(N,i,res)}<p class="qk">Корректура · строка ${i+1}</p><p class="q">В строку набора попала чужая литера. Какое слово лишнее?</p>
+  <div class="opts g3 words" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${line.map(x=>`<button class="opt" data-id="${x.id}">${esc(x.w)}</button>`).join('')}</div><div id="after"></div>`;
+  m.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{const ok=btn.dataset.id===odd.id;res.push(ok);[odd,...four].forEach(d=>S.seen[d.id]=1);if(ok)solved(odd.id);else{miss.push(odd.id);if(WI[btn.dataset.id])miss.push(btn.dataset.id)}
+   lockOpts(x=>x.dataset.id===odd.id,btn);say(au(odd));
+   $('#after').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Нашёл чужую литеру':'Чужая литера — другая'}</p><p>Четыре слова из кассы ${chip(a)}, а <b>${esc(odd.w)}</b> — из кассы ${chip(b)}.</p>${entry(odd,ok?'ok':'bad')}`;
+   save();nextBtn(i,N,()=>{i++;if(i<N)q();else finish('lishnee',res.filter(Boolean).length,N,miss)})})}
+ q()}
+
+/* ---------- 4. Откуда приплыло слово ---------- */
+function hOrigin(){enter('origin');const O=K.ORI,qs=shuffle(O.q),res=[];let i=0;
+ const posters=`<div class="posters">${O.rules.map(r=>`<div class="poster"><div class="lng" style="background:${FI[r.f].c}">${esc(r.lang)}</div>${em(r.f,FI[r.f].c).replace('<svg','<svg style="width:46px;height:46px;color:'+FI[r.f].c+'"')}<div class="ex">${r.ex.map(esc).join(' · ')}</div><p><b>${esc(FI[r.f].n)}.</b> ${esc(cap(r.why))}.</p><p class="muted">Звучат так: ${esc(r.sound)}.</p></div>`).join('')}</div>`;
+ m.innerHTML=`${lessonBar()}<p class="kicker"><b>Зал 4</b> · языки-источники</p><h2>Откуда приплыло слово</h2>
+ <p class="lead">Слова одной кассы часто пришли к нам из одного языка — вместе с самим делом. Посмотри на три афиши: по звучанию слова можно угадать его кассу, даже если слово совсем незнакомое.</p>${posters}
+ <p class="note">Это настоящий приём лингвиста. В 610 бывают задания «из какого языка пришло слово» и задачи на незнакомом языке — там тоже ищут закономерность, а не вспоминают.</p>
+ <div class="row"><button class="btn" id="go">Угадать 12 незнакомых слов</button></div>`;
+ $('#go').onclick=q;
+ function q(){const x=qs[i];top0();
+  m.innerHTML=`${lessonBar()}${prog(qs.length,i,res)}<p class="qk">Незнакомое слово</p><p class="q">Ты, наверное, не знаешь этого слова. Прислушайся к нему: из какой оно кассы?</p><div class="big">${esc(x.w)}</div>
+  <div class="opts g3">${O.rules.map(r=>`<button class="opt" data-f="${r.f}" style="display:flex;gap:10px;align-items:center">${em(r.f,FI[r.f].c).replace('<svg','<svg style="width:34px;height:34px;flex:none"')}<span><b>${esc(FI[r.f].n)}</b><br><small class="muted">${esc(r.lang)}</small></span></button>`).join('')}</div><div id="after"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.f===x.f;res.push(ok);lockOpts(y=>y.dataset.f===x.f,b);const r=O.rules.find(y=>y.f===x.f);
+   $('#after').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Угадал по звучанию':'Это слово из другой кассы'}</p><div class="entry ${ok?'ok':'bad'}"><span class="hw">${esc(cap(x.w))}</span><span class="pm">${PM[x.f]}</span><p>${esc(cap(x.d))}. Пришло из языка: ${esc(r.lang)}.</p></div>`;
+   nextBtn(i,qs.length,()=>{i++;if(i<qs.length)q();else finish('origin',res.filter(Boolean).length,qs.length,[],'<p class="muted">Слова этого зала — новые, их не нужно заучивать. Главное — заметить закономерность.</p>')})})}
+}
+
+/* ---------- 5. Двойной оттиск: близнецы и оборотни ---------- */
+function hTwins(){enter('twins');const tw=shuffle(K.TW).slice(0,6).map(t=>{const first=Math.random()<.5;return{kind:'tw',t,ask:first?'a':'b'}});
+ const byW={};K.WW.forEach(w=>(byW[w.w]=byW[w.w]||[]).push(w));const ww=shuffle(Object.values(byW).map(a=>shuffle(a)[0])).slice(0,6).map(w=>({kind:'ww',w}));
+ const qs=shuffle([...tw,...ww]),res=[],miss=[];let i=0;
+ m.innerHTML=`${lessonBar()}<p class="kicker"><b>Зал 5</b> · точность слова</p><h2>Двойной оттиск</h2>
+ <p class="lead">Бывает, что литеры почти одинаковые: <b>сталактит</b> и <b>сталагмит</b>, <b>пастель</b> и <b>постель</b>. А бывает, что одна литера подходит к двум кассам: <b>багет</b> — и рама картины, и французский батон. Различай их по смыслу всей фразы.</p>
+ <div class="row"><button class="btn" id="go">Начать: 12 оттисков</button></div>`;$('#go').onclick=q;
+ function q(){const x=qs[i];top0();
+  if(x.kind==='tw'){const t=x.t,ans=x.ask==='a'?t.a:t.b,def=x.ask==='a'?t.da:t.db;
+   m.innerHTML=`${lessonBar()}${prog(qs.length,i,res)}<p class="qk">Близнецы</p><p class="q">Какое из двух слов значит: <b>«${esc(def)}»</b>?</p>
+   <div class="opts g2 words">${shuffle([t.a,t.b]).map(w=>`<button class="opt" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div><div id="after"></div>`;
+   m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.w===ans;res.push(ok);lockOpts(y=>y.dataset.w===ans,b);const d=K.D.find(z=>z.w===ans);if(d){S.seen[d.id]=1;if(ok)solved(d.id);else miss.push(d.id);say(au(d))}
+    $('#after').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Верно':'Перепутал близнецов'}</p><div class="entry ${ok?'ok':'bad'}"><p><b>${esc(cap(t.a))}</b> — ${esc(t.da)}. <b>${esc(cap(t.b))}</b> — ${esc(t.db)}.</p><p class="muted">Как не путать: ${esc(t.tip)}.</p></div>`;save();
+    nextBtn(i,qs.length,()=>{i++;if(i<qs.length)q();else finish('twins',res.filter(Boolean).length,qs.length,miss)})})}
+  else{const w=x.w;const s=esc(w.s).replace(new RegExp('('+w.w.slice(0,w.w.length-1)+'[а-яё]*)','i'),'<b style="color:var(--red)">$1</b>');
+   m.innerHTML=`${lessonBar()}${prog(qs.length,i,res)}<p class="qk">Оборотень</p><p class="q">Что значит выделенное слово в этой фразе?</p><div class="entry" style="font-size:22px">${s}</div>
+   <div class="opts">${shuffle(w.o).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(cap(o))}</button>`).join('')}</div><div id="after"></div>`;
+   m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.o===w.r;res.push(ok);lockOpts(y=>y.dataset.o===w.r,b);const d=K.D.find(z=>z.w===w.w);if(d){S.seen[d.id]=1;if(!ok)miss.push(d.id)}
+    const all=K.WW.filter(z=>z.w===w.w).map(z=>z.r);
+    $('#after').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'Верно':'Здесь другое значение'}</p><div class="entry ${ok?'ok':'bad'}"><p>У слова <b>${esc(w.w)}</b> по меньшей мере два значения: ${all.map(esc).join(' и ')}. Какое из них — подсказывает фраза.</p></div>`;save();
+    nextBtn(i,qs.length,()=>{i++;if(i<qs.length)q();else finish('twins',res.filter(Boolean).length,qs.length,miss)})})}}
+}
+
+/* ---------- 6. Одинаковый хвост ---------- */
+function hTsiya(){enter('tsiya');const T=K.TS,ws=shuffle(T.w),col={med:FI.med.c,mus:FI.mus.c,his:'#5a4a3a',mat:'#2b4c9b'};
+ m.innerHTML=`${lessonBar()}<p class="kicker"><b>Зал 6</b> · смотри на корень</p><h2>Одинаковый хвост</h2>
+ <p class="lead">Все эти слова кончаются на <b>-ция</b>. Хвост латинский и значит просто «действие». Он ничего не говорит о кассе! Касса прячется в корне: <i>вакцин-</i> — корова и оспа, <i>корон-</i> — корона.</p>
+ <div class="row"><button class="btn" id="go">Разложить ${ws.length} слов</button></div>`;
+ $('#go').onclick=()=>{top0();sorter({head:`<p class="kicker"><b>Одинаковый хвост</b> · четыре кассы</p><h2>Разложи «-ции»</h2>`,
+  words:ws.map(x=>({label:x.w,cell:x.a,x,after:`<b>${esc(x.w)}</b> — ${esc(x.d)}. Корень: <i>${esc(x.r)}</i>.`})),
+  cells:T.areas.map(a=>({k:a.k,n:a.n,c:col[a.k]})),
+  hintBad:w=>`Не сюда. <b>${esc(w.x.w)}</b> — это ${esc(w.x.d)}.`,
+  onDone:res=>{const got=res.filter(Boolean).length;$('#after').innerHTML=`<p class="kicker">Оттиск</p><div class="proof">${ws.map((x,i)=>`<div class="entry ${res[i]?'ok':'bad'}"><span class="hw">${esc(cap(x.w))}</span><span class="pm">${esc(T.areas.find(a=>a.k===x.a).n.toLowerCase())}</span><p>${esc(cap(x.d))}. Корень: <i>${esc(x.r)}</i>.</p></div>`).join('')}</div>`;
+   nextBtn(0,2,()=>finish('tsiya',got,ws.length,[],'<p class="muted">Вывод мастера: окончание и суффикс помогают понять, что слово — «действие» или «предмет», а область подсказывает корень.</p>'))}})}}
+
+/* ---------- 7. Лист 610 ---------- */
+function hSheet(){enter('sheet');const fs=L?L.f:shuffle(K.F.map(f=>f.k)).slice(0,6),per=fs.length>6?2:3;
+ const ws=shuffle(fs.flatMap(k=>shuffle(K.D.filter(d=>d.f===k)).slice(0,per)));const num={};fs.forEach((k,i)=>num[k]=i+1);
+ const half=Math.ceil(ws.length/2);
+ const tbl=a=>`<table>${a.map(d=>`<tr><td>${esc(d.w)}</td><td><input inputmode="numeric" maxlength="1" data-id="${d.id}" aria-label="Номер области для слова ${esc(d.w)}"></td></tr>`).join('')}</table>`;
+ m.innerHTML=`${lessonBar()}<p class="kicker"><b>Зал 7</b> · формат экзамена</p><h2>Лист 610</h2>
+ <p class="lead">Так задание выглядит на вступительном: список областей с номерами и столбик слов. Впиши номер области напротив каждого слова. Без подсказок и без голоса — как на экзамене.</p>
+ <div class="sheet"><div class="hd"><span>Вступительная работа · слова по областям</span><span>макс. ${ws.length} б.</span></div>
+ <p><b>Распределите слова по областям знания. Впишите в клетку номер области.</b></p>
+ <ol>${fs.map(k=>`<li>${esc(FI[k].n)}</li>`).join('')}</ol>
+ <div class="grid2">${tbl(ws.slice(0,half))}${tbl(ws.slice(half))}</div></div>
+ <div class="row"><button class="btn" id="done">Сдать работу</button></div><div id="after"></div>`;
+ const ins=[...m.querySelectorAll('.sheet input')];ins.forEach((x,j)=>x.oninput=()=>{x.value=x.value.replace(/[^1-9]/g,'').slice(0,1);if(x.value&&ins[j+1])ins[j+1].focus()});
+ $('#done').onclick=()=>{const empty=ins.filter(x=>!x.value).length;if(empty&&!$('#done').dataset.warn){$('#done').dataset.warn=1;toast('Пустых клеток: '+empty+'. Пустая клетка — это 0 баллов, лучше впиши догадку. Нажми ещё раз, чтобы сдать.');return}
+  let got=0;const miss=[];ins.forEach(x=>{const d=WI[x.dataset.id],ok=+x.value===num[d.f];S.seen[d.id]=1;x.disabled=true;if(ok){got++;solved(d.id)}else miss.push(d.id);
+   x.insertAdjacentHTML('afterend',ok?' <span class="pen">✓</span>':` <span class="pen">${num[d.f]}</span>`);x.style.borderColor=ok?'var(--ok)':'var(--red)'});save();$('#done').remove();
+  $('#after').innerHTML=`<p class="verdict ${got/ins.length>=.7?'ok':'bad'}">${got} из ${ins.length}</p><p>Красным — верный номер. В 2022 году за такое задание давали 5 вторичных баллов за каждое верное слово, а пустая клетка давала ноль: догадка всегда лучше пропуска.</p><div class="proof">${miss.map(id=>entry(WI[id],'bad')).join('')}</div>`;
+  $('#after').insertAdjacentHTML('beforeend','<div class="row"><button class="btn" id="fin">Итог</button></div>');$('#fin').onclick=()=>finish('sheet',got,ins.length,miss)}}
+
+/* ---------- 8. Рассыпанный набор ---------- */
+function hRep(){enter('rep');const ids=Object.keys(S.miss).filter(id=>WI[id]);if(!ids.length){toast('Рассыпанных литер нет — всё на местах!');home();return}
+ const qs=shuffle(ids).slice(0,10).map(id=>WI[id]),res=[];let i=0;
+ function q(){const d=qs[i];const fk=shuffle(K.F.map(f=>f.k).filter(k=>k!==d.f)).slice(0,3);
+  m.innerHTML=`${prog(qs.length,i,res)}<p class="qk">Собери заново</p><p class="q">Из какой кассы это слово?</p><div class="big">${esc(d.w)}</div><div class="row" style="margin:4px 0">${sayBtn(d)}</div>
+  <div class="opts g2">${shuffle([d.f,...fk]).map(k=>`<button class="opt" data-f="${k}" style="display:flex;gap:10px;align-items:center">${em(k,FI[k].c).replace('<svg','<svg style="width:32px;height:32px;flex:none"')}<b>${esc(FI[k].n)}</b></button>`).join('')}</div><div id="after"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.f===d.f;res.push(ok);if(ok)solved(d.id);lockOpts(x=>x.dataset.f===d.f,b);say(au(d));
+   $('#after').innerHTML=`<p class="verdict ${ok?'ok':'bad'}">${ok?'На месте':'Ещё раз посмотри'}</p>${entry(d,ok?'ok':'bad')}`;
+   nextBtn(i,qs.length,()=>{i++;if(i<qs.length)q();else finish('rep',res.filter(Boolean).length,qs.length,[])})})}
+ q()}
+
+home();
+
+</script>
+</body>
+</html>
