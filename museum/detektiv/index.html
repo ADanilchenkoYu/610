@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Литературный детектив — сыскное бюро на Книжной улице</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display+SC:wght@400;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: старый сыщик с Книжной улицы: неторопливо, с прищуром, уважительно к юному коллеге; хвалит за ход мысли, а не за угадывание
+   IDEA: сыскное бюро викторианского детектива: гравюры на стали, папки дел, бирки вещдоков, сургучная печать «Дело закрыто»
+   COLOUR and TYPE: бумага #efe6d2, чернила #1c1814, сургуч #8a2219, папка #e3d2a8, линия #c9b994; Playfair Display SC — заголовки и номера, Old Standard TT — текст
+   LAYOUT: узкая колонка как страница книги; гравюра в двойной рамке, под ней подпись курсивом; на телефоне одна колонка */
+:root{--paper:#efe6d2;--paper2:#f7f1e3;--ink:#1c1814;--muted:#665c4c;--line:#c9b994;--wax:#8a2219;--folder:#e3d2a8;--ok:#2f5d3a;--okbg:#e4ecd9;--badbg:#f3dcd3}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:72px}
+body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.55 "Old Standard TT",Georgia,serif;overflow-x:clip;
+ background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3{font-family:"Playfair Display SC",Georgia,serif;font-weight:700;line-height:1.08;margin:0 0 .35em;text-wrap:balance;letter-spacing:.01em}
+h1{font-size:clamp(34px,7vw,60px)}h2{font-size:clamp(25px,4.6vw,36px)}h3{font-size:21px}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:2px solid var(--wax);outline-offset:3px}
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--paper2);border-bottom:4px double var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding:6px max(4vw,12px);max-width:860px;margin:0 auto;min-height:58px}
+.bar .t{flex:1;font-family:"Playfair Display SC",serif;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.03em}
+.back{min-width:44px;min-height:44px;border:1px solid var(--line);background:transparent;color:var(--paper2);font-size:20px;padding:0 10px}
+.rank{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px}
+.rank b{font-family:"Playfair Display SC",serif;font-weight:400;font-size:17px}
+.seal{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b23a2c,var(--wax) 60%,#5c140e);color:#f3d9c9;font:700 13px "Playfair Display SC",serif;box-shadow:0 0 0 2px rgba(138,34,25,.35)}
+main{max-width:860px;margin:0 auto;padding:22px max(4vw,12px) 80px}
+.kicker{font-family:"Playfair Display SC",serif;font-size:15px;letter-spacing:.12em;color:var(--muted);margin:0 0 10px}
+.kicker b{color:var(--wax);font-weight:700}
+.lead{font-size:20px;max-width:36em;margin:0 0 10px}
+.muted{color:var(--muted)}
+.orn{text-align:center;color:var(--muted);letter-spacing:.6em;margin:18px 0;font-size:15px}
+.plate{background:var(--paper2);padding:10px;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-6px;box-shadow:0 10px 24px rgba(40,28,10,.18)}
+.plate img{display:block;width:100%;height:auto;filter:sepia(.12) contrast(1.04)}
+.cap{font-style:italic;color:var(--muted);text-align:center;margin:8px 0 0;font-size:16px}
+/* залы */
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:18px}
+.hall{display:flex;gap:14px;align-items:center;text-align:left;background:var(--paper2);border:1px solid var(--line);padding:12px;min-height:104px;transition:transform .15s,border-color .15s;position:relative}
+.hall:hover{transform:translateY(-2px);border-color:var(--ink)}
+.hall .n{flex:none;width:72px;height:72px;border:1px solid var(--ink);outline:1px solid var(--ink);outline-offset:-4px;overflow:hidden;background:var(--paper)}
+.hall .n img{width:100%;height:100%;object-fit:cover;filter:sepia(.15)}
+.hall .no{display:block;font-family:"Playfair Display SC",serif;font-size:13px;letter-spacing:.12em;color:var(--wax)}
+.hall b{display:block;font-family:"Playfair Display SC",serif;font-size:20px;line-height:1.12}
+.hall span.s{display:block;font-size:15px;color:var(--muted);line-height:1.35;margin-top:3px}
+.hall em{display:block;font-style:normal;font-size:14px;color:var(--ok);margin-top:4px}
+.hall .seal{position:absolute;top:-8px;right:-6px;transform:rotate(12deg)}
+.note{border-left:3px double var(--wax);padding:4px 0 4px 16px;margin:26px 0 0;max-width:38em}
+.note p{margin:0 0 6px}
+/* задание */
+.prog{display:flex;gap:4px;margin:0 0 16px}.prog i{flex:1;height:5px;background:var(--line)}.prog i.ok{background:var(--ink)}.prog i.bad{background:var(--wax)}.prog i.cur{background:var(--muted)}
+.qno{font-family:"Playfair Display SC",serif;font-size:15px;letter-spacing:.1em;color:var(--muted);margin:0 0 8px}
+.qno b{color:var(--wax)}
+.q{font-size:clamp(21px,4vw,26px);line-height:1.3;margin:0 0 16px;max-width:32em}
+.folder{position:relative;background:var(--folder);border:1px solid #b9a46f;padding:22px 18px 18px;margin:44px 0 6px;box-shadow:0 8px 18px rgba(60,40,10,.14)}
+.folder .tab{position:absolute;top:-1px;left:18px;transform:translateY(-100%);background:var(--folder);border:1px solid #b9a46f;border-bottom:0;padding:4px 14px 2px;font-family:"Playfair Display SC",serif;font-size:15px;letter-spacing:.1em}
+.folder .stamp{position:absolute;top:14px;right:14px;transform:rotate(-8deg);border:3px double var(--wax);color:var(--wax);font:700 15px "Playfair Display SC",serif;letter-spacing:.12em;padding:4px 10px;opacity:.9;background:rgba(239,230,210,.5)}
+.tags{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.tag{position:relative;min-height:92px;background:var(--paper2);border:1px solid var(--ink);padding:24px 12px 12px;font-size:19px;line-height:1.25;text-align:center;display:grid;place-items:center;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%,0 14px)}
+.tag::before{content:"";position:absolute;top:8px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:1.5px solid var(--ink);background:var(--folder)}
+.tag small{position:absolute;top:4px;left:10px;font:13px "Playfair Display SC",serif;color:var(--muted);letter-spacing:.08em}
+.tag.hid{background:repeating-linear-gradient(45deg,var(--paper2) 0 6px,#e7dcc3 6px 7px);color:var(--muted);font-style:italic;font-size:16px}
+.lupas{display:flex;gap:4px;align-items:center;font-size:15px;color:var(--muted)}
+.lupas i{font-style:normal;font-size:20px;filter:grayscale(1);opacity:.25}.lupas i.on{opacity:1}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts.one{grid-template-columns:1fr}
+.opt{min-height:58px;text-align:left;padding:10px 14px;border:1px solid var(--ink);background:var(--paper2);font-size:18px;line-height:1.25;transition:background .12s,color .12s}
+@media (hover:hover){.opt:hover:not([disabled]){background:var(--ink);color:var(--paper2)}}
+.opt.ok{border-color:var(--ok);background:var(--okbg);color:var(--ink)}.opt.bad{border-color:var(--wax);background:var(--badbg);color:var(--ink)}
+.opt[disabled]{cursor:default}.opt.dim{opacity:.4}
+.opt.sel{background:var(--ink);color:var(--paper2)}
+.fb{margin-top:18px;padding:14px 16px;border:1px solid;border-left-width:5px;background:var(--paper2)}
+.fb.ok{border-color:var(--ok)}.fb.bad{border-color:var(--wax)}
+.fb h3{margin:0 0 6px;font-size:20px}.fb.ok h3{color:var(--ok)}.fb.bad h3{color:var(--wax)}
+.fb p{margin:4px 0;max-width:40em}
+.fb .pair{display:grid;grid-template-columns:160px 1fr;gap:14px;align-items:start}
+.fb .pair img{width:100%;border:1px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{min-height:52px;padding:10px 24px;border:1px solid var(--ink);background:var(--ink);color:var(--paper2);font-family:"Playfair Display SC",serif;font-size:18px;letter-spacing:.04em}
+@media (hover:hover){.btn:hover:not([disabled]){background:var(--wax);border-color:var(--wax)}.btn.ghost:hover:not([disabled]){background:var(--ink);color:var(--paper2)}}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[disabled]{opacity:.35;cursor:default}
+.inp{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.inp input{flex:1 1 220px;min-height:54px;font:22px "Old Standard TT",serif;padding:8px 2px;border:0;border-bottom:2px solid var(--ink);background:transparent;border-radius:0;outline:none;color:var(--ink)}
+.inp input:focus{border-color:var(--wax)}
+.fld{display:grid;grid-template-columns:110px 1fr auto;gap:10px;align-items:end;margin:0 0 6px}
+.fld label{font-family:"Playfair Display SC",serif;font-size:16px;color:var(--muted);padding-bottom:12px}
+.fld input{min-height:50px;font:21px "Old Standard TT",serif;padding:6px 2px;border:0;border-bottom:2px solid var(--ink);background:transparent;outline:none;color:var(--ink);border-radius:0}
+.fld .mk{font-size:20px;padding-bottom:10px;width:28px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{min-height:50px;padding:8px 14px;border:1px solid var(--ink);background:var(--paper2);font-size:18px;text-align:left;line-height:1.25}
+.chip.sel{background:var(--ink);color:var(--paper2)}
+.chip.ok{background:var(--okbg);border-color:var(--ok)}.chip.bad{background:var(--badbg);border-color:var(--wax)}.chip.gen{border-style:dashed}
+.chip small{display:block;font-size:13px;color:var(--muted);font-style:italic}
+/* картотека */
+.cab{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cab h3{font-size:17px;color:var(--muted);margin:0 0 8px}
+.card{display:block;width:100%;min-height:54px;margin:0 0 8px;text-align:left;padding:8px 12px;border:1px solid var(--ink);background:var(--paper2);font-size:17px;line-height:1.25}
+.card.sel{background:var(--ink);color:var(--paper2)}
+.card.done{background:var(--okbg);border-color:var(--ok);cursor:default}
+.card.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.res{font-family:"Playfair Display SC",serif;font-size:clamp(64px,16vw,112px);line-height:1;margin:6px 0}
+.res small{font-size:.32em;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper2);padding:12px 18px;z-index:50;max-width:92vw;font-size:16px;border:1px solid var(--line)}
+.wit{font-style:italic;font-size:21px;border-left:3px solid var(--ink);padding:4px 0 4px 16px;margin:0 0 18px}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:640px){.tags{grid-template-columns:1fr}.tag{min-height:64px}.cab{grid-template-columns:1fr 1fr;gap:8px}.card{font-size:15px;padding:6px 8px}.fb .pair{grid-template-columns:1fr}.fb .pair img{max-width:260px}.split{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.fld{grid-template-columns:1fr auto}.fld label{grid-column:1/-1;padding:0}.rank .rk{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="back" id="home" aria-label="Назад">←</button><span class="t" id="tt">Литературный детектив</span><span class="rank"><span class="rk" id="rk">Стажёр</span><span class="seal" id="sc">0</span></span></div></header>
+<main id="m"></main>
+<script>
+/* Дела: 20 героев из исходного упражнения LearningApps «Литературный детектив: три улики» (id экспонатов d01–d20).
+   c — три улики исходника; x — ещё одна точная улика; g — общие приметы (верны, но подходят многим); ev — что лежит на гравюре-вещдоке */
+const D=[
+{id:'d01',name:'Пьеро',key:['пьеро'],work:'«Золотой ключик»',wk:['ключик','буратин'],auth:'А. Н. Толстой',ak:['толст'],c:['грустные стихи','белый балахон','Мальвина'],x:'сбежал от Карабаса к Мальвине',g:['кукла','у него есть друзья','носит костюм'],ev:'листок со стихами, белый балахон с помпонами, портрет девочки с бантом',fact:'Пьеро сочиняет грустные стихи для Мальвины. В «Пиноккио» у Коллоди Пьеро нет: Толстой взял его из итальянского театра масок.'},
+{id:'d02',name:'кот Матроскин',key:['матроскин'],work:'«Дядя Фёдор, пёс и кот»',wk:['дядя','федор','простоквашин'],auth:'Э. Успенский',ak:['успенск'],c:['тельняшка','корова Мурка','Простоквашино'],x:'спорит с псом Шариком',g:['говорящий кот','любит молоко','живёт в деревне'],ev:'тельняшка, бидон с колокольчиком, деревенский указатель',fact:'Хозяйственный кот Матроскин завёл в Простоквашине корову Мурку.'},
+{id:'d03',name:'Пятачок',key:['пятачок'],work:'«Винни-Пух и все-все-все»',wk:['винни','пух'],auth:'А. Милн',ak:['милн'],c:['воздушный шарик','день рождения ослика','Слонопотам'],x:'очень маленькое существо, лучший друг Пуха',g:['живёт в лесу','ходит в гости','иногда боится'],ev:'лопнувший шарик, подарок, ловушка с горшком мёда',fact:'Пятачок нёс ослику Иа в подарок шарик, упал, и шарик лопнул. А ловить Слонопотама ходил вместе с Пухом.'},
+{id:'d04',name:'Белый Кролик',key:['кролик'],work:'«Алиса в Стране чудес»',wk:['алис','страначудес'],auth:'Л. Кэрролл',ak:['кэррол','керрол','кэрол'],c:['карманные часы','белые перчатки','«Ой, опаздываю!»'],x:'за ним Алиса прыгнула в нору',g:['длинные уши','носит одежду','зверь из сказки'],ev:'карманные часы, белые перчатки, веер',fact:'За Белым Кроликом Алиса прыгнула в нору: с этого начинается вся история.'},
+{id:'d05',name:'Наг',key:['наг'],neg:['нагайн'],work:'«Рикки-Тикки-Тави»',wk:['рикки','тикки'],auth:'Р. Киплинг',ak:['киплинг'],c:['кобра','кувшин в ванной','мангуст'],x:'его жену зовут Нагайна',g:['ползает','живёт в саду','опасный'],ev:'сброшенная змеиная кожа, глиняный кувшин, чучело мангуста',fact:'Наг спрятался в ванной у кувшина с водой, и там его победил мангуст Рикки-Тикки. Его жена — Нагайна.'},
+{id:'d06',name:'князь Гвидон',key:['гвидон'],work:'«Сказка о царе Салтане»',wk:['салтан'],auth:'А. С. Пушкин',ak:['пушкин'],c:['бочка','остров Буян','комар'],x:'белка грызёт золотые орешки',g:['царский сын','живёт у моря','любит маму'],ev:'бочка, остров с белым городом, комар под стеклом',fact:'Гвидона с матерью бросили в море в бочке, а потом он, обернувшись комаром, мухой и шмелём, летал к отцу.'},
+{id:'d07',name:'царь Дадон',key:['дадон'],work:'«Сказка о золотом петушке»',wk:['петуш'],auth:'А. С. Пушкин',ak:['пушкин'],c:['золотой петушок','шатёр','Шамаханская царица'],x:'не сдержал слова, данного мудрецу-звездочёту',g:['царь','старик','любит покой'],ev:'золотой петушок, корона, шатёр',fact:'Петушок кричал при опасности, а Дадон не сдержал обещания, данного мудрецу.'},
+{id:'d08',name:'Страшила',key:['страшил'],work:'«Волшебник Изумрудного города»',wk:['волшебник','изумруд'],auth:'А. Волков',ak:['волков'],c:['солома','мозги','ворона'],x:'друг девочки Элли',g:['сказочный','добрый','идёт по дороге'],ev:'пучок соломы, старая шляпа, чучело вороны',fact:'Соломенное чучело просило у Гудвина мозги, а до этого его работой было пугать ворон.'},
+{id:'d09',name:'Каштанка',key:['каштанк'],work:'«Каштанка»',wk:['каштанк'],auth:'А. П. Чехов',ak:['чехов'],c:['столяр','цирк','гусь Иван Иваныч'],x:'кот Фёдор Тимофеич',g:['собака','рыжая','любит хозяина'],ev:'инструменты столяра, цирковая афиша, гусиное перо',fact:'Собака потерялась, попала к клоуну и выступала в цирке, но с арены узнала голос старого хозяина-столяра.'},
+{id:'d10',name:'кузнец Вакула',key:['вакул'],work:'«Ночь перед Рождеством»',wk:['ночь','рождеств'],auth:'Н. В. Гоголь',ak:['гогол'],c:['черевички','чёрт','царица'],x:'красавица Оксана',g:['сильный','живёт в селе','зима'],ev:'черевички, молот на наковальне, маска чёрта',fact:'Вакула верхом на чёрте слетал в Петербург и достал у царицы черевички для Оксаны.'},
+{id:'d11',name:'Санчо Панса',key:['санчо','панс'],work:'«Дон Кихот»',wk:['кихот'],auth:'М. Сервантес',ak:['сервантес'],c:['осёл','оруженосец','губернатор «острова»'],x:'его хозяин сражался с ветряными мельницами',g:['любит поесть','путешествует','слуга'],ev:'седло для осла, щит и копьё, бурдюк',fact:'Санчо ездил на осле за своим рыцарем, а однажды его в шутку сделали губернатором «острова».'},
+{id:'d12',name:'Крошечка-Хаврошечка',key:['хаврош','крошечк'],work:'русская народная сказка',wk:['хаврош','крошечк'],auth:'народная',ak:['народ'],c:['коровушка','в одно ушко влезть, в другое вылезть','яблонька'],x:'Одноглазка, Двуглазка, Трёхглазка',g:['сирота','много работает','девочка'],ev:'деревянная коровка, яблоко на ветке, веретено',fact:'Коровушка помогала сиротке: влезет девочка в одно ушко, вылезет в другое — и вся работа сделана.'},
+{id:'d13',name:'Чук и Гек',key:['чук','гек'],work:'«Чук и Гек»',wk:['чук','гек'],auth:'А. Гайдар',ak:['гайдар'],c:['телеграмма','тайга','Новый год'],x:'папа ждёт их у Синих гор',g:['два брата','зима','мама'],ev:'телеграмма, ёлочная ветка, валенки',fact:'Братья потеряли папину телеграмму и всё-таки встретили с ним Новый год в тайге.'},
+{id:'d14',name:'Синдбад-мореход',key:['синдбад'],work:'«Тысяча и одна ночь»',wk:['тысяч','1001','одна ночь','однаночь'],auth:'арабские сказки',ak:['араб','народ'],c:['семь путешествий','птица Рух','Багдад'],x:'его истории рассказывает Шахерезада',g:['моряк','купец','корабль'],ev:'кораблик, гигантское перо, восточная лампа',fact:'Купец Синдбад семь раз уплывал из Багдада, а огромная птица Рух уносила его в когтях.'},
+{id:'d15',name:'барон Мюнхгаузен',key:['мюнхгаузен','мюнхаузен'],work:'«Приключения барона Мюнхгаузена»',wk:['мюнхгаузен','мюнхаузен','барон'],auth:'Р. Э. Распе',ak:['распе'],c:['пушечное ядро','болото','собственная косичка'],x:'половина коня пила воду и не могла напиться',g:['охотник','военный','любит рассказывать'],ev:'пушечное ядро, парик с косичкой, болотный камыш',fact:'Барон летал на ядре и вытащил себя из болота за косичку — вместе с конём.'},
+{id:'d16',name:'Маленький принц',key:['принц'],work:'«Маленький принц»',wk:['принц'],auth:'А. де Сент-Экзюпери',ak:['экзюпер','экзюпери','сентэкз'],c:['роза','барашек','крошечная планета'],x:'лётчик в пустыне и приручённый Лис',g:['мальчик','путешествует','звёзды'],ev:'роза под стеклянным колпаком, ящик с дырочками, крошечная планета',fact:'Он жил на крошечной планете с капризной розой и попросил лётчика нарисовать барашка.'},
+{id:'d17',name:'Арто',key:['арто'],work:'«Белый пудель»',wk:['пудел'],auth:'А. И. Куприн',ak:['куприн'],c:['пудель','шарманка','мальчик Серёжа'],x:'дедушка Лодыжкин',g:['собака','белый','артист'],ev:'шарманка, ошейник пуделя, коврик акробата',fact:'Дедушка-шарманщик, мальчик Серёжа и пудель Арто выступали на улицах Крыма. Не путай с Артемоном из «Золотого ключика»!'},
+{id:'d18',name:'лягушка-путешественница',key:['лягушк'],work:'«Лягушка-путешественница»',wk:['лягушк'],auth:'В. Гаршин',ak:['гаршин'],c:['прутик','дикие утки','«Это я придумала!»'],x:'утки летели на юг',g:['зелёная','живёт в болоте','прыгает'],ev:'прутик, утиные перья, лист кувшинки',fact:'Утки несли прутик, лягушка держалась за него ртом и упала, не удержавшись от хвастовства.'},
+{id:'d19',name:'Герасим',key:['герасим'],work:'«Муму»',wk:['муму'],auth:'И. С. Тургенев',ak:['тургенев'],c:['дворник','барыня','собачка'],x:'немой богатырь',g:['сильный','работник','любит животных'],ev:'метла, крошечный ошейник, лодка',fact:'Немой дворник Герасим очень любил свою собачку Муму, а барыня приказала от неё избавиться.'},
+{id:'d20',name:'Тильтиль и Митиль',key:['тильтил','митил'],work:'«Синяя птица»',wk:['синя','птиц'],auth:'М. Метерлинк',ak:['метерлинк'],c:['брат и сестра','Синяя птица','фея'],x:'дети дровосека',g:['дети','ищут счастье','Рождество'],ev:'клетка с перышком, шляпа феи с алмазом, фонарь',fact:'Брат и сестра по просьбе феи искали Синюю птицу счастья, а она оказалась дома.'}
+];
+D.forEach((d,i)=>{const n=String(i+1).padStart(2,'0');d.h='img/h'+n+'.jpg';d.e='img/e'+n+'.jpg'});
+const W=[
+{s:'Герасим долго уговаривал барыню словами оставить ему Муму.',t:false,id:'d19',w:'Герасим был немой. Его любовь видна по поступкам, а не по словам.'},
+{s:'Каштанка попала в цирк, а с арены узнала голос старого хозяина-столяра.',t:true,id:'d09',w:'Так и было: Каштанка бросилась на голос Луки Александрыча прямо с арены.'},
+{s:'Князь Гвидон летал к отцу комаром, мухой и шмелём.',t:true,id:'d06',w:'Верно: лебедь трижды превращала Гвидона, и каждый раз он кого-нибудь жалил.'},
+{s:'Лягушку-путешественницу несли на прутике гуси.',t:false,id:'d18',w:'Её несли дикие утки. Гуси — свидетели перепутали птиц!'},
+{s:'Страшила шёл к Гудвину, чтобы попросить сердце.',t:false,id:'d08',w:'Страшила просил мозги. Сердце хотел получить Железный Дровосек.'},
+{s:'Санчо Панса ездил на коне Росинанте.',t:false,id:'d11',w:'Росинант — конь Дон Кихота. Санчо ездил на осле.'},
+{s:'Барон Мюнхгаузен вытащил себя из болота за собственную косичку, вместе с конём.',t:true,id:'d15',w:'Да, так рассказывает сам барон. Правда это или выдумка барона — отдельный вопрос!'},
+{s:'Маленький принц попросил лётчика нарисовать барашка.',t:true,id:'d16',w:'Верно, и лётчик в конце концов нарисовал ящик: «Барашек сидит там».'},
+{s:'Синдбад-мореход совершил три путешествия.',t:false,id:'d14',w:'Путешествий было семь.'},
+{s:'Пудель Арто — герой «Золотого ключика».',t:false,id:'d17',w:'Арто — из «Белого пуделя» Куприна. В «Золотом ключике» пуделя зовут Артемон.'},
+{s:'Царь Дадон выполнил обещание, данное мудрецу.',t:false,id:'d07',w:'Не выполнил: он отказал мудрецу и поплатился за это.'},
+{s:'Наг погиб в ванной комнате, а его жену звали Нагайна.',t:true,id:'d05',w:'Верно. Рикки-Тикки вцепился в Нага у кувшина с водой.'},
+{s:'Вакула достал черевички у самой царицы в Петербурге.',t:true,id:'d10',w:'Да, и долетел туда верхом на чёрте.'},
+{s:'Синюю птицу Тильтиль и Митиль нашли в далёкой стране.',t:false,id:'d20',w:'Птица счастья оказалась у них дома.'},
+{s:'Пятачок подарил ослику Иа целый воздушный шарик.',t:false,id:'d03',w:'Пятачок упал, и шарик лопнул. Иа получил лопнувший шарик и был всё равно рад.'},
+{s:'Белого Кролика Алиса увидела в самом начале и прыгнула за ним в нору.',t:true,id:'d04',w:'Так начинается «Алиса в Стране чудес».'}
+];
+const HALLS=[
+ {k:'case',im:'img/e01.jpg',n:'Дело по уликам',s:'Улики открываются по одной. Назови героя раньше — получишь больше луп'},
+ {k:'evid',im:'img/e06.jpg',n:'Вещдоки на столе',s:'Гравюра с тремя предметами: чьи это вещи?'},
+ {k:'plant',im:'img/e15.jpg',n:'Подброшенная улика',s:'Одна улика из чужого дела. Найди её и верни хозяину'},
+ {k:'file',im:'img/e11.jpg',n:'Картотека бюро',s:'Разложи карточки: герой → книга → автор'},
+ {k:'orient',im:'img/h16.jpg',n:'Составь ориентировку',s:'Выбери улики, по которым героя узнают сразу, а не «подходит всем»'},
+ {k:'wit',im:'img/h19.jpg',n:'Показания свидетелей',s:'Свидетели путаются. Правда или ложь?'},
+ {k:'big',im:'img/h15.jpg',n:'Большое дело · формат 610',s:'Три улики, ответ пишешь сам: герой, книга, автор. Частичный ответ тоже в зачёт'}
+];
+const RANKS=['Стажёр','Младший сыщик','Констебль','Сержант','Детектив','Инспектор','Старший инспектор','Великий сыщик'];
+
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const qt=t=>t.startsWith('«')?t:'«'+t+'»';
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const norm=s=>s.toLowerCase().replace(/ё/g,'е');
+function lev(a,b){const p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return p[b.length]}
+/* ответ засчитан, если ключ есть в ответе или слово похоже на ключ с одной опечаткой */
+function okWord(inp,keys,neg){const s=norm(inp),flat=s.replace(/[^а-яa-z0-9]/g,'');if(!flat)return false;
+ if(neg&&neg.some(n=>flat.includes(n)))return false;
+ const words=s.split(/[^а-яa-z0-9]+/).filter(Boolean);
+ return keys.some(k0=>{const k=norm(k0).replace(/\s/g,'');if(flat.includes(k))return true;
+  return k.length>=5&&words.some(w=>w[0]===k[0]&&lev(w.slice(0,k.length),k)<=1)})}
+const byId=id=>D.find(d=>d.id===id);
+const others=(d,n,f)=>shuffle(D.filter(x=>x!==d&&(!f||f(x)))).slice(0,n);
+
+let S={best:{},seals:{},miss:{}};
+try{const s=JSON.parse(localStorage.getItem('lit-detektiv')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('lit-detektiv',JSON.stringify(S))}catch(e){}};
+function seals(){const n=Object.keys(S.seals).length;$('#sc').textContent=n;$('#rk').textContent=RANKS[n]}seals();
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,missIds){MR.got+=got;MR.max+=max;missIds.forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'det',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+const solved=id=>{if(S.miss[id]){delete S.miss[id];save()}};
+let view='home';
+$('#home').onclick=()=>{if(view!=='home')home();else location.href='../'};
+const top0=()=>window.scrollTo({top:0,behavior:'instant'});
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+function enter(k){view=k;top0();const h=HALLS.find(x=>x.k===k);$('#tt').textContent=h?h.n:'Нераскрытые дела'}
+const H={case:hCase,evid:hEvid,plant:hPlant,file:hFile,orient:hOrient,wit:hWit,big:hBig,fix:hFix};
+const reveal=(d,extra)=>`<div class="pair"><img src="${d.h}" alt="${esc(d.name)}"><div><p><b>${esc(cap(d.name))}</b> · ${esc(d.work)}${d.auth!=='народная'&&d.auth!=='арабские сказки'?', '+esc(d.auth):''}</p><p>${esc(d.fact)}</p>${extra||''}</div></div>`;
+
+/* ---------- приёмная ---------- */
+function home(){view='home';top0();$('#tt').textContent='Литературный детектив';const missN=Object.keys(S.miss).length;
+ m.innerHTML=`<p class="kicker"><b>Сыскное бюро</b> · Книжная улица</p>
+ <h1>Литературный детектив</h1>
+ <div class="plate"><img src="img/cover.jpg" alt="Кабинет сыщика: стол с книгами, лупа, стена с портретами героев"></div>
+ <p class="cap">Кабинет сыщика на Книжной улице. Двадцать дел, двадцать героев.</p>
+ <p class="lead" style="margin-top:18px">Хороший сыщик не угадывает, а рассуждает: какая улика подходит многим, а какая указывает на одного. В бюро семь залов. За каждый пройденный зал — сургучная печать и новое звание.</p>
+ <div class="halls">${HALLS.map((h,i)=>`<button class="hall" data-k="${h.k}"><span class="n"><img src="${h.im}" alt=""></span><span><span class="no">Зал ${['I','II','III','IV','V','VI','VII'][i]}</span><b>${h.n}</b><span class="s">${h.s}</span>${S.best[h.k]?`<em>лучший результат ${S.best[h.k]}</em>`:''}</span>${S.seals[h.k]?'<span class="seal" title="Зал пройден">✓</span>':''}</button>`).join('')}
+ ${missN?`<button class="hall" data-k="fix"><span class="n"><img src="img/e20.jpg" alt=""></span><span><span class="no">Архив</span><b>Нераскрытые дела</b><span class="s">Герои, на которых ты споткнулся: ${missN}</span></span></button>`:''}</div>
+ <div class="note"><p><b>Звание:</b> ${RANKS[Object.keys(S.seals).length]}. Печатей ${Object.keys(S.seals).length} из 7.</p><p class="muted">Зал пройден, если раскрыто не меньше 70%. В 610 результат нормированный: важен ход мысли, и частичный ответ тоже приносит баллы.</p></div>`;
+ m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>H[b.dataset.k]())}
+
+function finish(k,got,max,missIds,note){report(got,max,missIds);const sc=Math.round(got*10)/10;
+ if(k!=='fix'){const old=S.best[k]?parseFloat(S.best[k]):-1;if(sc>old)S.best[k]=sc+'/'+max;
+  if(got/max>=.7&&!S.seals[k]){S.seals[k]=1;save();seals();toast('Печать получена! Звание: '+RANKS[Object.keys(S.seals).length])}save()}
+ top0();const r=got/max;
+ m.innerHTML=`<p class="kicker"><b>Рапорт</b> · ${esc(k==='fix'?'нераскрытые дела':HALLS.find(h=>h.k===k).n)}</p>
+ <div class="res">${sc}<small> / ${max}</small></div>
+ <p class="lead">${r===1?'Безупречно. Так работают великие сыщики.':r>=.7?'Хорошая работа. Печать зала твоя.':r>=.5?'Больше половины раскрыто: для нормированного экзамена это уже хорошо. Остальные дела отправлены в архив.':'Трудные дела. Они в архиве «Нераскрытые дела»: вернись к ним завтра.'}</p>
+ ${note||''}<div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">Все залы</button></div>`;
+ $('#ag').onclick=()=>H[k]();$('#hm').onclick=home}
+
+/* ---------- I. Дело по уликам: улики по одной ---------- */
+function caseRun(k,list){enter(k);let i=0,got=0;const res=[],miss=[],max=list.length*4;
+ const step=()=>{if(i>=list.length)return finish(k,got,max,miss,'<p class="muted">За каждое дело до 4 очков: 3 лупы за героя (чем раньше, тем больше) и 1 за книгу.</p>');
+  const d=list[i];let open=1,tries=0;top0();
+  const draw=()=>{m.innerHTML=`${prog(list.length,i,res)}<p class="qno"><b>Дело ${i+1}</b> из ${list.length}</p>
+   <div class="folder"><span class="tab">Дело № ${d.id.slice(1)}</span>
+   <div class="tags">${d.c.map((c,j)=>j<open?`<div class="tag"><small>улика ${j+1}</small>${esc(c)}</div>`:`<div class="tag hid"><small>улика ${j+1}</small>запечатано</div>`).join('')}</div>
+   <div class="lupas">Награда: ${[0,1,2].map(j=>`<i class="${j<4-open?'on':''}">🔍</i>`).join('')}</div></div>
+   <p class="q" style="margin-top:14px">Кто это? Напиши имя героя.</p>
+   <div class="inp"><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="имя героя"><button class="btn" id="go">Ответить</button></div>
+   <div class="row">${open<3?'<button class="btn ghost" id="more">Открыть ещё улику</button>':'<button class="btn ghost" id="give">Не знаю, покажи подозреваемых</button>'}</div><div id="fb"></div>`;
+   const inp=$('#in');setTimeout(()=>inp.focus({preventScroll:true}),50);
+   const go=()=>{if(!inp.value.trim()){inp.focus();return}
+    if(okWord(inp.value,d.key,d.neg)){const pts=4-open;got+=pts;named(pts)}
+    else{tries++;if(open<3){open++;draw();$('#fb').innerHTML='<div class="fb bad"><h3>Не он</h3><p>Открываю следующую улику. Подумай ещё.</p></div>'}
+     else suspects('Не он. Вот четверо подозреваемых:')}};
+   $('#go').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+   if($('#more'))$('#more').onclick=()=>{open++;draw()};
+   if($('#give'))$('#give').onclick=()=>suspects('Четверо подозреваемых. Один из них — наш герой:')};
+  const suspects=t=>{const opts=shuffle([d,...others(d,3)]);
+   $('#fb').innerHTML=`<p class="q" style="margin-top:18px">${t}</p><div class="opts">${opts.map(o=>`<button class="opt" data-v="${o.id}">${esc(cap(o.name))}</button>`).join('')}</div>`;
+   $('#in').disabled=true;$('#go').disabled=true;if($('#give'))$('#give').disabled=true;
+   m.querySelectorAll('#fb .opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.v===d.id;m.querySelectorAll('#fb .opt').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.v===d.id?'ok':x===b?'bad':'dim')});
+    if(!ok)miss.push(d.id);setTimeout(()=>named(0,!ok),ok?400:900)})};
+  const named=(pts,fail)=>{const opts=shuffle([d.work,...shuffle([...new Set(D.filter(x=>x.work!==d.work).map(x=>x.work))]).slice(0,3)]);top0();
+   m.innerHTML=`${prog(list.length,i,res)}<p class="qno"><b>Дело ${i+1}</b> из ${list.length} · ${fail?'подозреваемый найден с подсказкой':'героя опознал'}${pts?' · +'+pts+' 🔍':''}</p>
+   <div class="folder"><span class="tab">Дело № ${d.id.slice(1)}</span><p class="q" style="margin:0">${esc(cap(d.name))}: ${d.c.map(esc).join(' · ')}</p></div>
+   <p class="q" style="margin-top:14px">Последний вопрос: из какой книги этот герой?</p>
+   <div class="opts">${opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="fb"></div>`;
+   m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.v===d.work;if(ok)got++;else if(!miss.includes(d.id))miss.push(d.id);
+    m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.v===d.work?'ok':x===b?'bad':'dim')});
+    const full=!fail&&ok;res.push(full);if(full)solved(d.id);
+    $('#fb').innerHTML=`<div class="fb ${full?'ok':'bad'}"><h3>${full?'Дело закрыто':'Дело закрыто, но с помощью архива'}</h3>${reveal(d)}</div><div class="row"><button class="btn" id="nx">${i+1<list.length?'Следующее дело':'Рапорт'}</button></div>`;
+    $('#nx').onclick=()=>{i++;step()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})})};
+  draw()};
+ step()}
+function hCase(){caseRun('case',shuffle(D).slice(0,8))}
+
+/* общий движок выбора: item {d, kind, img?, prompt, html?, options:[{v,t}], answer, why} */
+function choiceRun(k,items,unit){enter(k);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=items.length)return finish(k,got,items.length,miss);const it=items[i];top0();
+  m.innerHTML=`${prog(items.length,i,res)}<p class="qno"><b>${String(i+1).padStart(2,'0')}</b> / ${String(items.length).padStart(2,'0')} · ${esc(it.kind)}</p>
+  ${it.img?`<div class="plate" style="margin-bottom:16px"><img src="${it.img}" alt="Гравюра-вещдок"></div>`:''}${it.html||''}
+  <p class="q">${esc(it.prompt)}</p><div class="opts ${it.one?'one':''}">${it.options.map(o=>`<button class="opt" data-v="${esc(o.v)}">${esc(o.t)}</button>`).join('')}</div><div id="fb"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.v===it.answer;if(ok){got++;solved(it.d.id)}else miss.push(it.d.id);res.push(ok);
+   m.querySelectorAll('.opt').forEach(x=>{x.disabled=true;x.classList.add(x.dataset.v===it.answer?'ok':x===b?'bad':'dim')});
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><h3>${ok?'Верно':'Не так'}</h3>${it.why}</div><div class="row"><button class="btn" id="nx">${i+1<items.length?'Дальше':'Рапорт'}</button></div>`;
+   $('#nx').onclick=()=>{i++;step()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})})};
+ step()}
+
+/* ---------- II. Вещдоки на столе ---------- */
+function hEvid(){choiceRun('evid',shuffle(D).slice(0,10).map(d=>({d,kind:'Вещдоки',img:d.e,prompt:'Чьи это вещи? Рассмотри каждый предмет.',
+ options:shuffle([d,...others(d,3)]).map(o=>({v:o.id,t:cap(o.name)})),answer:d.id,
+ why:`<p>На столе: ${esc(d.ev)}.</p><p>Улики: ${d.c.map(esc).join(' · ')}.</p>`+reveal(d)})))}
+
+/* ---------- III. Подброшенная улика ---------- */
+function hPlant(){enter('plant');const list=shuffle(D).slice(0,8);let i=0,got=0;const res=[],miss=[],max=list.length*2;
+ const step=()=>{if(i>=list.length)return finish('plant',got,max,miss,'<p class="muted">За каждое дело 2 очка: найти чужую улику и вернуть её хозяину.</p>');
+  const d=list[i],own=shuffle([...d.c,d.x]).slice(0,3),thief=others(d,1)[0],fake=shuffle(thief.c)[0],tags=shuffle([...own.map(t=>({t,f:0})),{t:fake,f:1}]);top0();
+  m.innerHTML=`${prog(list.length,i,res)}<p class="qno"><b>Дело № ${d.id.slice(1)}</b> · ${esc(cap(d.name))}, ${esc(d.work)}</p>
+  <p class="q">В папку с делом этого героя кто-то подложил чужую улику. Какая лишняя?</p>
+  <div class="opts">${tags.map((x,j)=>`<button class="opt" data-j="${j}">${esc(cap(x.t))}</button>`).join('')}</div><div id="fb"></div>`;
+  let ok1=false;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const x=tags[+b.dataset.j];ok1=!!x.f;if(ok1)got++;
+   m.querySelectorAll('.opt').forEach(y=>{y.disabled=true;const t=tags[+y.dataset.j];y.classList.add(t.f?'ok':y===b?'bad':'dim')});
+   const opts=shuffle([thief,...others(thief,3,x=>x!==d)]);
+   $('#fb').innerHTML=`<div class="fb ${ok1?'ok':'bad'}"><h3>${ok1?'Подброшенная улика найдена':'Нет, эта улика своя'}</h3><p>Чужая улика: ${esc(qt(fake))}.</p></div>
+   <p class="q" style="margin-top:16px">Из какого дела её стащили? Верни улику хозяину.</p>
+   <div class="opts" id="o2">${opts.map(o=>`<button class="opt" data-v="${o.id}">${esc(cap(o.name))}</button>`).join('')}</div><div id="fb2"></div>`;
+   m.querySelectorAll('#o2 .opt').forEach(c=>c.onclick=()=>{const ok2=c.dataset.v===thief.id;if(ok2)got++;
+    m.querySelectorAll('#o2 .opt').forEach(y=>{y.disabled=true;y.classList.add(y.dataset.v===thief.id?'ok':y===c?'bad':'dim')});
+    const full=ok1&&ok2;res.push(full);if(!ok1)miss.push(d.id);if(!ok2)miss.push(thief.id);if(full)solved(d.id);
+    $('#fb2').innerHTML=`<div class="fb ${ok2?'ok':'bad'}"><h3>${ok2?'Улика вернулась хозяину':'Хозяин другой'}</h3>${reveal(thief,`<p class="muted">Его улики: ${thief.c.map(esc).join(' · ')}.</p>`)}</div><div class="row"><button class="btn" id="nx">${i+1<list.length?'Следующее дело':'Рапорт'}</button></div>`;
+    $('#nx').onclick=()=>{i++;step()};$('#fb2').scrollIntoView({behavior:'smooth',block:'nearest'})})})};
+ step()}
+
+/* ---------- IV. Картотека: герой → книга → автор ---------- */
+function hFile(){enter('file');let round=0,got=0,max=0;const miss=new Set();const R=3;
+ const pickSet=()=>{const out=[],auths=new Set();for(const d of shuffle(D)){if(auths.has(d.auth)||d.name===d.work.replace(/[«»]/g,''))continue;out.push(d);auths.add(d.auth);if(out.length===5)break}return out};
+ const stage=(set,phase)=>{top0();const L=shuffle(set),Rr=shuffle(set);let sel=null;const done=new Set(),errs=new Set();
+  const left=d=>phase===0?cap(d.name):d.work,right=d=>phase===0?d.work:d.auth;
+  const draw=()=>{m.innerHTML=`<p class="qno"><b>Ящик ${round+1}</b> из ${R} · ${phase===0?'шаг 1: герой → книга':'шаг 2: книга → автор'}</p>
+   <p class="q">${phase===0?'Нажми на героя, потом на его книгу.':'Теперь нажми на книгу, потом на её автора.'} Ошибка — карточка вздрогнет.</p>
+   <div class="cab"><div><h3>${phase===0?'Герои':'Книги'}</h3>${L.map(d=>`<button class="card ${done.has(d.id)?'done':sel===d.id?'sel':''}" data-l="${d.id}" ${done.has(d.id)?'disabled':''}>${esc(left(d))}</button>`).join('')}</div>
+   <div><h3>${phase===0?'Книги':'Авторы'}</h3>${Rr.map(d=>`<button class="card ${done.has(d.id)?'done':''}" data-r="${d.id}" ${done.has(d.id)?'disabled':''}>${esc(right(d))}</button>`).join('')}</div></div><div id="fb"></div>`;
+   m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{sel=b.dataset.l;draw()});
+   m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(!sel)return;if(b.dataset.r===sel){done.add(sel);sel=null;draw();if(done.size===set.length)next()}
+    else{errs.add(sel);miss.add(sel);b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400)}})};
+  const next=()=>{const pts=set.length-errs.size;got+=pts;max+=set.length;
+   $('#fb').innerHTML=`<div class="fb ${errs.size?'bad':'ok'}"><h3>${errs.size?'Разложено, ошибок: '+errs.size:'Всё по местам с первого раза'}</h3><p>${set.map(d=>esc(cap(d.name))+' — '+esc(d.work)+(phase?' — '+esc(d.auth):'')).join('<br>')}</p></div><div class="row"><button class="btn" id="nx">Дальше</button></div>`;
+   $('#nx').onclick=()=>{if(phase===0)stage(set,1);else{round++;if(round<R)stage(pickSet(),0);else finish('file',got,max,[...miss],'<p class="muted">Очко за каждую карточку, положенную в свой ящик с первой попытки.</p>')}}};
+  draw()};
+ stage(pickSet(),0)}
+
+/* ---------- V. Составь ориентировку ---------- */
+function hOrient(){enter('orient');const list=shuffle(D).slice(0,6);let i=0,got=0;const res=[],miss=[],max=list.length*3;
+ const step=()=>{if(i>=list.length)return finish('orient',got,max,miss,'<p class="muted">Очко за каждую точную улику. Общие приметы («собака», «живёт в лесу») подходят десяткам героев, по ним никого не найдёшь.</p>');
+  const d=list[i],chips=shuffle([...[...d.c,d.x].map(t=>({t,ok:1})),...d.g.map(t=>({t,ok:0}))]),sel=new Set();top0();
+  const draw=()=>{m.innerHTML=`${prog(list.length,i,res)}<p class="qno"><b>Ориентировка ${i+1}</b> из ${list.length}</p>
+   <div class="split"><div class="plate"><img src="${d.h}" alt="${esc(d.name)}"></div><div><h2>${esc(cap(d.name))}</h2><p class="muted">${esc(d.work)}</p>
+   <p>Разошли по всем участкам ориентировку: <b>три улики</b>, по которым этого героя узнают сразу и ни с кем не спутают.</p></div></div>
+   <div class="chips" style="margin-top:16px">${chips.map((c,j)=>`<button class="chip ${sel.has(j)?'sel':''}" data-j="${j}">${esc(cap(c.t))}</button>`).join('')}</div>
+   <div class="row"><button class="btn" id="ck" ${sel.size<3?'disabled':''}>Разослать (${sel.size}/3)</button></div><div id="fb"></div>`;
+   m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(sel.has(j))sel.delete(j);else if(sel.size<3)sel.add(j);draw()});
+   $('#ck').onclick=check};
+  const check=()=>{const pts=[...sel].filter(j=>chips[j].ok).length;got+=pts;res.push(pts===3);if(pts<3)miss.push(d.id);else solved(d.id);
+   m.querySelectorAll('.chip').forEach(b=>{const j=+b.dataset.j,c=chips[j];b.disabled=true;b.classList.remove('sel');
+    if(sel.has(j))b.classList.add(c.ok?'ok':'bad');else if(!c.ok)b.classList.add('gen');
+    if(!c.ok)b.innerHTML=esc(cap(c.t))+'<small>подходит многим</small>';else if(!sel.has(j))b.innerHTML=esc(cap(c.t))+'<small>точная, но не выбрана</small>'});
+   $('#ck').disabled=true;
+   $('#fb').innerHTML=`<div class="fb ${pts===3?'ok':'bad'}"><h3>Точных улик: ${pts} из 3</h3><p>${pts===3?'По такой ориентировке героя найдут в любой библиотеке.':'Общие приметы верны, но по ним не узнать именно этого героя. Ищи то, что есть только у него.'}</p></div><div class="row"><button class="btn" id="nx">${i+1<list.length?'Дальше':'Рапорт'}</button></div>`;
+   $('#nx').onclick=()=>{i++;step()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  draw()};
+ step()}
+
+/* ---------- VI. Показания свидетелей ---------- */
+function hWit(){choiceRun('wit',shuffle(W).slice(0,10).map(w=>{const d=byId(w.id);return {d,kind:'Показания',html:`<p class="wit">«${esc(w.s)}»</p>`,
+ prompt:'Свидетель говорит правду?',options:[{v:'1',t:'Правда'},{v:'0',t:'Ложь'}],answer:w.t?'1':'0',
+ why:`<p>${esc(w.w)}</p>`+reveal(d)}}))}
+
+/* ---------- VII. Большое дело (формат 610) ---------- */
+function hBig(){enter('big');const list=shuffle(D).slice(0,5);let i=0,got=0;const res=[],miss=[],max=list.length*3;
+ const step=()=>{if(i>=list.length)return finish('big',got,max,miss,'<p class="muted">Как на экзамене: за каждое дело до 3 баллов — герой, книга, автор. Пустое поле — ноль, частичный ответ — баллы.</p>');
+  const d=list[i],folk=d.auth==='народная'||d.auth==='арабские сказки';top0();
+  m.innerHTML=`${prog(list.length,i,res)}<p class="qno"><b>Большое дело</b> · ${i+1} из ${list.length}</p>
+  <div class="folder"><span class="tab">Дело № ${d.id.slice(1)}</span><div class="tags">${d.c.map((c,j)=>`<div class="tag"><small>улика ${j+1}</small>${esc(c)}</div>`).join('')}</div></div>
+  <p class="q" style="margin-top:14px">Заполни протокол. Не знаешь точно — напиши, что думаешь.</p>
+  <div class="fld"><label for="f1">Герой</label><input id="f1" autocomplete="off" spellcheck="false"><span class="mk" id="m1"></span></div>
+  <div class="fld"><label for="f2">Книга</label><input id="f2" autocomplete="off" spellcheck="false"><span class="mk" id="m2"></span></div>
+  <div class="fld"><label for="f3">Автор</label><input id="f3" autocomplete="off" spellcheck="false" placeholder="${folk?'или «народная»':''}"><span class="mk" id="m3"></span></div>
+  <div class="row"><button class="btn" id="go">Сдать протокол</button></div><div id="fb"></div>`;
+  setTimeout(()=>$('#f1').focus({preventScroll:true}),50);
+  $('#go').onclick=()=>{const a=[okWord($('#f1').value,d.key,d.neg),okWord($('#f2').value,d.wk),okWord($('#f3').value,d.ak)];const pts=a.filter(Boolean).length;got+=pts;res.push(pts===3);if(pts<3)miss.push(d.id);else solved(d.id);
+   a.forEach((ok,j)=>{$('#m'+(j+1)).textContent=ok?'✓':'✗';$('#m'+(j+1)).style.color=ok?'var(--ok)':'var(--wax)';$('#f'+(j+1)).disabled=true});$('#go').disabled=true;
+   $('#fb').innerHTML=`<div class="fb ${pts===3?'ok':'bad'}"><h3>Баллов: ${pts} из 3</h3>${reveal(d)}</div><div class="row"><button class="btn" id="nx">${i+1<list.length?'Следующее дело':'Рапорт'}</button></div>`;
+   $('#nx').onclick=()=>{i++;step()};$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'})};
+  m.querySelectorAll('.fld input').forEach((x,j,all)=>x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(j<2)all[j+1].focus();else $('#go').click()}})};
+ step()}
+
+/* ---------- Архив: нераскрытые дела ---------- */
+function hFix(){const ids=Object.keys(S.miss).filter(byId);if(!ids.length)return home();caseRun('fix',shuffle(ids.map(byId)).slice(0,8))}
+
+home();
+</script>
+</body>
+</html>
