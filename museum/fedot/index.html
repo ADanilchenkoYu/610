@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Палехская шкатулка — пословицы для 610</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kurale&family=Alegreya:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* IDEA: лаковая шкатулка из Палеха. Пословица — это маленькая картинка с большим смыслом, как миниатюра на крышке:
+   нарисовано буквально (горшки, зайцы, арбузы), а понимать надо про людей. На этом контрасте построено обучение.
+   VOICE: старый мастер-сказитель, тёплый и неторопливый; хвалит за точность, ошибку разбирает спокойно.
+   COLOUR and TYPE: чёрный лак #0d0a08, слоновая кость #f3ead6, золото #d8b25a / #f0d891, киноварь #c0392b, изумруд #2f7a5a, лазурь #2f5d8c.
+   Kurale — заголовки и пословицы, Alegreya — текст. Кнопки не меньше 48 px, одна колонка на телефоне. */
+:root{--lac:#0d0a08;--lac2:#1a1410;--lac3:#241b15;--ivory:#f3ead6;--ivory2:#fffaf0;--ink:#1c1410;--muted:#b9a88a;--gold:#d8b25a;--gold2:#f0d891;--gold3:#8a6a26;--cin:#c0392b;--em:#2f7a5a;--az:#2f5d8c;--okbg:#e3efe3;--badbg:#f6dcd6}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--lac);scroll-padding-top:74px}
+body{margin:0;min-height:100vh;color:var(--ivory);font:19px/1.55 Alegreya,Georgia,serif;overflow-x:clip;
+ background:radial-gradient(1200px 700px at 50% -10%,#2a1d14 0%,var(--lac) 60%) fixed,var(--lac)}
+h1,h2,h3,.disp{font-family:Kurale,Georgia,serif;font-weight:400;line-height:1.1;margin:0 0 .35em;text-wrap:balance}
+h1{font-size:clamp(36px,7.6vw,64px);color:var(--gold2);text-shadow:0 2px 0 #000}
+h2{font-size:clamp(25px,4.6vw,36px);color:var(--gold2)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(#17110c,#0d0a08);border-bottom:2px solid var(--gold);box-shadow:0 3px 0 #000,0 4px 0 var(--gold3)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:880px;margin:0 auto;min-height:60px}
+.bar .t{flex:1;font-family:Kurale,serif;font-size:21px;color:var(--gold2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:48px;min-height:48px;border:1.5px solid var(--gold);background:transparent;color:var(--gold2);font-size:20px;padding:0 10px;border-radius:12px}
+.ib[aria-pressed="false"]{opacity:.5}
+.rank{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:15px;color:var(--muted)}
+.rank .rk{max-width:34vw;overflow:hidden;text-overflow:ellipsis}
+.leaf{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50% 0 50% 0;background:linear-gradient(135deg,#fff3c4,var(--gold) 45%,#8a6a26);color:var(--ink);font:700 15px Alegreya,serif;box-shadow:0 0 0 1px #000,0 0 10px rgba(240,216,145,.35)}
+main{max-width:880px;margin:0 auto;padding:24px max(4vw,12px) 90px}
+.kicker{font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 10px}
+.kicker b{color:var(--gold)}
+.lead{font-size:20px;max-width:36em;margin:0 0 12px}
+.muted{color:var(--muted)}
+/* золотой орнамент: «травка» палехских рамок */
+.orn{height:18px;margin:22px 0;background:
+ radial-gradient(circle at 9px 9px,var(--gold) 2.6px,transparent 3px) 0 0/36px 18px,
+ radial-gradient(ellipse 7px 3px at 27px 6px,var(--gold3) 90%,transparent) 0 0/36px 18px,
+ radial-gradient(ellipse 7px 3px at 27px 12px,var(--gold3) 90%,transparent) 0 0/36px 18px,
+ linear-gradient(var(--gold3),var(--gold3)) 0 50%/100% 1px no-repeat}
+/* шкатулка с крышкой */
+.box{position:relative;max-width:620px;margin:0 auto 18px;perspective:1100px}
+.mini{position:relative;border-radius:10px;padding:8px;background:linear-gradient(145deg,#3b2c19,#120d09 40%,#3b2c19);box-shadow:0 0 0 1px #000,0 14px 30px rgba(0,0,0,.7),inset 0 0 0 1px var(--gold3)}
+.mini img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.lid{position:absolute;inset:-4px;border-radius:12px;transform-origin:50% 0;transition:transform 1s cubic-bezier(.55,.05,.25,1),opacity 1s;
+ background:radial-gradient(circle at 50% 50%,transparent 0 20%,rgba(216,178,90,.0) 20%),
+ repeating-radial-gradient(circle at 50% 50%,transparent 0 22px,rgba(216,178,90,.13) 22px 23px),
+ linear-gradient(160deg,#241811,#0a0706 60%,#1b130d);border:2px solid var(--gold);box-shadow:inset 0 0 0 6px #0a0706,inset 0 0 0 7px var(--gold3);display:grid;place-items:center}
+.lid::after{content:"✦";font-size:44px;color:var(--gold);text-shadow:0 0 18px rgba(240,216,145,.6)}
+.box.open .lid{transform:rotateX(-104deg);opacity:0}
+@media (prefers-reduced-motion:reduce){.lid{transition:none}}
+/* залы */
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px;margin-top:16px}
+.hall{display:flex;gap:14px;align-items:center;text-align:left;background:var(--lac2);border:1px solid var(--gold3);border-radius:12px;padding:12px;min-height:108px;transition:transform .15s,border-color .15s;position:relative}
+.hall:hover{transform:translateY(-2px);border-color:var(--gold)}
+.hall .ic{flex:0 0 96px;height:66px;border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px var(--gold3)}
+.hall .ic img{width:100%;height:100%;object-fit:cover;display:block}
+.hall .ic.sym{display:grid;place-items:center;background:var(--lac3);font:34px Kurale,serif;color:var(--gold)}
+.hall b{display:block;font-family:Kurale,serif;font-weight:400;font-size:21px;color:var(--gold2);line-height:1.15;margin-bottom:3px}
+.hall small{display:block;font-size:15px;color:var(--muted);line-height:1.35}
+.hall .bs{position:absolute;top:8px;right:10px;font-size:13px;color:var(--gold)}
+.hall .done{position:absolute;bottom:8px;right:10px}
+/* вопросы */
+.prog{display:flex;gap:4px;margin:0 0 12px}.prog i{flex:1;height:6px;border-radius:3px;background:#3a2d22}
+.prog i.ok{background:var(--em)}.prog i.bad{background:var(--cin)}.prog i.cur{background:var(--gold)}
+.qno{font-size:15px;color:var(--muted);margin:0 0 6px}.qno b{color:var(--gold)}
+.q{font-size:21px;margin:12px 0 10px}
+.pv{font-family:Kurale,serif;font-size:clamp(25px,5vw,34px);line-height:1.2;color:var(--gold2);margin:6px 0 10px;text-wrap:balance}
+.pv .gap{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--gold);color:transparent}
+.pv .gap.f{color:var(--gold2)}
+.scroll{background:var(--ivory);color:var(--ink);border-radius:10px;padding:16px 18px;box-shadow:inset 0 0 0 1px var(--gold3),0 0 0 3px var(--lac),0 0 0 4px var(--gold3);font-size:20px}
+.opts{display:grid;gap:10px;margin:12px 0}
+.opts.g2{grid-template-columns:1fr 1fr}
+.opt{min-height:56px;text-align:left;padding:12px 16px;border-radius:12px;background:var(--ivory);color:var(--ink);border:2px solid var(--gold3);font-size:19px;line-height:1.3;transition:transform .1s}
+.opt:hover:not(:disabled){transform:translateY(-1px);border-color:var(--gold)}
+.opt.pvo{font-family:Kurale,serif;font-size:20px}
+.opt.ok{background:var(--okbg);border-color:var(--em)}.opt.bad{background:var(--badbg);border-color:var(--cin)}.opt.dim{opacity:.45}
+.opt.word{text-align:center;font-family:Kurale,serif;font-size:22px}
+.fb{border-left:4px solid var(--em);background:var(--lac2);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.fb.bad{border-color:var(--cin)}.fb p{margin:.2em 0}
+.card{display:grid;grid-template-columns:minmax(0,220px) 1fr;gap:14px;align-items:start;background:var(--lac2);border:1px solid var(--gold3);border-radius:12px;padding:12px;margin:10px 0}
+.card img{width:100%;border-radius:6px;box-shadow:0 0 0 1px var(--gold3)}
+.card.noimg{grid-template-columns:1fr}
+.card .pv{font-size:24px;margin:0 0 6px}
+.say{min-height:44px;border:1px solid var(--gold);background:transparent;color:var(--gold2);border-radius:999px;padding:4px 14px;font-size:16px;margin-top:6px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.btn{min-height:52px;padding:10px 22px;border-radius:999px;border:0;background:linear-gradient(#e9cd83,#c9a24a);color:var(--ink);font-weight:700;font-size:18px;box-shadow:0 2px 0 #6e5320}
+.btn.ghost{background:transparent;color:var(--gold2);border:1.5px solid var(--gold);box-shadow:none;font-weight:600}
+.btn:disabled{opacity:.45}
+input.ans{width:100%;min-height:54px;font:22px Kurale,serif;padding:8px 14px;border-radius:10px;border:2px solid var(--gold3);background:var(--ivory2);color:var(--ink)}
+.res{font:clamp(56px,12vw,92px)/1 Kurale,serif;color:var(--gold2);margin:4px 0 8px}.res small{font-size:.4em;color:var(--muted)}
+.note{background:var(--lac2);border:1px dashed var(--gold3);border-radius:10px;padding:10px 14px}
+.lesson{background:var(--lac2);border:1px solid var(--gold3);border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:16px}
+.lesson b{color:var(--gold)}.route{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.route span{padding:3px 10px;border-radius:999px;border:1px solid var(--gold3);font-size:14px;color:var(--muted)}
+.route span.on{border-color:var(--gold);color:var(--gold2)}.route span.done{background:var(--em);border-color:var(--em);color:#fff}
+/* половинки */
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.halves .col{display:grid;gap:8px;align-content:start}
+.hb{min-height:58px;text-align:left;padding:10px 12px;border-radius:12px;background:var(--ivory);color:var(--ink);border:2px solid var(--gold3);font:18px/1.25 Kurale,serif}
+.hb.sel{border-color:var(--az);box-shadow:0 0 0 3px rgba(47,93,140,.45)}
+.hb.done{background:var(--lac3);color:var(--gold2);border-color:var(--gold);cursor:default}
+.hb.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ivory);color:var(--ink);border:2px solid var(--gold);border-radius:12px;padding:10px 18px;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.5);max-width:90vw}
+.tag{display:inline-block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold3);border-radius:999px;padding:1px 10px;margin-bottom:6px}
+.cover{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0 6px}
+.cover img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px var(--gold3)}
+@media (max-width:560px){.card{grid-template-columns:1fr}.opts.g2{grid-template-columns:1fr}.halves .hb{font-size:16px}.cover{grid-template-columns:repeat(2,1fr)}.cover img:nth-child(n+5){display:none}}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="ib" id="home" aria-label="Назад">←</button><span class="t" id="tt">Палехская шкатулка</span><button class="ib" id="vo" aria-pressed="true" aria-label="Голос мастера">🔊</button><span class="rank"><span class="rk" id="rk">Ученик</span><span class="leaf" id="sc">0</span></span></div></header>
+<main id="m"></main>
+<script src="../catalog.js"></script>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s),m=$('#m');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/[«»"'.,!?;:—–-]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=p[0];p[0]=i;for(let j=1;j<=b.length;j++){const t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return p[b.length]}
+
+/* ---------- данные ---------- */
+const D=window.FEDOT.P.map(p=>Object.assign({},p,{img:p.im?'img/m'+String(p.im).padStart(2,'0')+'.jpg':'',au:'audio/'+p.id+'.mp3'}));
+const byId=id=>D.find(d=>d.id===id);
+const IMG=D.filter(d=>d.img);
+/* слово, которое «сбежало»: пословица с пропуском */
+const gapHtml=(d,fill)=>{const re=new RegExp('(?<![А-Яа-яЁё])'+d.g.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![А-Яа-яЁё])','i');const mt=d.ph.match(re);const w=mt?mt[0]:d.g;
+ return esc(d.ph.slice(0,mt.index))+`<span class="gap ${fill?'f':''}">${fill?esc(w):esc(w.replace(/./g,'_'))}</span>`+esc(d.ph.slice(mt.index+w.length))};
+const STOP=new Set(['в','на','с','и','а','да','не','ни','по','к','за','под','из','чем','туда','куда','либо','мне','то']);
+const stems=s=>norm(s).split(' ').filter(w=>w&&!STOP.has(w)).map(w=>w.slice(0,Math.max(3,Math.min(5,w.length-1))));
+/* засчитать вторую половину, написанную по памяти: все опорные слова — 1, половина и больше — 0,5 */
+function gradeHalf(inp,d){const words=norm(inp).split(' ').filter(Boolean);if(!words.length)return 0;const st=stems(d.b);if(!st.length)return 0;
+ const hit=st.filter(s=>words.some(w=>w.startsWith(s)||(s.length>=4&&lev(w.slice(0,s.length),s)<=1))).length;
+ return hit===st.length?1:hit*2>=st.length?.5:0}
+const gradeWord=(inp,d)=>{const a=norm(inp),b=norm(d.g);return a===b?1:(b.length>4&&lev(a,b)<=1)?1:0};
+
+const HALLS=[
+ {k:'look',n:'Миниатюры',s:'Крышка шкатулки открывается: по картинке узнай пословицу и послушай мастера',im:'img/m02.jpg'},
+ {k:'mean',n:'Не тот Федот',s:'Что значит пословица? Не попадись на буквальный смысл',im:'img/m01.jpg'},
+ {k:'gap',n:'Сбежавшее слово',s:'Из пословицы убежало слово — верни его на место',im:'img/m08.jpg'},
+ {k:'half',n:'Половинки',s:'Собери пословицу из начала и конца',im:'img/m04.jpg'},
+ {k:'case',n:'К случаю',s:'Случилась история — какая пословица про неё?',im:'img/m21.jpg'},
+ {k:'twin',n:'Двойники и наоборот',s:'Найди пословицу с тем же смыслом — или с противоположным',im:'img/m05.jpg'},
+ {k:'sheet',n:'Лист 610',s:'Как на экзамене: впиши слово, допиши пословицу, частичные баллы',im:'img/m16.jpg'}
+];
+const RANKS=['Ученик','Растиратель красок','Подмастерье','Травщик','Золотописец','Миниатюрист','Мастер Палеха','Хранитель шкатулки'];
+/* уроки из «Музея Саши» */
+const ids=D.map(d=>d.id);
+const LESS={
+ fed1:{ids:ids.slice(0,24),route:['look','mean','gap'],t:'Пословицы 1. Палехская шкатулка — пойми'},
+ fed2:{ids:ids.slice(24),route:['look','mean','gap'],t:'Пословицы 2. Палехская шкатулка — пойми'},
+ fed3:{ids:ids,route:['case','twin','half','sheet'],t:'Пословицы 3. Палехская шкатулка — примени'}
+};
+
+let S={best:{},seals:{},miss:{},seen:{},voice:true};
+try{const s=JSON.parse(localStorage.getItem('palekh-poslovicy')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('palekh-poslovicy',JSON.stringify(S))}catch(e){}};
+function seals(){const n=Object.keys(S.seals).length;$('#sc').textContent=n;$('#rk').textContent=RANKS[Math.min(n,7)]}seals();
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+const top0=()=>window.scrollTo({top:0,behavior:'instant'});
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+
+/* ---------- голос мастера ---------- */
+const player=new Audio();
+function vo(){$('#vo').setAttribute('aria-pressed',S.voice?'true':'false');$('#vo').textContent=S.voice?'🔊':'🔈'}vo();
+$('#vo').onclick=()=>{S.voice=!S.voice;save();vo();if(!S.voice)stopV()};
+function stopV(){try{player.pause()}catch(e){}}
+function say(src,force){if(!S.voice&&!force)return;try{player.pause();player.src=src;player.currentTime=0;const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say,true)});
+const sayBtn=d=>`<button class="say" data-say="${d.au}">🔊 Послушать мастера</button>`;
+const cardHtml=d=>`<div class="card ${d.img?'':'noimg'}">${d.img?`<img src="${d.img}" alt="Миниатюра к пословице «${esc(d.ph)}»">`:''}<div><p class="pv">«${esc(d.ph)}»</p><p><b>Смысл:</b> ${esc(d.m)}.</p>${d.f?`<p class="muted">${esc(d.f)}</p>`:''}${sayBtn(d)}</div></div>`;
+
+/* ---------- урок или свободный режим ---------- */
+const LID=(location.hash||'').slice(1);const L=LESS[LID]||null;let LP=0;
+const MR={got:0,max:0,miss:new Set()};
+function pool(){return L?D.filter(d=>L.ids.includes(d.id)):D}
+function report(got,max,missIds){MR.got+=got;MR.max+=max;missIds.forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+ if(!L)return;const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:LID,rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+const solved=id=>{if(S.miss[id]){delete S.miss[id];save()}};
+let view='home';
+$('#home').onclick=()=>{stopV();if(view!=='home')home();else location.href='../'};
+function enter(k){view=k;top0();const h=HALLS.find(x=>x.k===k);$('#tt').textContent=h?h.n:'Потускневшее золото'}
+const H={look:hLook,mean:hMean,gap:hGap,half:hHalf,case:hCase,twin:hTwin,sheet:hSheet,rep:hRep};
+function lessonBar(){if(!L)return'';return`<div class="lesson"><b>Урок из Музея:</b> ${esc(L.t)}<div class="route">${L.route.map((k,i)=>`<span class="${i<LP?'done':i===LP?'on':''}">${i+1}. ${esc(HALLS.find(h=>h.k===k).n)}</span>`).join('')}</div></div>`}
+/* общий ход «вопрос → ответ → пояснение» */
+function answered(ok,d,miss){if(ok)solved(d.id);else miss.push(d.id);S.seen[d.id]=1}
+function lockOpts(sel,isOk,b){m.querySelectorAll(sel).forEach(x=>{x.disabled=true;x.classList.add(isOk(x)?'ok':x===b?'bad':'dim')})}
+function nextBtn(i,n,step){$('#after').insertAdjacentHTML('beforeend',`<div class="row"><button class="btn" id="nx">${i+1<n?'Дальше':'Итог'}</button></div>`);$('#nx').onclick=()=>{stopV();step()};$('#after').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* ---------- главная ---------- */
+function home(){view='home';top0();$('#tt').textContent='Палехская шкатулка';const missN=Object.keys(S.miss).length;
+ const cov=shuffle(IMG).slice(0,8).map(d=>`<img src="${d.img}" alt="">`).join('');
+ if(L&&LP<L.route.length){m.innerHTML=`${lessonBar()}<p class="kicker"><b>Палех</b> · пословицы для 610</p><h1>Палехская шкатулка</h1><div class="cover">${cov}</div>
+  <p class="lead">Сегодня ${L.route.length} ${L.route.length===3?'зала':'зала'}. Иди по порядку — после последнего результат сам запишется в Музей.</p>
+  <div class="row"><button class="btn" id="go">Начать: ${esc(HALLS.find(h=>h.k===L.route[LP]).n)}</button><button class="btn ghost" id="hi">🔊 Слово мастера</button></div>`;
+  $('#go').onclick=()=>H[L.route[LP]]();$('#hi').onclick=()=>say('audio/intro.mp3',true);return}
+ m.innerHTML=`<p class="kicker"><b>Палех</b> · пословицы для 610</p><h1>Палехская шкатулка</h1>
+ <div class="cover">${cov}</div>
+ <p class="lead">Мастера из села Палех пишут на чёрном лаке крошечные картинки, а в каждой — целая история. Пословица устроена так же: слова про горшки, зайцев и арбузы, а смысл — про людей. Научись видеть этот смысл.</p>
+ <div class="row"><button class="btn ghost" id="hi">🔊 Слово мастера</button></div>
+ <div class="orn"></div>
+ <div class="halls">${HALLS.map(h=>`<button class="hall" data-k="${h.k}"><span class="ic"><img src="${h.im}" alt=""></span><span><b>${esc(h.n)}</b><small>${esc(h.s)}</small></span>${S.best[h.k]?`<span class="bs">${esc(S.best[h.k])}</span>`:''}${S.seals[h.k]?'<span class="done leaf" style="width:22px;height:22px;font-size:0"></span>':''}</button>`).join('')}
+ ${missN?`<button class="hall" data-k="rep"><span class="ic sym">✦</span><span><b>Потускневшее золото</b><small>${missN} ${missN%10===1&&missN%100!==11?'пословица ждёт':'пословиц ждут'} повторения — наведи блеск</small></span></button>`:''}</div>
+ <div class="orn"></div>
+ <p class="muted" style="font-size:16px">Зачем это для 610: на экзамене и на олимпиадах по лингвистике бывают задания «вставь пропущенное слово в пословицу», «объедини пословицы с похожим смыслом», «какая пословица подходит к случаю». Здесь 48 пословиц из исходного упражнения «Не тот Федот» и общеизвестных; толкования проверены.</p>`;
+ m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>H[b.dataset.k]());$('#hi').onclick=()=>say('audio/intro.mp3',true)}
+
+function finish(k,got,max,missIds,note){report(got,max,missIds);stopV();const sc=Math.round(got*10)/10;
+ if(k!=='rep'){const old=S.best[k]?parseFloat(S.best[k]):-1;if(sc>old)S.best[k]=sc+'/'+max;
+  if(got/max>=.7&&!S.seals[k]){S.seals[k]=1;save();seals();toast('Золотой листок за зал! Звание: '+RANKS[Math.min(Object.keys(S.seals).length,7)])}save()}
+ top0();const r=max?got/max:1;const inL=L&&L.route[LP]===k;if(inL)LP++;const more=inL&&LP<L.route.length;
+ m.innerHTML=`${inL?lessonBar():''}<p class="kicker"><b>Итог</b> · ${esc(k==='rep'?'потускневшее золото':HALLS.find(h=>h.k===k).n)}</p>
+ <div class="res">${sc}<small> / ${max}</small></div>
+ <p class="lead">${r===1?'Ни одной ошибки — рука мастера!':r>=.7?'Хорошая работа: золотой листок твой.':r>=.5?'Больше половины: на нормированном экзамене это уже хороший результат. Ошибки отложены в «Потускневшее золото».':'Трудные пословицы — не беда. Они ждут в «Потускневшем золоте»: загляни туда завтра.'}</p>
+ ${note||''}${inL&&!more?'<p class="note">Урок пройден. Возвращайся в Музей — результат запишется в журнал сам.</p>':''}
+ <div class="row">${more?`<button class="btn" id="nx">Дальше: ${esc(HALLS.find(h=>h.k===L.route[LP]).n)}</button>`:''}${inL&&!more?'<button class="btn" id="mu">В Музей</button>':`<button class="btn ${more?'ghost':''}" id="ag">Ещё раз</button>`}<button class="btn ghost" id="hm">Все залы</button></div>`;
+ const ag=$('#ag');if(ag)ag.onclick=()=>H[k]();const nx=$('#nx');if(nx)nx.onclick=()=>H[L.route[LP]]();const mu=$('#mu');if(mu)mu.onclick=()=>location.href='../';
+ $('#hm').onclick=()=>{if(L&&!more)LP=L.route.length;home()}}
+
+/* ---------- I. Миниатюры: открой крышку, узнай пословицу ---------- */
+function hLook(){enter('look');const P0=pool().filter(d=>d.img);const list=shuffle(P0).slice(0,L?12:10);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish('look',got,list.length,miss,'<p class="muted">Миниатюра рисует пословицу буквально. Запомни картинку — и пословица вспомнится сама, а смысл держи рядом с ней.</p>');
+  const d=list[i];top0();const opts=shuffle([d,...shuffle(IMG.filter(x=>x!==d)).slice(0,3)]);
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Миниатюра ${i+1}</b> из ${list.length}</p>
+  <div class="box" id="bx"><div class="mini"><img src="${d.img}" alt="Палехская миниатюра к пословице"></div><div class="lid"></div></div>
+  <p class="q">Какую пословицу написал мастер?</p><div class="opts">${opts.map(o=>`<button class="opt pvo" data-id="${o.id}">${esc(o.ph)}</button>`).join('')}</div><div id="after"></div>`;
+  requestAnimationFrame(()=>setTimeout(()=>$('#bx').classList.add('open'),150));
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===d.id;res.push(ok);if(ok)got++;answered(ok,d,miss);
+   lockOpts('.opt',x=>x.dataset.id===d.id,b);
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?'Верно!':'Это другая пословица.'}</b></p></div>${cardHtml(d)}`;
+   say(d.au);nextBtn(i,list.length,()=>{i++;step()})})};
+ step()}
+
+/* ---------- II. Не тот Федот: смысл, а не буквы ---------- */
+const TRAP={lit:'Это буквальный смысл слов. Пословица говорит не про горшки и зайцев, а про людей и их поступки.',oth:'Это смысл другой пословицы. Прочитай ещё раз: про что здесь говорится?'};
+function meanRun(k,list){enter(k);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish(k,got,list.length,miss,'<p class="muted">Главная ловушка — понять пословицу по словам. Спроси себя: «А при чём тут люди?»</p>');
+  const d=list[i];top0();const oth=shuffle(D.filter(x=>x!==d&&x.m!==d.m&&(!d.tw||x.tw!==d.tw))).slice(0,2);
+  const opts=shuffle([['ok',d.m],['lit',d.lit],...oth.map(x=>['oth',x.m])]);
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Пословица ${i+1}</b> из ${list.length}</p>
+  <p class="pv">«${esc(d.ph)}» <button class="say" data-say="${d.au}" aria-label="Послушать">🔊</button></p><p class="q">Что она значит?</p>
+  <div class="opts">${opts.map(o=>`<button class="opt" data-t="${o[0]}">${esc(cap(o[1]))}</button>`).join('')}</div><div id="after"></div>`;
+  say(d.au);
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const t=b.dataset.t,ok=t==='ok';res.push(ok);if(ok)got++;answered(ok,d,miss);
+   lockOpts('.opt',x=>x.dataset.t==='ok',b);
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?'Точно!':esc(TRAP[t])}</b></p><p class="muted">Например: ${esc(d.sit)}</p></div>${cardHtml(d)}`;
+   nextBtn(i,list.length,()=>{i++;step()})})};
+ step()}
+function hMean(){meanRun('mean',shuffle(pool()).slice(0,L?12:10))}
+
+/* ---------- III. Сбежавшее слово ---------- */
+function hGap(){enter('gap');const list=shuffle(pool()).slice(0,L?12:10);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish('gap',got,list.length,miss,'<p class="muted">В олимпиадах ТИРЕ и на экзамене в 610 бывает именно так: «какое слово убежало из пословицы?» Помогает картинка в голове и ритм пословицы.</p>');
+  const d=list[i];top0();const opts=shuffle([d.g,...d.go]);
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Пословица ${i+1}</b> из ${list.length}</p>
+  <div class="scroll"><p class="pv" style="color:var(--ink)">«${gapHtml(d)}»</p><p style="margin:0">Подсказка: ${esc(d.m)}.</p></div>
+  <p class="q">Какое слово сбежало?</p><div class="opts g2">${opts.map(o=>`<button class="opt word" data-w="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="after"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.w===d.g;res.push(ok);if(ok)got++;answered(ok,d,miss);
+   lockOpts('.opt',x=>x.dataset.w===d.g,b);
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?'Слово вернулось домой!':'Не это слово.'}</b></p></div>${cardHtml(d)}`;
+   say(d.au);nextBtn(i,list.length,()=>{i++;step()})})};
+ step()}
+
+/* ---------- IV. Половинки ---------- */
+function hHalf(){enter('half');const rounds=[];const src=shuffle(pool()).slice(0,15);for(let r=0;r<3;r++)rounds.push(src.slice(r*5,r*5+5));
+ let ri=0,errs=0,got=0,max=0;const miss=new Set();
+ const step=()=>{if(ri>=rounds.length)return finish('half',got,max,[...miss],'<p class="muted">Пословица держится на ритме и рифме: «лычком — ремешком», «Фоме — куме». Слушай, как она звучит.</p>');
+  top0();const R=rounds[ri];let sel=null,left=R.length;const tries={};
+  m.innerHTML=`${lessonBar()}<p class="qno"><b>Набор ${ri+1}</b> из ${rounds.length}</p><p class="q">Нажми начало, потом конец пословицы.</p>
+  <div class="halves"><div class="col">${shuffle(R).map(d=>`<button class="hb" data-a="${d.id}">${esc(d.a)}</button>`).join('')}</div>
+  <div class="col">${shuffle(R).map(d=>`<button class="hb" data-b="${d.id}">${esc(d.b)}</button>`).join('')}</div></div><div id="after"></div>`;
+  m.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;m.querySelectorAll('[data-a]').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=b.dataset.a});
+  m.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{if(!sel||b.classList.contains('done'))return;const a=m.querySelector(`[data-a="${sel}"]`);
+   if(b.dataset.b===sel){const d=byId(sel);a.classList.remove('sel');a.classList.add('done');b.classList.add('done');a.disabled=b.disabled=true;
+    max++;if(!tries[sel]){got++;solved(sel)}else miss.add(sel);say(d.au);sel=null;left--;
+    if(!left){$('#after').innerHTML=`<div class="fb"><p><b>Все пословицы собраны.</b></p></div>`;nextBtn(ri,rounds.length,()=>{ri++;step()})}}
+   else{tries[sel]=1;errs++;[a,b].forEach(x=>{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')})}})};
+ step()}
+
+/* ---------- V. К случаю ---------- */
+function hCase(){enter('case');const list=shuffle(pool()).slice(0,L?10:8);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{if(i>=list.length)return finish('case',got,list.length,miss,'<p class="muted">Это главный навык: не только знать пословицу, но и узнавать её в жизни. Так пословицы и работают на экзамене — внутри задания.</p>');
+  const d=list[i];top0();const opts=shuffle([d,...shuffle(D.filter(x=>x!==d&&x.m!==d.m&&(!d.tw||x.tw!==d.tw))).slice(0,3)]);
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>Случай ${i+1}</b> из ${list.length}</p>
+  <div class="scroll"><span class="tag" style="color:var(--gold3)">случай</span><p style="margin:0">${esc(d.sit)}</p></div>
+  <p class="q">Какая пословица про это?</p><div class="opts">${opts.map(o=>`<button class="opt pvo" data-id="${o.id}">${esc(o.ph)}</button>`).join('')}</div><div id="after"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===d.id;res.push(ok);if(ok)got++;answered(ok,d,miss);
+   lockOpts('.opt',x=>x.dataset.id===d.id,b);const w=byId(b.dataset.id);
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?'Как раз к случаю!':'Не подходит.'}</b></p>${ok?'':`<p>«${esc(w.ph)}» — ${esc(w.m)}. А здесь история о другом.</p>`}</div>${cardHtml(d)}`;
+   say(d.au);nextBtn(i,list.length,()=>{i++;step()})})};
+ step()}
+
+/* ---------- VI. Двойники и наоборот ---------- */
+function twinQs(){const P0=pool(),q=[];
+ P0.forEach(d=>{if(d.tw){const t=D.find(x=>x!==d&&x.tw===d.tw);if(t)q.push({d,t,kind:'tw'})}if(d.op){const t=D.find(x=>x!==d&&x.op===d.op);if(t)q.push({d,t,kind:'op'})}});return q}
+function hTwin(){enter('twin');const all=twinQs();const tw=shuffle(all.filter(x=>x.kind==='tw')).slice(0,7),op=shuffle(all.filter(x=>x.kind==='op')).slice(0,1);
+ const list=shuffle([...tw,...op]);let i=0,got=0;const res=[],miss=[];
+ if(!list.length){toast('В этом уроке нет пар');return home()}
+ const step=()=>{if(i>=list.length)return finish('twin',got,list.length,miss,'<p class="muted">Задание «объедините пословицы со схожим смыслом» — классика олимпиад. Сравнивай не слова, а мысль: слова у двойников разные.</p>');
+  const Q=list[i],d=Q.d;top0();const opts=shuffle([Q.t,...shuffle(D.filter(x=>x!==d&&x!==Q.t&&(!d.tw||x.tw!==d.tw)&&(!d.op||x.op!==d.op))).slice(0,2)]);
+  m.innerHTML=`${lessonBar()}${prog(list.length,i,res)}<p class="qno"><b>${Q.kind==='op'?'Наоборот':'Двойник'} ${i+1}</b> из ${list.length}</p>
+  <p class="pv">«${esc(d.ph)}»</p><p class="q">${Q.kind==='op'?'Какая пословица советует <b>противоположное</b>?':'Какая пословица говорит <b>о том же</b>, только другими словами?'}</p>
+  <div class="opts">${opts.map(o=>`<button class="opt pvo" data-id="${o.id}">${esc(o.ph)}</button>`).join('')}</div><div id="after"></div>`;
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.dataset.id===Q.t.id;res.push(ok);if(ok)got++;answered(ok,d,miss);
+   lockOpts('.opt',x=>x.dataset.id===Q.t.id,b);
+   $('#after').innerHTML=`<div class="fb ${ok?'':'bad'}"><p><b>${ok?(Q.kind==='op'?'Верно, они спорят друг с другом!':'Нашёл двойника!'):'Не то.'}</b></p>
+   <p>«${esc(d.ph)}» — ${esc(d.m)}.</p><p>«${esc(Q.t.ph)}» — ${esc(Q.t.m)}.</p></div>`;
+   say(Q.t.au);nextBtn(i,list.length,()=>{i++;step()})})};
+ step()}
+
+/* ---------- VII. Лист 610 ---------- */
+function hSheet(){enter('sheet');const P0=shuffle(pool());const tasks=[];
+ P0.slice(0,2).forEach(d=>tasks.push({t:'word',d}));P0.slice(2,4).forEach(d=>tasks.push({t:'end',d}));P0.slice(4,6).forEach(d=>tasks.push({t:'case',d}));
+ const pair=shuffle(twinQs().filter(x=>x.kind==='tw'))[0];if(pair)tasks.push({t:'twin',d:pair.d,tt:pair.t});
+ top0();const opt=(d,list)=>shuffle(list).map(o=>`<label style="display:block;margin:6px 0;font-family:Kurale,serif;font-size:19px"><input type="radio" name="r${d.id}" value="${o.id}" style="width:20px;height:20px;vertical-align:-3px;margin-right:8px">${esc(o.ph)}</label>`).join('');
+ m.innerHTML=`${lessonBar()}<p class="kicker"><b>Лист 610</b> · ${tasks.length} заданий</p><p class="lead">Как на экзамене: пиши, что понял, и иди дальше. Пустое поле — ноль, частичный ответ — баллы.</p>`+
+ tasks.map((T,j)=>{const d=T.d;let body='';
+  if(T.t==='word')body=`<p>Впиши пропущенное слово:</p><p class="pv" style="color:var(--ink)">«${gapHtml(d)}»</p><input class="ans" data-j="${j}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="слово">`;
+  if(T.t==='end')body=`<p>Допиши пословицу:</p><p class="pv" style="color:var(--ink)">«${esc(d.a)} …»</p><input class="ans" data-j="${j}" autocomplete="off" spellcheck="false" placeholder="вторая половина">`;
+  if(T.t==='case')body=`<p>${esc(d.sit)} Какая пословица про это?</p>${opt(d,[d,...shuffle(D.filter(x=>x!==d&&x.m!==d.m&&(!d.tw||x.tw!==d.tw))).slice(0,3)])}`;
+  if(T.t==='twin')body=`<p>Найди пословицу с тем же смыслом, что «${esc(d.ph)}»:</p>${opt(d,[T.tt,...shuffle(D.filter(x=>x!==d&&x!==T.tt&&x.tw!==d.tw)).slice(0,3)])}`;
+  return`<div class="scroll" style="margin:14px 0"><span class="tag" style="color:var(--gold3)">Задание ${j+1}</span>${body}<div id="fb${j}"></div></div>`}).join('')+
+ `<div class="row"><button class="btn" id="chk">Сдать лист</button></div>`;
+ $('#chk').onclick=()=>{let got=0;const miss=[];
+  tasks.forEach((T,j)=>{const d=T.d;let sc=0,right='';
+   if(T.t==='word'){const v=m.querySelector(`.ans[data-j="${j}"]`).value;sc=gradeWord(v,d);right='«'+d.ph+'»'}
+   if(T.t==='end'){const v=m.querySelector(`.ans[data-j="${j}"]`).value;sc=gradeHalf(v,d);right='«'+d.ph+'»'}
+   if(T.t==='case'){const r=m.querySelector(`input[name="r${d.id}"]:checked`);sc=r&&r.value===d.id?1:0;right='«'+d.ph+'» — '+d.m}
+   if(T.t==='twin'){const r=m.querySelector(`input[name="r${d.id}"]:checked`);sc=r&&r.value===T.tt.id?1:0;right='«'+T.tt.ph+'»'}
+   got+=sc;if(sc<1)miss.push(d.id);else solved(d.id);
+   $('#fb'+j).innerHTML=`<p style="margin:.6em 0 0;color:${sc===1?'var(--em)':sc?'var(--gold3)':'var(--cin)'}"><b>${sc===1?'1 балл':sc?'0,5 балла':'0 баллов'}.</b> ${sc===1?'':'Правильно: '+esc(right)}</p>`});
+  m.querySelectorAll('input').forEach(x=>x.disabled=true);
+  $('#chk').textContent='Итог';$('#chk').onclick=()=>finish('sheet',got,tasks.length,miss,'<p class="muted">На экзамене пословицу часто надо вспомнить самому — без вариантов. Ошибки ушли в «Потускневшее золото».</p>')};
+}
+
+/* ---------- Потускневшее золото: повторение ошибок ---------- */
+function hRep(){const list=shuffle(Object.keys(S.miss).map(byId).filter(Boolean)).slice(0,10);if(!list.length)return home();meanRun('rep',list)}
+
+home();
+</script>
+</body>
+</html>
