@@ -193,13 +193,13 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 /* ---------- звук ---------- */
 const player=new Audio();
 player.preload='auto';
-function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3',location.href).href;player.pause();
+function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=2',location.href).href;player.pause();
  if(player.src!==u){player.src=u;player.load()}else{try{player.currentTime=0}catch(e){}}
  const p=player.play();if(p&&p.catch)p.catch(()=>{player.src=u;player.load();player.play().catch(()=>toast('Не получилось включить звук. Проверь громкость.'))})}catch(e){}}
 /* кнопка «Послушать ещё раз»: видно, что звучит; второе нажатие — стоп */
-let sayB=null,sayS='';const sayLab=()=>{if(!sayB||!sayB.isConnected)return;const on=!player.paused&&player.src.endsWith('/'+sayS+'.mp3');sayB.textContent=on?'■ Остановить':'▶ Послушать ещё раз';sayB.classList.toggle('on',on)};
+let sayB=null,sayS='';const sayLab=()=>{if(!sayB||!sayB.isConnected)return;const on=!player.paused&&player.src.includes('/'+sayS+'.mp3');sayB.textContent=on?'■ Остановить':'▶ Послушать ещё раз';sayB.classList.toggle('on',on)};
 ['play','playing','pause','ended'].forEach(ev=>player.addEventListener(ev,sayLab));
-function sayBtn(b,src){if(!b)return;sayB=b;sayS=src;b.onclick=()=>{if(!player.paused&&player.src.endsWith('/'+src+'.mp3'))player.pause();else say(src,true);setTimeout(sayLab,60)};sayLab()}
+function sayBtn(b,src){if(!b)return;sayB=b;sayS=src;b.onclick=()=>{if(!player.paused&&player.src.includes('/'+src+'.mp3'))player.pause();else say(src,true);setTimeout(sayLab,60)};sayLab()}
 const sndBtn=$('#snd');const sndUI=()=>{sndBtn.setAttribute('aria-pressed',S.sound?'true':'false');sndBtn.textContent=S.sound?'🔊':'🔈'};sndUI();
 sndBtn.onclick=()=>{S.sound=!S.sound;save();sndUI();if(!S.sound)player.pause()};
 
