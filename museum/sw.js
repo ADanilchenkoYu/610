@@ -1,5 +1,5 @@
 /* Музей Саши: работа без интернета. Свои файлы — сначала из сети (чтобы обновления приходили сразу), без связи — из кэша. */
-const CACHE = 'museum-v24';
+const CACHE = 'museum-v25';
 const CORE = ['./', 'index.html', 'app.js', 'catalog.js', 'manifest.webmanifest', 'fonts/Lora-Variable.ttf', 'fonts/Lora-Italic-Variable.ttf',
   'img/oleg.jpg', 'img/cosette.jpg', 'icons/icon-192.png', 'parochki/', 'klassiki/', 'lenta/', 'mify/', 'fenestra/', 'skulptura/', 'vazy/', 'pamyatniki/', 'nevsky/', 'stroika/', 'stil/', 'puti/', 'zony/', 'logika/', 'logika/data.js', 'detektiv/', 'raek/', 'raek/data.js', 'fedot/', 'fedot/data.js', 'kassa/', 'kassa/data.js', 'voda/', 'voda/data.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
@@ -7,6 +7,8 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  /* звук и видео — мимо сервис-воркера: Safari не играет медиа, если ответ на Range-запрос идёт через него */
+  if (e.request.headers.has('range') || /\.(mp3|m4a|mp4|webm)$/i.test(u.pathname)) return;
   e.respondWith(fetch(e.request).then(r => { if (r.ok) { const cl = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cl)); } return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true })));
 });

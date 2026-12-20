@@ -47,6 +47,7 @@ main{max-width:960px;margin:0 auto;padding:18px max(4vw,14px) 96px}
 .btn.ghost{background:transparent;color:var(--prus);box-shadow:inset 0 0 0 2px var(--prus)}
 .btn.gold{background:var(--ochre);color:var(--night);box-shadow:0 3px 0 #a87b24}
 .btn[disabled]{opacity:.4;pointer-events:none}
+.say.on{background:var(--prus);color:#fff}
 .say{min-height:44px;border:1.5px solid var(--prus);color:var(--prus);background:var(--paper2);border-radius:999px;padding:4px 16px;font:700 14px 'PT Sans Caption',sans-serif}
 /* обложка */
 .hero{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(22,38,60,.25);margin:4px 0 22px;background:var(--night)}
@@ -191,7 +192,14 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 
 /* ---------- звук ---------- */
 const player=new Audio();
-function say(src,force){if(!S.sound&&!force)return;try{player.pause();player.src='audio/'+src+'.mp3';player.currentTime=0;player.play().catch(()=>{})}catch(e){}}
+player.preload='auto';
+function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3',location.href).href;player.pause();
+ if(player.src!==u){player.src=u;player.load()}else{try{player.currentTime=0}catch(e){}}
+ const p=player.play();if(p&&p.catch)p.catch(()=>{player.src=u;player.load();player.play().catch(()=>toast('Не получилось включить звук. Проверь громкость.'))})}catch(e){}}
+/* кнопка «Послушать ещё раз»: видно, что звучит; второе нажатие — стоп */
+let sayB=null,sayS='';const sayLab=()=>{if(!sayB||!sayB.isConnected)return;const on=!player.paused&&player.src.endsWith('/'+sayS+'.mp3');sayB.textContent=on?'■ Остановить':'▶ Послушать ещё раз';sayB.classList.toggle('on',on)};
+['play','playing','pause','ended'].forEach(ev=>player.addEventListener(ev,sayLab));
+function sayBtn(b,src){if(!b)return;sayB=b;sayS=src;b.onclick=()=>{if(!player.paused&&player.src.endsWith('/'+src+'.mp3'))player.pause();else say(src,true);setTimeout(sayLab,60)};sayLab()}
 const sndBtn=$('#snd');const sndUI=()=>{sndBtn.setAttribute('aria-pressed',S.sound?'true':'false');sndBtn.textContent=S.sound?'🔊':'🔈'};sndUI();
 sndBtn.onclick=()=>{S.sound=!S.sound;save();sndUI();if(!S.sound)player.pause()};
 
@@ -303,7 +311,7 @@ function hLotsia(){go('Лоция');let cur=null;
   <button class="say" id="ag2">▶ Послушать ещё раз</button>
   ${ps.length?`<div class="gal">${ps.map(p=>`<figure><img src="${img(p.id)}" alt="${esc(p.n)}" loading="lazy"><figcaption>${p.n}</figcaption></figure>`).join('')}</div>`:''}
   ${xs.length?`<p class="muted" style="font-size:16px">Ещё на берегах: ${xs.map(x=>x.n).join(', ')}.</p>`:''}</div>`};
- const sel=id=>{cur=id;S.seen[id]=1;save();say(id);draw();const a=$('#ag2');if(a)a.onclick=()=>say(id,true);document.getElementById('info').scrollIntoView({behavior:'smooth',block:'nearest'})};
+ const sel=id=>{cur=id;S.seen[id]=1;save();say(id);draw();sayBtn($('#ag2'),id);document.getElementById('info').scrollIntoView({behavior:'smooth',block:'nearest'})};
  draw()}
 
 /* II. Имена воды */
