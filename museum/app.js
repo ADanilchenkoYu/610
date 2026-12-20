@@ -298,6 +298,24 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Узнай место'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что это за место в Петербурге?'; Q.options = pickDistr(e.name, [vs.filter(x => x.w === e.w).map(x => x.name), vs.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 3) { Q.kind = 'Вспомни сам'; Q.prompt = 'Улики: ' + e.clue3 + '. Что это? Напиши.'; Q.keys = e.key; }
     else { Q.kind = 'Формат 610: какая вода?'; Q.img = e.img; Q.prompt = e.name + ' — у какой реки или канала? Напиши.'; Q.keys = e.wkey; }
+  } else if (e.t === 'art' && e.g === 'dsh') {
+    const ls = others.filter(x => x.g === 'dsh' && x.k === e.k); Q.fact = e.fact; Q.typed = false; Q.reveal = e.name;
+    if (e.k === 'lang') {
+      if (F === 1) { Q.kind = 'Чей алфавит?'; Q.prompt = 'На каком языке это написано?'; Q.big = e.s; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
+      else if (F === 2) { Q.kind = 'Буква-улика'; Q.prompt = 'Какой язык выдают буквы ' + e.hl.split('').join(' ') + '?'; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
+      else { Q.typed = true; Q.kind = F === 4 ? 'Формат 610: определи язык' : 'Вспомни сам'; Q.prompt = 'На каком языке это написано? Напиши название языка.'; Q.big = e.s; Q.keys = e.key; } }
+    else if (e.k === 'han') { Q.reveal = e.ch + ' — ' + e.name + ' (' + e.how + ')';
+      if (F === 1) { Q.kind = 'Что значит иероглиф?'; Q.prompt = 'Что значит этот знак?'; Q.big = e.ch; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
+      else if (F === 2) { Q.kind = 'Найди иероглиф'; Q.prompt = 'Какой знак значит «' + e.name + '»?'; Q.options = pickDistr(e.ch, [ls.map(x => x.ch)]); Q.answer = e.ch; }
+      else if (F === 3) { Q.kind = 'Из чего сложен?'; Q.prompt = 'Из каких частей сложен этот знак?'; Q.big = e.ch; Q.options = pickDistr(e.how, [ls.map(x => x.how)]); Q.answer = e.how; }
+      else { Q.typed = true; Q.kind = 'Формат 610: смысл знака'; Q.prompt = 'Что значит этот знак? Напиши.'; Q.big = e.ch; Q.keys = e.key; } }
+    else if (e.k === 'cu') { Q.img = e.img;
+      if (F <= 2) { Q.kind = 'Глиняная табличка'; Q.prompt = 'Какое число записано клинописью?'; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
+      else { Q.typed = true; Q.kind = 'Формат 610: прочитай число'; Q.prompt = 'Какое число записано? Напиши цифрами.'; Q.exact = e.name; Q.keys = [e.name]; } }
+    else if (e.k === 'is') { Q.img = e.img; Q.kind = 'Письмо острова'; Q.prompt = 'Что здесь написано?'; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
+    else { const L = e.k === 'tr' ? 'по-турецки' : 'на суахили'; Q.reveal = e.w + ' — ' + e.name;
+      if (F <= 2) { Q.kind = e.k === 'tr' ? 'Турецкие кубики' : 'Суахили'; Q.prompt = 'Что это значит?'; Q.big = e.w; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
+      else { Q.kind = 'Формат 610: собери слово'; Q.prompt = 'Как сказать ' + L + ': «' + e.name + '»?'; Q.options = pickDistr(e.w, [ls.map(x => x.w)]); Q.answer = e.w; } }
   } else if (e.t === 'art' && e.g === 'lw') {
     const ls = others.filter(x => x.g === 'lw' && x.k === e.k); Q.fact = e.fact; Q.typed = false;
     if (e.k === 'word') { Q.reveal = e.name;
@@ -311,7 +329,7 @@ function question(id, box) {
       if (F <= 2 || e.k === 'trick') { Q.kind = e.k === 'trick' ? 'Вопрос с подвохом' : 'Сколькометр'; Q.prompt = q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
       else { Q.kind = F === 3 ? 'Сколькометр наоборот' : 'Формат 610: число'; Q.prompt = 'Где ответ — ' + e.n + '?'; Q.options = pickDistr(e.name, [ls.filter(x => x.n !== e.n).map(x => x.name)]); Q.answer = e.name; } }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }

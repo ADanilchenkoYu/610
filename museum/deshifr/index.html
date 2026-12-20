@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#2b1d14">
+<title>Дешифровщик — лингвозадачи для 610</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Alegreya+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* IDEA: самый весомый тренируемый блок экзамена 610 — лингвозадачи «с нуля» (две на вариант; 2018 — 17 %, 2025 — 29 % вторичных
+   баллов Части 1; клингонский, абугида, линейное письмо Б, клинопись 2023 и 2026). Их нельзя выучить — можно научиться решать.
+   METHOD: (1) ритуал входа из анализа архива: выпиши → найди похожие → сравни → догадка и проверка; показан на разобранном
+   примере и затем «угасает» (worked example → faded guidance → самостоятельно); (2) шесть типов задач 610 по возрастанию:
+   определи язык, числа-клинопись, иероглифы-составные, суффиксы с гармонией гласных, приставки-классы, слоговое письмо;
+   (3) в каждом зале: изучи данные → прочитай → запиши сам (порождение сильнее узнавания); (4) баллы по морфемам и слогам —
+   частичное решение приносит баллы, последний пункт самый дорогой, как во вторичной шкале 610; (5) экзаменационный лист
+   целиком, с пересчётом «первичный → вторичный»; (6) ошибки уходят в «Ремонт» и в интервальные повторы Музея.
+   STYLE: кабинет дешифровщика: папирус, обожжённая глина, лазурит, золото; гуашь энциклопедий середины века (ElevenLabs).
+   Шрифты Alegreya + Alegreya Sans. Знаки клинописи и письма острова — живой SVG.
+   VOICE: профессор Стилос (ElevenLabs, голос Grigory, eleven_v4): приветствие, ритуал, семь залов, финал. Награда — 8 печатей. */
+:root{--pap:#f3e9d4;--pap2:#fbf6ea;--ink:#2b1d14;--ink2:#5d4a3a;--muted:#8a7764;--clay:#b5653a;--clay2:#e9c9a8;--lapis:#1d3f6e;--lap2:#dfe7f2;
+ --gold:#d9a33c;--ok:#2f7a55;--okbg:#e1efe5;--bad:#b4472f;--badbg:#f7e0d8;--line:#dccbb0}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--pap);scroll-padding-top:80px}
+body{margin:0;min-height:100vh;color:var(--ink);font:19px/1.55 Alegreya,Georgia,serif;overflow-x:clip;
+ background:radial-gradient(ellipse at 50% -10%,#fff8e6 0,var(--pap) 420px)}
+h1,h2,h3,.disp{font-family:Alegreya,serif;font-weight:700;line-height:1.05;margin:0 0 .3em;text-wrap:balance}
+h1{font-size:clamp(42px,10vw,84px);letter-spacing:-.01em}
+h2{font-size:clamp(30px,6vw,44px)}
+h3{font-size:26px}
+.cap{font:800 13px/1.2 'Alegreya Sans',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--clay)}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:var(--ink);color:#f6e7c8;box-shadow:0 2px 0 #1a110b}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:960px;margin:0 auto;min-height:64px}
+.bar .t{flex:1;font:700 24px Alegreya,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:48px;min-height:48px;border:1.5px solid rgba(246,231,200,.5);background:transparent;color:#f6e7c8;font-size:20px;border-radius:10px;padding:0 10px}
+.ib[aria-pressed="false"]{opacity:.45}
+.seals{display:flex;gap:3px}
+.seals i{width:14px;height:14px;border-radius:50%;border:1.5px solid #8d7458;display:block}
+.seals i.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 6px rgba(217,163,60,.7)}
+@media(max-width:520px){.seals i{width:10px;height:10px}.bar .t{font-size:20px}}
+main{max-width:960px;margin:0 auto;padding:18px max(4vw,14px) 96px}
+.lead{font-size:20px;max-width:40em}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0;align-items:center}
+.btn{min-height:54px;padding:10px 24px;border:0;background:var(--lapis);color:#fff;font:800 17px/1 'Alegreya Sans',sans-serif;letter-spacing:.04em;border-radius:12px;box-shadow:0 3px 0 #10284a;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 #10284a}
+.btn.ghost{background:transparent;color:var(--lapis);box-shadow:inset 0 0 0 2px var(--lapis)}
+.btn.gold{background:var(--gold);color:var(--ink);box-shadow:0 3px 0 #a3741f}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.say{min-height:44px;border:1.5px solid var(--clay);color:var(--clay);background:var(--pap2);border-radius:999px;padding:4px 16px;font:800 14px 'Alegreya Sans',sans-serif}
+.say.on{background:var(--clay);color:#fff}
+.hero{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(43,29,20,.3);margin:4px 0 22px;background:var(--ink)}
+.hero img{display:block;width:100%;aspect-ratio:16/8.4;object-fit:cover}
+.hero .ov{position:absolute;inset:auto 0 0 0;padding:80px max(4vw,18px) 18px;background:linear-gradient(transparent,rgba(30,18,10,.9));color:#fbf0d8}
+.hero .ov h1{color:#fbf0d8;margin:0}.hero .ov p{margin:.2em 0 0;font-size:18px;opacity:.92}
+.sealrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.seal{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:700 22px Alegreya,serif;border:2px dashed var(--line);color:var(--line)}
+.seal.on{border:0;color:#5a3307;background:radial-gradient(circle at 35% 30%,#f6d58a,#d9a33c 60%,#a56c1b);box-shadow:0 2px 8px rgba(165,108,27,.45)}
+.rankline{font-size:17px;margin:6px 0 0}.rankline b{font:700 24px Alegreya,serif;color:var(--clay)}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:18px 0}
+.hall{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;text-align:left;padding:10px 14px 10px 10px;border:0;border-radius:14px;background:var(--pap2);box-shadow:0 1px 0 var(--line),0 4px 14px rgba(43,29,20,.08);min-height:96px}
+.hall:active{transform:translateY(2px)}
+.hall img{width:92px;height:72px;object-fit:cover;border-radius:9px}
+.hall b{display:block;font:700 21px/1.15 Alegreya,serif;margin-bottom:3px}
+.hall small{display:block;font-size:15px;line-height:1.35;color:var(--ink2)}
+.hall.done b::after{content:' ✦';color:var(--gold)}
+.hall.rep{background:#fff2dc;box-shadow:inset 0 0 0 2px var(--gold)}
+.card{background:var(--pap2);border-radius:16px;padding:18px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(43,29,20,.08);margin:14px 0}
+.pic{display:block;width:100%;border-radius:12px;aspect-ratio:16/7;object-fit:cover;margin:4px 0 12px}
+.tip{border-left:4px solid var(--gold);padding:6px 0 6px 14px;margin:12px 0;color:var(--ink2)}
+.rule{background:var(--lap2);border-radius:12px;padding:12px 16px;margin:12px 0;color:var(--lapis);font-size:18px}
+.rule b{font-family:'Alegreya Sans',sans-serif}
+/* таблица данных — «то, что дано» */
+.given{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px 18px;background:#fffdf6;border-radius:12px;padding:14px 16px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.given div{display:flex;gap:10px;align-items:baseline;border-bottom:1px dotted var(--line);padding:3px 0}
+.given .f{font:700 20px 'Alegreya Sans',sans-serif;color:var(--lapis);letter-spacing:.01em}
+.given .r{color:var(--ink2);font-size:17px}
+.given.glyphs .f svg{height:40px;width:auto;vertical-align:middle}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{min-height:56px;padding:10px 14px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font:700 18px/1.25 'Alegreya Sans',sans-serif;text-align:left}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.fb{border-radius:12px;padding:12px 16px;margin:12px 0;font-size:18px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}.fb.no{background:var(--badbg);border-left:5px solid var(--bad)}
+.prog{display:flex;gap:4px;margin:6px 0 14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--clay)}
+.big{font:700 clamp(28px,6.5vw,44px)/1.25 'Alegreya Sans',sans-serif;margin:10px 0;color:var(--lapis);word-break:break-word}
+.big .l{display:inline-block;min-width:.4em;border-radius:6px;border:0;background:none;padding:0 1px;font:inherit;color:inherit}
+.big .l.tap{cursor:pointer}.big .l.tap:hover{background:var(--lap2)}
+.big .l.hit{background:var(--gold);color:var(--ink)}.big .l.miss{background:var(--badbg)}
+.hz{font:400 clamp(72px,18vw,120px)/1 'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',serif;color:var(--ink)}
+.hzs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.hzb{min-width:84px;min-height:84px;border:1.5px solid var(--line);background:#fff;border-radius:12px;display:grid;place-items:center;padding:6px}
+.hzb span{font:400 40px/1 'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',serif}
+.hzb small{font:700 13px 'Alegreya Sans',sans-serif;color:var(--ink2)}
+.hzb.sel{border-color:var(--lapis);box-shadow:inset 0 0 0 2px var(--lapis);background:var(--lap2)}
+/* глина */
+.clay{background:linear-gradient(160deg,#e7c49d,#d2a375);border-radius:22px 26px 20px 30px;padding:14px 18px;box-shadow:inset 0 2px 8px rgba(255,255,255,.4),inset 0 -6px 12px rgba(120,70,30,.25),0 6px 16px rgba(90,50,20,.25);
+ display:flex;align-items:center;justify-content:center;min-height:130px;overflow-x:auto;margin:10px 0}
+.clay svg{max-width:100%;height:auto}
+.kbd{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.key{min-height:52px;min-width:52px;padding:6px 14px;border:1.5px solid var(--line);background:#fff;border-radius:12px;font:800 17px 'Alegreya Sans',sans-serif}
+.key.alt{background:var(--lap2);color:var(--lapis)}
+.key svg{height:34px;width:auto;display:block}
+/* сборка слова из кубиков */
+.slot{min-height:64px;background:#fffdf6;border-radius:12px;box-shadow:inset 0 0 0 2px var(--line);padding:8px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:10px 0}
+.slot:empty::before{content:'нажимай на кубики ↓';color:var(--muted);font-size:16px;padding-left:6px}
+.blk{min-height:46px;padding:4px 12px;border:0;border-radius:8px;font:800 20px 'Alegreya Sans',sans-serif;color:#fff;background:var(--clay);box-shadow:0 3px 0 #7d3f1d}
+.blk.r{background:var(--lapis);box-shadow:0 3px 0 #10284a}.blk.s{background:#8a7764;box-shadow:0 3px 0 #574a3d;min-width:46px}
+.blk.ok{outline:3px solid var(--ok)}.blk.no{outline:3px solid var(--bad)}
+.slot .blk{min-height:40px;font-size:18px}
+.isle-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:10px 0;max-width:520px}
+.isle-grid button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:4px;min-height:56px}
+.isle-grid svg{height:44px;width:auto;display:block;margin:0 auto}
+input.tx{font:700 22px 'Alegreya Sans',sans-serif;width:100%;max-width:260px;min-height:52px;padding:6px 12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+input.tx.ok{border-color:var(--ok);background:var(--okbg)}input.tx.no{border-color:var(--bad);background:var(--badbg)}
+.score{font:700 clamp(52px,13vw,90px)/1 Alegreya,serif;color:var(--clay)}
+.pts{display:inline-block;font:800 13px 'Alegreya Sans',sans-serif;background:var(--ink);color:#f6e7c8;border-radius:999px;padding:3px 10px;vertical-align:middle;margin-left:6px}
+.pts.hot{background:var(--clay)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.steps div{border-radius:10px;padding:8px;background:#efe3cc;font:700 14px/1.2 'Alegreya Sans',sans-serif;color:var(--muted);text-align:center}
+.steps div.cur{background:var(--clay);color:#fff}.steps div.done{background:var(--okbg);color:var(--ok)}
+.task{border-top:1px solid var(--line);padding:14px 0}
+.task h4{margin:0 0 6px;font:700 19px Alegreya,serif}
+.chart{background:#fffdf6;border-radius:12px;padding:12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fbf0d8;padding:12px 20px;border-radius:12px;z-index:50;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+ <button class="ib" id="home" aria-label="Назад">←</button>
+ <div class="t" id="tt">Дешифровщик</div>
+ <div class="seals" id="seals" aria-label="Печати"></div>
+ <button class="ib" id="snd" aria-pressed="true" aria-label="Голос профессора">🔊</button>
+</div></header>
+<main id="m"></main>
+<script src="data.js"></script>
+<script>
+const D=window.DSH;
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pieceTxt=p=>p==='␣'?' ':p;
+const joinP=ps=>ps.map(pieceTxt).join('');
+
+/* ---------- состояние ---------- */
+let S={seals:{},best:{},miss:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem('deshifr')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('deshifr',JSON.stringify(S))}catch(e){}};
+const RANKS=['Новичок архива','Ученик писца','Писец','Переписчик','Толмач','Дешифровщик','Старший дешифровщик','Хранитель табличек','Мастер Розеттского камня'];
+const nSeals=()=>Object.keys(S.seals).length;
+/* связь с Музеем: что пропущено — то в повторы */
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>{MR.miss.add('ds-'+id.replace(/ /g,'_'));S.miss[id]=1});save();
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'deshifr',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+
+/* ---------- голос ---------- */
+const player=new Audio();player.preload='auto';
+function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=1',location.href).href;player.pause();
+ if(player.src!==u){player.src=u;player.load()}else{try{player.currentTime=0}catch(e){}}
+ const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+let sayB=null,sayS='';
+const sayLab=()=>{if(!sayB||!sayB.isConnected)return;const on=!player.paused&&player.src.includes('/'+sayS+'.mp3');sayB.textContent=on?'■ Остановить':'▶ Послушать профессора';sayB.classList.toggle('on',on)};
+['play','playing','pause','ended'].forEach(ev=>player.addEventListener(ev,sayLab));
+function sayBtn(src){const b=$('#sy');if(!b)return;sayB=b;sayS=src;b.onclick=()=>{if(!player.paused&&player.src.includes('/'+src+'.mp3'))player.pause();else say(src,true);setTimeout(sayLab,60)};sayLab()}
+const sndBtn=$('#snd');const sndUI=()=>{sndBtn.setAttribute('aria-pressed',S.sound?'true':'false');sndBtn.textContent=S.sound?'🔊':'🔈'};sndUI();
+sndBtn.onclick=()=>{S.sound=!S.sound;save();sndUI();if(!S.sound)player.pause()};
+function sealsUI(){$('#seals').innerHTML=HALLS.filter(h=>h.seal).map(h=>`<i class="${S.seals[h.k]?'on':''}"></i>`).join('')}
+
+/* ---------- каркас ---------- */
+let view='home';
+$('#home').onclick=()=>{player.pause();if(view!=='home')home();else location.href='../'};
+const go=(h)=>{view='hall';$('#tt').textContent=h.t;scrollTo(0,0)};
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+const hallHead=(h,txt)=>`<p class="cap">${h.cap}</p><h2>${h.t}</h2><img class="pic" src="img/${h.k}.jpg" alt="">
+ <div class="row" style="margin:6px 0"><button class="say" id="sy">▶ Послушать профессора</button></div>${txt?`<p class="lead">${txt}</p>`:''}`;
+const givenHTML=(rows,glyph)=>`<div class="given${glyph?' glyphs':''}">${rows.map(([f,r])=>`<div><span class="f">${f}</span><span class="r">— ${esc(r)}</span></div>`).join('')}</div>`;
+
+/* вопрос с вариантами: вызывает done(ok) */
+function choice(el,opts,answer,done){el.innerHTML=`<div class="opts">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div>`;
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===answer;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===answer)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok)})}
+/* сборка из кубиков: done(matches, total) — балл за каждый верный кубик на своём месте */
+function builder(el,chips,target,cls,done,render){let cur=[];
+ const draw=()=>{el.querySelector('.slot').innerHTML=cur.map(p=>`<span class="blk ${cls(p)}">${p==='␣'?'&nbsp;':esc(p)}</span>`).join('');
+  const pv=el.querySelector('.pv');if(pv)pv.innerHTML=render?render(cur):esc(joinP(cur))};
+ el.innerHTML=`<div class="slot"></div>${render!==null?'<div class="big pv" style="min-height:1.3em"></div>':''}<div class="kbd">${chips.map(c=>`<button class="blk ${cls(c)}" data-c="${esc(c)}">${c==='␣'?'пробел':esc(c)}</button>`).join('')}<button class="key alt" data-x="1">⌫ убрать</button></div>
+ <div class="row"><button class="btn" id="chk">Проверить</button></div>`;
+ el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(cur.length<10){cur.push(b.dataset.c);draw()}});
+ el.querySelector('[data-x]').onclick=()=>{cur.pop();draw()};
+ el.querySelector('#chk').onclick=()=>{let mt=0;target.forEach((t,i)=>{if(cur[i]===t)mt++});if(cur.length>target.length)mt=Math.max(0,mt-(cur.length-target.length));
+  el.querySelectorAll('.slot .blk').forEach((b,i)=>b.classList.add(cur[i]===target[i]?'ok':'no'));
+  el.querySelectorAll('button').forEach(b=>b.disabled=true);done(mt,target.length,cur)};
+ draw()}
+
+function finish(k,got,max,miss,extra){
+ report(got,max,miss);
+ const r=max?got/max:0,h=HALLS.find(x=>x.k===k);let fresh=false;
+ S.best[k]=Math.max(S.best[k]||0,Math.round(r*100));
+ if(h.seal&&r>=.7&&!S.seals[k]){S.seals[k]=1;fresh=true}
+ save();sealsUI();
+ m.innerHTML=`<p class="cap">${h.t}</p><div class="score">${got} из ${max}</div>
+ <p class="lead">${r>=.9?'Табличка прочитана целиком!':r>=.7?'Хорошо прочитано. Пара знаков сопротивлялась — это нормально.':'Часть знаков пока молчит. Помни: и половина решения — это баллы. Пройди зал ещё раз.'}</p>
+ ${extra||''}
+ ${fresh?`<div class="card" style="display:flex;gap:16px;align-items:center"><div class="seal on">✦</div><div><b class="disp" style="font-size:26px">Новая печать!</b><br>Звание: ${RANKS[nSeals()]}</div></div>`:''}
+ ${miss.length?`<p class="muted">Трудные места ушли в «Ремонт» и в повторы Музея.</p>`:''}
+ <div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">В архив</button></div>`;
+ $('#ag').onclick=()=>h.f();$('#hm').onclick=home;
+ if(fresh&&nSeals()===8)setTimeout(()=>say('finale',true),400);else if(fresh)toast('Печать '+nSeals()+' из 8. Звание: '+RANKS[nSeals()]);}
+
+/* ================= залы ================= */
+const HALLS=[
+ {k:'ritual',cap:'Зал I · вход',t:'Ритуал дешифровщика',s:'Четыре шага, которые открывают любую задачу',f:hRitual,seal:1,v:'ritual'},
+ {k:'lang',cap:'Зал II · 610: 2014, 2009',t:'Чей это алфавит?',s:'Узнай язык по буквам-уликам',f:hLang,seal:1,v:'lang'},
+ {k:'klin',cap:'Зал III · 610: 2023, 2026',t:'Глиняные таблички',s:'Вавилонские числа: клин, уголок и разряд 60',f:hKlin,seal:1,v:'klin'},
+ {k:'han',cap:'Зал IV · 610: 2017',t:'Иероглифы',s:'Смысл знака складывается из его частей',f:hHan,seal:1,v:'han'},
+ {k:'turk',cap:'Зал V · 610: 2022 турецкий',t:'Турецкие кубики',s:'Слово из суффиксов и гармония гласных',f:hTurk,seal:1,v:'turk'},
+ {k:'swa',cap:'Зал VI · 610: 2009 суахили',t:'Суахили',s:'Приставки: один или много, человек или вещь',f:hSwa,seal:1,v:'swa'},
+ {k:'ostrov',cap:'Зал VII · 610: 2024 абугида',t:'Письмо острова',s:'Слоговое письмо: прочитай и запиши сам',f:hIsle,seal:1,v:'ostrov'},
+ {k:'list',cap:'Зал VIII · как на экзамене',t:'Лист 610',s:'Задача целиком, баллы за каждый кусочек',f:hExam,seal:1,v:'list'}
+];
+
+function home(){view='home';$('#tt').textContent='Дешифровщик';sealsUI();scrollTo(0,0);
+ const n=nSeals(),miss=Object.keys(S.miss);
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Кабинет дешифровщика ночью: глиняные таблички, свитки, лупа и камень с письменами">
+ <div class="ov"><p class="cap" style="color:var(--gold)">Зал «Язык» · для 610</p><h1>Дешифровщик</h1><p>Задачи на языке, которого никто не знает</p></div></div>
+ <p class="lead">В каждом варианте экзамена 610 есть две задачи на незнакомом языке или письме: клингонский, линейное письмо Б, клинопись. В 2025 году они дали почти треть баллов первой части. Их не нужно знать заранее — их нужно разгадать. Профессор Стилос покажет как.</p>
+ <div class="row"><button class="btn gold" id="hi">▶ Послушать профессора</button></div>
+ <div class="sealrow">${HALLS.map((h,i)=>`<div class="seal ${S.seals[h.k]?'on':''}" title="${h.t}">${['I','II','III','IV','V','VI','VII','VIII'][i]}</div>`).join('')}</div>
+ <p class="rankline">Звание: <b>${RANKS[n]}</b> · печатей ${n} из 8</p>
+ <div class="halls">${HALLS.map(h=>`<button class="hall ${S.seals[h.k]?'done':''}" data-k="${h.k}"><img src="img/${h.k}.jpg" alt=""><span><b>${h.t}</b><small>${h.s}${S.best[h.k]!=null?` · лучший ${S.best[h.k]}%`:''}</small></span></button>`).join('')}
+ ${miss.length?`<button class="hall rep" id="rep"><span style="font:700 34px Alegreya;color:var(--clay);text-align:center">↺</span><span><b>Ремонт</b><small>${miss.length} знаков и слов ждут повторения</small></span></button>`:''}</div>
+ <div class="tip">Правило экзамена: <b>пустое поле — ноль</b>. Частичный ответ приносит баллы, а последние пункты стоят дороже всего. Пиши, что понял, проверяй — и иди дальше.</div>`;
+ m.querySelectorAll('.hall[data-k]').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());
+ $('#hi').onclick=()=>say('hello',true);if($('#rep'))$('#rep').onclick=hRep}
+
+/* ---------- I. Ритуал (эсперанто): разобранный пример → подсказки угасают ---------- */
+function hRitual(){const h=HALLS[0];go(h);say('ritual');
+ const G=[['bona','хороший'],['malbona','плохой'],['granda','большой'],['malgranda','маленький'],['varma','тёплый']];
+ let pts=0,miss=[];const MAX=8;
+ const stepUI=i=>`<div class="steps">${['1. Выпиши','2. Найди похожие','3. Сравни','4. Догадка и проверка'].map((t,j)=>`<div class="${j<i?'done':j===i?'cur':''}">${t}</div>`).join('')}</div>`;
+ m.innerHTML=hallHead(h,'Это эсперанто — язык, который придумали, чтобы его было легко выучить. Его слов ты не знаешь. И не нужно: пройдём ритуал по шагам.')+`<div id="w"></div>`;sayBtn('ritual');
+ const w=$('#w');
+ /* шаг 1 */
+ w.innerHTML=stepUI(0)+`<h3>Шаг 1. Выпиши, что дано</h3><p>На экзамене первым делом перепиши пары «слово — перевод» столбиком. Вот они:</p>${givenHTML(G)}
+  <div class="row"><button class="btn" id="s1">Выписал, дальше →</button></div>`;
+ $('#s1').onclick=step2;
+ function step2(){let sel=[];w.innerHTML=stepUI(1)+`<h3>Шаг 2. Найди два похожих слова</h3><p>Нажми на два слова, которые похожи друг на друга больше всего.</p>
+  <div class="kbd">${G.map(g=>`<button class="key" data-w="${g[0]}">${g[0]}</button>`).join('')}</div><div id="f"></div>`;
+  w.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(sel.includes(b.dataset.w))return;sel.push(b.dataset.w);b.classList.add('alt');if(sel.length<2)return;
+   const ok=sel.sort().join()==='bona,malbona'||sel.sort().join()==='granda,malgranda';w.querySelectorAll('[data-w]').forEach(x=>x.disabled=true);
+   if(ok)pts+=2;else miss.push('rit');
+   $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Точно! Одно слово целиком спряталось внутри другого.':'Посмотри ещё: <b>bona</b> целиком сидит внутри <b>malbona</b>, а <b>granda</b> — внутри <b>malgranda</b>.'}</div><div class="row"><button class="btn" id="s2">Дальше →</button></div>`;$('#s2').onclick=step3})}
+ function step3(){w.innerHTML=stepUI(2)+`<h3>Шаг 3. Сравни: чем они отличаются?</h3><p><b>bona</b> — хороший, <b>malbona</b> — плохой. Где граница между частями?</p><div id="c"></div><div id="f"></div>`;
+  choice($('#c'),shuffle(['mal | bona','ma | lbona','malbo | na','m | albona']),'mal | bona',ok=>{if(ok)pts+=2;else miss.push('rit');
+   $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Да: <b>mal</b> + <b>bona</b>. Проверка: в malgranda тоже есть mal + granda.':'Отрежь знакомое слово: mal + <b>bona</b>. И в malgranda — mal + granda.'}</div><div class="row"><button class="btn" id="s3">Дальше →</button></div>`;$('#s3').onclick=step4})}
+ function step4(){w.innerHTML=stepUI(3)+`<h3>Шаг 4. Догадка</h3><p>хороший → плохой, большой → маленький. Что делает кусочек <b>mal-</b>?</p><div id="c"></div><div id="f"></div>`;
+  choice($('#c'),shuffle(['превращает в противоположное','значит «очень»','значит «много»','значит «маленький»']),'превращает в противоположное',ok=>{if(ok)pts+=2;else miss.push('rit');
+   $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Догадка записана.':'mal- переворачивает смысл: хороший → плохой.'} Теперь — <b>проверка</b> на новом слове: <b>varma</b> — тёплый. Что значит <b>malvarma</b>?</div><div id="c2"></div><div id="f2"></div>`;
+   choice($('#c2'),shuffle(['холодный','очень тёплый','горячий','тёпленький']),'холодный',ok2=>{if(ok2)pts+=2;else miss.push('rit');
+    $('#f2').innerHTML=`<div class="fb ${ok2?'ok':'no'}">${ok2?'Верно: malvarma — холодный. Догадка подтвердилась!':'malvarma — холодный: mal- делает «наоборот».'}</div>
+    <div class="rule"><b>Ритуал:</b> 1) выпиши данное; 2) найди два похожих слова; 3) сравни — что отличается; 4) запиши догадку и проверь на другом слове.</div>
+    <div class="row"><button class="btn" id="s4">Теперь сам →</button></div>`;$('#s4').onclick=solo})})}
+ /* подсказки убраны: самостоятельная мини-задача */
+ function solo(){const G2=[['hundo','собака'],['hundoj','собаки'],['kato','кошка'],['granda hundo','большая собака'],['grandaj hundoj','большие собаки']];
+  w.innerHTML=`<h3>Сам: без подсказок</h3><p>Ещё немного эсперанто. Пройди ритуал в голове и собери перевод.</p>${givenHTML(G2)}
+  <p style="margin-top:14px"><b>Запиши: «маленькие кошки»</b> <span class="pts hot">4 балла</span></p><div id="b"></div><div id="f"></div>`;
+  builder($('#b'),['mal','grand','a','j','kat','hund','o','␣'],['mal','grand','a','j','␣','kat','o','j'],c=>c==='␣'?'s':/^(kat|hund|grand)$/.test(c)?'r':'',(mt,n)=>{
+   const p=Math.round(mt/n*4);pts+=p;if(p<4)miss.push('rit');
+   $('#f').innerHTML=`<div class="fb ${p===4?'ok':'no'}">Ответ: <b>malgrandaj katoj</b>. ${p===4?'Всё верно!':`Получено ${p} из 4: на экзамене частичное решение тоже считается.`} Признак «много» — <b>j</b> — ставится и на слово «какие», и на слово «кто».</div>
+   <div class="row"><button class="btn" id="fin">Итог</button></div>`;$('#fin').onclick=()=>finish('ritual',Math.min(pts,MAX+4),MAX+4,[...new Set(miss)].filter(x=>x!=='rit'))})}
+}
+
+/* ---------- II. Чей алфавит ---------- */
+function hLang(){const h=HALLS[1];go(h);say('lang');
+ const qs=pick(D.LANG,8),N=qs.length,res=[];let i=0,pts=0;const miss=[];
+ m.innerHTML=hallHead(h,'Восемь надписей. Назови язык, а потом покажи букву-улику, которая его выдала: на экзамене балл дают и за ответ, и за объяснение.')+`<div id="w"></div>`;sayBtn('lang');
+ const near={'немецкий':['шведский','датский','финский'],'испанский':['итальянский','французский','турецкий'],'французский':['итальянский','испанский','польский'],'итальянский':['испанский','французский','финский'],
+  'польский':['чешский','сербский','украинский'],'чешский':['польский','сербский','немецкий'],'финский':['шведский','немецкий','датский'],'шведский':['датский','финский','немецкий'],'датский':['шведский','немецкий','финский'],
+  'украинский':['сербский','польский','греческий'],'сербский':['украинский','чешский','греческий'],'греческий':['сербский','украинский','турецкий'],'турецкий':['немецкий','испанский','финский']};
+ function q(){const e=qs[i];const w=$('#w');
+  w.innerHTML=prog(N,i,res)+`<p class="cap">Надпись ${i+1} из ${N}</p><div class="big" id="txt">${esc(e.s)}</div><p>На каком языке это написано?</p><div id="c"></div><div id="f"></div>`;
+  choice($('#c'),shuffle([e.name,...near[e.name]]),e.name,ok=>{res[i]=ok;if(ok)pts++;else miss.push(e.id);
+   $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно, это '+e.name+'.':'Это '+e.name+'.'} Теперь найди улику: <b>нажми на букву</b>, которая выдаёт язык. <span class="pts">+1</span></div>`;
+   $('#txt').innerHTML=[...e.s].map(c=>c===' '?' ':`<button class="l tap">${esc(c)}</button>`).join('');
+   $('#txt').querySelectorAll('.l').forEach(b=>b.onclick=()=>{const hit=e.hl.includes(b.textContent);
+    $('#txt').querySelectorAll('.l').forEach(x=>{x.disabled=true;x.classList.remove('tap');if(e.hl.includes(x.textContent))x.classList.add('hit')});
+    if(hit)pts++;else b.classList.add('miss');
+    $('#f').innerHTML=`<div class="fb ${hit?'ok':'no'}">${hit?'Улика найдена! ':''}${esc(e.why)}</div><div class="row"><button class="btn" id="nx">${i<N-1?'Дальше →':'Итог'}</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<N)q();else finish('lang',pts,N*2,miss)};$('#nx').scrollIntoView({behavior:'smooth',block:'nearest'})})})}
+ q()}
+
+/* ---------- III. Клинопись ---------- */
+function hKlin(){const h=HALLS[2];go(h);say('klin');let pts=0,max=0;const miss=[];
+ m.innerHTML=hallHead(h,'Вавилоняне писали числа двумя знаками. Прямой клин — 1, уголок — 10. Больше 59 в одном разряде не бывает: дальше начинается разряд «шестидесяток» — он стоит левее, отдельной группой.')+`<div id="w"></div>`;sayBtn('klin');
+ const w=$('#w');
+ w.innerHTML=`<h3>Ключ к табличкам</h3><div class="given glyphs" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))">${D.KLIN.learn.map(n=>`<div style="flex-direction:column;align-items:center"><span class="f">${D.cune(n)}</span><span class="r">${n}</span></div>`).join('')}</div>
+ <div class="rule"><b>Как читать:</b> посчитай уголки (по 10) и клинья (по 1). Если групп две — левая значит «сколько раз по 60». Пример: <b>1 | 15</b> = 60 + 15 = <b>75</b>.</div>
+ <div class="row"><button class="btn" id="go">К табличкам →</button></div>`;$('#go').onclick=read;
+ function read(){const qs=pick(D.KLIN.read,5);let i=0;const res=[];
+  const q=()=>{const n=qs[i];const t=Math.floor(n/10),u=n%10;const alts=new Set([n]);[u*10+t,n+10,n-10,n+1,n-1].forEach(x=>{if(x>0&&x<60&&alts.size<4)alts.add(x)});
+   w.innerHTML=prog(5,i,res)+`<h3>Прочитай табличку <span class="pts">1 балл</span></h3><div class="clay">${D.cune(n)}</div><div id="c"></div><div id="f"></div>`;
+   choice($('#c'),shuffle([...alts].map(String)),String(n),ok=>{res[i]=ok;max++;if(ok)pts++;else miss.push('cu-'+n);
+    $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${t} уголк${t===1?'а':'ов'} × 10 + ${u} × 1 = <b>${n}</b></div><div class="row"><button class="btn" id="nx">Дальше →</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<5)q();else big()}})};q()}
+ function big(){const qs=pick(D.KLIN.big,3);let i=0;const res=[];
+  const q=()=>{const n=qs[i];w.innerHTML=prog(3,i,res)+`<h3>Два разряда <span class="pts">2 балла</span></h3><p>Левая группа — шестидесятки. Какое это число? Напиши цифрами.</p><div class="clay">${D.cune(n)}</div>
+   <div class="row"><input class="tx" id="in" inputmode="numeric" autocomplete="off"><button class="btn" id="ck">Проверить</button></div><div id="f"></div>`;
+   const go2=()=>{const v=+$('#in').value.trim(),ok=v===n;res[i]=ok;max+=2;if(ok)pts+=2;else miss.push('cu-'+n);$('#in').className='tx '+(ok?'ok':'no');$('#ck').disabled=true;
+    const a=Math.floor(n/60),b=n%60;$('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${a} × 60 + ${b} = <b>${n}</b></div><div class="row"><button class="btn" id="nx">Дальше →</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<3)q();else write()}};
+   $('#ck').onclick=go2;$('#in').onkeydown=e=>{if(e.key==='Enter')go2()};$('#in').focus()};q()}
+ function write(){const qs=D.KLIN.write;let i=0;const res=[];const PT=[2,3,3,5];
+  const q=()=>{const n=qs[i];let ds=[0];
+   w.innerHTML=prog(qs.length,i,res)+`<h3>Напиши на глине: <b>${n}</b> <span class="pts ${i===qs.length-1?'hot':''}">${PT[i]} балл${PT[i]<5?'а':'ов'}${i===qs.length-1?' — самое дорогое':''}</span></h3>
+   <div class="clay" id="cl"></div><div class="kbd"><button class="key" id="k1">${D.cune(1).replace(/width="[^"]*" height="[^"]*"/,'height="34"')} клин +1</button><button class="key" id="k10">${D.cune(10).replace(/width="[^"]*" height="[^"]*"/,'height="34"')} уголок +10</button>
+   <button class="key alt" id="kr">новый разряд ←</button><button class="key alt" id="kx">⌫ стереть</button></div><div class="row"><button class="btn" id="ck">Проверить</button></div><div id="f"></div>`;
+   const val=()=>ds.reduce((a,d)=>a*60+d,0);
+   const draw=()=>{$('#cl').innerHTML=val()?D.cune(val()).replace('<svg','<svg data-x'):'<span class="muted">табличка пуста</span>';
+    /* показываем разряды как набраны (с пустым разрядом — отдельной отметкой) */
+    if(ds.length>1&&ds[ds.length-1]===0)$('#cl').innerHTML+=`<span class="muted" style="margin-left:14px">| новый разряд</span>`};
+   $('#k1').onclick=()=>{const l=ds.length-1;if(ds[l]%10<9){ds[l]++;draw()}};$('#k10').onclick=()=>{const l=ds.length-1;if(ds[l]<50){ds[l]+=10;draw()}};
+   $('#kr').onclick=()=>{if(ds[ds.length-1]>0&&ds.length<3){ds.push(0);draw()}};$('#kx').onclick=()=>{ds=[0];draw()};draw();
+   $('#ck').onclick=()=>{const v=val(),ok=v===n;res[i]=ok;max+=PT[i];const part=ok?PT[i]:(ds.length===(n>=60?2:1)&&Math.abs(v-n)<10?1:0);pts+=part;if(!ok)miss.push('cu-'+n);
+    w.querySelectorAll('.key,#ck').forEach(b=>b.disabled=true);const a=Math.floor(n/60),b=n%60;
+    $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Получилось '+v+'.'} ${n>=60?`${n} = ${a} × 60 + ${b}: слева ${a} клин${a>1?'а':''}, справа ${Math.floor(b/10)} уголк. и ${b%10} клин.`:`${Math.floor(n/10)} уголка и ${n%10} клиньев.`}${!ok&&part?' За почти верный ответ — 1 балл.':''}</div><div class="clay">${D.cune(n)}</div>
+    <div class="row"><button class="btn" id="nx">${i<qs.length-1?'Дальше →':'Итог'}</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<qs.length)q();else finish('klin',pts,max,miss)}}};q()}
+}
+
+/* ---------- IV. Иероглифы ---------- */
+function hHan(){const h=HALLS[3];go(h);say('han');let pts=0,max=0;const miss=[];
+ const HB=Object.fromEntries(D.HZB);
+ m.innerHTML=hallHead(h,'Сначала посмотри на десять простых знаков. Потом сложные знаки сами расскажут, из чего они сделаны.')+`<div id="w"></div>`;sayBtn('han');const w=$('#w');
+ w.innerHTML=`<h3>Простые знаки</h3><div class="hzs">${D.HZB.map(([c,r])=>`<div class="hzb"><span>${c}</span><small>${r}</small></div>`).join('')}</div>
+ <div class="tip">Найди в каждом знаке картинку: 人 — шагающий человек, 木 — дерево с корнями, 日 — солнце, 口 — открытый рот.</div><div class="row"><button class="btn" id="go">Сложные знаки →</button></div>`;$('#go').onclick=mean;
+ function mean(){const qs=pick(D.HAN,5);let i=0;const res=[];
+  const q=()=>{const e=qs[i];w.innerHTML=prog(5,i,res)+`<h3>Что значит знак? <span class="pts">1 балл</span></h3><div class="hz">${e.ch}</div><p class="muted">Из чего он сложен: ${e.parts.map(p=>p+' ('+HB[p]+')').join(' + ')}</p><div id="c"></div><div id="f"></div>`;
+   choice($('#c'),shuffle([e.name,...pick(D.HAN.filter(x=>x!==e).map(x=>x.name),3)]),e.name,ok=>{res[i]=ok;max++;if(ok)pts++;else miss.push(e.id);
+    $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${e.ch} — <b>${e.name}</b>. ${e.fact}</div><div class="row"><button class="btn" id="nx">Дальше →</button></div>`;$('#nx').onclick=()=>{i++;if(i<5)q();else build()}})};q()}
+ function build(){const qs=pick(D.HAN,4);let i=0;const res=[];
+  const q=()=>{const e=qs[i];let sel=[];w.innerHTML=prog(4,i,res)+`<h3>Собери знак «${e.name}» <span class="pts">2 балла</span></h3><p>Нажимай на простые знаки, из которых он сложен (знак можно брать несколько раз).</p>
+   <div class="slot hz" id="sl" style="font-size:56px;min-height:84px"></div><div class="hzs">${D.HZB.map(([c,r])=>`<button class="hzb" data-c="${c}"><span>${c}</span><small>${r}</small></button>`).join('')}</div>
+   <div class="kbd"><button class="key alt" id="kx">⌫ убрать</button></div><div class="row"><button class="btn" id="ck">Проверить</button></div><div id="f"></div>`;
+   const draw=()=>$('#sl').textContent=sel.join(' ');
+   w.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(sel.length<4){sel.push(b.dataset.c);draw()}});$('#kx').onclick=()=>{sel.pop();draw()};
+   $('#ck').onclick=()=>{const ok=sel.slice().sort().join()===e.parts.slice().sort().join();const part=ok?2:(sel.some(s=>e.parts.includes(s))?1:0);res[i]=ok;max+=2;pts+=part;if(!ok)miss.push(e.id);
+    w.querySelectorAll('button').forEach(b=>b.disabled=true);
+    $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}"><span class="hz" style="font-size:56px;vertical-align:middle">${e.ch}</span> = ${e.parts.join(' + ')} — ${e.how}.${!ok&&part?' Одна часть угадана — 1 балл.':''}</div><div class="row"><button class="btn" id="nx">Дальше →</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<4)q();else pointer()}}};q()}
+ function pointer(){const e=D.PTR[0];w.innerHTML=`<h3>Знак-указатель <span class="pts hot">3 балла — самый трудный</span></h3><p>Иногда к знаку добавляют чёрточку, которая <b>показывает</b> на часть предмета. 木 — дерево. Посмотри, где черта:</p>
+  <div class="hzs"><div class="hzb"><span>木</span><small>дерево</small></div><div class="hzb"><span>本</span><small>?</small></div><div class="hzb"><span>末</span><small>?</small></div></div><p>Что значит <b>本</b>?</p><div id="c"></div><div id="f"></div>`;
+  choice($('#c'),shuffle(['корень, основа','верхушка, конец','лес','отдыхать']),e.name,ok=>{max+=3;if(ok)pts+=3;else miss.push('hz-ptr');
+   $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">本 — <b>корень, основа</b>: черта внизу, у корней. А 末 — <b>верхушка, конец</b>: черта наверху. Японское название страны 日本 — «основа солнца», то есть «где солнце рождается».</div><div class="row"><button class="btn" id="nx">Итог</button></div>`;
+   $('#nx').onclick=()=>finish('han',pts,max,miss.filter(x=>x!=='hz-ptr'))})}
+}
+
+/* ---------- V. Турецкие кубики ---------- */
+const trCls=c=>/^(ev|masa|defter|araba)$/.test(c)?'r':'';
+function hTurk(){const h=HALLS[4];go(h);say('turk');let pts=0,max=0;const miss=[];const T=D.TR;
+ m.innerHTML=hallHead(h,'Вот что нашли в турецком словаре. Пройди ритуал: сравни ev и evler, ev и evim, ev и evde — каждый кусочек что-то значит.')+givenHTML(T.given)+`<p class="muted">${T.note}</p><div id="w"></div>`;sayBtn('turk');const w=$('#w');
+ w.innerHTML=`<div class="row"><button class="btn" id="go">Начать →</button></div>`;$('#go').onclick=read;
+ function read(){const qs=shuffle(T.read).slice(0,3);let i=0;const res=[];
+  const q=()=>{const [tw,ru,bad]=qs[i];w.innerHTML=prog(3,i,res)+`<h3>Переведи <span class="pts">1 балл</span></h3><div class="big">${tw}</div><div id="c"></div><div id="f"></div>`;
+   choice($('#c'),shuffle([ru,...bad]),ru,ok=>{res[i]=ok;max++;if(ok)pts++;else miss.push('tr-'+tw);
+    $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${tw}</b> — ${ru}</div><div class="row"><button class="btn" id="nx">Дальше →</button></div>`;$('#nx').onclick=()=>{i++;if(i<3)q();else build()}})};q()}
+ function build(){const qs=T.build;let i=0;const res=[];
+  const q=()=>{const e=qs[i],P=e.p.length+(e.hard?1:0);
+   w.innerHTML=prog(qs.length,i,res)+`<h3>Собери: «${e.ru}» <span class="pts ${e.hard?'hot':''}">${P} балл${P<5?'а':'ов'}${e.hard?' — самое дорогое':''}</span></h3><p class="muted">Балл за каждый верный кубик на своём месте.</p><div id="b"></div><div id="f"></div>`;
+   builder($('#b'),T.chips,e.p,trCls,(mt,n,cur)=>{const got=mt+(e.hard&&mt===n?1:0);res[i]=mt===n;max+=P;pts+=got;if(mt<n)miss.push('tr-'+e.p.join(''));
+    const harm=cur.some(c=>/^(lar|ım|da)$/.test(c))&&/^(ev|defter)/.test(cur[0])||cur.some(c=>/^(ler|im|de)$/.test(c))&&/^(araba|masa)/.test(cur[0]);
+    $('#f').innerHTML=`<div class="fb ${mt===n?'ok':'no'}">${mt===n?'Верно: ':'Правильно: '}<b>${e.p.join('')}</b> = ${e.p.join(' + ')}. Баллы: ${got} из ${P}.${harm?' <br>Капризные кубики: после <b>e</b> в корне нужны ler, im, de, а после <b>a</b> — lar, ım, da.':''}</div><div class="row"><button class="btn" id="nx">${i<qs.length-1?'Дальше →':'Итог'}</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<qs.length)q();else finish('turk',pts,max,miss,`<div class="rule">${T.rule}</div>`)}})};q()}
+}
+
+/* ---------- VI. Суахили ---------- */
+const swCls=c=>c==='␣'?'s':/^(m|wa|ki|vi)$/.test(c)?'':'r';
+function hSwa(){const h=HALLS[5];go(h);say('swa');let pts=0,max=0;const miss=[];const T=D.SW;
+ m.innerHTML=hallHead(h,'Суахили говорят в Танзании и Кении. Сравни mtoto и watoto, kitabu и vitabu — и посмотри, что происходит со словом «маленький».')+givenHTML(T.given)+`<p class="muted">${T.note}</p><div id="w"></div>`;sayBtn('swa');const w=$('#w');
+ w.innerHTML=`<div class="row"><button class="btn" id="go">Начать →</button></div>`;$('#go').onclick=build;
+ function build(){const qs=T.build;let i=0;const res=[];
+  const q=()=>{const e=qs[i],n=e.p.filter(x=>x!=='␣').length,P=n+(e.hard?1:0);
+   w.innerHTML=prog(qs.length,i,res)+`<h3>Запиши на суахили: «${e.ru}» <span class="pts ${e.hard?'hot':''}">${P} балл${P<5?'а':'ов'}</span></h3><div id="b"></div><div id="f"></div>`;
+   builder($('#b'),T.chips,e.p,swCls,(mt,N)=>{const sp=e.p.filter(x=>x==='␣').length,real=Math.max(0,mt-sp),got=real+(e.hard&&mt===N?1:0);res[i]=mt===N;max+=P;pts+=Math.min(got,P);if(mt<N)miss.push('sw-'+joinP(e.p));
+    $('#f').innerHTML=`<div class="fb ${mt===N?'ok':'no'}">${mt===N?'Верно: ':'Правильно: '}<b>${joinP(e.p)}</b>. ${e.p.length>2?'Прилагательное берёт ту же приставку, что и существительное.':''}</div><div class="row"><button class="btn" id="nx">Дальше →</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<qs.length)q();else read()}})};q()}
+ function read(){const qs=T.read;let i=0;const res=[];
+  const q=()=>{const [sw,ru,bad]=qs[i];w.innerHTML=prog(qs.length,i,res)+`<h3>Переведи <span class="pts">1 балл</span></h3><div class="big">${sw}</div><div id="c"></div><div id="f"></div>`;
+   choice($('#c'),shuffle([ru,...bad]),ru,ok=>{res[i]=ok;max++;if(ok)pts++;else miss.push('sw-'+sw);
+    $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${sw}</b> — ${ru}</div><div class="row"><button class="btn" id="nx">${i<qs.length-1?'Дальше →':'Итог'}</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<qs.length)q();else finish('swa',pts,max,miss,`<div class="rule">${T.rule}</div>`)}})};q()}
+}
+
+/* ---------- VII. Письмо острова ---------- */
+function hIsle(){const h=HALLS[6];go(h);say('ostrov');let pts=0,max=0;const miss=[];const T=D.ISLE;
+ m.innerHTML=hallHead(h,'Надпись с острова и перевод, который сделал первый исследователь. Каждый знак — слог. Сравни «кот» и «нота»: где одинаковый знак и чем он отличается?')+
+  givenHTML(T.given.map(([ru,s])=>[D.isle(s),ru]),true)+`<div id="w"></div>`;sayBtn('ostrov');const w=$('#w');
+ w.innerHTML=`<div class="row"><button class="btn" id="go">Читать →</button></div>`;$('#go').onclick=read;
+ function read(){const qs=T.read;let i=0;const res=[];
+  const q=()=>{const [ru,s,bad]=qs[i];w.innerHTML=prog(qs.length,i,res)+`<h3>Прочитай слово <span class="pts">1 балл</span></h3><div class="clay" style="background:linear-gradient(160deg,#d9d6cc,#b9b3a4)">${D.isle(s,'#2b2b2b')}</div><div id="c"></div><div id="f"></div>`;
+   choice($('#c'),shuffle([ru,...bad]),ru,ok=>{res[i]=ok;max++;if(ok)pts++;else miss.push('is-'+ru);
+    $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">Это <b>${ru}</b>: ${s.map(x=>x.length>1?x:x+' (без гласной)').join(' + ')}.</div><div class="row"><button class="btn" id="nx">Дальше →</button></div>`;$('#nx').onclick=()=>{i++;if(i<qs.length)q();else write()}})};q()}
+ function write(){const qs=T.write;let i=0;const res=[];const CS=Object.keys(D.BASE),VS=['а','о','у','и','е',''];
+  const q=()=>{const e=qs[i],P=e.p.length+(e.hard?2:0);let cur=[];
+   w.innerHTML=prog(qs.length,i,res)+`<h3>Запиши письмом острова: «${e.ru}» <span class="pts ${e.hard?'hot':''}">${P} балл${P<5?'а':'ов'}${e.hard?' — самое дорогое':''}</span></h3>
+   <div class="clay" id="cl" style="background:linear-gradient(160deg,#d9d6cc,#b9b3a4)"></div>
+   <p class="muted">Выбирай знаки. В каждой строке — один согласный, в столбцах — разные гласные.</p>
+   <div class="isle-grid">${CS.map(c=>VS.map(v=>`<button data-s="${c+v}">${D.isle([c+v],'#1d3f6e').replace(/width="[^"]*" height="[^"]*"/,'')}</button>`).join('')).join('')}</div>
+   <div class="kbd"><button class="key alt" id="kx">⌫ убрать</button></div><div class="row"><button class="btn" id="ck">Проверить</button></div><div id="f"></div>`;
+   const draw=()=>$('#cl').innerHTML=cur.length?D.isle(cur,'#2b2b2b'):'<span class="muted">камень пуст</span>';draw();
+   w.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{if(cur.length<5){cur.push(b.dataset.s);draw()}});$('#kx').onclick=()=>{cur.pop();draw()};
+   $('#ck').onclick=()=>{let mt=0;e.p.forEach((s,j)=>{if(cur[j]===s)mt++});if(cur.length>e.p.length)mt=Math.max(0,mt-(cur.length-e.p.length));
+    const got=mt+(e.hard&&mt===e.p.length?2:0);res[i]=mt===e.p.length;max+=P;pts+=got;if(mt<e.p.length)miss.push('is-'+e.ru);w.querySelectorAll('button').forEach(b=>b.disabled=true);
+    $('#f').innerHTML=`<div class="fb ${res[i]?'ok':'no'}">${res[i]?'Верно!':'Правильно так:'} <span style="vertical-align:middle;display:inline-block">${D.isle(e.p,'#2f7a55').replace(/width="[^"]*" height="[^"]*"/,'height="52"')}</span> = ${e.p.map(x=>x.length>1?x:x+'∅').join(' + ')}. Баллы: ${got} из ${P}.</div>
+    <div class="row"><button class="btn" id="nx">${i<qs.length-1?'Дальше →':'Итог'}</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<qs.length)q();else finish('ostrov',pts,max,miss,`<div class="rule">${T.rule}</div>`)}}};q()}
+}
+
+/* ---------- VIII. Лист 610 (индонезийский): всё сразу, частичные баллы, пересчёт ---------- */
+function hExam(){const h=HALLS[7];go(h);say('list');const E=D.EXAM;
+ m.innerHTML=hallHead(h,'Настоящий формат: условие, несколько пунктов, баллы за каждый. Можно отвечать в любом порядке и сдать лист, даже если что-то не решено. Язык — индонезийский.')+
+ `<div class="card"><p class="cap">Задача. Индонезийский язык</p><p>Даны слова и словосочетания индонезийского языка и их переводы:</p>${givenHTML(E.given)}<div id="ts"></div>
+ <div class="row"><button class="btn gold" id="sub">Сдать лист</button></div></div><div id="res"></div>`;sayBtn('list');
+ const A={};const ts=$('#ts');
+ ts.innerHTML=E.tasks.map((t,j)=>`<div class="task" data-j="${j}"><h4>${t.no}. ${esc(t.q)} <span class="pts">${t.pts} балл${t.pts>1?'а':''}</span></h4><div class="a"></div></div>`).join('');
+ E.tasks.forEach((t,j)=>{const el=ts.querySelector(`[data-j="${j}"] .a`);
+  if(t.kind==='ch'){el.innerHTML=`<div class="opts">${shuffle(t.o).map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div>`;
+   el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{el.querySelectorAll('.opt').forEach(x=>x.style.boxShadow='');b.style.boxShadow='inset 0 0 0 3px var(--lapis)';A[j]=b.textContent})}
+  else{let cur=[];el.innerHTML=`<div class="slot"></div><div class="kbd">${E.chips.map(c=>`<button class="blk ${c==='␣'||c==='-'?'s':/^(besar|kecil|baru)$/.test(c)?'':'r'}" data-c="${c}">${c==='␣'?'пробел':c==='-'?'‑ дефис':c}</button>`).join('')}<button class="key alt" data-x>⌫</button></div>`;
+   const draw=()=>{el.querySelector('.slot').innerHTML=cur.length?`<span class="big" style="font-size:24px;margin:0 6px">${esc(joinP(cur))}</span>`:'';A[j]=cur.slice()};
+   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(cur.length<8){cur.push(b.dataset.c);draw()}});el.querySelector('[data-x]').onclick=()=>{cur.pop();draw()}}});
+ $('#sub').onclick=()=>{let P=0,G=0,empty=0;const rows=[];
+  E.tasks.forEach((t,j)=>{P+=t.pts;let g=0;const a=A[j];
+   if(a==null||(Array.isArray(a)&&!a.length)){empty++}
+   else if(t.kind==='ch'){g=a===t.a?t.pts:0}
+   else{let mt=0;t.p.forEach((p,k)=>{if(a[k]===p)mt++});if(a.length>t.p.length)mt-=a.length-t.p.length;g=mt===t.p.length?t.pts:mt>=Math.ceil(t.p.length/2)?1:0}
+   G+=g;rows.push({t,g,a});const el=ts.querySelector(`[data-j="${j}"]`);el.querySelector('h4').insertAdjacentHTML('beforeend',` <span class="pts ${g===t.pts?'':'hot'}">${g} / ${t.pts}</span>`);
+   if(g<t.pts)el.insertAdjacentHTML('beforeend',`<div class="fb no">Ответ: <b>${esc(t.a||joinP(t.p))}</b></div>`)});
+  ts.querySelectorAll('button').forEach(b=>b.disabled=true);$('#sub').disabled=true;
+  /* пересчёт как в 610: первые баллы дешёвые, последние — дорогие (кривая по таблицам 2018–2025) */
+  const sec=p=>Math.round(200*Math.pow(p/P,1.7));const pts=Array.from({length:P+1},(_,p)=>[p,sec(p)]);
+  const W=520,H=210,x=p=>30+p/P*(W-50),y=s=>H-24-s/200*(H-44);
+  const chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Пересчёт баллов"><path d="M30 ${H-24}H${W-10}M30 ${H-24}V10" stroke="#8a7764" stroke-width="1.5"/>
+   <path d="${pts.map(([p,s],k)=>(k?'L':'M')+x(p)+' '+y(s)).join('')}" fill="none" stroke="#b5653a" stroke-width="3"/>
+   ${pts.map(([p,s])=>`<circle cx="${x(p)}" cy="${y(s)}" r="${p===G?7:3}" fill="${p===G?'#1d3f6e':'#b5653a'}"/>`).join('')}
+   <text x="${x(G)}" y="${y(sec(G))-12}" text-anchor="middle" font-family="Alegreya Sans" font-weight="800" font-size="15" fill="#1d3f6e">ты: ${sec(G)}</text>
+   <text x="${W-10}" y="${H-6}" text-anchor="end" font-family="Alegreya Sans" font-size="13" fill="#8a7764">первичные баллы →</text><text x="34" y="20" font-family="Alegreya Sans" font-size="13" fill="#8a7764">вторичные</text></svg>`;
+  const miss=rows.filter(r=>r.g<r.t.pts).length?['ex-id']:[];
+  if(miss.length)S.miss['ex-id']=1;
+  $('#res').innerHTML=`<div class="card"><p class="cap">Как посчитали бы в 610</p><div class="score">${G} из ${P}</div>
+   <p>Первичные баллы ${G} из ${P} → примерно <b>${sec(G)} из 200</b> вторичных. ${empty?`<b>Пустых полей: ${empty}</b> — каждое из них ноль, хотя за половину ответа уже дают балл.`:'Ни одного пустого поля — так и надо!'}</p>
+   <div class="chart">${chart}</div><p class="muted" style="font-size:16px">Так устроена шкала гимназии (по таблицам пересчёта 2018, 2022, 2025): пункт, который решили немногие, стоит в разы дороже. Поэтому последние баллы — самые ценные: дорешивай и проверяй.</p>
+   <div class="row"><button class="btn" id="fin">Записать результат</button></div></div>`;
+  $('#res').scrollIntoView({behavior:'smooth'});$('#fin').onclick=()=>finish('list',G,P,[])}}
+
+/* ---------- Ремонт: что пропущено ---------- */
+function repItems(){const out=[];const ids=Object.keys(S.miss);
+ ids.forEach(id=>{let x;
+  if((x=D.LANG.find(e=>e.id===id)))out.push({id,big:esc(x.s),q:'На каком языке это написано?',a:x.name,o:pick(D.LNAMES.filter(n=>n!==x.name),3),f:x.why});
+  else if((x=D.HAN.find(e=>e.id===id)))out.push({id,big:`<span class="hz">${x.ch}</span>`,q:'Что значит знак?',a:x.name,o:pick(D.HAN.filter(e=>e!==x).map(e=>e.name),3),f:x.how});
+  else if(/^cu-/.test(id)){const n=+id.slice(3);out.push({id,big:`<div class="clay">${D.cune(n)}</div>`,q:'Какое число на табличке?',a:String(n),o:[n+10,n>10?n-10:n+20,n+1].map(String),f:''})}
+  else if(/^tr-/.test(id)){const w=id.slice(3),r=D.TR.read.find(r=>r[0]===w),b=D.TR.build.find(b=>b.p.join('')===w);if(r)out.push({id,big:w,q:'Что это значит?',a:r[1],o:r[2],f:''});else if(b)out.push({id,big:b.ru,q:'Как это по-турецки?',a:w,o:pick(D.TR.build.filter(x=>x!==b).map(x=>x.p.join('')),3),f:b.p.join(' + ')})}
+  else if(/^sw-/.test(id)){const w=id.slice(3),r=D.SW.read.find(r=>r[0]===w),b=D.SW.build.find(b=>joinP(b.p)===w);if(r)out.push({id,big:w,q:'Что это значит?',a:r[1],o:r[2],f:''});else if(b)out.push({id,big:b.ru,q:'Как это на суахили?',a:w,o:pick(D.SW.build.filter(x=>x!==b).map(x=>joinP(x.p)),3),f:D.SW.rule})}
+  else if(/^is-/.test(id)){const w=id.slice(3),r=D.ISLE.read.find(r=>r[0]===w),b=D.ISLE.write.find(b=>b.ru===w);const s=r?r[1]:b&&b.p;if(s)out.push({id,big:`<div class="clay" style="background:linear-gradient(160deg,#d9d6cc,#b9b3a4)">${D.isle(s,'#2b2b2b')}</div>`,q:'Что здесь написано?',a:w,o:r?r[2]:pick(D.ISLE.write.filter(x=>x!==b).map(x=>x.ru),3),f:D.ISLE.rule})}
+  else delete S.miss[id]});
+ save();return shuffle(out).slice(0,10)}
+function hRep(){view='hall';$('#tt').textContent='Ремонт';scrollTo(0,0);const qs=repItems();if(!qs.length){home();return}
+ let i=0,got=0;const res=[],miss=[];
+ const q=()=>{const e=qs[i];m.innerHTML=`<p class="cap">Ремонт · ${i+1} из ${qs.length}</p>${prog(qs.length,i,res)}<div class="big">${e.big}</div><p>${e.q}</p><div id="c"></div><div id="f"></div>`;
+  choice($('#c'),shuffle([e.a,...e.o]),e.a,ok=>{res[i]=ok;if(ok){got++;delete S.miss[e.id];save()}else miss.push(e.id);
+   $('#f').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Починено!':'Ответ: <b>'+esc(e.a)+'</b>.'} ${esc(e.f||'')}</div><div class="row"><button class="btn" id="nx">${i<qs.length-1?'Дальше →':'Готово'}</button></div>`;
+   $('#nx').onclick=()=>{i++;if(i<qs.length)q();else{report(got,qs.length,miss.filter(x=>!/^ex-/.test(x)));toast('Починено '+got+' из '+qs.length);home()}}})};q()}
+
+/* ---------- старт ---------- */
+sealsUI();
+const route=()=>{const h0=HALLS.find(h=>h.k===location.hash.slice(1));if(h0)h0.f();else home()};route();addEventListener('hashchange',route);
+</script>
+</body>
+</html>
