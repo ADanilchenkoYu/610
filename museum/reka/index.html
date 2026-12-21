@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#23273a">
+<title>Река времён — Россия, мир и изобретения</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA: переделка LearningApps «Событие Россия / Мир, изобретения» I–II (+ «Изобретения и век», «Событие, век и страна»,
+   «Событие век, страна и человек», «Человек – предмет – событие»). Исходник — таблица 9 строк × 4 колонки, перегружена;
+   опись велит «разбить по 3 века». В 610 это задания «хронология изобретений и народов» (2004), «эпохи: люди, постройки,
+   изобретения» (2009), «события по периодам» (2014), «современники» (2017), «что раньше» (2021), анахронизмы (2019, 2026),
+   рубежи 1812 и 1914.
+   METHOD: (1) синхронистическая таблица — века строками, три течения столбцами (Россия / мир / изобретения): связи «по
+   горизонтали» запоминаются лучше отдельных дат; (2) якорь века — одна твёрдая дата на век, всё прочее цепляется к ней;
+   (3) порциями по три века: прочитай → собери таблицу сам (генерация) → сосед по веку → что раньше; (4) чередование
+   (interleaving) в «Что раньше», «Современниках» и «Листе 610»; (5) стратегия вслух: сначала век, потом якорь;
+   (6) анахронизмы — проверка «а это уже изобрели?»; (7) интервальные повторы в Музее (экспонаты rk-NN) и «Починка свитка».
+   STYLE: хромолитография XIX века, «Поток времён» синхронистических карт (Штрасс, 1804): кремовая бумага, три цветных
+   течения — киноварь, прусская синь, травяная зелень; Old Standard TT + PT Serif. VOICE: хранитель Реки времён
+   (ElevenLabs, Alexei — Gravelly, Measured, eleven_v4). Награда — 10 верстовых столбов. */
+:root{--paper:#f6efdf;--card:#fffaf0;--ink:#2a2219;--ink2:#5a4d3e;--muted:#8a7c69;--line:#dccfb4;--night:#23273a;
+ --ru:#b4432e;--ruT:#f6ddd4;--w:#2c5a86;--wT:#dbe6f1;--inv:#4d7a38;--invT:#e1ecd6;--gold:#c08a24;--goldT:#f3e2b8;
+ --ok:#3d7a45;--okbg:#e2efdf;--bad:#b4432e;--badbg:#f6ddd4}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:80px}
+body{margin:0;min-height:100vh;color:var(--ink);font:19px/1.6 'PT Serif',Georgia,serif;overflow-x:clip;
+ background-image:radial-gradient(rgba(140,110,60,.07) 1px,transparent 1.2px);background-size:7px 7px}
+h1,h2,h3,.disp{font-family:'Old Standard TT',Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .3em;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,70px)}h2{font-size:clamp(28px,5vw,40px)}h3{font-size:24px}
+.cap{font:700 13px/1.2 'PT Sans',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:var(--night);color:var(--paper);border-bottom:4px solid transparent;
+ border-image:linear-gradient(90deg,var(--ru) 0 33.3%,var(--w) 33.3% 66.6%,var(--inv) 66.6%) 1}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:1000px;margin:0 auto;min-height:62px}
+.bar .t{flex:1;font:700 22px 'Old Standard TT',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:48px;min-height:48px;border:1.5px solid rgba(246,239,223,.4);background:transparent;color:var(--paper);font-size:20px;border-radius:8px;padding:0 10px}
+.ib[aria-pressed="false"]{opacity:.45}
+.posts{display:flex;gap:3px;align-items:flex-end}
+.posts i{display:block;width:8px;height:18px;border:1.5px solid #6b6f86;border-radius:3px 3px 0 0;clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+.posts i.on{background:var(--gold);border-color:var(--gold)}
+@media(max-width:520px){.posts i{width:6px;height:14px}.bar .t{font-size:18px}}
+main{max-width:1000px;margin:0 auto;padding:18px max(4vw,14px) 96px}
+.lead{font-size:20px;max-width:40em}.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0;align-items:center}
+.btn{min-height:54px;padding:10px 24px;border:0;border-radius:6px;background:var(--night);color:var(--paper);font:700 17px/1.1 'PT Sans',sans-serif;letter-spacing:.04em;box-shadow:0 4px 0 #0f1120;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--night);box-shadow:inset 0 0 0 2px var(--night)}
+.btn.gold{background:var(--gold);color:#fff;box-shadow:0 4px 0 #7f5a12}
+.btn[disabled]{opacity:.4;pointer-events:none}.btn.small{min-height:44px;padding:6px 16px;font-size:15px}
+.say{min-height:44px;border:1.5px solid var(--gold);color:#8a6113;background:var(--card);border-radius:999px;padding:4px 16px;font:700 14px 'PT Sans',sans-serif}
+.say.on{background:var(--gold);color:#fff}
+/* обложка */
+.hero{position:relative;overflow:hidden;margin:8px 0 26px;border:1px solid #b9a886;box-shadow:0 0 0 6px var(--card),0 0 0 7px #b9a886,0 16px 36px rgba(60,40,10,.25);background:#efe6d0}
+.hero img{display:block;width:100%;aspect-ratio:16/8.9;object-fit:cover}
+.hero .ov{position:absolute;left:0;top:0;bottom:0;width:min(46%,420px);padding:max(3.4vw,18px);display:flex;flex-direction:column;justify-content:center;
+ background:linear-gradient(90deg,rgba(246,239,223,.97) 60%,rgba(246,239,223,0))}
+.hero h1{margin:0}.hero h1 small{display:block;font:italic 400 .42em/1.3 'Old Standard TT',serif;color:var(--ink2);margin-top:.4em}
+.hero .verse{font:italic 15px/1.45 'Old Standard TT',serif;color:var(--ink2);margin-top:14px;border-left:2px solid var(--gold);padding-left:10px}
+@media(max-width:640px){.hero .ov{position:static;width:auto;background:var(--paper)}}
+.streams{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.st{display:inline-flex;gap:8px;align-items:center;font:700 15px 'PT Sans',sans-serif;padding:4px 12px 4px 6px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px var(--line)}
+.st i{width:26px;height:12px;border-radius:6px;display:block}
+.st.ru i{background:var(--ru)}.st.w i{background:var(--w)}.st.inv i{background:var(--inv)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stats div{background:var(--card);padding:10px 12px;border-top:4px solid var(--gold);box-shadow:0 1px 0 var(--line)}
+.stats b{display:block;font:700 clamp(26px,6vw,38px)/1 'Old Standard TT',serif;color:var(--ru)}
+.stats small{font:400 14px/1.3 'PT Sans',sans-serif;color:var(--ink2)}
+.rankline{font-size:17px}.rankline b{font:700 22px 'Old Standard TT',serif;color:var(--w)}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:18px 0}
+.hall{display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:center;text-align:left;padding:8px 14px 8px 8px;border:0;background:var(--card);box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(60,40,10,.08);min-height:92px;border-radius:4px;position:relative}
+.hall:active{transform:translateY(2px)}
+.hall img{width:110px;height:74px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px #c9b893}
+.hall b{display:block;font:700 19px/1.15 'Old Standard TT',serif;margin-bottom:3px}
+.hall small{display:block;font:400 15px/1.35 'PT Sans',sans-serif;color:var(--ink2)}
+.hall .no{position:absolute;top:6px;right:8px;font:700 12px 'PT Sans',sans-serif;color:var(--muted)}
+.hall.done .no{color:var(--gold)}.hall.done .no::after{content:' ▲'}
+.hall.rep{background:#fbefe2}
+.card{background:var(--card);border-radius:4px;padding:18px;box-shadow:0 0 0 1px var(--line),0 6px 18px rgba(60,40,10,.07);margin:14px 0}
+.pic{display:block;width:100%;aspect-ratio:16/7;object-fit:cover;margin:4px 0 12px;border-radius:2px;box-shadow:0 0 0 1px #c9b893}
+.tip{border-left:4px solid var(--gold);padding:6px 0 6px 14px;margin:12px 0;color:var(--ink2)}
+.rule{background:var(--goldT);border-radius:4px;padding:12px 16px;margin:12px 0;font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.steps div{border-radius:3px;padding:8px 6px;background:#ebe1cb;font:700 13px/1.2 'PT Sans',sans-serif;color:var(--muted);text-align:center}
+.steps div.cur{background:var(--night);color:#fff}.steps div.done{background:var(--okbg);color:var(--ok)}
+/* синхронистическая таблица */
+.sync{width:100%;border-collapse:separate;border-spacing:0;margin:10px 0;font-size:16px}
+.sync th{font:700 13px 'PT Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;padding:8px;text-align:left}
+.sync th.ru{background:var(--ru)}.sync th.w{background:var(--w)}.sync th.inv{background:var(--inv)}.sync th.c{background:var(--night);width:118px}
+.sync td{vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.sync td.ru{background:var(--ruT)}.sync td.w{background:var(--wT)}.sync td.inv{background:var(--invT)}
+.sync td.c{background:var(--card);border-right:1px solid var(--line)}
+.sync td.c b{display:block;font:700 30px/1 'Old Standard TT',serif;color:var(--night)}
+.sync td.c small{display:block;font:400 13px/1.25 'PT Sans',sans-serif;color:var(--ink2);margin-top:4px}
+.sync td.c img{width:100%;max-width:104px;margin-top:6px;border-radius:2px}
+.sync .nm{font-weight:700;line-height:1.3}.sync .yr{font:700 13px 'PT Sans',sans-serif;color:var(--ink2);display:block;margin-top:2px}
+.sync button.cell{all:unset;cursor:pointer;display:block}
+.sync .fx{font-size:15px;line-height:1.4;margin-top:6px;color:var(--ink2)}
+@media(max-width:640px){
+ .sync thead{display:none}.sync,.sync tbody,.sync tr,.sync td{display:block;width:100%}
+ .sync tr{margin-bottom:12px;box-shadow:0 0 0 1px var(--line);border-radius:4px;overflow:hidden}
+ .sync td.c{display:flex;gap:12px;align-items:center}.sync td.c img{width:84px;margin:0}
+ .sync td[data-l]::before{content:attr(data-l);display:block;font:700 11px 'PT Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.7}}
+/* сборка таблицы */
+.slot{min-height:64px;border:2px dashed rgba(0,0,0,.18);border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 14px 'PT Sans',sans-serif;color:var(--muted);padding:6px;width:100%;background:rgba(255,255,255,.35)}
+.slot.live{border-color:var(--gold);color:#8a6113;background:#fff8e6;cursor:pointer;animation:pulse 1.4s ease-in-out infinite}
+.slot.full{border-style:solid;border-color:transparent;background:transparent;color:var(--ink);justify-content:flex-start;text-align:left;font:700 16px/1.3 'PT Serif',serif;animation:none}
+@keyframes pulse{50%{background:#fdeec6}}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:12px;background:#efe5cf;border-radius:4px;min-height:70px}
+.chip{border:0;border-radius:4px;padding:8px 12px;font:700 16px/1.25 'PT Serif',serif;text-align:left;max-width:100%;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.chip.ru{background:var(--ru)}.chip.w{background:var(--w)}.chip.inv{background:var(--inv)}
+.chip.sel{outline:3px solid var(--gold);outline-offset:2px;transform:translateY(-2px)}
+.shake{animation:shake .35s}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* вопросы */
+.qbox{background:var(--card);border-top:4px solid var(--w);border-radius:3px;padding:14px 16px;margin:14px 0;box-shadow:0 6px 18px rgba(60,40,10,.08)}
+.qbox h3{font:700 22px/1.3 'PT Serif',serif}
+.big{font:700 clamp(24px,5vw,34px)/1.25 'Old Standard TT',serif;margin:8px 0;color:var(--night)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{min-height:54px;padding:10px 14px;border:1.5px solid var(--line);background:#fff;border-radius:4px;font:700 18px/1.25 'PT Sans',sans-serif;text-align:left}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}.opt[disabled]{cursor:default}
+.opt.pick{border-color:var(--night);box-shadow:inset 0 0 0 2px var(--night)}
+.fb{border-radius:4px;padding:12px 16px;margin:12px 0;font-size:18px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}.fb.no{background:var(--badbg);border-left:5px solid var(--bad)}.fb.info{background:var(--wT);border-left:5px solid var(--w)}
+.prog{display:flex;gap:4px;margin:6px 0 14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--gold)}
+.score{font:700 clamp(52px,13vw,88px)/1 'Old Standard TT',serif;color:var(--ru)}
+.tag{display:inline-block;font:700 12px 'PT Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;border-radius:3px;padding:2px 8px;color:#fff;vertical-align:middle}
+.tag.ru{background:var(--ru)}.tag.w{background:var(--w)}.tag.inv{background:var(--inv)}
+/* исток — лента */
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;padding:10px;min-height:56px;border-radius:4px;background:linear-gradient(90deg,#dbe6f1,#e1ecd6)}
+.flow span{background:#fff;border-radius:3px;padding:6px 10px;font:700 15px/1.25 'PT Sans',sans-serif;box-shadow:0 0 0 1px var(--line)}
+.flow span em{display:block;font:400 12px 'PT Sans',sans-serif;color:var(--muted);font-style:normal}
+/* столб */
+.post2{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:12px 0}
+.post2 .obe{width:64px;background:linear-gradient(#e7dcc3,#cdbd99);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:700 24px 'Old Standard TT',serif;color:var(--night);min-height:150px}
+.side{border-radius:4px;padding:8px;background:#efe5cf;display:flex;flex-direction:column;gap:6px}
+.side h4{margin:0;font:700 13px 'PT Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);text-align:center}
+.side span{background:#fff;border-radius:3px;padding:5px 8px;font:700 14px/1.25 'PT Sans',sans-serif}
+.side span.ok{background:var(--okbg)}.side span.no{background:var(--badbg)}
+/* летописец */
+.chron{background:#fffdf6;border:1px solid #d8c7a2;border-radius:3px;padding:18px 20px;font:20px/1.75 'Old Standard TT',serif;box-shadow:inset 0 0 40px rgba(180,150,90,.18)}
+.chron .yr{font:700 14px 'PT Sans',sans-serif;letter-spacing:.14em;color:var(--ru);display:block;margin-bottom:6px}
+.ph{all:unset;cursor:pointer;border-bottom:2px dotted var(--gold);padding:0 2px;border-radius:2px}
+.ph:hover{background:#fdeec6}.ph.ok{background:var(--okbg);border-color:var(--ok)}.ph.no{background:var(--badbg);border-color:var(--bad);text-decoration:line-through}
+/* лист 610 */
+.sheet{background:#fff;border:1px solid var(--line);padding:16px 18px;box-shadow:0 2px 0 var(--line)}
+.task{border-top:1px solid var(--line);padding:14px 0}.task:first-child{border-top:0}
+.task h4{margin:0 0 8px;font:700 18px/1.35 'PT Serif',serif}
+.task h4 .k{font:700 14px 'PT Sans',sans-serif;color:#fff;background:var(--night);border-radius:3px;padding:2px 8px;margin-right:8px}
+.task .fbx{font-size:16px;margin-top:6px;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--night);color:var(--paper);padding:12px 20px;border-radius:6px;font:700 16px 'PT Sans',sans-serif;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:90vw}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+ <button class="ib" id="home" aria-label="Назад">←</button>
+ <div class="t" id="tt">Река времён</div>
+ <div class="posts" id="posts" aria-label="Верстовые столбы"></div>
+ <button class="ib" id="snd" aria-pressed="true" aria-label="Голос хранителя">🔊</button>
+</div></header>
+<main id="m"></main>
+<script src="data.js"></script>
+<script>
+const D=window.REKA,COLS=['ru','w','inv'];
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=c=>D.C[c].r;
+const byC=c=>D.E.filter(e=>e.c===c);
+const card=(c,col)=>D.E.find(e=>e.c===c&&e.col===col);
+const yrTxt=y=>y<0?(-y)+' до н. э.':y+(y<300?' н. э.':'');
+
+/* ---------- состояние ---------- */
+let S={posts:{},best:{},miss:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem('reka')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('reka',JSON.stringify(S))}catch(e){}};
+const RANKS=['Юнга','Гребец','Лодочник','Перевозчик','Рулевой','Боцман','Лоцман','Шкипер','Капитан','Летописец','Хранитель Реки времён'];
+/* связь с Музеем: результат и пропущенные карточки rk-NN уходят в интервальные повторы */
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;(miss||[]).forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'reka',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+
+/* ---------- голос ---------- */
+const player=new Audio();player.preload='auto';
+function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=1',location.href).href;player.pause();
+ if(player.src!==u){player.src=u;player.load()}else{try{player.currentTime=0}catch(e){}}
+ const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+let sayB=null,sayS='';
+const sayLab=()=>{if(!sayB||!sayB.isConnected)return;const on=!player.paused&&player.src.includes('/'+sayS+'.mp3');sayB.textContent=on?'■ Остановить':'▶ Послушать хранителя';sayB.classList.toggle('on',on)};
+['play','playing','pause','ended'].forEach(ev=>player.addEventListener(ev,sayLab));
+function sayBtn(src){const b=$('#sy');if(!b)return;sayB=b;sayS=src;b.onclick=()=>{if(!player.paused&&player.src.includes('/'+src+'.mp3'))player.pause();else say(src,true);setTimeout(sayLab,60)};sayLab()}
+const sndBtn=$('#snd');const sndUI=()=>{sndBtn.setAttribute('aria-pressed',S.sound?'true':'false');sndBtn.textContent=S.sound?'🔊':'🔈'};sndUI();
+sndBtn.onclick=()=>{S.sound=!S.sound;save();sndUI();if(!S.sound)player.pause()};
+const nP=()=>HALLS.filter(h=>h.post&&S.posts[h.k]).length;
+function postsUI(){$('#posts').innerHTML=HALLS.filter(h=>h.post).map(h=>`<i class="${S.posts[h.k]?'on':''}"></i>`).join('')}
+
+/* ---------- каркас ---------- */
+let view='home';
+$('#home').onclick=()=>{player.pause();if(view!=='home')home();else location.href='../'};
+const go=h=>{view='hall';$('#tt').textContent=h.t;scrollTo(0,0)};
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+const hallHead=(h,txt,img)=>`<p class="cap">${h.cap}</p><h2>${h.t}</h2><img class="pic" src="img/${img||h.k}.jpg" alt="">
+ <div class="row" style="margin:6px 0"><button class="say" id="sy">▶ Послушать хранителя</button></div>${txt?`<p class="lead">${txt}</p>`:''}`;
+function choice(el,opts,answer,done){el.innerHTML=`<div class="opts">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div>`;
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===answer;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===answer)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok)})}
+const nextBtn=(t,f)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<button class="btn">${t||'Дальше'}</button>`;d.querySelector('button').onclick=f;return d};
+
+function finish(k,got,max,miss,extra){
+ report(got,max,miss);
+ const r=max?got/max:0,h=HALLS.find(x=>x.k===k);let fresh=false;
+ S.best[k]=Math.max(S.best[k]||0,Math.round(r*100));
+ if(h.post&&r>=.7&&!S.posts[k]){S.posts[k]=1;fresh=true}
+ save();postsUI();
+ m.innerHTML=`<p class="cap">${h.t}</p><div class="score">${got} из ${max}</div>
+ <p class="lead">${r>=.9?'Течение тебе послушно — ни одной мели!':r>=.7?'Хорошо! Пара камней попалась — перечитай разбор.':'Лодку покачало. Вспомни стратегию: сначала век, потом якорь. Пройди плёс ещё раз.'}</p>
+ ${extra||''}
+ ${fresh?`<div class="card" style="display:flex;gap:16px;align-items:center"><div class="posts" style="transform:scale(2.4);margin:0 18px"><i class="on"></i></div><div><b class="disp" style="font-size:24px">Верстовой столб поставлен!</b><br>Звание: ${RANKS[nP()]}</div></div>`:''}
+ <div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">К реке</button></div>`;
+ $('#ag').onclick=()=>h.f();$('#hm').onclick=home;scrollTo(0,0);
+ if(fresh&&nP()===HALLS.filter(x=>x.post).length)setTimeout(()=>say('finale',true),400);else if(fresh)toast('Столб '+nP()+' из 10. Звание: '+RANKS[nP()]);}
+
+/* ================= станции ================= */
+const HALLS=[
+ {k:'istok',cap:'Станция I · до нашей эры · 610: 2004',t:'Исток',s:'Колесо, клинопись, пирамиды, бумага: что раньше?',f:hIstok,post:1},
+ {k:'ep1',cap:'Станция II · IX–XI века',t:'Первый плёс',s:'Рюрик, Крещение Руси, нормандцы, порох',f:()=>hEpoch(0),post:1,img:'c10'},
+ {k:'ep2',cap:'Станция III · XII–XIV века',t:'Второй плёс',s:'Москва, Ледовое побоище, Марко Поло, очки',f:()=>hEpoch(1),post:1,img:'c13'},
+ {k:'ep3',cap:'Станция IV · XV–XVII века',t:'Третий плёс',s:'Угра, Колумб, Гутенберг, Галилей',f:()=>hEpoch(2),post:1,img:'c15'},
+ {k:'ep4',cap:'Станция V · XVIII–XX века',t:'Четвёртый плёс',s:'Петербург, Монгольфье, телефон, Гагарин',f:()=>hEpoch(3),post:1,img:'c20'},
+ {k:'sovr',cap:'Станция VI · 610: 2017',t:'Современники',s:'Человек — вещь — событие одного времени',f:hSovr,post:1},
+ {k:'rubezh',cap:'Станция VII · рубежи 610',t:'Верстовые столбы',s:'До или после 1812 и 1914 года?',f:hRubezh,post:1},
+ {k:'ranshe',cap:'Станция VIII · 610: 2021',t:'Что раньше?',s:'Пары без дат: сначала век, потом якорь',f:hRanshe,post:1},
+ {k:'oshibka',cap:'Станция IX · 610: 2019, 2026',t:'Летописец задремал',s:'Найди вещь из другого времени',f:hOsh,post:1},
+ {k:'list',cap:'Станция X · формат экзамена',t:'Лист 610',s:'Всё вперемешку, балл за каждый ответ',f:hList,post:1},
+ {k:'remont',cap:'Мастерская',t:'Починка свитка',s:'Карточки, на которых ты ошибся',f:hRemont,post:0}
+];
+
+/* ---------- главная ---------- */
+function home(){view='home';$('#tt').textContent='Река времён';postsUI();player.pause();
+ const nm=Object.keys(S.miss).length;
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Река времён: три течения — Россия, мир, изобретения"><div class="ov">
+  <p class="cap">Хронология · Россия и мир</p><h1>Река времён<small>события и изобретения IX–XX веков</small></h1>
+  <div class="verse">Река времён в своём стремленьи<br>Уносит все дела людей…<br>— Г. Р. Державин, 1816</div></div></div>
+ <div class="streams"><span class="st ru"><i></i>Россия</span><span class="st w"><i></i>Мир</span><span class="st inv"><i></i>Изобретения</span></div>
+ <p class="lead">В гимназии не спрашивают голую дату. Спрашивают: <b>что было раньше</b>, <b>кто кому современник</b>, <b>что лишнее в ряду</b>, <b>могло ли так быть</b>. Для этого нужна не таблица чисел, а река: три течения, которые текут рядом, век за веком.</p>
+ <div class="row" style="margin:8px 0"><button class="say" id="sy">▶ Послушать хранителя</button><button class="btn ghost small" id="all">Вся река — синхронистическая таблица</button></div>
+ <div class="stats"><div><b>${nP()}</b><small>столбов из 10</small></div><div><b>${36}</b><small>событий и изобретений</small></div><div><b>${nm}</b><small>в починке</small></div></div>
+ <p class="rankline">Звание: <b>${RANKS[nP()]}</b></p>
+ <div class="halls">${HALLS.map((h,i)=>`<button class="hall ${S.posts[h.k]?'done':''} ${h.k==='remont'&&nm?'rep':''}" data-k="${h.k}"><img src="img/${h.k==='remont'?'remont':h.img||h.k}.jpg" alt=""><span><b>${h.t}</b><small>${h.s}${S.best[h.k]?' · лучший '+S.best[h.k]+'%':''}</small></span><span class="no">${h.post?i+1:'✎'}</span></button>`).join('')}</div>
+ <details class="card"><summary><b>Для взрослого</b></summary>
+ <p>Основа — упражнения LearningApps «Событие Россия / Мир, изобретения» I и II (строки 68 и 74 описи) и родственные: «Изобретения и век», «Событие, век и страна», «Событие век, страна и человек» I–II, «Человек – предмет – событие». Исходная таблица «век × Россия × мир × изобретение» из 9 строк перегружена; здесь она разбита на четыре плёса по три века и продлена до XX века.</p>
+ <p>Как устроено: (1) <b>синхронистическая таблица</b> — века строками, три течения столбцами; (2) у каждого века один <b>якорь</b> — дата, которую знаешь твёрдо; (3) порциями по три века: прочитай → собери таблицу сам → сосед по веку → что раньше; (4) станции на <b>чередование</b> в форматах 610: современники (2017), что раньше (2021), анахронизмы (2019, 2026), рубежи 1812 и 1914, исток — хронология изобретений (2004); (5) лист в формате экзамена с баллом за каждый ответ; (6) 36 карточек уходят в интервальные повторы Музея.</p>
+ <p>Исправлено против исходников: «Гибель Титаника — Канада» (пароход шёл из Англии в Нью-Йорк), «ножницы — Леонардо» (легенда), «микроскоп — XVI век» (дата спорная, не взят), «пушка в Китае — XII век» и «стеклянное зеркало — XIII век» заменены, «Эйнштейн — бомба — блокада» пересобрана. Где год условный (862), это сказано.</p></details>`;
+ sayBtn('hello');$('#all').onclick=hAll;
+ m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());scrollTo(0,0)}
+
+/* синхронистическая таблица: строки — века */
+function syncTable(cs,opts){opts=opts||{};
+ return `<table class="sync"><thead><tr><th class="c">Век</th>${COLS.map(c=>`<th class="${c}">${D.COLS[c].t}</th>`).join('')}</tr></thead><tbody>
+ ${cs.map(c=>`<tr><td class="c"><b>${R(c)}</b><span><small>якорь: ${D.C[c].a}</small>${opts.img?`<img src="img/${D.C[c].img}.jpg" alt="">`:''}</span></td>
+ ${COLS.map(col=>{const e=card(c,col);return `<td class="${col}" data-l="${D.COLS[col].t}"><button class="cell" data-id="${e.id}"><span class="nm">${esc(e.name)}</span><span class="yr">${esc(e.y)}</span></button><div class="fx" hidden>${esc(e.fact)}</div></td>`}).join('')}</tr>`).join('')}</tbody></table>`}
+function bindSync(){m.querySelectorAll('.sync .cell').forEach(b=>b.onclick=()=>{const f=b.parentElement.querySelector('.fx');f.hidden=!f.hidden})}
+function hAll(){view='hall';$('#tt').textContent='Вся река';player.pause();
+ m.innerHTML=`<p class="cap">Шпаргалка для взрослого и для повторения</p><h2>Синхронистическая таблица</h2>
+ <p class="lead">Двенадцать веков, три течения. Нажми на событие — откроется рассказ. Читай <b>по горизонтали</b>: что происходило в одно и то же время.</p>
+ <div class="rule"><b>Как найти век по году:</b> отбрось две последние цифры и прибавь один. 1703 → 17 + 1 = <b>XVIII век</b>. Ловушка: 1900 — это ещё XIX век, а 1901 — уже XX.</div>
+ ${syncTable([9,10,11,12,13,14,15,16,17,18,19,20],{img:1})}<div class="row"><button class="btn" id="hm">К реке</button></div>`;
+ bindSync();$('#hm').onclick=home;scrollTo(0,0)}
+
+/* ---------- I. Исток ---------- */
+function hIstok(){const h=HALLS[0];go(h);let placed=[],err=0;const left=shuffle(D.ISTOK);
+ const draw=()=>{const rest=left.filter(x=>!placed.includes(x));
+  m.innerHTML=hallHead(h,'Восемь изобретений и построек древнего мира. Нажимай <b>от самого древнего к самому новому</b> — они лягут в реку по течению.')+
+  `<div class="rule">До нашей эры годы считают <b>назад</b>: 500 лет до н. э. — раньше, чем 300 лет до н. э. А после рождения Христа — вперёд, как обычно.</div>
+  <div class="flow">${placed.map(x=>`<span>${esc(x.n)}<em>${x.y}</em></span>`).join('')||'<span class="muted" style="background:none;box-shadow:none">Река пока пуста — с чего всё началось?</span>'}</div>
+  <div class="info fb info" id="inf">${placed.length?esc(placed[placed.length-1].f):'Подсказка: сначала научились <b>возить</b>, потом <b>записывать</b>, потом <b>строить</b> гигантов.'}</div>
+  <div class="opts">${rest.map(x=>`<button class="opt" data-n="${esc(x.n)}">${esc(x.n)}</button>`).join('')}</div>`;
+  sayBtn('istok');
+  m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const x=left.find(y=>y.n===b.dataset.n);const min=Math.min(...rest.map(y=>y.yr));
+   if(x.yr===min){placed.push(x);if(placed.length===left.length){const got=Math.max(0,8-err);finish('istok',got,8,[],`<div class="flow">${placed.map(x=>`<span>${esc(x.n)}<em>${x.y}</em></span>`).join('')}</div><p class="tip">Колизей (80 год) старше бумаги (105 год), хотя бумага кажется «простой вещью». Вот почему в 610 любят такие пары.</p>`)}else draw()}
+   else{err++;b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');$('#inf').innerHTML=`<b>Не сейчас.</b> «${esc(x.n)}» — ${x.y}. Есть что-то ещё древнее.`}})};
+ draw();if(S.sound)say('istok')}
+
+/* ---------- II–V. Плёсы ---------- */
+function hEpoch(i){const ep=D.EPOCHS[i],h=HALLS[i+1];go(h);let got=0,max=0;const miss=new Set();
+ const steps=['Прочитай','Собери таблицу','Сосед по веку','Что раньше?'];
+ const stepBar=n=>`<div class="steps">${steps.map((s,j)=>`<div class="${j<n?'done':j===n?'cur':''}">${s}</div>`).join('')}</div>`;
+ const cards=ep.c.flatMap(byC);
+ /* 1. прочитай */
+ m.innerHTML=hallHead(h,`${ep.r} века. Прочитай реку <b>по горизонтали</b>: что было в России, что в мире и что изобрели — в один и тот же век. Нажми на событие, чтобы узнать подробности.`,D.C[ep.c[1]].img)+stepBar(0)+syncTable(ep.c,{img:1})+
+  `<div class="tip">Запомни <b>якоря</b>: ${ep.c.map(c=>R(c)+' — '+D.C[c].a).join('; ')}.</div><div class="row"><button class="btn gold" id="go">Закрыть таблицу и собрать самому</button></div>`;
+ sayBtn(ep.k);bindSync();if(S.sound)say(ep.k);
+ $('#go').onclick=build;
+ /* 2. собери таблицу */
+ function build(){player.pause();let sel=null;const placed={},tried={};
+  const draw=()=>{const rest=shuffle(cards.filter(e=>!placed[e.id]));
+   m.innerHTML=`<p class="cap">${h.t} · ${ep.r}</p><h2>Собери таблицу</h2>${stepBar(1)}
+   <p>Выбери карточку, потом нажми на клетку её века. Цвет карточки подскажет течение, а век — решать тебе.</p>
+   <table class="sync"><thead><tr><th class="c">Век</th>${COLS.map(c=>`<th class="${c}">${D.COLS[c].t}</th>`).join('')}</tr></thead><tbody>
+   ${ep.c.map(c=>`<tr><td class="c"><b>${R(c)}</b></td>${COLS.map(col=>{const e=card(c,col);return `<td class="${col}" data-l="${D.COLS[col].t}">${placed[e.id]?`<div class="slot full">${esc(e.name)}</div>`:`<button class="slot ${sel&&sel.col===col?'live':''}" data-c="${c}" data-col="${col}" ${sel&&sel.col===col?'':'disabled'}>${sel&&sel.col===col?'сюда?':'·'}</button>`}</td>`}).join('')}</tr>`).join('')}</tbody></table>
+   <div class="tray">${rest.map(e=>`<button class="chip ${e.col} ${sel&&sel.id===e.id?'sel':''}" data-id="${e.id}">${esc(e.name)}</button>`).join('')||'<b>Таблица собрана!</b>'}</div>
+   <div class="fb info" id="inf">Хитрость: вспомни якорь века и спроси себя — это было раньше якоря или позже?</div>`;
+   m.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{sel=D.E.find(e=>e.id===b.dataset.id);draw();if(innerWidth<700){const l=m.querySelector('.slot.live');l&&l.scrollIntoView({block:'center',behavior:'smooth'})}});
+   m.querySelectorAll('.slot.live').forEach(b=>b.onclick=()=>{const c=+b.dataset.c;
+    if(c===sel.c){placed[sel.id]=1;max++;if(!tried[sel.id])got++;const e=sel;sel=null;draw();$('#inf').innerHTML=`<b>${esc(e.name)}</b> — ${esc(e.y)}. ${esc(e.fact)}`;$('#inf').className='fb ok';
+     if(Object.keys(placed).length===cards.length){$('#inf').after(nextBtn('Дальше: сосед по веку',sosed))}}
+    else{tried[sel.id]=1;miss.add(sel.id);b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+     $('#inf').innerHTML=`<b>Не ${R(c)} век.</b> Якорь ${R(c)} века — ${D.C[c].a}. «${esc(sel.name)}» было ${sel.yr<D.C[c].a.match(/\d+/)[0]?'раньше':'позже'}.`;$('#inf').className='fb no'}})};
+  draw();scrollTo(0,0)}
+ /* 3. сосед по веку */
+ function sosed(){const qs=pick(cards,3);let k=0;const res=[];
+  const one=()=>{if(k>=qs.length)return ranshe();const e=qs[k];
+   const ans=shuffle(byC(e.c).filter(x=>x.col!==e.col))[0];
+   const pool=D.E.filter(x=>x.c!==e.c&&x.col===ans.col);const near=pool.filter(x=>ep.c.includes(x.c)),far=pool.filter(x=>!ep.c.includes(x.c));
+   const opts=shuffle([ans,...pick(near,2),...pick(far,1)]);
+   m.innerHTML=`<p class="cap">${h.t} · ${ep.r}</p><h2>Сосед по веку</h2>${stepBar(2)}${prog(qs.length,k,res)}
+   <div class="qbox"><span class="tag ${e.col}">${D.COLS[e.col].t}</span><div class="big">${esc(e.name)}</div><h3>Что было в том же веке? <span class="tag ${ans.col}">${D.COLS[ans.col].t}</span></h3><div id="ch"></div><div id="fb"></div></div>`;
+   choice($('#ch'),opts.map(x=>x.name),ans.name,ok=>{res.push(ok);max++;if(ok)got++;else{miss.add(e.id);miss.add(ans.id)}
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Не тот век.'} ${R(e.c)} век: «${esc(e.name)}» (${esc(e.y)}) и «${esc(ans.name)}» (${esc(ans.y)}).</div>`;
+    $('#fb').append(nextBtn('Дальше',()=>{k++;one()}))})};
+  one()}
+ /* 4. что раньше */
+ function ranshe(){const qs=[];const pool=shuffle(cards);
+  for(const a of pool){for(const b of pool){if(qs.length>=2)break;if(a.c!==b.c&&a.col!==b.col&&!qs.some(q=>q.includes(a)||q.includes(b)))qs.push([a,b])}}
+  let k=0;const res=[];
+  const one=()=>{if(k>=qs.length)return finish(ep.k,got,max,[...miss],syncTable(ep.c));const [a,b]=qs[k],first=a.yr<b.yr?a:b;
+   m.innerHTML=`<p class="cap">${h.t} · ${ep.r}</p><h2>Что было раньше?</h2>${stepBar(3)}${prog(qs.length,k,res)}
+   <div class="qbox"><h3>Дат нет — как на экзамене. Сначала определи век каждого события.</h3><div id="ch"></div><div id="fb"></div></div>`;
+   choice($('#ch'),shuffle([a.name,b.name]),first.name,ok=>{res.push(ok);max++;if(ok)got++;else{miss.add(a.id);miss.add(b.id)}
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">«${esc(a.name)}» — ${esc(a.y)}, ${R(a.c)} век.<br>«${esc(b.name)}» — ${esc(b.y)}, ${R(b.c)} век.</div>`;
+    $('#fb').append(nextBtn('Дальше',()=>{k++;one()}))})};
+  one()}
+}
+
+/* ---------- VI. Современники ---------- */
+function hSovr(){const h=HALLS[5];go(h);const qs=pick(D.SOVR,6);let k=0,got=0;const res=[];
+ const far=(t,f)=>D.SOVR.filter(x=>x!==t&&Math.abs(x.ord-t.ord)>60).map(f);
+ const one=()=>{if(k>=qs.length)return finish('sovr',got,qs.length*2,[]);const t=qs[k];let part=0,ok1=false;
+  const step=()=>{
+   m.innerHTML=(k===0&&part===0?hallHead(h,'Я называю человека — найди <b>вещь</b> и <b>событие</b> его времени. Кто жил тогда же, тот и современник.'):`<p class="cap">${h.cap}</p><h2>${h.t}</h2>`)+prog(qs.length,k,res)+
+   `<div class="qbox"><p class="cap" style="color:var(--muted)">${esc(t.pi)}</p><div class="big">${esc(t.p)}</div>
+   <h3>${part===0?'Какая <span class="tag inv">вещь</span> появилась при его жизни?':'А какое <span class="tag w">событие</span> случилось в его время?'}</h3>
+   ${part===1?`<p class="muted">Вещь: ${esc(t.th)} ${ok1?'✓':''}</p>`:''}<div id="ch"></div><div id="fb"></div></div>`;
+   if(k===0&&part===0){sayBtn('sovr');if(S.sound)say('sovr')}
+   const ans=part===0?t.th:t.ev,opts=shuffle([ans,...pick(far(t,x=>part===0?x.th:x.ev),3)]);
+   choice($('#ch'),opts,ans,ok=>{if(ok)got++;if(part===0){ok1=ok;$('#fb').append(nextBtn('Дальше: событие',()=>{part=1;step()}))}
+    else{res.push(ok1&&ok);$('#fb').innerHTML=`<div class="fb ${ok1&&ok?'ok':'info'}"><b>${esc(t.p)} — ${esc(t.th)} — ${esc(t.ev)}.</b> ${esc(t.era)}. ${esc(t.f)}</div>`;$('#fb').append(nextBtn('Следующий человек',()=>{k++;one()}))}})};
+  step()};
+ one()}
+
+/* ---------- VII. Верстовые столбы ---------- */
+function hRubezh(){const h=HALLS[6];go(h);let r=0,got=0,max=0;
+ const round=()=>{if(r>=D.RUBEZH.length)return finish('rubezh',got,max,[]);const B=D.RUBEZH[r];const its=pick(B.items,8);let k=0;const L=[],Rt=[];
+  const draw=()=>{const it=its[k];
+   m.innerHTML=(r===0&&k===0?hallHead(h,'Верстовой столб — это рубеж. Гимназия часто спрашивает: это было <b>до</b> или <b>после</b> 1812 года? А 1914-го?'):`<p class="cap">${h.cap}</p><h2>${h.t}</h2>`)+
+   `<p><b>Столб ${B.b}</b> — ${B.t}.</p>
+   <div class="post2"><div class="side"><h4>до ${B.b}</h4>${L.map(x=>`<span class="${x.ok?'ok':'no'}">${esc(x.n)} · ${x.yr}</span>`).join('')}</div><div class="obe">${B.b}</div><div class="side"><h4>после ${B.b}</h4>${Rt.map(x=>`<span class="${x.ok?'ok':'no'}">${esc(x.n)} · ${x.yr}</span>`).join('')}</div></div>
+   ${it?`<div class="qbox"><div class="big">${esc(it.n)}</div><div class="opts"><button class="opt" data-s="0">← До ${B.b}</button><button class="opt" data-s="1">После ${B.b} →</button></div></div>`:''}`;
+   if(r===0&&k===0){sayBtn('rubezh');if(S.sound)say('rubezh')}
+   if(!it){m.append(nextBtn(r===0?'К следующему столбу':'Итог',()=>{r++;round()}));return}
+   m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const after=it.yr>B.b,ok=(b.dataset.s==='1')===after;max++;if(ok)got++;(after?Rt:L).push({n:it.n,yr:it.yr,ok});
+    if(!ok)toast(it.n+' — '+it.yr+' год, '+(after?'после':'до')+' '+B.b);k++;draw()})};
+  draw()};
+ round()}
+
+/* ---------- VIII. Что раньше ---------- */
+function hRanshe(){const h=HALLS[7];go(h);const qs=pick(D.PAIRS,10);let k=0,got=0;const res=[];
+ const cen=y=>Math.floor((y-1)/100)+1;const RR=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX','XXI'][n];
+ const one=()=>{if(k>=qs.length)return finish('ranshe',got,qs.length,[]);const q=qs[k],first=q.ya<q.yb?q.a:q.b;
+  m.innerHTML=(k===0?hallHead(h,'Дат не будет — как на экзамене 2021 года. Сначала <b>век</b> каждого события; если век один — вспомни <b>якорь</b>.'):`<p class="cap">${h.cap}</p><h2>${h.t}</h2>`)+prog(qs.length,k,res)+
+  `<div class="qbox"><h3>Что было раньше?</h3><div id="ch"></div><div id="fb"></div></div>`;
+  if(k===0){sayBtn('ranshe');if(S.sound)say('ranshe')}
+  choice($('#ch'),shuffle([q.a,q.b]),first,ok=>{res.push(ok);if(ok)got++;const same=cen(q.ya)===cen(q.yb);
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">«${esc(q.a)}» — ${q.ya}, ${RR(cen(q.ya))} век.<br>«${esc(q.b)}» — ${q.yb}, ${RR(cen(q.yb))} век.${same?'<br><i>Один и тот же век — такие пары самые коварные: тут нужен якорь.</i>':''}</div>`;
+   $('#fb').append(nextBtn('Дальше',()=>{k++;one()}))})};
+ one()}
+
+/* ---------- IX. Летописец задремал ---------- */
+function hOsh(){const h=HALLS[8];go(h);const qs=pick(D.OSHIBKA,6).sort((a,b)=>a.y-b.y);let k=0,got=0;const res=[];
+ const one=()=>{if(k>=qs.length)return finish('oshibka',got,qs.length,[]);const q=qs[k];
+  m.innerHTML=(k===0?hallHead(h,'В каждый рассказ летописца пробралась <b>вещь из другого времени</b>. Нажми на неё. Спрашивай себя: а это уже изобрели?'):`<p class="cap">${h.cap}</p><h2>${h.t}</h2>`)+prog(qs.length,k,res)+
+  `<div class="chron"><span class="yr">${q.y} год</span>${q.p.map((x,i)=>typeof x==='string'?esc(x):`<button class="ph" data-i="${i}">${esc(x[0])}</button>`).join('')}</div><div id="fb"></div>`;
+  if(k===0){sayBtn('oshibka');if(S.sound)say('oshibka')}
+  m.querySelectorAll('.ph').forEach(b=>b.onclick=()=>{const ok=q.p[+b.dataset.i][1]===1;res.push(ok);if(ok)got++;
+   m.querySelectorAll('.ph').forEach(x=>{x.disabled=true;if(q.p[+x.dataset.i][1]===1)x.classList.add('no')});if(!ok)b.style.background='#fdeec6';
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Поймал!':'Это как раз могло быть.'} ${esc(q.why)}</div>`;$('#fb').append(nextBtn('Дальше',()=>{k++;one()}))})};
+ one()}
+
+/* ---------- X. Лист 610 ---------- */
+function hList(){const h=HALLS[9];go(h);
+ const T=[];
+ pick(D.E,4).forEach(e=>T.push({kind:'век',q:`В каком веке: «${e.name}»?`,o:shuffle([e.c,e.c-1,e.c+1,e.c+(Math.random()<.5?2:-2)].filter(c=>D.C[c]).slice(0,4)).map(R),a:R(e.c),f:`${e.y} — ${R(e.c)} век.`,id:e.id}));
+ T.forEach(t=>{if(t.o.length<4){const s=new Set(t.o);for(const c of shuffle(Object.keys(D.C))){if(s.size>=4)break;s.add(R(c))}t.o=shuffle([...s])}});
+ pick(D.PAIRS,3).forEach(p=>T.push({kind:'что раньше',q:'Что было раньше?',o:shuffle([p.a,p.b]),a:p.ya<p.yb?p.a:p.b,f:`${p.a} — ${p.ya}; ${p.b} — ${p.yb}.`}));
+ pick(D.SOVR,3).forEach(s=>{const o=D.SOVR.filter(x=>Math.abs(x.ord-s.ord)>60);T.push({kind:'современники',q:`Кто жил в то время, когда появилась вещь «${s.th}» и случилось «${s.ev}»?`,o:shuffle([s.p,...pick(o,3).map(x=>x.p)]),a:s.p,f:`${s.p} — ${s.era}.`})});
+ pick(D.ODD,2).forEach(o=>T.push({kind:'лишнее',q:'Что лишнее в ряду? Три события — из одного века.',o:shuffle(o.s),a:o.odd,f:o.f}));
+ const ans={};
+ m.innerHTML=hallHead(h,'Двенадцать заданий вперемешку, как на настоящем листе. Отвечай в любом порядке, ответ можно менять. Потом нажми «Сдать лист».')+
+ `<div class="sheet">${T.map((t,i)=>`<div class="task" data-i="${i}"><h4><span class="k">${i+1}</span>${esc(t.q)} <span class="muted" style="font:400 14px 'PT Sans'">· ${t.kind} · 1 балл</span></h4><div class="opts">${t.o.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fbx"></div></div>`).join('')}</div>
+ <div class="row"><button class="btn gold" id="sub">Сдать лист</button><span class="muted" id="left">Отвечено: 0 из ${T.length}</span></div>`;
+ sayBtn('list');if(S.sound)say('list');
+ m.querySelectorAll('.task').forEach(d=>{const i=+d.dataset.i;d.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ans[i]=b.dataset.v;d.querySelectorAll('.opt').forEach(x=>x.classList.toggle('pick',x===b));$('#left').textContent='Отвечено: '+Object.keys(ans).length+' из '+T.length})});
+ $('#sub').onclick=()=>{if(Object.keys(ans).length<T.length&&!confirmLeft())return;let got=0;const miss=[];
+  m.querySelectorAll('.task').forEach(d=>{const i=+d.dataset.i,t=T[i],ok=ans[i]===t.a;if(ok)got++;else if(t.id)miss.push(t.id);
+   d.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.v===t.a)x.classList.add('ok');else if(x.dataset.v===ans[i])x.classList.add('no')});
+   d.querySelector('.fbx').innerHTML=(ok?'✓ ':'✗ ')+esc(t.f)});
+  const sum=`<div class="fb info">Итог листа: <b>${got} из ${T.length}</b>. Разбор ниже — ошибки из заданий «век» ушли в починку свитка.</div>`;
+  $('#sub').parentElement.innerHTML=`<button class="btn" id="fin">Записать результат</button>`;m.insertAdjacentHTML('afterbegin',sum);
+  $('#fin').onclick=()=>finish('list',got,T.length,miss);scrollTo(0,0)};
+ let warned=false;function confirmLeft(){if(warned)return true;warned=true;toast('Есть пустые задания. Нажми «Сдать лист» ещё раз, если уверен.');return false}}
+
+/* ---------- Починка свитка ---------- */
+function hRemont(){const h=HALLS[10];go(h);const ids=Object.keys(S.miss).filter(id=>D.E.some(e=>e.id===id));
+ if(!ids.length){m.innerHTML=hallHead(h,'Свиток цел: ошибок пока нет. Пройди плёсы и лист 610 — карточки, на которых ошибёшься, попадут сюда.','remont')+`<div class="row"><button class="btn" id="hm">К реке</button></div>`;$('#hm').onclick=home;return}
+ const qs=pick(ids,Math.min(10,ids.length)).map(id=>D.E.find(e=>e.id===id));let k=0,got=0;const res=[],fixed=[];
+ const one=()=>{if(k>=qs.length){fixed.forEach(id=>delete S.miss[id]);save();return finish('remont',got,qs.length,qs.filter(e=>!fixed.includes(e.id)).map(e=>e.id))}const e=qs[k];
+  m.innerHTML=(k===0?hallHead(h,'Здесь карточки, на которых ты ошибался. Ответишь верно — дыра в свитке заштопана.','remont'):`<p class="cap">${h.cap}</p><h2>${h.t}</h2>`)+prog(qs.length,k,res)+
+  `<div class="qbox"><span class="tag ${e.col}">${D.COLS[e.col].t}</span><div class="big">${esc(e.name)}</div><h3>В каком веке?</h3><div id="ch"></div><div id="fb"></div></div>`;
+  const opts=Object.keys(D.C).map(Number).sort((a,b)=>Math.abs(a-e.c)-Math.abs(b-e.c)).slice(0,4).sort((a,b)=>a-b);
+  choice($('#ch'),opts.map(R),R(e.c),ok=>{res.push(ok);if(ok){got++;fixed.push(e.id)}
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${esc(e.y)} — ${R(e.c)} век. Якорь: ${D.C[e.c].a}. ${esc(e.fact)}</div>`;$('#fb').append(nextBtn('Дальше',()=>{k++;one()}))})};
+ one()}
+
+postsUI();
+const hk=location.hash.slice(1),hh=HALLS.find(x=>x.k===hk);if(hh)hh.f();else home();
+</script>
+</body>
+</html>

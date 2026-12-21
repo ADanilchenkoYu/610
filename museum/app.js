@@ -326,6 +326,19 @@ function question(id, box) {
     const ls = others.filter(x => x.g === 'er'); Q.fact = e.fact; Q.typed = false; Q.reveal = e.name + ' — ' + e.def;
     if (F === 3) { Q.kind = '🧠 Эрудиция: что это?'; Q.prompt = 'Что верно про это?'; Q.big = e.name; Q.options = pickDistr(e.def, [ls.map(x => x.def)]); Q.answer = e.def; }
     else { Q.kind = F >= 4 ? 'Формат 610: вопрос на эрудицию в тексте' : '🧠 Эрудиция из длинных текстов 610'; Q.prompt = e.q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
+  } else if (e.t === 'art' && e.g === 'reka') {
+    const RN = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI', 'XXII'][n];
+    const ls = others.filter(x => x.g === 'reka'), COL = { ru: 'в России', w: 'в мире', inv: 'изобретение' };
+    Q.fact = e.fact; Q.typed = false; Q.reveal = e.name + ' — ' + e.y + ', ' + RN(e.c) + ' век'; Q.img = e.img;
+    if (F === 1) { Q.kind = 'Река времён: какой век?'; Q.prompt = 'В каком веке?'; Q.big = e.name;
+      Q.options = pickDistr(RN(e.c) + ' век', [[e.c - 1, e.c + 1, e.c + 2, e.c - 2].filter(c => c >= 9 && c <= 20).map(c => RN(c) + ' век')]); Q.answer = RN(e.c) + ' век'; }
+    else if (F === 2) { const sib = ls.filter(x => x.c === e.c), a = sib[Math.floor(Math.random() * sib.length)];
+      Q.kind = 'Река времён: сосед по веку'; Q.img = ''; Q.prompt = 'Что было в том же веке, что «' + e.name + '»?';
+      Q.options = pickDistr(a.name, [ls.filter(x => x.col === a.col && Math.abs(x.c - e.c) >= 1 && x.c !== e.c).map(x => x.name)]); Q.answer = a.name; Q.reveal = RN(e.c) + ' век: ' + e.name + ' и ' + a.name; }
+    else if (F === 3) { const o = ls.filter(x => x.col !== e.col && Math.abs(x.c - e.c) === 1); const b = o[Math.floor(Math.random() * o.length)] || ls[0];
+      Q.kind = 'Река времён: что раньше?'; Q.prompt = 'Что было раньше?'; Q.img = ''; Q.options = shuffle([e.name, b.name]); Q.answer = e.yr < b.yr ? e.name : b.name;
+      Q.reveal = e.name + ' — ' + e.y + '; ' + b.name + ' — ' + b.y; }
+    else { Q.typed = true; Q.kind = 'Формат 610: век цифрами'; Q.prompt = 'В каком веке? Напиши номер века арабскими цифрами (например, 15).'; Q.big = e.name; Q.exact = String(e.c); Q.keys = [String(e.c)]; }
   } else if (e.t === 'art' && e.g === 'lw') {
     const ls = others.filter(x => x.g === 'lw' && x.k === e.k); Q.fact = e.fact; Q.typed = false;
     if (e.k === 'word') { Q.reveal = e.name;
@@ -339,7 +352,7 @@ function question(id, box) {
       if (F <= 2 || e.k === 'trick') { Q.kind = e.k === 'trick' ? 'Вопрос с подвохом' : 'Сколькометр'; Q.prompt = q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
       else { Q.kind = F === 3 ? 'Сколькометр наоборот' : 'Формат 610: число'; Q.prompt = 'Где ответ — ' + e.n + '?'; Q.options = pickDistr(e.name, [ls.filter(x => x.n !== e.n).map(x => x.name)]); Q.answer = e.name; } }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
