@@ -197,7 +197,7 @@ function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());con
 
 /* ---------- голос ---------- */
 const player=new Audio();player.preload='auto';
-function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=2',location.href).href;player.pause();
+function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=3',location.href).href;player.pause();
  if(player.src!==u){player.src=u;player.load()}else{try{player.currentTime=0}catch(e){}}
  const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 let sayB=null,sayS='';
