@@ -326,6 +326,13 @@ function question(id, box) {
     const ls = others.filter(x => x.g === 'er'); Q.fact = e.fact; Q.typed = false; Q.reveal = e.name + ' — ' + e.def;
     if (F === 3) { Q.kind = '🧠 Эрудиция: что это?'; Q.prompt = 'Что верно про это?'; Q.big = e.name; Q.options = pickDistr(e.def, [ls.map(x => x.def)]); Q.answer = e.def; }
     else { Q.kind = F >= 4 ? 'Формат 610: вопрос на эрудицию в тексте' : '🧠 Эрудиция из длинных текстов 610'; Q.prompt = e.q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
+  } else if (e.t === 'art' && e.g === 'comp') {
+    const cs = others.filter(x => x.g === 'comp'), W = e.works[Math.floor(Math.random() * Math.min(2, e.works.length))];
+    Q.reveal = e.name + ' (' + e.years + ', ' + e.land + ') — ' + e.works.join('; '); Q.fact = e.fact;
+    if (F === 1) { Q.kind = 'Портрет в фойе'; Q.typed = false; Q.img = e.img; Q.prompt = 'Какой композитор на портрете?'; Q.options = pickDistr(e.who, [cs.map(x => x.who)]); Q.answer = e.who; }
+    else if (F === 2) { Q.kind = 'Кто сочинил?'; Q.typed = false; Q.prompt = 'Кто сочинил эту музыку?'; Q.big = W; Q.options = pickDistr(e.who, [cs.map(x => x.who)]); Q.answer = e.who; }
+    else if (F === 3) { Q.kind = 'Вспомни сам'; Q.img = e.img; Q.prompt = 'Подсказка: ' + e.clue3 + '. Кто это? Напиши фамилию.'; Q.keys = e.key; }
+    else { Q.kind = 'Формат 610: фамилия композитора'; Q.prompt = 'Композитор (' + e.land + '). ' + e.works.slice(0, 2).join('; ') + '. Напиши фамилию.'; Q.keys = e.key; }
   } else if (e.t === 'art' && e.g === 'lmon') {
     const ls = others.filter(x => x.g === 'lmon'), whos = [...new Set(ls.map(x => x.who))].filter(w => w !== e.who), cities = [...new Set(ls.map(x => x.city))].filter(c => c !== e.city);
     Q.reveal = e.who + ' — ' + e.city + ', ' + e.place + ' (' + e.year + ')'; Q.fact = e.story + ' ' + e.fact;
@@ -359,7 +366,7 @@ function question(id, box) {
       if (F <= 2 || e.k === 'trick') { Q.kind = e.k === 'trick' ? 'Вопрос с подвохом' : 'Сколькометр'; Q.prompt = q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
       else { Q.kind = F === 3 ? 'Сколькометр наоборот' : 'Формат 610: число'; Q.prompt = 'Где ответ — ' + e.n + '?'; Q.options = pickDistr(e.name, [ls.filter(x => x.n !== e.n).map(x => x.name)]); Q.answer = e.name; } }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }

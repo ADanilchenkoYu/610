@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4a0f1a">
+<title>Капельмейстер: композиторы в заданиях 610</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oranienbaum&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans+Narrow:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA: композиторы и музыка в заданиях гимназии 610 за 2003–2026 годы. Собраны все встреченные форматы: таблица
+   «автор — произведение — жанр — событие» (2007 № 6, 2018 № 2), перепутанные фамилии (2005 № 8), кто раньше и современники
+   (2006, 2017, 2021), слова по областям (2006 № 8, 2018 № 5), происхождение слов (2023 № 5), «опера − пение + танец» (2026 № 2),
+   узнавание по портрету (2020 № 12, 2021 № 12), верно / неверно / нельзя сделать вывод (2025). Тексты заданий свои.
+   METHOD: (1) явная стратегия «четыре улики»: имя, страна, жанр и сюжет, эпоха — перенос на незнакомый материал; (2) разбор
+   образца → подсказка → сам; (3) извлечение с градуированными подсказками 3/2/1; (4) «почему» после каждого ответа;
+   (5) слух: 14 знакомых тем и 3 незнакомые; (6) частичные баллы и пересчёт первичных во вторичные, как в гимназии;
+   (7) «Репетиция» возвращает ошибки, экспонаты cm-NN уходят в интервальные повторы Музея.
+   STYLE: хромолитография театральных программ около 1900 года: бордо, старое золото, слоновая кость; Oranienbaum + PT Serif.
+   AUDIO: темы набраны по нотам, ставшим общественным достоянием, и сыграны виртуальным оркестром (MuseScore General).
+   Награда — оркестр: каждый зал возвращает инструмент, и «Ода к радости» звучит теми, кого уже собрали. */
+:root{--ivory:#f6eeda;--card:#fffaf0;--ink:#2a1a17;--ink2:#5d463e;--muted:#8b7467;--line:#dcc9a5;--bord:#6b1524;--deep:#3b0b15;--gold:#b8892f;--gold2:#e3c06f;--night:#17223c;--green:#24483a;
+ --ok:#2f6b46;--okbg:#e1eddd;--bad:#a3332a;--badbg:#f6dcd3}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ivory);scroll-padding-top:80px}
+body{margin:0;min-height:100vh;color:var(--ink);font:18px/1.6 'PT Serif',Georgia,serif;overflow-x:clip;background:
+ radial-gradient(rgba(107,21,36,.05) 1px,transparent 1.4px) 0 0/7px 7px,var(--ivory)}
+h1,h2,h3{font-family:'Oranienbaum','PT Serif',serif;font-weight:400;line-height:1.06;margin:0 0 .3em;text-wrap:balance}
+h1{font-size:clamp(46px,10vw,92px)}h2{font-size:clamp(32px,6vw,50px);color:var(--bord)}h3{font-size:27px}
+.cap{font:700 15px/1.2 'PT Sans Narrow',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:14px 0 6px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:var(--deep);color:var(--ivory);border-bottom:3px double var(--gold)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:1040px;margin:0 auto;min-height:60px}
+.bar .t{flex:1;font:26px 'Oranienbaum',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:48px;min-height:48px;border:1px solid rgba(227,192,111,.5);background:transparent;color:var(--ivory);font-size:20px;border-radius:50%}
+.cnt{font:700 17px 'PT Sans Narrow',sans-serif;color:var(--gold2);white-space:nowrap}
+main{max-width:1040px;margin:0 auto;padding:16px max(4vw,14px) 96px}
+.lead{font-size:19px;max-width:42em}.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;align-items:center}
+.btn{min-height:52px;padding:10px 26px;border:1px solid var(--gold2);outline:2px solid var(--bord);background:var(--bord);color:var(--ivory);font:700 19px/1.1 'PT Sans Narrow',sans-serif;letter-spacing:.04em;margin:2px}
+.btn:active{background:var(--deep)}
+.btn.ghost{background:transparent;color:var(--bord);border-color:transparent}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.play{display:flex;align-items:center;gap:14px;width:100%;max-width:520px;min-height:76px;padding:10px 18px;background:var(--night);color:var(--ivory);border:1px solid var(--gold2);outline:2px solid var(--night);margin:10px 0;text-align:left}
+.play .ic{flex:none;width:52px;height:52px;border-radius:50%;background:var(--gold2);color:var(--night);display:grid;place-items:center;font-size:22px}
+.play b{display:block;font:24px/1.1 'Oranienbaum',serif}.play small{font:16px 'PT Sans Narrow',sans-serif;color:#cbbf9f}
+.play .pb{display:block;height:4px;background:#ffffff2b;margin-top:7px}.play .pb i{display:block;height:100%;width:0;background:var(--gold2)}
+.play .w{flex:1}
+.say{min-height:46px;border:1px solid var(--bord);color:var(--bord);background:var(--card);border-radius:999px;padding:4px 18px;font:700 17px 'PT Sans Narrow',sans-serif}.say.on{background:var(--bord);color:#fff}
+.hero{position:relative;margin:4px 0 20px;background:var(--deep);border:1px solid var(--gold2);outline:4px solid var(--deep)}
+.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.hero .ov{padding:18px max(3vw,16px) 22px;color:var(--ivory);text-align:center}
+.hero h1{margin:0;color:var(--gold2)}.hero h1 small{display:block;font:italic clamp(17px,2.6vw,23px)/1.35 'PT Serif',serif;color:var(--ivory);margin-top:8px}
+@media(min-width:720px){.hero .ov{position:absolute;inset:auto 0 0 0;padding-top:120px;background:linear-gradient(transparent,rgba(30,5,10,.93) 55%)}}
+/* оркестровая яма */
+.pit{background:var(--deep);color:var(--ivory);padding:18px 14px 20px;border:1px solid var(--gold2);outline:4px solid var(--deep);margin:22px 0}
+.pit h3{color:var(--gold2);text-align:center;font-size:32px;margin:0}.pit p{text-align:center;margin:4px auto 12px;max-width:36em;font-size:16px;color:#dccfb4}
+.seats{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 8px}
+.seat{width:86px;background:none;border:0;padding:0;color:#a99578;font:16px/1.15 'PT Sans Narrow',sans-serif;text-align:center}
+.seat span{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 5px;border-radius:50%;border:1px dashed #8d7450}
+.seat svg{width:42px;height:42px;fill:none;stroke:#8d7450;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.seat.on{color:var(--gold2)}.seat.on span{background:radial-gradient(circle at 35% 30%,#f5dc98,#b8892f);border:2px solid #f5dc98}.seat.on svg{stroke:#3b0b15}
+.seat.on.mute{opacity:.45}
+.pit .row{justify-content:center;margin-bottom:0}
+.pit .btn{outline-color:var(--gold);background:var(--gold2);color:var(--deep)}
+/* программа вечера */
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin:18px 0}
+.hall{position:relative;display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:center;text-align:left;padding:8px;background:var(--card);border:1px solid var(--line);min-height:112px}
+.hall:hover{border-color:var(--gold)}
+.hall img{width:96px;height:96px;object-fit:cover;object-position:50% 12%}
+.hall b{display:block;font:26px/1.05 'Oranienbaum',serif;color:var(--bord)}.hall small{display:block;color:var(--ink2);font:17px/1.25 'PT Sans Narrow',sans-serif;margin-top:4px}
+.hall .in{display:inline-block;margin-top:5px;font:700 15px 'PT Sans Narrow',sans-serif;color:var(--gold)}.hall.done .in{color:var(--ok)}
+.hall.rep{border:2px solid var(--bord)}
+.card{background:var(--card);border:1px solid var(--line);padding:14px 18px;margin:14px 0}
+details.card summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.rule{background:var(--card);border:1px solid var(--gold);outline:3px solid var(--card);padding:12px 16px;margin:16px 3px}
+.clues4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}@media(max-width:640px){.clues4{grid-template-columns:1fr 1fr}}
+.clues4 div{background:var(--card);border-top:3px solid var(--bord);padding:10px 12px;font-size:16px;line-height:1.4}.clues4 b{display:block;font:23px 'Oranienbaum',serif;color:var(--bord)}
+.por{display:block;margin:10px auto;width:min(100%,440px);border:1px solid var(--gold);outline:8px solid var(--card);box-shadow:0 0 0 9px var(--line),0 14px 30px rgba(60,20,10,.2)}
+.por img{display:block;width:100%;height:auto}
+.scene{display:block;width:min(100%,560px);margin:10px auto;border:1px solid var(--gold)}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:14px 0}
+.alb button{background:var(--card);border:1px solid var(--line);padding:6px;text-align:center}.alb img{display:block;width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 0}
+.alb b{display:block;font:22px/1.1 'Oranienbaum',serif;color:var(--bord);margin-top:6px}.alb small{font:16px 'PT Sans Narrow',sans-serif;color:var(--muted)}
+.bio{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:26px;align-items:start}@media(max-width:720px){.bio{grid-template-columns:1fr}}
+.bio ul{margin:6px 0;padding-left:20px}
+.talk{background:var(--night);color:var(--ivory);padding:14px 18px;margin:14px 0;font-style:italic}.talk b{font:700 15px 'PT Sans Narrow',sans-serif;letter-spacing:.08em;color:var(--gold2);display:block;font-style:normal}
+.prog{display:flex;gap:4px;margin:8px 0 14px}.prog i{flex:1;height:6px;background:var(--line)}.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--gold)}
+.q{font:700 21px/1.4 'PT Serif',serif;margin:12px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{min-height:54px;padding:10px 16px;border:1px solid var(--line);background:var(--card);font-size:18px;line-height:1.3;text-align:left}
+.opt.ok{background:var(--okbg);border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}.opt[disabled]{cursor:default}
+.opt.pick{border-color:var(--bord);box-shadow:inset 0 0 0 2px var(--bord)}
+.fb{padding:12px 16px;margin:12px 0;border:1px solid var(--ok);background:var(--okbg)}.fb.no{border-color:var(--bad);background:var(--badbg)}
+.hint{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.hint button{min-height:46px;border:1px dashed var(--gold);background:var(--card);padding:4px 14px;font:700 17px 'PT Sans Narrow',sans-serif;color:var(--ink2)}.hint button[disabled]{opacity:.5}
+.clue{background:var(--card);border:1px dashed var(--gold);padding:8px 14px;margin:6px 0}
+.score{font:72px/1.1 'Oranienbaum',serif;color:var(--bord)}
+input.txt{width:100%;min-height:52px;padding:8px 14px;border:1px solid var(--gold);background:#fff;font-size:20px}
+select.sel{width:100%;min-height:50px;border:1px solid var(--gold);background:#fff;padding:6px 8px;font:700 17px 'PT Sans Narrow',sans-serif}
+select.ok{background:var(--okbg);border-color:var(--ok)}select.no{background:var(--badbg);border-color:var(--bad)}
+/* афиши */
+.bills{display:grid;gap:10px;margin:14px 0}
+.bill{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--gold);background:var(--card);min-height:62px}
+.bill span,.bill button{display:grid;align-items:center;padding:8px 14px;font:clamp(19px,4.4vw,27px)/1.1 'Oranienbaum',serif;border:0;background:none;text-align:left}
+.bill span{text-align:right}.bill button{background:var(--bord);color:var(--ivory)}.bill button.pick{background:var(--gold2);color:var(--deep)}
+.bill.ok button{background:var(--ok)}.bill.no button{background:var(--bad)}
+/* таблица */
+.tb{display:grid;gap:12px;margin:14px 0}
+.tr{display:grid;grid-template-columns:1.1fr 1.3fr 1fr 1.6fr;gap:8px;background:var(--card);border:1px solid var(--line);padding:10px}
+.tr.h{background:none;border:0;padding:0 10px;font:700 15px 'PT Sans Narrow',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.tr div{align-self:center;font-size:17px;line-height:1.3}.tr div::before{display:none;content:attr(data-l);font:700 14px 'PT Sans Narrow',sans-serif;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+@media(max-width:760px){.tr.h{display:none}.tr{grid-template-columns:1fr 1fr}.tr div::before{display:block}}
+.eq{font:clamp(28px,6vw,44px)/1.2 'Oranienbaum',serif;text-align:center;background:var(--night);color:var(--gold2);padding:26px 14px;margin:12px 0}
+/* кто раньше */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.pick3{position:relative;background:var(--card);border:2px solid var(--line);padding:4px;text-align:center}.pick3 img{display:block;width:100%;aspect-ratio:1/1.05;object-fit:cover;object-position:50% 0}
+.pick3 b{display:block;font:clamp(17px,4vw,24px)/1.1 'Oranienbaum',serif;padding:6px 2px;overflow-wrap:anywhere}
+.pick3 .n{position:absolute;left:8px;top:8px;background:var(--bord);color:#fff;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 18px 'PT Sans Narrow',sans-serif}.pick3.sel{border-color:var(--bord)}
+.word{font:clamp(38px,9vw,60px)/1.1 'Oranienbaum',serif;text-align:center;color:var(--bord);padding:16px 0 4px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tri .opt{text-align:center;padding:12px 4px;font:700 18px 'PT Sans Narrow',sans-serif}
+.task{background:var(--card);border:1px solid var(--line);padding:14px 16px;margin:14px 0}.task h3{color:var(--bord)}
+.pts{font:700 16px 'PT Sans Narrow',sans-serif;color:var(--gold);white-space:nowrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;align-items:center;margin:8px 0}
+.g2.w{grid-template-columns:1.6fr 1fr}@media(max-width:560px){.g2.w{grid-template-columns:1fr}}
+.time{height:10px;background:var(--line);margin:8px 0}.time i{display:block;height:100%;background:var(--bord);width:100%}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:var(--gold2);border:1px solid var(--gold2);padding:12px 20px;font:700 18px 'PT Sans Narrow',sans-serif;z-index:60;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="ib" id="home" aria-label="Назад">←</button><div class="t" id="tt">Капельмейстер</div><div class="cnt" id="cnt"></div></div></header>
+<main id="m"></main>
+<script src="data.js?v=1"></script>
+<script>
+const D=window.KAPEL,$=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=id=>D.C.find(x=>x.id===id);
+const img=c=>'img/'+c.k+'.jpg',full=c=>c.n+' '+c.s;
+const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z]/g,'');
+const keyOk=(v,keys)=>{const n=norm(v);return n.length>2&&keys.some(k=>n.includes(norm(k)))};
+const names=D.C.map(c=>c.s);
+
+/* ---------- состояние и связь с Музеем ---------- */
+let S={ins:{},best:{},miss:{},seen:{},blitz:0};
+try{const s=JSON.parse(localStorage.getItem('kapel')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('kapel',JSON.stringify(S))}catch(e){}};
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;(miss||[]).forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'kapel',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+const fixed=ids=>{ids.forEach(id=>delete S.miss[id]);save()};
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+
+/* ---------- звук ---------- */
+const player=new Audio();player.preload='auto';let cur='',curEl=null,curStop=null;
+const V='?v=1';
+const paint=()=>{if(!curEl||!curEl.isConnected)return;const on=!player.paused&&!player.ended;const ic=curEl.querySelector('.ic');if(ic)ic.textContent=on?'■':'▶';else{curEl.textContent=on?'■ Остановить':curEl.dataset.l}curEl.classList.toggle('on',on);
+ const b=curEl.querySelector('.pb i');if(b)b.style.width=(player.duration?player.currentTime/player.duration*100:0)+'%'};
+['play','playing','pause','ended','timeupdate'].forEach(e=>player.addEventListener(e,paint));
+function stopAll(){player.pause();if(curStop){curStop();curStop=null}}
+function play(src,el){const same=cur===src&&curEl===el&&!player.paused;const old=curEl;stopAll();if(same)return;if(old&&old!==el){player.currentTime=0;curEl=old;paint()}
+ cur=src;curEl=el;player.src='audio/'+src+'.mp3'+V;const p=player.play();if(p&&p.catch)p.catch(()=>paint())}
+const playBtn=(id,title,sub)=>`<button class="play" id="${id}"><span class="ic">▶</span><span class="w"><b>${title}</b><small>${sub}</small><span class="pb"><i></i></span></span></button>`;
+const bindPlay=(id,src)=>{const b=$('#'+id);b.onclick=()=>play(src,b)};
+const sayRow=k=>D.VOICE.includes(k)?`<div class="row" style="margin:8px 0"><button class="say" data-say="${k}" data-l="▶ Послушать капельмейстера">▶ Послушать капельмейстера</button></div>`:'';
+const bindSay=()=>m.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>play('v_'+b.dataset.say,b));
+
+/* ---------- оркестр ---------- */
+const INS={
+ violin:['скрипка','<path d="M24 4v14M19 6h10M24 18c-7 0-9 5-6 9-5 3-5 15 6 15s11-12 6-15c3-4 1-9-6-9zM24 28v8M38 10 34 42"/>'],
+ flute:['флейта','<path d="M5 36 41 10l3 4L8 40zM17 31l0 0M23 26.500l0 0M29 22l0 0M36 16l2-4"/>'],
+ clarinet:['кларнет','<path d="M13 5l3-1 14 30-4 2zM26 36l-3 6 12 1-5-9M18 15h3M21 21h3M24 27h3"/>'],
+ oboe:['гобой','<path d="M12 3l5 9M16 12l3-1 12 25-4 2zM27 38l-1 5h9l-4-7M21 20h3M24 26h3"/>'],
+ bassoon:['фагот','<path d="M30 3v40h6V9M30 14h-9c-5 0-7 3-10 3M33 16v0M33 22v0M33 28v0"/>'],
+ horn:['валторна','<circle cx="22" cy="22" r="12"/><circle cx="22" cy="22" r="6"/><path d="M34 22c0 10 4 14 9 16M43 30v15M10 22c0-9 4-15 12-16l8-2"/>'],
+ trumpet:['труба','<path d="M4 20h30c5 0 7-3 9-7v18c-2-4-4-7-9-7H18c-6 0-6 10 0 10h10c5 0 5-8 0-10M4 17v6M19 20v-7M24 20v-7M29 20v-7"/>'],
+ cello:['виолончель','<path d="M24 3v16M20 5h8M24 19c-10 0-11 5-8 10-6 3-5 13 8 13s14-10 8-13c3-5 2-10-8-10zM24 42v4M24 30v7M42 14 33 40"/>'],
+ harp:['арфа','<path d="M12 44V8c4-6 8 4 14 2s8-2 10 0L16 44zM17 12v27M22 12v20M27 11v13M31 10v7M10 44h12"/>'],
+ timpani:['литавры','<path d="M6 20h26v6c0 9-6 13-13 13S6 35 6 26zM6 20c0-4 26-4 26 0M12 38l-3 6M26 38l3 6M42 6 28 17M38 4 24 15"/>'],
+ piano:['рояль','<path d="M5 28h38v7H5zM8 28C8 12 18 12 24 16s8 2 14 4v8M9 35v9M38 35v9M12 28v7M18 28v7M24 28v7M30 28v7M36 28v7"/>']};
+const HAVE=()=>Object.keys(INS).filter(k=>S.ins[k]);
+let AC=null,BUF={},GAIN={},mute={};
+async function orchestra(btn){if(btn.dataset.on){stopAll();return}stopAll();const h=HAVE();if(!h.length){toast('Оркестр пуст. Пройди любой зал, и первый музыкант вернётся.');return}
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();await AC.resume();btn.textContent='Музыканты рассаживаются…';btn.disabled=true;
+  await Promise.all(h.map(async k=>{if(!BUF[k]){const r=await fetch('audio/ode_'+k+'.mp3'+V);if(!r.ok)throw 0;const a=await r.arrayBuffer();BUF[k]=await new Promise((y,n)=>AC.decodeAudioData(a,y,n))}}));
+  btn.disabled=false;if(!btn.isConnected)return;
+  const t=AC.currentTime+.15,srcs=[],master=AC.createGain();master.gain.value=h.length>7?.62:h.length>3?.8:1.1;const lim=AC.createDynamicsCompressor();master.connect(lim);lim.connect(AC.destination);
+  h.forEach(k=>{const s=AC.createBufferSource();s.buffer=BUF[k];const g=GAIN[k]=AC.createGain();g.gain.value=mute[k]?0:1;s.connect(g);g.connect(master);s.start(t);srcs.push(s)});
+  btn.dataset.on=1;btn.textContent='■ Остановить';
+  const done=()=>{delete btn.dataset.on;btn.textContent='▶ «Ода к радости»'};
+  curStop=()=>{srcs.forEach(s=>{try{s.onended=null;s.stop()}catch(e){}});done()};srcs[0].onended=()=>{done();curStop=null};
+ }catch(e){btn.disabled=false;delete btn.dataset.on;btn.textContent='▶ «Ода к радости»';toast('Не получилось загрузить музыку. Проверь интернет и нажми ещё раз.')}}
+const seats=()=>Object.entries(INS).map(([k,[n,p]])=>`<button class="seat ${S.ins[k]?'on':''} ${mute[k]?'mute':''}" data-k="${k}" ${S.ins[k]?`aria-pressed="${!mute[k]}"`:''}><span><svg viewBox="0 0 48 48" aria-hidden="true">${p}</svg></span>${n}</button>`).join('');
+const RANKS=['Пустая яма','Соло','Дуэт','Трио','Квартет','Квинтет','Секстет','Септет','Октет','Нонет','Почти оркестр','Полный оркестр'];
+
+/* ---------- каркас ---------- */
+let view='home',timer=null;
+$('#home').onclick=()=>{stopAll();clearInterval(timer);if(view!=='home')home();else location.href='../'};
+const count=()=>{$('#cnt').textContent=HAVE().length+' из 11'};
+const go=h=>{view='hall';clearInterval(timer);$('#tt').textContent=h.t;scrollTo(0,0);stopAll()};
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+const head=(h,txt)=>`<p class="cap">${h.cap}</p><h2>${h.t}</h2>${sayRow(h.k)}${txt?`<p class="lead">${txt}</p>`:''}`;
+function choice(el,opts,ans,done,cls){el.innerHTML=`<div class="${cls||'opts'}">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div>`;
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===ans;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===ans)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok,b.textContent)})}
+const nextBtn=(t,f)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<button class="btn">${t}</button>`;d.firstChild.onclick=()=>{stopAll();f();const y=$('#z');if(y&&y.getBoundingClientRect().top<0)y.scrollIntoView()};return d};
+const fb=(ok,t)=>`<div class="fb ${ok?'':'no'}" role="status">${t}</div>`;
+const add=(el,h)=>el.insertAdjacentHTML('beforeend',h);
+/* соседи по эпохе труднее отличить: берём похожих */
+const distr=c=>{const near=D.C.filter(x=>x!==c&&(x.era===c.era||x.land===c.land)),far=D.C.filter(x=>x!==c&&!near.includes(x));return shuffle([c.s,...pick(near,2).map(x=>x.s),...pick(far,1).map(x=>x.s)])};
+function finish(k,got,max,miss,extra){stopAll();report(got,max,miss);const r=max?got/max:0,h=HALLS.find(x=>x.k===k);let fresh=false;
+ S.best[k]=Math.max(S.best[k]||0,Math.round(r*100));if(h.ins&&r>=.7&&!S.ins[h.ins]){S.ins[h.ins]=1;fresh=true}save();count();
+ m.innerHTML=`<p class="cap">${h.t}</p><div class="score">${got} из ${max}</div>
+ <p class="lead">${r>=.9?'Браво! Зал аплодирует стоя.':r>=.7?'Хорошо сыграно! Пара фальшивых нот, загляни в разбор.':'Оркестр сбился с ритма. Вспомни четыре улики: имя, страна, сюжет, эпоха. И попробуй ещё раз: инструмент даётся за 70 %.'}</p>${extra||''}
+ ${fresh?`<div class="pit"><h3>Вернулся музыкант: ${INS[h.ins][0]}</h3><p>Теперь у тебя ${RANKS[HAVE().length].toLowerCase()}. Послушай, как зазвучала «Ода к радости».</p><div class="seats">${seats()}</div><div class="row"><button class="btn" id="ode">▶ «Ода к радости»</button></div></div>`:''}
+ <div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">К программе</button></div>`;
+ if(fresh)bindPit();$('#ag').onclick=()=>h.f();$('#hm').onclick=home;scrollTo(0,0)}
+function bindPit(){$('#ode').onclick=e=>orchestra(e.currentTarget);m.querySelectorAll('.seat').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!S.ins[k]){const h=HALLS.find(x=>x.ins===k);toast('Этот музыкант ждёт в зале «'+h.t+'».');return}
+ mute[k]=!mute[k];b.classList.toggle('mute',!!mute[k]);b.setAttribute('aria-pressed',!mute[k]);if(GAIN[k])GAIN[k].gain.value=mute[k]?0:1})}
+
+const HALLS=[
+ {k:'pro',cap:'Номер 1 · стратегия',t:'Увертюра',s:'Четыре улики, по которым узнают любого композитора',f:hPro,ins:'violin',img:'master'},
+ {k:'foye',cap:'Антракт',t:'Фойе',s:'20 портретов: истории, музыка, вопросы для разговора',f:hFoye,img:'tchaikovsky'},
+ {k:'port',cap:'Номер 2 · 610: 2020, 2021',t:'Портрет в фойе',s:'Кто это? Без подсказок 3 балла',f:hPort,ins:'flute',img:'mussorgsky'},
+ {k:'sluh',cap:'Номер 3 · на слух',t:'Угадай с первых нот',s:'Знакомые темы и одна загадка',f:hSluh,ins:'clarinet',img:'s_swan'},
+ {k:'afi',cap:'Номер 4 · 610: 2005 № 8',t:'Перепутанные афиши',s:'Верни композиторам их фамилии. Берегись писателей!',f:hAfi,ins:'oboe',img:'verdi'},
+ {k:'tab',cap:'Номер 5 · 610: 2007 № 6, 2018 № 2',t:'Большая таблица',s:'Автор, произведение, жанр, сюжет. Самые дорогие баллы',f:hTab,ins:'bassoon',img:'s_igor'},
+ {k:'alch',cap:'Номер 6 · 610: 2026 № 2',t:'Алхимия слов',s:'Опера − пение + танец = ?',f:hAlch,ins:'horn',img:'s_nut'},
+ {k:'time',cap:'Номер 7 · 610: 2006, 2017, 2021',t:'Кто раньше?',s:'Расставь по времени и найди современников',f:hTime,ins:'trumpet',img:'bach'},
+ {k:'dict',cap:'Номер 8 · 610: 2006 № 8, 2018 № 5, 2023 № 5',t:'Словарь оркестра',s:'Фуэте, терция, либретто: что откуда?',f:hDict,ins:'cello',img:'s_giselle'},
+ {k:'src',cap:'Номер 9 · книги, мифы, история',t:'Откуда сюжет?',s:'Пушкин, Гюго, викинги и Древний Рим на сцене',f:hSrc,ins:'harp',img:'s_ruslan'},
+ {k:'tf',cap:'Номер 10 · исправь ошибку',t:'Суфлёр ошибся',s:'Правда или нет? А если нет, что исправить?',f:hTf,ins:'timpani',img:'s_flute'},
+ {k:'list',cap:'Номер 11 · формат экзамена',t:'Лист 610',s:'Восемь заданий подряд и пересчёт баллов, как в гимназии',f:hList,ins:'piano',img:'s_valk'},
+ {k:'blitz',cap:'На бис',t:'Блиц-концерт',s:'60 секунд. Сколько вопросов успеешь?',f:hBlitz,img:'s_bee'},
+ {k:'rep',cap:'Работа над ошибками',t:'Репетиция',s:'Композиторы, на которых ты сбился',f:hRep,img:'beethoven'}
+];
+
+function home(){view='home';$('#tt').textContent='Капельмейстер';count();const nm=Object.keys(S.miss).filter(C).length,n=HAVE().length;
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Капельмейстер дирижирует оркестром в старинном театре"><div class="ov"><h1>Капельмейстер<small>Двадцать композиторов, семнадцать мелодий и пропавший оркестр</small></h1></div></div>
+ <p class="lead">Перед премьерой из театра разбежались музыканты. Каждый зал возвращает одного. Собери всех одиннадцать, и «Ода к радости» зазвучит во всю силу.</p>
+ ${sayRow('intro')}
+ <section class="pit"><h3>${RANKS[n]}</h3><p>${n?'Нажми на музыканта, чтобы он помолчал или снова заиграл.':'Первой вернётся скрипка. Она ждёт в зале «Увертюра».'}</p><div class="seats">${seats()}</div><div class="row"><button class="btn" id="ode">▶ «Ода к радости»</button></div></section>
+ <p class="cap">Программа вечера</p>
+ <div class="halls">${HALLS.map(h=>`<button class="hall ${h.ins&&S.ins[h.ins]?'done':''} ${h.k==='rep'&&nm?'rep':''}" data-k="${h.k}"><img src="img/${h.img}.jpg" alt="" loading="lazy"><span><b>${h.t}</b><small>${h.s}</small><span class="in">${h.ins?(S.ins[h.ins]?'✓ '+INS[h.ins][0]+' на месте':'вернёт: '+INS[h.ins][0]):h.k==='rep'?(nm?'ждут: '+nm:'ошибок нет'):h.k==='blitz'?'рекорд: '+S.blitz:'прочитано '+Object.keys(S.seen).length+' из 20'}${h.ins&&S.best[h.k]?' · лучший результат '+S.best[h.k]+' %':''}</span></span></button>`).join('')}</div>
+ <details class="card"><summary><b>Для взрослого</b></summary>
+ <p>Квиз собран по листам вступительных 610 за 2003–2026 годы. Чаще всего там встречается Моцарт, за ним Чайковский и Бах, потом Глинка, Бородин, Римский-Корсаков, Бетховен, Мусоргский, Верди, Вагнер, Штраус, Шопен, Адан, Хачатурян и Сибелиус. Вивальди, Бизе, Григ, Прокофьев и Шостакович добавлены для кругозора и переноса.</p>
+ <p>Самые дорогие музыкальные задания 2018 года: таблица «автор, произведение, жанр, событие» (до 110 вторичных баллов) и слова по областям (120). Поэтому залам 5 и 8 стоит уделить больше времени. Задания здесь свои, в формате гимназии, а не копии экзаменационных.</p>
+ <p>Шкала в «Листе 610» примерная: она показывает принцип, по которому трудные пункты стоят дороже, но не официальный пересчёт. Ошибки уходят в «Репетицию» и в повторы Музея.</p>
+ <p>Портреты нарисованы по известным прижизненным портретам и фотографиям, это не репродукции. Мелодии набраны по старым нотам и сыграны виртуальным оркестром. Для Глинки, Бородина, Сибелиуса, Прокофьева, Хачатуряна и Шостаковича мелодий пока нет: вместо них словесные улики.</p>
+ <p>Легенды отмечены как легенды: Сальери не травил Моцарта, а название «Лунная» придумал не Бетховен.</p></details>`;
+ bindSay();bindPit();m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());scrollTo(0,0)}
+
+/* общий ход зала: вопросы по одному */
+function run(h,intro,T,draw,opt){opt=opt||{};go(h);let i=0,got=0,max=0;const res=[],miss=[];m.innerHTML=head(h,intro)+(opt.pre||'')+'<div id="z"></div>';bindSay();const z=$('#z');
+ const step=()=>{if(i>=T.length){if(opt.end)opt.end(res,T);return finish(h.k,got,max,[...new Set(miss)])}
+  z.innerHTML=prog(T.length,i,res)+'<div id="b"></div><div id="o"></div>';
+  draw(T[i],$('#b'),$('#o'),(g,mx,id,html)=>{got+=g;max+=mx;const ok=g===mx||(mx===3&&g>0);res.push(ok);if(g<mx&&g===0&&id)miss.push(id);else if(!ok&&id)miss.push(id);if(html)add($('#o'),html);$('#o').appendChild(nextBtn(i<T.length-1?'Дальше':'Итог',()=>{i++;step()}));bindSay()})};step()}
+
+/* 1. Увертюра */
+function hPro(){run(HALLS[0],'Композитора можно узнать, даже если ты о нём почти ничего не помнишь. Ищи четыре улики, как сыщик.',D.PRO,(t,b,o,done)=>{b.innerHTML=`<p class="q">${esc(t.q)}</p>`;
+ choice(o,shuffle(t.o),t.a,ok=>done(ok?1:0,1,t.id,fb(ok,`<b>${ok?'Верно!':'Ответ: '+esc(t.a)+'.'}</b> Сработала улика «${t.u}». ${esc(t.w)}`)))},
+ {pre:`<div class="clues4"><div><b>Имя</b>Есть отчество? Русский. Джузеппе? Итальянец.</div><div><b>Страна</b>Полонез польский, вальс венский.</div><div><b>Сюжет и жанр</b>О чём? Поют или танцуют?</div><div><b>Эпоха</b>Парик, сюртук или пиджак?</div></div>
+ <div class="rule"><b>Образец.</b> В таблице стоит: «… — „Снегурочка“ — опера — …». Сюжет русский, значит, и композитор, скорее всего, русский. Жанр — опера, в ней поют. Из русских сказочников-композиторов это Римский-Корсаков. А пьесу-сказку написал Островский. Клетка за клеткой, и строка готова.</div>`})}
+
+/* Фойе */
+function hFoye(){const h=HALLS[1];go(h);m.innerHTML=head(h,'Подойди к любому портрету: у каждого есть история, а у многих и музыка.')+`<div class="alb">${D.C.slice().sort((a,b)=>a.b-b.b).map(c=>`<button data-id="${c.id}"><img src="${img(c)}" alt="" loading="lazy"><b>${c.s}</b><small>${c.land}${S.seen[c.id]?' · ✓':''}</small></button>`).join('')}</div>`;bindSay();
+ m.querySelectorAll('.alb button').forEach(b=>b.onclick=()=>bio(C(b.dataset.id)))}
+function bio(c){stopAll();S.seen[c.id]=1;save();scrollTo(0,0);const L=D.C.slice().sort((a,b)=>a.b-b.b),j=L.indexOf(c);
+ m.innerHTML=`<div class="bio"><div><span class="por"><img src="${img(c)}" alt="Портрет: ${full(c)}"></span></div><div><p class="cap">${c.land} · ${c.b}–${c.d} · ${c.era}</p><h2>${full(c)}</h2>
+ ${c.aud?playBtn('pl',c.at,'послушай фрагмент'):''}<p>${esc(c.story)}</p><p><b>Кстати.</b> ${esc(c.link)}</p><p><b>Главное:</b></p><ul>${c.works.map(w=>`<li>${esc(w)}</li>`).join('')}</ul>
+ <div class="talk"><b>ПОГОВОРИМ?</b>${esc(c.talk)}</div>${c.core?`<p class="muted">Встречался в заданиях 610: ${c.core}.</p>`:''}</div></div>
+ <div class="row"><button class="btn" id="nx">Следующий портрет</button><button class="btn ghost" id="bk">Все портреты</button></div>`;
+ if(c.aud)bindPlay('pl','m_'+c.aud);$('#bk').onclick=hFoye;$('#nx').onclick=()=>bio(L[(j+1)%L.length])}
+
+/* 2. Портрет в фойе */
+function hints(o3,list){let pts=3;const w=document.createElement('div');w.innerHTML=`<div class="hint">${list.map((x,i)=>`<button data-i="${i}">${x[0]} (−1)</button>`).join('')}</div><div class="cl"></div>`;o3.appendChild(w);
+ w.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.disabled=true;pts--;add(w.querySelector('.cl'),`<div class="clue">${esc(list[+b.dataset.i][1])}</div>`)});return{pts:()=>Math.max(1,pts),off:()=>w.querySelectorAll('button').forEach(b=>b.disabled=true)}}
+function hPort(){const core=D.C.filter(c=>c.core),T=shuffle([...pick(core,7),...pick(D.C.filter(c=>!c.core),2)]);
+ run(HALLS[2],'Посмотри на одежду, волосы, очки. Сначала попробуй сам: это 3 балла. Каждая подсказка стоит один балл.',T,(c,b,o,done)=>{b.innerHTML=`<span class="por"><img src="${img(c)}" alt="Портрет композитора"></span><p class="q">Кто это?</p>`;
+ const H=hints(b,[['Подсказка про жизнь',c.clue],['Страна и век',c.land+', '+c.b+'–'+c.d]]);choice(o,distr(c),c.s,ok=>{H.off();done(ok?H.pts():0,3,c.id,fb(ok,`<b>${ok?'Верно, +'+H.pts()+'.':'Это '+c.s+'.'}</b> ${full(c)}. Запомни примету: ${esc(c.look)}.`))})})}
+
+/* 3. На слух */
+function hSluh(){const base=pick(D.C.filter(c=>c.aud),7).map(c=>({c,aud:c.aud,t:c.at,h:D.EAR[c.aud]})),x=D.MORE[Math.floor(Math.random()*D.MORE.length)];
+ const T=[...base,{c:C(x.c),aud:x.aud,t:x.t,h:x.h,nw:1}];
+ run(HALLS[3],'Нажми на ноты и слушай. Какой инструмент ведёт? Весело или грустно? Можно слушать сколько угодно раз.',T,(t,b,o,done)=>{b.innerHTML=(t.nw?'<div class="rule"><b>Загадка вечера.</b> Этой мелодии в фойе не было. Узнай автора по стилю.</div>':'')+playBtn('pl','Что это звучит?','нажми и слушай')+'<p class="q">Чья это музыка?</p>';bindPlay('pl','m_'+t.aud);
+ const H=hints(b,[['Что слышно',t.h],['Страна',t.c.land]]);choice(o,distr(t.c),t.c.s,ok=>{H.off();done(ok?H.pts():0,3,t.c.id,fb(ok,`<b>${ok?'Верно, +'+H.pts()+'.':'Это '+t.c.s+'.'}</b> ${t.c.s}, ${esc(t.t)}. ${esc(t.h)}`))})})}
+
+/* 4. Афиши */
+function hAfi(){const all=D.C.map(c=>({n:c.n,s:c.s,id:c.id,w:c.clue})),used=[],T=[];for(let r=0;r<4;r++){const p=pick(all.filter(x=>!used.includes(x)),r<2?4:5);used.push(...p);T.push([...p,...pick(D.TRAP,r%2?1:0)])}
+ run(HALLS[4],'Типограф перепутал фамилии. Нажми на одну фамилию, потом на другую, и они поменяются местами.',T,(t,b,o,done)=>{let ord=shuffle(t.map(x=>x.s));while(ord.some((s,i)=>s===t[i].s)&&t.length>2&&Math.random()<.9)ord=shuffle(ord);let sel=-1,over=false;const rows=shuffle(t);
+ if(rows.every((x,i)=>x.s===ord[i]))ord.push(ord.shift());
+ const draw=()=>{b.innerHTML=`<div class="bills">${rows.map((x,i)=>`<div class="bill ${over?(x.s===ord[i]?'ok':'no'):''}"><span>${x.n}</span><button data-i="${i}" class="${sel===i?'pick':''}" ${over?'disabled':''}>${ord[i]}</button></div>`).join('')}</div>`;
+  b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const i=+x.dataset.i;if(sel<0)sel=i;else{[ord[sel],ord[i]]=[ord[i],ord[sel]];sel=-1}draw()})};draw();
+ o.innerHTML='<div class="row"><button class="btn" id="ck">Проверить афиши</button></div>';$('#ck').onclick=()=>{over=true;sel=-1;const bad=rows.filter((x,i)=>x.s!==ord[i]);draw();o.innerHTML='';const g=rows.length-bad.length;bad.forEach(x=>{if(x.id&&x!==bad[0])S.miss[x.id]=1});save();
+  done(g,rows.length,(bad.find(x=>x.id)||{}).id,fb(!bad.length,`<b>${bad.length?g+' из '+rows.length+' на месте.':'Все фамилии на месте!'}</b><br>${rows.map(x=>`${x.n} <b>${x.s}</b>: ${esc(x.w)}`).join('<br>')}`))}})}
+
+/* 5. Большая таблица */
+const GEN=[...new Set(D.W.map(w=>w.g))];
+function mkTable(n){let R;do{R=pick(D.W.filter(w=>w.kind),n)}while(new Set(R.map(w=>w.a)).size<n||new Set(R.map(w=>w.src)).size<n);
+ return R.map(w=>{const hide=pick(['a','g','src'],2);return{w,hide}})}
+const COL={a:'Автор',t:'Произведение',g:'Жанр',src:'Сюжет, событие'};
+const cell=(w,k)=>k==='a'?C(w.a).s:w[k];
+function tableHTML(R){const O={a:shuffle([...new Set([...R.map(r=>C(r.w.a).s),...pick(names,3)])]),g:shuffle([...new Set([...R.map(r=>r.w.g),'опера','балет','симфония','басня'])]),src:shuffle([...new Set([...R.map(r=>r.w.src),...pick(D.W.filter(w=>w.kind).map(w=>w.src),2)])])};
+ return `<div class="tb"><div class="tr h">${['a','t','g','src'].map(k=>`<div>${COL[k]}</div>`).join('')}</div>${R.map((r,i)=>`<div class="tr">${['a','t','g','src'].map(k=>`<div data-l="${COL[k]}">${r.hide.includes(k)?`<select class="sel" data-i="${i}" data-c="${k}" aria-label="${COL[k]}: ${esc(r.w.t)}"><option value="">?</option>${O[k].map(x=>`<option>${esc(x)}</option>`).join('')}</select>`:esc(cell(r.w,k))}</div>`).join('')}</div>`).join('')}</div>`}
+function checkTable(el,R){let g=0,mx=0,miss=[];el.querySelectorAll('.tb select').forEach(s=>{const w=R[+s.dataset.i].w,ok=s.value===cell(w,s.dataset.c);mx++;if(ok)g++;else miss.push(w.a);s.classList.add(ok?'ok':'no');s.disabled=true});return{g,mx,miss}}
+const tableAns=R=>R.map(r=>`${C(r.w.a).s}, ${esc(r.w.t)}: ${r.w.g}; ${esc(r.w.src)}`).join('<br>');
+function hTab(){const T=[mkTable(3),mkTable(4),mkTable(4)];run(HALLS[5],'В каждой строке пропали две клетки. Начни с той, в которой уверен: она подскажет остальные. Балл даётся за каждую клетку, поэтому пустых не оставляй.',T,(R,b,o,done)=>{b.innerHTML=tableHTML(R);o.innerHTML='<div class="row"><button class="btn" id="ck">Проверить таблицу</button></div>';
+ $('#ck').onclick=()=>{const e=[...b.querySelectorAll('select')].filter(s=>!s.value).length;if(e&&!$('#ck').dataset.w){$('#ck').dataset.w=1;$('#ck').textContent='Всё равно проверить';toast('Пустых клеток: '+e+'. Рискни: за догадку баллы не снимают.');return}
+ const r=checkTable(b,R);o.innerHTML='';r.miss.forEach(id=>S.miss[id]=1);save();done(r.g,r.mx,r.miss[0],fb(r.g===r.mx,`<b>${r.g} из ${r.mx} клеток.</b><br>${tableAns(R)}`))}})}
+
+/* 6. Алхимия */
+function hAlch(){run(HALLS[6],'Слово можно разобрать на части, как в алхимии: что-то убрать, что-то добавить.',shuffle(D.ALCH),(t,b,o,done)=>{b.innerHTML=`<div class="eq">${esc(t.q)} = ?</div>`;choice(o,shuffle([t.a,...t.o]),t.a,ok=>done(ok?1:0,1,null,fb(ok,`<b>${ok?'Превращение удалось!':'Получится '+esc(t.a)+'.'}</b> ${esc(t.w)}`)))},
+ {pre:'<div class="rule"><b>Образец.</b> Опера − пение + танец = ? Опера — это спектакль с оркестром, где поют. Пение убрали, осталось: спектакль с оркестром. Добавили танец. Получился балет.</div>'})}
+
+/* 7. Кто раньше */
+function hTime(){const T=[];for(let i=0;i<5;i++){let p;do{p=pick(D.C,3)}while((p=p.sort((a,b)=>a.b-b.b),p[1].b-p[0].b<22||p[2].b-p[1].b<22));T.push({p})}const Q=[];T.forEach((x,i)=>{Q.push(x);if(i<4)Q.push({q:0})});const cs=pick(D.CONT,4);Q.filter(x=>x.q===0).forEach((x,i)=>Object.assign(x,cs[i]));
+ run(HALLS[7],'Точный год помнить не нужно. Смотри на костюм и вспоминай соседей по времени: Петра I, Пушкина, блокаду.',Q,(t,b,o,done)=>{if(t.q){b.innerHTML=`<p class="q">${esc(t.q)}</p>`;choice(o,shuffle(t.o),t.a,ok=>done(ok?1:0,1,t.id,fb(ok,`<b>${ok?'Верно!':'Ответ: '+esc(t.a)+'.'}</b> ${esc(t.w)}`)));return}
+ const ord=[];b.innerHTML=`<p class="q">Нажми по порядку: кто родился раньше всех, потом второй, потом третий.</p><div class="three">${shuffle(t.p).map(c=>`<button class="pick3" data-id="${c.id}"><img src="${img(c)}" alt=""><b>${c.s}</b></button>`).join('')}</div>`;
+ b.querySelectorAll('.pick3').forEach(x=>x.onclick=()=>{const id=x.dataset.id,at=ord.indexOf(id);if(ord.length===3)return;if(at>=0){ord.splice(at,1)}else ord.push(id);b.querySelectorAll('.pick3').forEach(y=>{const n=ord.indexOf(y.dataset.id);y.classList.toggle('sel',n>=0);const s=y.querySelector('.n');if(s)s.remove();if(n>=0)add(y,`<span class="n">${n+1}</span>`)});
+  if(ord.length===3){const g=ord.filter((id,i)=>id===t.p[i].id).length;done(g,3,(ord.find((id,i)=>id!==t.p[i].id)),fb(g===3,`<b>${g===3?'Точно по порядку!':'На своём месте: '+g+' из 3.'}</b><br>${t.p.map(c=>`${c.s}: ${c.b}–${c.d}, ${c.era}`).join('<br>')}`))}})})}
+
+/* 8. Словарь */
+function hDict(){const T=[...shuffle([...pick(D.WORDS.filter(w=>w[1]==='Музыка'),4),...pick(D.WORDS.filter(w=>w[1]==='Балет'),3),...pick(D.WORDS.filter(w=>w[1]==='Живопись'),2)]).map(w=>({w})),...pick(D.DICT,6)];
+ run(HALLS[8],'Сначала разложи слова по трём ящикам. Незнакомое слово не страшно: прислушайся, на что оно похоже.',T,(t,b,o,done)=>{if(t.w){b.innerHTML=`<div class="word">${t.w[0]}</div><p style="text-align:center;margin:0">Откуда это слово?</p>`;choice(o,D.AREAS,t.w[1],ok=>done(ok?1:0,1,null,fb(ok,`<b>${t.w[1]}.</b> ${t.w[0][0].toUpperCase()+t.w[0].slice(1)} — ${esc(t.w[2])}.`)),'tri');return}
+ b.innerHTML=`<p class="q">${esc(t.q)}</p>`;choice(o,shuffle(t.o),t.a,ok=>done(ok?1:0,1,null,fb(ok,`<b>${ok?'Верно!':'Ответ: '+esc(t.a)+'.'}</b> ${esc(t.w)}`)))})}
+
+/* 9. Откуда сюжет */
+function hSrc(){const P=pick(D.W.filter(w=>w.img),7),Q=pick(D.W.filter(w=>w.kind&&!w.img),3);run(HALLS[9],'Оперы и балеты редко придумывали с нуля. Сюжет брали из книг, мифов и истории.',shuffle([...P,...Q]),(w,b,o,done)=>{b.innerHTML=(w.img?`<img class="scene" src="img/${w.img}.jpg" alt="Сцена из спектакля">`:'')+`<p class="q">${w.g[0].toUpperCase()+w.g.slice(1)} ${esc(w.t)}. Откуда взят сюжет?</p>`;
+ choice(o,shuffle([w.src,...pick([...new Set(D.W.filter(x=>x.kind&&x.src!==w.src).map(x=>x.src))],3)]),w.src,ok=>{let g=ok?1:0;const p=document.createElement('div');p.innerHTML=`<p class="q">А кто написал музыку?</p><div></div>`;o.appendChild(p);
+ choice(p.lastChild,distr(C(w.a)),C(w.a).s,ok2=>{g+=ok2?1:0;done(g,2,w.a,fb(g===2,`${C(w.a).s}, ${w.g} ${esc(w.t)}, ${w.y} год. Сюжет: ${esc(w.src)}.`))})})})}
+
+/* 10. Суфлёр */
+function hTf(){run(HALLS[10],'Суфлёр подсказывает из будки и всё путает. Если нашёл ошибку, объясни, что исправить: за это отдельный балл.',pick(D.TF,10),(t,b,o,done)=>{b.innerHTML=`<p class="q">«${esc(t.t)}»</p>`;choice(o,['Правда','Ошибка'],t.ok?'Правда':'Ошибка',ok=>{const e=x=>`<b>${t.ok?'Это правда.':'Здесь ошибка.'}</b> ${esc(t.w)}`;if(t.ok||!ok){done(ok?(t.ok?1:1):0,t.ok?1:2,t.id,fb(ok,e()));return}
+ const p=document.createElement('div');p.innerHTML='<p class="q">Верно, ошибка есть. Что исправить?</p><div></div>';o.appendChild(p);choice(p.lastChild,shuffle(t.o),t.a,k=>done(k?2:1,2,t.id,fb(k,e())))})})}
+
+/* 11. Лист 610 */
+function hList(){const h=HALLS[11];go(h);
+ const P=pick(D.C.filter(c=>c.core),2),N=pick(D.C.filter(c=>c.core&&!P.includes(c)),4),tr=pick(D.TRAP,1)[0],R=mkTable(4),WR=shuffle([...pick(D.WORDS.filter(w=>w[1]==='Музыка'),3),...pick(D.WORDS.filter(w=>w[1]==='Балет'),2),...pick(D.WORDS.filter(w=>w[1]==='Живопись'),1)]),A=pick(D.ALCH,2),X=pick(D.C.filter(c=>c.aud),2);
+ let O;do{O=pick(D.C,4).sort((a,b)=>a.b-b.b)}while(O.some((c,i)=>i&&c.b-O[i-1].b<15));const OS=shuffle(O);
+ const fam=shuffle([...N.map(c=>c.s),tr.s,...pick(names.filter(s=>s!=='Бах'&&!N.some(c=>c.s===s)),2)]),nm=shuffle([...N.map(c=>({n:c.n,s:c.s,id:c.id})),tr]);
+ const sel=(id,op,l)=>`<select class="sel" data-q="${id}" aria-label="${esc(l)}"><option value="">?</option>${op.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
+ const E=[];const reg=(a,id,keys)=>{E.push({a,id,keys});return E.length-1};
+ const t1=P.map(c=>`<div><span class="por" style="max-width:260px"><img src="${img(c)}" alt="Портрет"></span><input class="txt" data-q="${reg(c.s,c.id,c.key)}" placeholder="Фамилия" autocomplete="off" aria-label="Фамилия композитора на портрете"></div>`).join('');
+ const t2=nm.map(x=>`<div class="g2"><b>${x.n}</b>${sel(reg(x.s,x.id),fam,x.n)}</div>`).join('');
+ const t4=WR.map(w=>`<div class="g2"><b>${w[0]}</b>${sel(reg(w[1]),D.AREAS,w[0])}</div>`).join('');
+ const t5=A.map(a=>`<p class="q" style="margin-bottom:4px">${esc(a.q)} =</p>${sel(reg(a.a),shuffle([a.a,...a.o]),a.q)}`).join('');
+ const t6=OS.map(c=>`<div class="g2"><b>${c.s}</b>${sel(reg(String(O.indexOf(c)+1),c.id),['1','2','3','4'],c.s)}</div>`).join('');
+ const t7=X.map((c,i)=>playBtn('x'+i,'Фрагмент '+(i+1),'нажми и слушай')+`<input class="txt" data-q="${reg(c.s,c.id,c.key)}" placeholder="Композитор" autocomplete="off" aria-label="Композитор фрагмента ${i+1}">`).join('');
+ const t8=shuffle(D.TEXT.q).map(x=>`<div class="g2 w"><span>${esc(x[0])}</span>${sel(reg(x[1]),['верно','неверно','нельзя сделать вывод'],x[0])}</div>`).join('');
+ const task=(n,t,p,b)=>`<div class="task"><h3>${n}. ${t} <span class="pts">${p} б.</span></h3>${b}</div>`;
+ m.innerHTML=head(h,'Как на экзамене: всё сразу, порядок любой. Начни с лёгкого. Не знаешь — рассуждай и пиши догадку: пустая клетка точно ноль.')+
+ task(1,'Кто на портретах?',2,`<div class="g2">${t1}</div>`)+task(2,'Верни фамилии. Осторожно, один из них не композитор',5,t2)+task(3,'Заполни таблицу',8,`<div id="tbl">${tableHTML(R)}</div>`)+task(4,'Из какой области слово?',6,t4)+task(5,'Реши равенства',2,t5)+task(6,'Поставь номера: кто родился раньше всех, тому 1',4,t6)+task(7,'Чья музыка звучит?',2,t7)+task(8,'Прочитай текст. Верно, неверно или нельзя сделать вывод?',4,`<p>${esc(D.TEXT.t)}</p>${t8}`)+
+ `<div class="row"><button class="btn" id="sub">Сдать лист</button></div><div id="res"></div>`;bindSay();X.forEach((c,i)=>bindPlay('x'+i,'m_'+c.aud));
+ $('#sub').onclick=()=>{stopAll();const empt=[...m.querySelectorAll('select,input')].filter(x=>!x.value).length;if(empt&&!$('#sub').dataset.w){$('#sub').dataset.w=1;$('#sub').textContent='Сдать как есть';toast('Пустых клеток: '+empt+'. Попробуй угадать!');return}
+  let g=0,mx=E.length;const miss=[];E.forEach((e,i)=>{const el=m.querySelector(`[data-q="${i}"]`),ok=e.keys?keyOk(el.value,e.keys):el.value===e.a;if(ok)g++;else{if(e.id)miss.push(e.id);el.insertAdjacentHTML('afterend',`<div class="fb no" style="margin:4px 0;padding:6px 12px">${esc(e.a)}</div>`)}el.classList.add(ok?'ok':'no');el.disabled=true});
+  const r=checkTable($('#tbl'),R);g+=r.g;mx+=r.mx;miss.push(...r.miss);if(r.g<r.mx)add($('#tbl'),fb(false,tableAns(R)));
+  const sec=p=>Math.round(200*Math.pow(p/mx,1.7)),W=520,H=200,x=p=>26+p/mx*(W-60),y=s=>H-24-s/200*(H-54);
+  const line=Array.from({length:mx+1},(_,p)=>(p?'L':'M')+x(p).toFixed(1)+' '+y(sec(p)).toFixed(1)).join('');
+  $('#sub').parentElement.remove();$('#res').innerHTML=`<div class="card"><p class="cap">Проверка</p><div class="score">${g} из ${mx}</div><p>Примерно <b>${sec(g)} из 200</b> вторичных баллов. ${empt?'Пустых клеток было '+empt+'. ':'Ни одной пустой клетки, так и надо. '}</p>
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:560px;height:auto" role="img" aria-label="Как первичные баллы превращаются во вторичные"><path d="M26 ${H-24}H${W-20}M26 ${H-24}V14" stroke="#8b7467" fill="none"/><path d="${line}" stroke="#6b1524" stroke-width="3" fill="none"/><circle cx="${x(g)}" cy="${y(sec(g))}" r="8" fill="#b8892f"/><text x="${Math.min(x(g),W-60)}" y="${y(sec(g))-14}" text-anchor="middle" font-family="PT Sans Narrow" font-weight="700" font-size="18" fill="#2a1a17">ты: ${sec(g)}</text><text x="${W-20}" y="${H-5}" text-anchor="end" font-family="PT Sans Narrow" font-size="15" fill="#8b7467">верные клетки</text></svg>
+  <p class="muted">Кривая примерная. Она показывает правило гимназии: чем труднее пункт и чем меньше ребят его решило, тем дороже он стоит. Последние баллы самые ценные.</p><div class="row"><button class="btn" id="fin">Записать результат</button></div></div>`;
+  $('#res').scrollIntoView({behavior:'smooth'});$('#fin').onclick=()=>finish('list',g,mx,[...new Set(miss)])}}
+
+/* Блиц */
+function blitzQ(){const r=Math.floor(Math.random()*7),c=D.C[Math.floor(Math.random()*20)],w=D.W[Math.floor(Math.random()*D.W.length)];
+ if(r===0)return{im:img(c),q:'Кто это?',a:c.s,o:distr(c),id:c.id};
+ if(r===1||r===2)return{q:`${w.g[0].toUpperCase()+w.g.slice(1)} ${w.t}. Кто автор?`,a:C(w.a).s,o:distr(C(w.a)),id:w.a};
+ if(r===3){const L=[...new Set(D.C.map(x=>x.land))].filter(x=>x!==c.land);return{q:c.s+'. Из какой страны?',a:c.land,o:shuffle([c.land,...pick(L,3)]),id:c.id}}
+ if(r===4)return{q:c.n+'… Фамилия?',a:c.s,o:distr(c),id:c.id};
+ if(r===5){const e=D.WORDS[Math.floor(Math.random()*D.WORDS.length)];return{q:'«'+e[0]+'»: это откуда?',a:e[1],o:D.AREAS}}
+ let a,b;do{[a,b]=pick(D.C,2)}while(Math.abs(a.b-b.b)<20);const e=a.b<b.b?a:b;return{q:'Кто родился раньше?',a:e.s,o:[a.s,b.s],id:e.id}}
+function hBlitz(){const h=HALLS[12];go(h);m.innerHTML=head(h,`Верный ответ даёт очко, ошибка отнимает 3 секунды. Рекорд: ${S.blitz}.`)+'<div class="row"><button class="btn" id="st">Начали!</button></div>';bindSay();
+ $('#st').onclick=()=>{let n=0,all=0,left=60000,last=Date.now(),lq='';const miss=[];m.innerHTML=`<p class="cap">Блиц-концерт · верно: <span id="sc">0</span></p><div class="time"><i id="ti"></i></div><div id="z"></div>`;
+  const end=()=>{clearInterval(timer);const rec=n>S.blitz;S.blitz=Math.max(S.blitz,n);save();report(n,Math.max(all,1),[...new Set(miss)]);m.innerHTML=`<p class="cap">Блиц-концерт окончен</p><div class="score">${n}</div><p class="lead">${rec?'Новый рекорд! Зал кричит «бис».':'Рекорд пока '+S.blitz+'. Ещё раз?'}</p><div class="row"><button class="btn" id="ag">На бис!</button><button class="btn ghost" id="hm">К программе</button></div>`;$('#ag').onclick=hBlitz;$('#hm').onclick=home};
+  timer=setInterval(()=>{const t=Date.now();left-=Math.min(t-last,1000);last=t;const e=$('#ti');if(!e){clearInterval(timer);return}e.style.width=Math.max(0,left/600)+'%';if(left<=0)end()},100);
+  const step=()=>{let q;do{q=blitzQ()}while(q.q+q.a===lq);lq=q.q+q.a;$('#z').innerHTML=(q.im?`<span class="por" style="max-width:240px"><img src="${q.im}" alt="Портрет"></span>`:'')+`<p class="q">${esc(q.q)}</p><div id="o"></div>`;choice($('#o'),q.o,q.a,ok=>{all++;if(ok){n++;$('#sc').textContent=n}else{left-=3000;if(q.id)miss.push(q.id)}setTimeout(()=>{if($('#ti'))step()},ok?260:1100)})};step()}}
+
+/* Репетиция */
+function hRep(){const h=HALLS[13],ids=Object.keys(S.miss).filter(C);if(!ids.length){go(h);m.innerHTML=head(h,'Ошибок нет, репетировать нечего. Сыграй блиц на рекорд!')+'<div class="row"><button class="btn" id="hm">К программе</button></div>';$('#hm').onclick=home;return}
+ const T=pick(ids,8).map(C),good=[];run(h,'Здесь те, на ком ты сбился. Вспомни фамилию сам и напиши её.',T,(c,b,o,done)=>{b.innerHTML=`<span class="por"><img src="${img(c)}" alt="Портрет композитора"></span><div class="clue">${esc(c.clue)}</div>${c.aud?playBtn('pl','Послушай его музыку','подсказка для ушей'):''}<p class="q">Напиши фамилию.</p><input class="txt" id="in" autocomplete="off" aria-label="Фамилия">`;if(c.aud)bindPlay('pl','m_'+c.aud);
+ o.innerHTML='<div class="row"><button class="btn" id="ck">Проверить</button></div>';const ck=()=>{const ok=keyOk($('#in').value,c.key);$('#in').disabled=true;if(ok)good.push(c.id);o.innerHTML='';done(ok?1:0,1,c.id,fb(ok,`<b>${ok?'Верно!':'Это '+c.s+'.'}</b> ${esc(c.story)}`))};$('#ck').onclick=ck;$('#in').onkeydown=e=>{if(e.key==='Enter')ck()}},{end:()=>fixed(good)})}
+
+addEventListener('pagehide',stopAll);
+const sh=HALLS.find(x=>x.k===location.hash.slice(1));if(sh)sh.f();else home();
+</script>
+</body>
+</html>
