@@ -1,5 +1,5 @@
 /* Музей Саши: работа без интернета. Свои файлы — сначала из сети (чтобы обновления приходили сразу), без связи — из кэша. */
-const CACHE = 'museum-v34';
+const CACHE = 'museum-v35';
 const CORE = ['./', 'index.html', 'app.js', 'catalog.js', 'manifest.webmanifest', 'fonts/Lora-Variable.ttf', 'fonts/Lora-Italic-Variable.ttf',
   'img/oleg.jpg', 'img/cosette.jpg', 'icons/icon-192.png', 'parochki/', 'klassiki/', 'lenta/', 'mify/', 'fenestra/', 'skulptura/', 'vazy/', 'pamyatniki/', 'nevsky/', 'stroika/', 'stil/', 'puti/', 'zony/', 'logika/', 'logika/data.js', 'detektiv/', 'raek/', 'raek/data.js', 'fedot/', 'fedot/data.js', 'kassa/', 'kassa/data.js', 'voda/', 'voda/data.js', 'deshifr/', 'deshifr/data.js', 'ekspress/', 'ekspress/data.js', 'reka/', 'reka/data.js', 'kamen/', 'kamen/data.js', 'kamen/map.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
