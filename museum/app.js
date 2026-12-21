@@ -329,8 +329,8 @@ function question(id, box) {
   } else if (e.t === 'art' && e.g === 'comp') {
     const cs = others.filter(x => x.g === 'comp'), W = e.works[Math.floor(Math.random() * Math.min(2, e.works.length))];
     Q.reveal = e.name + ' (' + e.years + ', ' + e.land + ') — ' + e.works.join('; '); Q.fact = e.fact;
-    if (F === 1) { Q.kind = 'Портрет в фойе'; Q.typed = false; Q.img = e.img; Q.prompt = 'Какой композитор на портрете?'; Q.options = pickDistr(e.who, [cs.map(x => x.who)]); Q.answer = e.who; }
-    else if (F === 2) { Q.kind = 'Кто сочинил?'; Q.typed = false; Q.prompt = 'Кто сочинил эту музыку?'; Q.big = W; Q.options = pickDistr(e.who, [cs.map(x => x.who)]); Q.answer = e.who; }
+    if (F === 1 && !e.nop) { Q.kind = 'Портрет в фойе'; Q.typed = false; Q.img = e.img; Q.prompt = 'Какой композитор на портрете?'; Q.options = pickDistr(e.who, [cs.map(x => x.who)]); Q.answer = e.who; }
+    else if (F <= 2) { Q.kind = 'Кто сочинил?'; Q.typed = false; Q.prompt = 'Кто сочинил эту музыку?'; Q.big = W; Q.options = pickDistr(e.who, [cs.map(x => x.who)]); Q.answer = e.who; }
     else if (F === 3) { Q.kind = 'Вспомни сам'; Q.img = e.img; Q.prompt = 'Подсказка: ' + e.clue3 + '. Кто это? Напиши фамилию.'; Q.keys = e.key; }
     else { Q.kind = 'Формат 610: фамилия композитора'; Q.prompt = 'Композитор (' + e.land + '). ' + e.works.slice(0, 2).join('; ') + '. Напиши фамилию.'; Q.keys = e.key; }
   } else if (e.t === 'art' && e.g === 'lmon') {
