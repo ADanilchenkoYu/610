@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f2a44">
+<title>Имя, запечатлённое в камне — памятники писателям и поэтам</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,700;0,800;1,400&family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA: переделка LearningApps «Имя, запечатлённое в камне (Памятники писателям и поэтам)» (строка 120 описи, «Парочки»,
+   14 пар «фамилия — фото»). Расширено до 30 памятников в Петербурге, Москве и семи других городах России, включая все
+   писательские памятники из списка «нужно знать для поступления в 610» (Крылов, Пушкин, Гоголь, Достоевский, Ахматова,
+   Жуковский, Грибоедов, Лермонтов, Горький). В 610 памятники спрашивают по фото (2010 № 7: Крылов в Летнем саду),
+   «что раньше» (2018 № 7), «найди лишнего» и с привязкой к месту.
+   METHOD: (1) явная стратегия «как читать памятник» — четыре вопроса: кто? что выдаёт? почему здесь? когда?
+   (рассуждение, а не зубрёжка — ровно то, что оценивает 610); (2) двойное кодирование: картинка + голос + место на карте;
+   (3) извлечение с градуированными подсказками (3/2/1 балла); (4) сравнение двойников — один писатель, разные памятники
+   (дискриминация похожего); (5) чередование в «Найди лишнего», «Что раньше», «Экскурсоводе» и «Листе 610»;
+   (6) интервальные повторы в Музее (экспонаты pk-NN) и «Вернуть марки».
+   STYLE: «Литературная почта» — тонированные вручную фототипические открытки начала XX века (сепия, бирюзовое и
+   абрикосовое небо), почтовые штемпели городов, марки с зубцами; Alegreya + Alegreya SC + Caveat (почерк на обороте).
+   VOICE: почтмейстер литературной почты (ElevenLabs). Награда — 9 марок, звания до «Хранителя литературной карты». */
+:root{--paper:#f3ead7;--card:#fffaf0;--ink:#2b2419;--ink2:#5b4e3c;--muted:#8b7c66;--line:#dccdb0;--night:#1f2a44;
+ --red:#a8322a;--blue:#2d4f7c;--olive:#5e5a2e;--sepia:#7a5a37;--gold:#b5862a;
+ --ok:#3d7a45;--okbg:#e2efdf;--bad:#a8322a;--badbg:#f5ddd6}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--paper);scroll-padding-top:80px}
+body{margin:0;min-height:100vh;color:var(--ink);font:19px/1.6 'Alegreya',Georgia,serif;overflow-x:clip;
+ background-image:radial-gradient(rgba(120,90,50,.08) 1px,transparent 1.3px);background-size:6px 6px}
+h1,h2,h3,.disp{font-family:'Alegreya',Georgia,serif;font-weight:800;line-height:1.08;margin:0 0 .3em;text-wrap:balance}
+h1{font-size:clamp(36px,7.5vw,66px)}h2{font-size:clamp(28px,5vw,40px)}h3{font-size:24px}
+.cap{font:700 14px/1.2 'Alegreya SC',serif;letter-spacing:.12em;color:var(--red)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:var(--night);color:var(--paper);
+ border-bottom:6px solid transparent;border-image:repeating-linear-gradient(-45deg,var(--red) 0 12px,var(--paper) 12px 18px,var(--blue) 18px 30px,var(--paper) 30px 36px) 6}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:1000px;margin:0 auto;min-height:62px}
+.bar .t{flex:1;font:800 22px 'Alegreya',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:48px;min-height:48px;border:1.5px solid rgba(243,234,215,.4);background:transparent;color:var(--paper);font-size:20px;border-radius:8px;padding:0 10px}
+.marks{display:flex;gap:3px}
+.marks i{display:block;width:12px;height:15px;background:transparent;border:1.5px dashed #6b7591;border-radius:2px}
+.marks i.on{background:var(--gold);border:1.5px dashed #fff3}
+@media(max-width:520px){.marks i{width:8px;height:11px}.bar .t{font-size:18px}}
+main{max-width:1000px;margin:0 auto;padding:18px max(4vw,14px) 96px}
+.lead{font-size:20px;max-width:40em}.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0;align-items:center}
+.btn{min-height:54px;padding:10px 24px;border:0;border-radius:6px;background:var(--night);color:var(--paper);font:700 17px/1.1 'Alegreya Sans',sans-serif;letter-spacing:.03em;box-shadow:0 4px 0 #0e1424;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--night);box-shadow:inset 0 0 0 2px var(--night)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #5e1a15}
+.btn[disabled]{opacity:.4;pointer-events:none}.btn.small{min-height:44px;padding:6px 16px;font-size:15px}
+.say{min-height:44px;border:1.5px solid var(--red);color:var(--red);background:var(--card);border-radius:999px;padding:4px 16px;font:700 15px 'Alegreya Sans',sans-serif}
+.say.on{background:var(--red);color:#fff}
+/* обложка */
+.hero{position:relative;overflow:hidden;border-radius:4px;box-shadow:0 10px 30px rgba(40,25,10,.25);margin:4px 0 18px;background:#3a2d1f}
+.hero img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;opacity:.92}
+.hero .ov{position:absolute;inset:auto 0 0 0;padding:30px max(4vw,16px) 20px;background:linear-gradient(transparent,rgba(25,18,10,.86));color:#fbf3e2}
+.hero h1{color:#fbf3e2;margin:0}.hero h1 small{display:block;font:400 italic clamp(17px,3vw,24px)/1.3 'Alegreya',serif;margin-top:6px;color:#f1dfbd}
+.hero .cap{color:#f2c46b}
+.verse{font:italic 17px/1.45 'Alegreya',serif;color:#f1dfbd;margin-top:10px;max-width:32em}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.stats div{flex:1 1 120px;background:var(--card);border:1px solid var(--line);padding:10px 14px;border-radius:4px}
+.stats b{display:block;font:800 32px 'Alegreya',serif;color:var(--night)}.stats small{color:var(--muted);font:15px 'Alegreya Sans',sans-serif}
+.rankline{font-size:18px}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:18px 0}
+.hall{position:relative;display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px 10px 10px;background:var(--card);border:1px solid var(--line);border-radius:4px;min-height:96px;box-shadow:0 2px 0 var(--line)}
+.hall img{width:84px;height:84px;object-fit:cover;border:4px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transform:rotate(-2deg);flex:none}
+.hall b{display:block;font:800 20px/1.15 'Alegreya',serif}.hall small{display:block;color:var(--ink2);font:15px/1.3 'Alegreya Sans',sans-serif;margin-top:3px}
+.hall .no{position:absolute;top:6px;right:8px;font:700 13px 'Alegreya SC',serif;color:var(--muted)}
+.hall.done::after{content:'';position:absolute;right:10px;bottom:8px;width:30px;height:36px;background:var(--gold);
+ -webkit-mask:radial-gradient(circle 3px at 3px 3px,transparent 98%,#000) -3px -3px/6px 6px;mask:radial-gradient(circle 3px at 3px 3px,transparent 98%,#000) -3px -3px/6px 6px;opacity:.9}
+.hall.rep{border-color:var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 18px;margin:14px 0}
+details.card summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.rule{background:#fff;border-left:5px solid var(--red);padding:12px 16px;margin:14px 0;font-size:18px}
+/* открытка */
+.pc{display:block;background:#fff;padding:9px 9px 9px;box-shadow:0 6px 18px rgba(50,30,10,.22);border:1px solid #e8dcc4;max-width:620px;margin:10px auto;position:relative}
+.pc img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;filter:saturate(.95)}
+.pc.tilt{transform:rotate(-1.2deg)}
+.pic{display:block;width:100%;max-width:620px;margin:8px auto 4px;aspect-ratio:4/3;object-fit:cover;border:9px solid #fff;box-shadow:0 6px 18px rgba(50,30,10,.22)}
+/* оборот открытки */
+.back{background:#fffdf6;border:1px solid #e3d6bb;box-shadow:0 6px 18px rgba(50,30,10,.18);max-width:620px;margin:10px auto;padding:16px 18px;position:relative;display:grid;grid-template-columns:1fr 128px;gap:14px;
+ background-image:linear-gradient(90deg,transparent calc(100% - 142px),#d7c8a8 calc(100% - 142px),#d7c8a8 calc(100% - 141px),transparent calc(100% - 141px))}
+.back .hand{font:500 22px/1.3 'Caveat',cursive;color:#2a3a6a}
+.back .hand b{font-weight:700}
+.back .addr{font:500 20px/1.35 'Caveat',cursive;color:#2a3a6a;border-top:1px solid #d7c8a8;padding-top:6px;margin-top:8px}
+.back .pm{width:120px;height:120px}
+@media(max-width:560px){.back{grid-template-columns:1fr;background-image:none}.back .pm{position:absolute;top:6px;right:6px;width:84px;height:84px;opacity:.85}}
+.flip{perspective:1400px;max-width:620px;margin:10px auto}
+.flip .in{position:relative;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flip .b{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto}
+.flip .b .back{margin:0;min-height:100%}
+.flip .f .pc{margin:0}
+/* альбом */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tab{min-height:44px;padding:6px 16px;border:1.5px solid var(--night);background:transparent;border-radius:999px;font:700 16px 'Alegreya Sans',sans-serif}
+.tab.on{background:var(--night);color:var(--paper)}
+.alb{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;margin:14px 0}
+.alb button{background:#fff;border:1px solid #e8dcc4;padding:7px 7px 6px;box-shadow:0 4px 12px rgba(50,30,10,.18);text-align:left;transition:transform .15s}
+.alb button:nth-child(odd){transform:rotate(-1.2deg)}.alb button:nth-child(even){transform:rotate(1deg)}
+.alb button:hover{transform:rotate(0) scale(1.02)}
+.alb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.alb span{display:block;font:500 21px/1.15 'Caveat',cursive;color:#2a3a6a;padding:5px 2px 0}
+.alb small{display:block;font:14px 'Alegreya Sans',sans-serif;color:var(--muted)}
+/* вопросы */
+.prog{display:flex;gap:4px;margin:8px 0 14px;flex-wrap:wrap}.prog i{flex:1;min-width:10px;height:7px;background:var(--line);border-radius:3px}
+.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--night)}
+.q{font:700 22px/1.35 'Alegreya',serif;margin:10px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{min-height:54px;padding:10px 14px;border:1.5px solid var(--line);background:#fff;border-radius:4px;font:700 18px/1.25 'Alegreya Sans',sans-serif;text-align:left}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}.opt[disabled]{cursor:default}
+.opt.pick{border-color:var(--night);box-shadow:inset 0 0 0 2px var(--night)}
+.iopts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.iopt{background:#fff;border:3px solid #fff;padding:0;box-shadow:0 3px 10px rgba(50,30,10,.2);position:relative}
+.iopt img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.iopt.ok{border-color:var(--ok)}.iopt.no{border-color:var(--bad);opacity:.75}.iopt.pick{border-color:var(--night)}
+.iopt .n{position:absolute;left:6px;top:6px;background:var(--night);color:#fff;font:700 16px 'Alegreya Sans',sans-serif;border-radius:999px;min-width:30px;height:30px;display:grid;place-items:center}
+.iopt .lab{display:block;font:700 15px/1.2 'Alegreya Sans',sans-serif;padding:5px 6px;text-align:left;background:#fffaf0}
+.fb{padding:12px 16px;border-radius:4px;margin:12px 0;font-size:18px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}.fb.no{background:var(--badbg);border-left:5px solid var(--bad)}
+.hint{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.hint button{min-height:44px;border:1.5px dashed var(--sepia);background:#fffaf0;color:var(--sepia);border-radius:6px;padding:4px 14px;font:700 15px 'Alegreya Sans',sans-serif}
+.clue{background:#fff;border:1px dashed var(--sepia);padding:8px 12px;margin:6px 0;font-size:18px}
+.score{font:800 64px 'Alegreya',serif;color:var(--night)}
+input.txt{width:100%;min-height:52px;padding:8px 12px;border:1.5px solid var(--line);border-radius:4px;background:#fff;font:500 24px 'Caveat',cursive;color:#2a3a6a}
+/* карта */
+.map{position:relative;max-width:min(560px,64vh);margin:10px auto;background:#cfdde0;border:9px solid #fff;box-shadow:0 6px 18px rgba(50,30,10,.22)}
+.map svg{display:block;width:100%;height:auto}
+.map .ru{fill:#f2e6cb;stroke:#9c8460;stroke-width:1.2}.map .ot{fill:#e6e0cf;stroke:#b7ab90;stroke-width:.8}
+.map .city circle{fill:var(--red);stroke:#fff;stroke-width:3}
+.map .city text{font:700 34px 'Alegreya Sans',sans-serif;fill:var(--ink);paint-order:stroke;stroke:#f7efdc;stroke-width:8px}
+.map .city.hit{cursor:pointer}.map .city.hit circle{r:19}
+.map .city.ok circle{fill:var(--ok)}.map .city.no circle{fill:#999}
+.map .city:hover circle{fill:var(--night)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--night);color:var(--paper);padding:12px 20px;border-radius:6px;font:700 16px 'Alegreya Sans',sans-serif;z-index:60;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:90vw}
+.ord{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.ord .slot{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px dashed var(--line);min-height:62px;padding:6px 10px;border-radius:4px;font:700 17px 'Alegreya Sans',sans-serif}
+.ord .slot img{width:70px;height:52px;object-fit:cover}
+.stamp{display:inline-grid;place-items:center;width:110px;height:132px;background:#fff;padding:8px;
+ border:5px dotted #f3ead7;outline:1px solid #fff;outline-offset:-5px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.stamp img{width:100%;height:84px;object-fit:cover}.stamp b{font:700 12px/1.1 'Alegreya SC',serif;color:var(--red);text-align:center}
+.task{background:#fff;border:1px solid var(--line);padding:10px 12px;border-radius:4px;margin:12px 0}
+.task .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.task .two{grid-template-columns:1fr}}
+select.sel{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:4px;background:#fff;padding:6px 10px;font:700 17px 'Alegreya Sans',sans-serif}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}@media(max-width:620px){.four{grid-template-columns:1fr 1fr}}
+.four figure{margin:0;background:#fff;padding:5px;box-shadow:0 3px 8px rgba(50,30,10,.18)}.four img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.four figcaption{font:500 19px/1.1 'Caveat',cursive;color:#2a3a6a;padding-top:3px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+ <button class="ib" id="home" aria-label="Назад">←</button>
+ <div class="t" id="tt">Литературная почта</div>
+ <div class="marks" id="marks" aria-label="Марки"></div>
+ <button class="ib" id="snd" aria-pressed="true" aria-label="Голос почтмейстера">🔊</button>
+</div></header>
+<main id="m"></main>
+<script src="data.js"></script>
+<script src="map.js"></script>
+<script>
+const D=window.KAMEN,MP=window.KMAP;
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const M=id=>D.M.find(x=>x.id===id);
+const img=e=>'img/'+e.id.replace('-','')+'.jpg';
+const city=e=>D.CITY[e.c];
+const era=y=>y<1917?'tsar':y<1992?'sov':'new';
+const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z]/g,'');
+const keyOk=(v,keys)=>{const n=norm(v);return n.length>2&&keys.some(k=>n.includes(norm(k)))};
+const writers=[...new Set(D.M.map(e=>e.w))];
+
+/* ---------- состояние ---------- */
+let S={marks:{},best:{},miss:{},seen:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem('kamen')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('kamen',JSON.stringify(S))}catch(e){}};
+const RANKS=['Гость почты','Ученик почтальона','Почтальон','Старший почтальон','Сортировщик','Ямщик','Почтовый смотритель','Почтмейстер','Главный почтмейстер','Хранитель литературной карты'];
+/* связь с Музеем: результат и пропущенные открытки pk-NN уходят в интервальные повторы */
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;(miss||[]).forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'kamen',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+const fixed=ids=>{ids.forEach(id=>delete S.miss[id]);save()};
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+
+/* ---------- голос ---------- */
+const player=new Audio();player.preload='auto';
+function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=1',location.href).href;player.pause();
+ if(player.src!==u){player.src=u;player.load()}else{try{player.currentTime=0}catch(e){}}
+ const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+let sayB=null,sayS='';
+const sayLab=()=>{if(!sayB||!sayB.isConnected)return;const on=!player.paused&&player.src.includes('/'+sayS+'.mp3');sayB.textContent=on?'■ Остановить':sayB.dataset.l;sayB.classList.toggle('on',on)};
+['play','playing','pause','ended'].forEach(ev=>player.addEventListener(ev,sayLab));
+function sayBtn(src,sel,label){const b=$(sel||'#sy');if(!b)return;sayB=b;sayS=src;b.dataset.l=label||'▶ Послушать почтмейстера';b.onclick=()=>{if(!player.paused&&player.src.includes('/'+src+'.mp3'))player.pause();else say(src,true);setTimeout(sayLab,60)};sayLab()}
+const sndBtn=$('#snd');const sndUI=()=>{sndBtn.setAttribute('aria-pressed',S.sound?'true':'false');sndBtn.textContent=S.sound?'🔊':'🔈'};sndUI();
+sndBtn.onclick=()=>{S.sound=!S.sound;save();sndUI();if(!S.sound)player.pause()};
+const nM=()=>HALLS.filter(h=>h.mark&&S.marks[h.k]).length;
+function marksUI(){$('#marks').innerHTML=HALLS.filter(h=>h.mark).map(h=>`<i class="${S.marks[h.k]?'on':''}"></i>`).join('')}
+
+/* ---------- почтовый штемпель ---------- */
+let pmN=0;
+function postmark(e,color){const c=city(e),id='pm'+(pmN++),col=color||'#3a4a7a';
+ return `<svg class="pm" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="${id}" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs>
+ <g fill="none" stroke="${col}" stroke-width="2.2" opacity=".85" transform="rotate(-12 60 60)"><circle cx="60" cy="60" r="56"/><circle cx="60" cy="60" r="34"/>
+ <text font-family="Alegreya SC,serif" font-size="12.5" fill="${col}" stroke="none" letter-spacing="1.5"><textPath href="#${id}" startOffset="2%">${esc(c.sh.toUpperCase())} · ЛИТЕРАТУРНАЯ ПОЧТА ·</textPath></text>
+ <text x="60" y="58" text-anchor="middle" font-family="Alegreya,serif" font-weight="800" font-size="22" fill="${col}" stroke="none">${e.y}</text>
+ <text x="60" y="76" text-anchor="middle" font-family="Alegreya Sans,sans-serif" font-size="10" fill="${col}" stroke="none">открыт</text>
+ <path d="M-4 44 q16 -8 32 0 t32 0 t32 0 t32 0 M-4 76 q16 -8 32 0 t32 0 t32 0 t32 0" opacity=".0"/></g></svg>`}
+function backSide(e){return `<div class="back"><div><div class="hand"><b>${esc(e.w)}</b> — ${esc(e.pose)}.<br>${esc(e.fact)}</div>
+ <div class="addr">${esc(city(e).n)}, ${esc(e.pl)}${e.a?'<br><small>скульптор: '+esc(e.a)+'</small>':''}</div></div>${postmark(e)}</div>`}
+
+/* ---------- каркас ---------- */
+let view='home';
+$('#home').onclick=()=>{player.pause();if(view!=='home')home();else location.href='../'};
+const go=h=>{view='hall';$('#tt').textContent=h.t;scrollTo(0,0);player.pause()};
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+const hallHead=(h,txt)=>`<p class="cap">${h.cap}</p><h2>${h.t}</h2>
+ <div class="row" style="margin:6px 0"><button class="say" id="sy">▶ Послушать почтмейстера</button></div>${txt?`<p class="lead">${txt}</p>`:''}`;
+function choice(el,opts,answer,done){el.innerHTML=`<div class="opts">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div>`;
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===answer;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===answer)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok)})}
+const nextBtn=(t,f)=>{const d=document.createElement('div');d.className='row';d.innerHTML=`<button class="btn">${t||'Дальше'}</button>`;d.querySelector('button').onclick=f;return d};
+const distr=(right,pool,n)=>shuffle([right,...pick([...new Set(pool)].filter(x=>x!==right),(n||4)-1)]);
+
+function finish(k,got,max,miss,extra){
+ report(got,max,miss);
+ const r=max?got/max:0,h=HALLS.find(x=>x.k===k);let fresh=false;
+ S.best[k]=Math.max(S.best[k]||0,Math.round(r*100));
+ if(h.mark&&r>=.7&&!S.marks[k]){S.marks[k]=1;fresh=true}
+ save();marksUI();
+ const st=h.img?M(h.img):D.M[0];
+ m.innerHTML=`<p class="cap">${h.t}</p><div class="score">${got} из ${max}</div>
+ <p class="lead">${r>=.9?'Ни одного письма не по адресу — блестяще!':r>=.7?'Хорошо! Пара писем заблудилась — перечитай разбор.':'Сумка почтальона растрепалась. Вспомни четыре вопроса: кто? что выдаёт? почему здесь? когда? И пройди станцию ещё раз.'}</p>
+ ${extra||''}
+ ${fresh?`<div class="card" style="display:flex;gap:18px;align-items:center"><span class="stamp"><img src="${img(st)}" alt=""><b>${h.t}</b></span><div><b class="disp" style="font-size:26px">Марка наклеена!</b><br>Звание: ${RANKS[nM()]}</div></div>`:''}
+ <div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">На почтамт</button></div>`;
+ $('#ag').onclick=()=>h.f();$('#hm').onclick=home;scrollTo(0,0);
+ if(fresh&&nM()===HALLS.filter(x=>x.mark).length)setTimeout(()=>say('finale',true),400);else if(fresh)toast('Марка '+nM()+' из 9. Звание: '+RANKS[nM()]);}
+
+/* ================= станции ================= */
+const HALLS=[
+ {k:'urok',cap:'Станция I · стратегия',t:'Как читать памятник',s:'Четыре вопроса: кто? что выдаёт? почему здесь? когда?',f:hUrok,mark:1,img:'pk-01'},
+ {k:'albom',cap:'Альбом',t:'Альбом открыток',s:'30 открыток: переверни и прочитай оборот',f:hAlbom,mark:0,img:'pk-11'},
+ {k:'chya',cap:'Станция II · 610: 2010',t:'Чья открытка?',s:'Узнай по фото. Без подсказки — 3 балла',f:hChya,mark:1,img:'pk-12'},
+ {k:'pochta',cap:'Станция III · карта',t:'Почта по адресам',s:'Доставь открытку в нужный город России',f:hPochta,mark:1,img:'pk-25'},
+ {k:'dvoyniki',cap:'Станция IV · сравнение',t:'Двойники',s:'Три Пушкина, три Лермонтова, два Гоголя…',f:hDvoyniki,mark:1,img:'pk-13'},
+ {k:'stroki',cap:'Станция V · на слух',t:'Строчка с постамента',s:'Услышь стихи — найди памятник поэту',f:hStroki,mark:1,img:'pk-17'},
+ {k:'ranshe',cap:'Станция VI · 610: 2018',t:'Что раньше?',s:'Расставь памятники по времени открытия',f:hRanshe,mark:1,img:'pk-28'},
+ {k:'lishniy',cap:'Станция VII · 610: найди лишнего',t:'Найди лишнего',s:'Одна открытка не из этой пачки. Почему?',f:hLishniy,mark:1,img:'pk-29'},
+ {k:'ekskursovod',cap:'Станция VIII · внимательность',t:'Экскурсовод ошибся',s:'Правда или ошибка? Исправь экскурсовода',f:hEksk,mark:1,img:'pk-19'},
+ {k:'list',cap:'Станция IX · формат экзамена',t:'Лист 610',s:'10 фото: фамилия и город, балл за каждое',f:hList,mark:1,img:'pk-06'},
+ {k:'vernut',cap:'Отдел невостребованных писем',t:'Вернуть марки',s:'Открытки, на которых ты ошибся',f:hVernut,mark:0,img:'pk-23'}
+];
+
+/* ---------- главная ---------- */
+function home(){view='home';$('#tt').textContent='Литературная почта';marksUI();player.pause();
+ const nm=Object.keys(S.miss).length,nc=Object.keys(D.CITY).length;
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Почтовые открытки с памятниками писателям"><div class="ov">
+  <p class="cap">Литература · Петербург · Россия</p><h1>Имя, запечатлённое в камне<small>памятники писателям и поэтам России</small></h1>
+  <div class="verse">Я памятник себе воздвиг нерукотворный,<br>К нему не зарастёт народная тропа…<br>— А. С. Пушкин, 1836</div></div></div>
+ <p class="lead">На почтамт пришли <b>30 открыток</b> из ${nc} городов России: на каждой — памятник писателю или поэту. Научись <b>читать памятник</b>, как сыщик: кто это, что его выдаёт, почему он стоит именно здесь и когда его поставили. Доставь все письма — и получишь девять марок.</p>
+ <div class="row" style="margin:8px 0"><button class="say" id="sy">▶ Послушать почтмейстера</button></div>
+ <div class="stats"><div><b>${nM()}</b><small>марок из 9</small></div><div><b>${Object.keys(S.seen).length}</b><small>открыток прочитано из 30</small></div><div><b>${nm}</b><small>в отделе невостребованных</small></div></div>
+ <p class="rankline">Звание: <b>${RANKS[nM()]}</b></p>
+ <div class="halls">${HALLS.map((h,i)=>`<button class="hall ${S.marks[h.k]?'done':''} ${h.k==='vernut'&&nm?'rep':''}" data-k="${h.k}"><img src="${img(M(h.img))}" alt=""><span><b>${h.t}</b><small>${h.s}${S.best[h.k]?' · лучший '+S.best[h.k]+'%':''}</small></span><span class="no">${h.mark?'№ '+(HALLS.filter(x=>x.mark).indexOf(h)+1):'✉'}</span></button>`).join('')}</div>
+ <details class="card"><summary><b>Для взрослого</b></summary>
+ <p>Основа — упражнение LearningApps «Имя, запечатлённое в камне (Памятники писателям и поэтам)» (строка 120 описи): 14 пар «фамилия — фотография». Здесь 30 памятников: все писательские из списка «Памятники, которые нужно знать для поступления в 610» (Крылов, Пушкин, Гоголь, Достоевский, Ахматова, Жуковский, Грибоедов, Лермонтов, Горький), почти все из исходного упражнения (Пушкин, Лермонтов, Чехов, Гоголь, Ахматова, Цветаева, Крылов, Маяковский, Толстой, Бунин, Высоцкий, Окуджава) и знаменитые памятники в других городах: Ломоносов в Архангельске, Карамзин в Ульяновске, Лермонтов в Пятигорске, Чехов в Таганроге, Горький в Нижнем Новгороде. Тургенева и Барто нет: памятника Барто в списках не нашлось, а сведения о памятнике Тургеневу не удалось надёжно проверить.</p>
+ <p>Как устроено: (1) <b>стратегия вслух</b> — четыре вопроса к любому памятнику, это перенос на незнакомые фото, ровно то, что оценивает 610; (2) <b>двойное кодирование</b> — открытка, голос, место на карте; (3) <b>извлечение с подсказками</b> — без подсказки 3 балла, с уликой 2, с городом 1; (4) <b>двойники</b> — сравнение похожего; (5) <b>чередование</b> в «Найди лишнего», «Что раньше», «Экскурсоводе» и «Листе 610»; (6) ошибки уходят в интервальные повторы Музея и в «Вернуть марки».</p>
+ <p>Рисунки — по фотографиям памятников (ElevenLabs), в стиле тонированных открыток начала XX века: поза и постамент сохранены, чтобы узнавать настоящий памятник. Шесть открыток (Островский, Есенин, Окуджава, Цветаева, Чехов в Таганроге, Бунин) нарисованы по описанию, без фото: поза верная, детали фона условные. Голос почтмейстера — ElevenLabs.</p></details>`;
+ sayBtn('hello');
+ m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());scrollTo(0,0)}
+
+/* ---------- I. Как читать памятник ---------- */
+function hUrok(){const h=HALLS[0];go(h);
+ const ex=[M('pk-01'),M('pk-19'),M('pk-03')];
+ m.innerHTML=hallHead(h,'Памятник — это письмо, которое город написал писателю. Его можно прочитать, если задать четыре вопроса.')+
+ `<div class="rule"><b>1. Кто?</b> Лицо, причёска, одежда эпохи: сюртук и шляпа — XIX век; рубаха-толстовка — Толстой; мундир — офицер.<br>
+ <b>2. Что выдаёт?</b> Предметы и герои рядом: звери басен, лира, гитара, книга.<br>
+ <b>3. Почему здесь?</b> У театра — драматург; у дома, где жил; в родном городе; на улице его имени.<br>
+ <b>4. Когда?</b> При царях — высокий торжественный постамент; в советское время — большой, строгий; в наше время — «человек среди людей», постамент низкий.</div>
+ <h3>Прочитаем вместе</h3><div id="ex"></div><h3 style="margin-top:28px">Теперь сам</h3><div id="tr"></div>`;
+ sayBtn('urok');
+ $('#ex').innerHTML=ex.map(e=>`<div class="card"><img class="pic" src="${img(e)}" alt=""><p><b>Кто?</b> ${esc(e.w)}. <b>Что выдаёт?</b> ${esc(e.clue)}. <b>Почему здесь?</b> ${esc(e.why)}. <b>Когда?</b> ${e.y} год — ${D.ERA[era(e.y)]}.</p></div>`).join('');
+ const T=[{e:M('pk-28'),q:'Что выдаёт, что Ломоносов был ещё и поэтом?',a:'лира в руках крылатого гения',o:['лира в руках крылатого гения','подзорная труба','книга басен','гитара за спиной']},
+  {e:M('pk-23'),q:'Как догадаться, что это поэт, который пел свои песни?',a:'за спиной гитара',o:['за спиной гитара','у ног звери из басен','он в военном мундире','в руке шляпа']},
+  {e:M('pk-16'),q:'Почему Чехов стоит именно у Художественного театра?',a:'театр прославился его пьесой «Чайка»',o:['театр прославился его пьесой «Чайка»','он здесь родился','он учился в этом здании','здесь он погиб на дуэли']},
+  {e:M('pk-24'),q:'Низкий постамент, человек будто идёт по улице. Когда, скорее всего, поставлен памятник?',a:'в наше время (после 1991)',o:['при царях (XIX век)','в советское время','в наше время (после 1991)']}];
+ let i=0,got=0,res=[],miss=[];const tr=$('#tr');
+ const step=()=>{if(i>=T.length)return finish('urok',got,T.length,miss);const t=T[i];
+  tr.innerHTML=prog(T.length,i,res)+`<img class="pic" src="${img(t.e)}" alt=""><p class="q">${esc(t.q)}</p><div id="o"></div>`;
+  choice($('#o'),shuffle(t.o),t.a,ok=>{res.push(ok);if(ok)got++;else miss.push(t.e.id);
+   $('#o').insertAdjacentHTML('beforeend',`<div class="fb ${ok?'ok':'no'}">${ok?'Верно! ':'Не совсем. '}${esc(t.e.w)}: ${esc(t.e.clue)}. ${esc(t.e.why)}.</div>`);
+   $('#o').appendChild(nextBtn(i<T.length-1?'Дальше':'Готово',()=>{i++;step()}))})};
+ step()}
+
+/* ---------- Альбом ---------- */
+function hAlbom(){const h=HALLS[1];go(h);let tab='all';
+ const groups={all:'Все',spb:'Петербург',msk:'Москва',ru:'Другие города'};
+ const list=()=>D.M.filter(e=>tab==='all'||(tab==='ru'?!['spb','msk'].includes(e.c):e.c===tab));
+ const draw=()=>{m.innerHTML=hallHead(h,'Нажми на открытку — она откроется, и её можно перевернуть. На обороте почтмейстер подписал главное.')+
+  `<div class="tabs">${Object.entries(groups).map(([k,v])=>`<button class="tab ${tab===k?'on':''}" data-k="${k}">${v}</button>`).join('')}</div>
+  <div class="alb">${list().map(e=>`<button data-id="${e.id}"><img src="${img(e)}" alt="" loading="lazy"><span>${esc(e.w)}</span><small>${esc(city(e).sh)} · ${e.y}${S.seen[e.id]?' · ✓':''}</small></button>`).join('')}</div>`;
+  sayBtn('albom');
+  m.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.k;draw()});
+  m.querySelectorAll('.alb button').forEach(b=>b.onclick=()=>open(M(b.dataset.id)))};
+ const open=e=>{S.seen[e.id]=1;save();scrollTo(0,0);
+  m.innerHTML=`<p class="cap">${esc(city(e).n)} · ${e.y}</p><h2>${esc(e.w)}</h2>
+  <div class="flip" id="fl"><div class="in"><div class="f"><div class="pc"><img src="${img(e)}" alt="Памятник: ${esc(e.w)}"></div></div><div class="b">${backSide(e)}</div></div></div>
+  <div class="row" style="justify-content:center"><button class="btn" id="tw">↻ Перевернуть</button><button class="say" id="sc">▶ Голос почтмейстера</button></div>
+  <div class="card"><b>Что выдаёт:</b> ${esc(e.clue)}.<br><b>Почему здесь:</b> ${esc(e.why)}.${e.tw?`<br><b>Двойники:</b> ${esc(D.TW[e.tw])}`:''}</div>
+  <div class="row"><button class="btn ghost" id="bk">← В альбом</button><button class="btn ghost" id="nx">Следующая →</button></div>`;
+  $('#tw').onclick=()=>$('#fl').classList.toggle('on');$('#fl').onclick=()=>$('#fl').classList.toggle('on');
+  sayBtn(e.id,'#sc','▶ Голос почтмейстера');$('#bk').onclick=draw;
+  const L=list(),j=L.indexOf(e);$('#nx').onclick=()=>open(L[(j+1)%L.length])};
+ draw()}
+
+/* ---------- II. Чья открытка? ---------- */
+function hChya(){const h=HALLS[2];go(h);
+ const T=pick(D.M,10);let i=0,got=0,res=[],miss=[];
+ m.innerHTML=hallHead(h,'Кому поставлен памятник? Сначала попробуй без подсказок — это 3 балла. Улика даёт 2 балла, город — 1.')+'<div id="z"></div>';sayBtn('chya');
+ const z=$('#z');
+ const step=()=>{if(i>=T.length)return finish('chya',got,T.length*3,miss);const e=T[i];let pts=3;
+  z.innerHTML=prog(T.length,i,res)+`<div class="pc tilt"><img src="${img(e)}" alt=""></div><p class="q">Кому этот памятник?</p>
+  <div class="hint"><button id="h1">🔍 Улика (−1)</button><button id="h2">✉ Город (−1)</button></div><div id="cl"></div><div id="o"></div>`;
+  $('#h1').onclick=()=>{if($('#h1').disabled)return;$('#h1').disabled=true;pts=Math.min(pts,2);$('#cl').insertAdjacentHTML('beforeend',`<div class="clue">🔍 ${esc(e.clue)}</div>`)};
+  $('#h2').onclick=()=>{if($('#h2').disabled)return;$('#h2').disabled=true;pts=Math.min(pts,$('#h1').disabled?1:2)-($('#h1').disabled?0:0);pts=$('#h1').disabled?1:2;$('#cl').insertAdjacentHTML('beforeend',`<div class="clue">✉ ${esc(city(e).n)}</div>`)};
+  choice($('#o'),distr(e.w,writers,4),e.w,ok=>{$('#h1').disabled=$('#h2').disabled=true;res.push(ok);if(ok)got+=pts;else miss.push(e.id);
+   $('#o').insertAdjacentHTML('beforeend',`<div class="fb ${ok?'ok':'no'}">${ok?'Верно! +'+pts+'. ':'Это '+esc(e.w)+'. '}${esc(e.clue)}; ${esc(city(e).n)}, ${esc(e.pl)}.</div>`);
+   $('#o').appendChild(nextBtn(i<T.length-1?'Следующая открытка':'Итог',()=>{i++;step()}))})};
+ step()}
+
+/* ---------- III. Почта по адресам ---------- */
+function mapSvg(hit){const W=MP.W,H=MP.H,P=(lon,lat)=>[(lon-MP.L0)/(MP.L1-MP.L0)*W,(MP.B1-lat)/(MP.B1-MP.B0)*H];
+ return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Карта европейской части России"><path class="ot" d="${MP.other}"/><path class="ru" d="${MP.ru}"/>
+ ${Object.entries(D.CITY).map(([k,c])=>{let [x,y]=P(c.lon,c.lat);const lx=x+(c.dx?c.dx*1.6:22),ly=y+(c.dy?c.dy*2:-16),anchor=x>W*.75?'end':'start';
+  return `<g class="city ${hit?'hit':''}" data-c="${k}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="14"/><text x="${anchor==='end'?x-22:lx}" y="${ly}" text-anchor="${anchor}">${esc(c.sh)}</text></g>`}).join('')}</svg>`}
+function hPochta(){const h=HALLS[3];go(h);
+ const T=shuffle([...pick(D.M.filter(e=>!['spb','msk'].includes(e.c)),6),...pick(D.M.filter(e=>e.c==='spb'),2),...pick(D.M.filter(e=>e.c==='msk'),2)]);
+ let i=0,got=0,res=[],miss=[];
+ m.innerHTML=hallHead(h,'Открытка без адреса! Посмотри на памятник, вспомни, кто это и почему он стоит в своём городе, — и нажми на город на карте.')+'<div id="z"></div>';sayBtn('pochta');
+ const z=$('#z');
+ const step=()=>{if(i>=T.length)return finish('pochta',got,T.length,miss);const e=T[i];
+  z.innerHTML=prog(T.length,i,res)+`<div class="pc tilt" style="max-width:420px"><img src="${img(e)}" alt=""></div>
+  <p class="q">${esc(e.w)}. В какой город доставить открытку?</p><div class="map">${mapSvg(true)}</div><div id="o"></div>`;
+  let done=false;
+  z.querySelectorAll('.city').forEach(g=>g.onclick=()=>{if(done)return;done=true;const ok=g.dataset.c===e.c;g.classList.add(ok?'ok':'no');
+   z.querySelector(`.city[data-c="${e.c}"]`).classList.add('ok');res.push(ok);if(ok)got++;else miss.push(e.id);
+   $('#o').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Доставлено! ':'Письмо вернулось. '}${esc(e.w)} — ${esc(city(e).n)}: ${esc(e.why)}.</div>`;
+   $('#o').appendChild(nextBtn(i<T.length-1?'Следующая':'Итог',()=>{i++;step()}))})};
+ step()}
+
+/* ---------- IV. Двойники ---------- */
+function hDvoyniki(){const h=HALLS[4];go(h);
+ const groups=Object.keys(D.TW).map(g=>D.M.filter(e=>e.tw===g));
+ const T=[];shuffle(groups).forEach(g=>pick(g,Math.min(2,g.length)).forEach(e=>T.push({e,g})));
+ const Q=T.slice(0,10);let i=0,got=0,res=[],miss=[];
+ m.innerHTML=hallHead(h,'Одному писателю часто ставят несколько памятников. Чтобы их не перепутать, сравни позу и подумай, почему он стоит в этом городе.')+
+  `<div class="rule">Сравнивай по трём приметам: <b>поза</b> (сидит / стоит / бюст), <b>возраст</b> (юноша или зрелый), <b>место</b> (что вокруг).</div><div id="z"></div>`;sayBtn('dvoyniki');
+ const z=$('#z');
+ const step=()=>{if(i>=Q.length)return finish('dvoyniki',got,Q.length,miss);const {e,g}=Q[i];
+  z.innerHTML=prog(Q.length,i,res)+`<div class="four">${g.map(x=>`<figure><img src="${img(x)}" alt="" style="${x===e?'outline:4px solid var(--red)':''}"><figcaption>${x===e?'?':esc(city(x).sh)}</figcaption></figure>`).join('')}</div>
+  <p class="q">${esc(e.w)}: где стоит памятник, обведённый красным?</p><div id="o"></div>`;
+  const opts=[...new Set(g.map(x=>x.id===e.id?city(x).n+', '+x.pl:city(x).n+', '+x.pl))];
+  const ans=city(e).n+', '+e.pl;
+  const more=pick(D.M.filter(x=>x.tw!==e.tw).map(x=>city(x).n+', '+x.pl),Math.max(0,3-opts.length));
+  choice($('#o'),shuffle([...opts,...more]),ans,ok=>{res.push(ok);if(ok)got++;else miss.push(e.id);
+   $('#o').insertAdjacentHTML('beforeend',`<div class="fb ${ok?'ok':'no'}">${esc(D.TW[e.tw])}</div>`);
+   $('#o').appendChild(nextBtn(i<Q.length-1?'Дальше':'Итог',()=>{i++;step()}))})};
+ step()}
+
+/* ---------- V. Строчка с постамента ---------- */
+function hStroki(){const h=HALLS[5];go(h);
+ const T=shuffle(D.LINES);let i=0,got=0,res=[],miss=[];
+ m.innerHTML=hallHead(h,'Почтмейстер читает строчку. Чей это поэт? Найди его памятник среди четырёх открыток.')+'<div id="z"></div>';sayBtn('stroki');
+ const z=$('#z');
+ const step=()=>{if(i>=T.length)return finish('stroki',got,T.length,miss);const t=T[i],e=M(t.a);
+  const others=pick(D.M.filter(x=>x.w!==t.w),3),opts=shuffle([e,...others]);
+  z.innerHTML=prog(T.length,i,res)+`<div class="card" style="font:italic 24px/1.4 'Alegreya',serif">«${esc(t.t)}…»</div>
+  <div class="row" style="margin:6px 0"><button class="say" id="ln">▶ Послушать строчку</button></div>
+  <div class="iopts">${opts.map((x,j)=>`<button class="iopt" data-id="${x.id}"><span class="n">${j+1}</span><img src="${img(x)}" alt="Памятник №${j+1}"></button>`).join('')}</div><div id="o"></div>`;
+  sayBtn('line'+(D.LINES.indexOf(t)+1),'#ln','▶ Послушать строчку');say('line'+(D.LINES.indexOf(t)+1));
+  let done=false;z.querySelectorAll('.iopt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=M(b.dataset.id).w===t.w;
+   z.querySelectorAll('.iopt').forEach(x=>{if(M(x.dataset.id).w===t.w)x.classList.add('ok');x.insertAdjacentHTML('beforeend',`<span class="lab">${esc(M(x.dataset.id).w)}</span>`)});if(!ok)b.classList.add('no');
+   res.push(ok);if(ok)got++;else miss.push(e.id);
+   $('#o').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно! ':''}Это ${esc(t.w)}. Памятник на открытке — ${esc(city(e).n)}, ${esc(e.pl)}.</div>`;
+   $('#o').appendChild(nextBtn(i<T.length-1?'Дальше':'Итог',()=>{i++;step()}))})};
+ step()}
+
+/* ---------- VI. Что раньше? ---------- */
+function hRanshe(){const h=HALLS[6];go(h);
+ const R=[];for(let k=0;k<6;k++){let s;do{s=pick(D.M,4)}while(new Set(s.map(x=>x.y)).size<4||new Set(s.map(x=>era(x.y))).size<2);R.push(s)}
+ let i=0,got=0,max=0,res=[],miss=[];
+ m.innerHTML=hallHead(h,'Нажимай открытки по порядку: сначала ту, что открыли раньше всех. Годы скрыты — рассуждай по приметам эпохи.')+
+  `<div class="rule"><b>Подсказка-стратегия:</b> сначала раздели на эпохи. Царская — пышный высокий постамент, сюртук, муза или гений. Советская — огромный, строгий, на просторной площади. Наше время — человек «среди нас», низкий постамент. Потом вспомни, что знаешь: юбилеи (100 лет со дня рождения), кто кого раньше.</div><div id="z"></div>`;sayBtn('ranshe');
+ const z=$('#z');
+ const step=()=>{if(i>=R.length)return finish('ranshe',got,max,miss);const s=R[i],right=s.slice().sort((a,b)=>a.y-b.y);let ord=[];
+  z.innerHTML=prog(R.length,i,res)+`<p class="q">Что раньше? Нажми по порядку — от самого старого к самому новому.</p>
+  <div class="iopts">${s.map(x=>`<button class="iopt" data-id="${x.id}"><img src="${img(x)}" alt=""><span class="lab">${esc(x.w)} · ${esc(city(x).sh)}</span></button>`).join('')}</div><div id="o"></div>`;
+  z.querySelectorAll('.iopt').forEach(b=>b.onclick=()=>{if(ord.includes(b.dataset.id)||ord.length===4)return;ord.push(b.dataset.id);b.classList.add('pick');b.insertAdjacentHTML('afterbegin',`<span class="n">${ord.length}</span>`);
+   if(ord.length===4){let p=0;ord.forEach((id,j)=>{if(id===right[j].id)p++});const ok=p===4;max+=4;got+=p;res.push(ok);if(!ok)ord.forEach((id,j)=>{if(id!==right[j].id)miss.push(id)});
+    $('#o').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Точно по порядку! +4':'На своих местах: '+p+' из 4.'}<br>${right.map(x=>`<b>${x.y}</b> — ${esc(x.w)} (${esc(city(x).sh)}, ${D.ERA[era(x.y)]})`).join('<br>')}</div>`;
+    $('#o').appendChild(nextBtn(i<R.length-1?'Дальше':'Итог',()=>{i++;step()}))}})};
+ step()}
+
+/* ---------- VII. Найди лишнего ---------- */
+function hLishniy(){const h=HALLS[7];go(h);
+ const T=shuffle(D.ODD);let i=0,got=0,res=[],miss=[];
+ m.innerHTML=hallHead(h,'В пачке четыре открытки, но одна попала сюда по ошибке. Найди её — и объясни себе, почему. В 610 за «почему» дают отдельные баллы.')+'<div id="z"></div>';sayBtn('lishniy');
+ const z=$('#z');
+ const step=()=>{if(i>=T.length)return finish('lishniy',got,T.length,miss);const t=T[i],ids=shuffle(t.ids);
+  z.innerHTML=prog(T.length,i,res)+`<p class="q">Какая открытка лишняя?</p>
+  <div class="iopts">${ids.map(id=>`<button class="iopt" data-id="${id}"><img src="${img(M(id))}" alt=""><span class="lab">${esc(M(id).w)}</span></button>`).join('')}</div><div id="o"></div>`;
+  let done=false;z.querySelectorAll('.iopt').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=b.dataset.id===t.odd;
+   z.querySelector(`.iopt[data-id="${t.odd}"]`).classList.add('ok');if(!ok)b.classList.add('no');res.push(ok);if(ok)got++;else miss.push(t.odd);
+   $('#o').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно! ':'Лишняя — '+esc(M(t.odd).w)+'. '}${esc(t.why)}</div>`;
+   $('#o').appendChild(nextBtn(i<T.length-1?'Дальше':'Итог',()=>{i++;step()}))})};
+ step()}
+
+/* ---------- VIII. Экскурсовод ошибся ---------- */
+function hEksk(){const h=HALLS[8];go(h);
+ const T=shuffle(D.TF);let i=0,got=0,res=[];
+ m.innerHTML=hallHead(h,'Экскурсовод торопится и путает. Слушай внимательно: правда или ошибка?')+'<div id="z"></div>';sayBtn('ekskursovod');
+ const z=$('#z');
+ const step=()=>{if(i>=T.length)return finish('ekskursovod',got,T.length,[]);const t=T[i];
+  z.innerHTML=prog(T.length,i,res)+`<div class="card" style="font:italic 22px/1.4 'Alegreya',serif">«${esc(t.t)}»</div><div id="o"></div>`;
+  choice($('#o'),['Правда','Ошибка'],t.ok?'Правда':'Ошибка',ok=>{res.push(ok);if(ok)got++;
+   $('#o').insertAdjacentHTML('beforeend',`<div class="fb ${ok?'ok':'no'}">${ok?'Верно! ':''}${t.ok?'Это правда.':'Ошибка! '+esc(t.fix)}</div>`);
+   $('#o').appendChild(nextBtn(i<T.length-1?'Дальше':'Итог',()=>{i++;step()}))})};
+ step()}
+
+/* ---------- IX. Лист 610 ---------- */
+function hList(){const h=HALLS[9];go(h);
+ const T=pick(D.M,10),cities=Object.values(D.CITY).map(c=>c.n);
+ m.innerHTML=hallHead(h,'Как на экзамене: под каждой фотографией напиши фамилию писателя и выбери город. За фамилию — балл, за город — балл. Сдать лист можно в любой момент.')+
+ T.map((e,j)=>`<div class="task" data-i="${j}"><b>${j+1}.</b><img class="pic" src="${img(e)}" alt="" style="max-width:420px">
+  <div class="two"><input class="txt" placeholder="Фамилия" autocomplete="off" autocapitalize="words"><select class="sel"><option value="">Город…</option>${cities.map(c=>`<option>${esc(c)}</option>`).join('')}</select></div><div class="r"></div></div>`).join('')+
+ `<div class="row"><button class="btn red" id="sub">Сдать лист</button></div>`;sayBtn('list');
+ $('#sub').onclick=()=>{let got=0,miss=[];
+  m.querySelectorAll('.task').forEach(d=>{const e=T[+d.dataset.i],a=keyOk(d.querySelector('input').value,e.key),b=d.querySelector('select').value===city(e).n;
+   got+=(a?1:0)+(b?1:0);if(!a||!b)miss.push(e.id);
+   d.querySelector('.r').innerHTML=`<div class="fb ${a&&b?'ok':'no'}">${a?'✓':'✗'} ${esc(e.w)} · ${b?'✓':'✗'} ${esc(city(e).n)}, ${esc(e.pl)}</div>`;
+   d.querySelectorAll('input,select').forEach(x=>x.disabled=true)});
+  $('#sub').parentElement.innerHTML=`<p class="lead"><b>${got} из ${T.length*2}</b>. Посмотри разбор под фотографиями.</p><button class="btn" id="fin">Записать результат</button>`;
+  $('#fin').onclick=()=>finish('list',got,T.length*2,miss)}}
+
+/* ---------- Вернуть марки ---------- */
+function hVernut(){const h=HALLS[10];go(h);
+ const ids=Object.keys(S.miss).filter(M);
+ if(!ids.length){m.innerHTML=hallHead(h,'Невостребованных писем нет — все открытки нашли адресатов!')+`<div class="row"><button class="btn" id="hm">На почтамт</button></div>`;sayBtn('vernut');$('#hm').onclick=home;return}
+ const T=shuffle(ids).slice(0,10).map(M);let i=0,got=0,res=[],ok2=[];
+ m.innerHTML=hallHead(h,'Это открытки, на которых ты ошибся. Сначала прочитай оборот, потом ответь без подсказок.')+'<div id="z"></div>';sayBtn('vernut');
+ const z=$('#z');
+ const step=()=>{if(i>=T.length){fixed(ok2);return finish('vernut',got,T.length,T.filter(e=>!ok2.includes(e.id)).map(e=>e.id))}const e=T[i];
+  z.innerHTML=prog(T.length,i,res)+`<div class="pc tilt"><img src="${img(e)}" alt=""></div><p class="q">Кому памятник? Напиши фамилию.</p>
+  <input class="txt" id="in" autocomplete="off"><div class="row"><button class="btn" id="ck">Проверить</button></div><div id="o"></div>`;
+  $('#in').focus();const ck=()=>{const ok=keyOk($('#in').value,e.key);res.push(ok);if(ok){got++;ok2.push(e.id)}$('#ck').disabled=true;
+   $('#o').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Это '+esc(e.w)+'.'}</div>`+backSide(e);
+   $('#o').appendChild(nextBtn(i<T.length-1?'Дальше':'Итог',()=>{i++;step()}))};
+  $('#ck').onclick=ck;$('#in').onkeydown=ev=>{if(ev.key==='Enter'&&!$('#ck').disabled)ck()}};
+ step()}
+
+/* старт: #albom, #chya … открывают станцию сразу */
+const startK=location.hash.slice(1);const sh=HALLS.find(x=>x.k===startK);if(sh)sh.f();else home();
+</script>
+</body>
+</html>
