@@ -17,7 +17,10 @@
    (6) текст на слух; (7) корректура — найти, где текст спорит сам с собой; (8) лист целиком с частичными баллами
    и пересчётом во вторичные (S-кривая, последний балл дороже).
    STYLE: железнодорожные плакаты ар-деко 1930-х: глубокий бирюзовый, крем, киноварь, горчичное золото. Oswald + PT Serif.
-   VOICE: вокзальный диктор (ElevenLabs, Vishnevski, eleven_v4). Награда — 8 отметок компостера. */
+   ERUDITION (21.12.2026, сверено с листами 610): в длинные тексты вшиты вопросы на эрудицию — науки (Федя 2024), страна и столица
+   (Реми 2022), папирус/григорианский календарь (2025), скобки Паганеля (2025 Ч2), анахронизмы (2026 Ч2). Каждый вопрос помечен
+   📖 из текста / 🧠 из головы / 📖+🧠; ошибки в 🧠 уходят в повторы Музея (экспонаты er-NN). Станция «В / Л / Н» учит отличать текст от знаний.
+   VOICE: вокзальный диктор (ElevenLabs, Vishnevski, eleven_v4). Награда — 11 отметок компостера. */
 :root{--teal:#0f4c5c;--deep:#0b2e38;--cream:#f3ead8;--paper:#fbf6ea;--red:#d8452f;--gold:#e0a93b;--char:#1f2326;--ink:#1f2326;--ink2:#4c5357;
  --muted:#7c8285;--line:#d9ccb2;--ok:#2f7a55;--okbg:#e1efe5;--bad:#b4472f;--badbg:#f7e0d8;--mark:rgba(224,169,59,.55)}
 *{box-sizing:border-box;min-width:0}
@@ -141,6 +144,20 @@ table.grid td.n{font:700 18px 'PT Sans',sans-serif;white-space:nowrap}
 @keyframes wv{from{height:15%}to{height:100%}}
 .radio .wave i:nth-child(3n){animation-delay:.2s}.radio .wave i:nth-child(4n){animation-delay:.45s}.radio .wave i:nth-child(5n+1){animation-delay:.1s}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:var(--cream);padding:12px 20px;border-radius:4px;z-index:50;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center;border-bottom:3px solid var(--gold)}
+@media(max-width:600px){table.remi tr:first-child{display:none}table.remi,table.remi tbody{display:block}
+ table.remi tr{display:grid;grid-template-columns:1fr 1fr;gap:6px;border:1.5px solid var(--line);border-radius:4px;padding:8px;margin:0 0 10px;background:#fff}
+ table.remi td{border:0;padding:0}table.remi td.n{grid-column:1/-1;font-size:20px}
+ table.remi td[data-l]::before{content:attr(data-l);display:block;font:600 12px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+ table.remi select{width:100%}}
+/* пометки 📖 / 🧠 */
+.src{display:inline-block;font:700 13px/1.4 'PT Sans',sans-serif;letter-spacing:0;text-transform:none;border-radius:999px;padding:2px 10px;margin-left:8px;vertical-align:middle;background:#dfe9ea;color:var(--teal);white-space:nowrap}
+.src.s-m{background:#fbeccc;color:#80560a}.src.s-tm{background:#efe2f2;color:#6a3c80}
+.legend p{margin:.3em 0;line-height:1.9}
+select.bsel{min-height:38px;padding:2px 4px;font:700 16px 'PT Sans',sans-serif;border-color:var(--gold);background:#fff8e6;margin:2px 0}
+.pag .txt{line-height:2}
+.card p.bad b{color:var(--bad)}
+.opt.vl{text-align:center}.opt.vl small{font-weight:400;font-size:14px}
+#ph .w{font-weight:600}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -165,18 +182,22 @@ const digits=s=>String(s||'').replace(/\D/g,'');
 let S={holes:{},best:{},miss:{},sound:true};
 try{const s=JSON.parse(localStorage.getItem('ekspress')||'null');if(s)S=Object.assign(S,s)}catch(e){}
 const save=()=>{try{localStorage.setItem('ekspress',JSON.stringify(S))}catch(e){}};
-const RANKS=['Пассажир','Помощник проводника','Проводник','Кондуктор','Контролёр','Дежурный по станции','Помощник машиниста','Машинист','Главный диспетчер внимательного чтения'];
-const nH=()=>Object.keys(S.holes).length;
+const RANKS=['Пассажир','Помощник проводника','Проводник','Старший проводник','Кондуктор','Контролёр','Дежурный по станции','Начальник поезда','Помощник машиниста','Машинист','Машинист-наставник','Главный диспетчер внимательного чтения'];
+const nH=()=>HALLS.filter(h=>S.holes[h.k]).length;
+const H=k=>HALLS.find(h=>h.k===k);
+/* пометка «откуда ответ»: 📖 из текста, 🧠 из головы (эрудиция), 📖+🧠 вместе */
+const SRC={t:['📖','из текста'],m:['🧠','из головы'],tm:['📖+🧠','текст + знания']};
+const srcB=s=>{s=s||'t';return `<span class="src s-${s}">${SRC[s][0]} ${SRC[s][1]}</span>`};
 /* связь с Музеем: результат и пропущенные слова-стрелки (ul-NN) уходят в повторы */
 const MR={got:0,max:0,miss:new Set()};
-function report(got,max,miss){MR.got+=got;MR.max+=max;(miss||[]).forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+function report(got,max,miss){MR.got+=got;MR.max+=max;(miss||[]).forEach(id=>{MR.miss.add(id);S.miss[id]=1});save(); /* ul-NN — слова-стрелки, er-NN — факты эрудиции */
  const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
  try{localStorage.setItem('museum-result',JSON.stringify({q:'ekspress',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
 function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
 
 /* ---------- голос ---------- */
 const player=new Audio();player.preload='auto';
-function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=1',location.href).href;player.pause();
+function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=2',location.href).href;player.pause();
  if(player.src!==u){player.src=u;player.load()}else{try{player.currentTime=0}catch(e){}}
  const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 let sayB=null,sayS='';
@@ -223,32 +244,36 @@ function finish(k,got,max,miss,extra){
  ${fresh?`<div class="card" style="display:flex;gap:16px;align-items:center"><div class="tk on" style="width:74px;height:48px">${HALLS.indexOf(h)+1}</div><div><b class="disp" style="font-size:24px">Билет прокомпостирован!</b><br>Звание: ${RANKS[nH()]}</div></div>`:''}
  <div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">На вокзал</button></div>`;
  $('#ag').onclick=()=>h.f();$('#hm').onclick=home;scrollTo(0,0);
- if(fresh&&nH()===8)setTimeout(()=>say('finale',true),400);else if(fresh)toast('Отметка '+nH()+' из 8. Звание: '+RANKS[nH()]);}
+ if(fresh&&nH()===HALLS.length)setTimeout(()=>say('finale',true),400);else if(fresh)toast('Отметка '+nH()+' из '+HALLS.length+'. Звание: '+RANKS[nH()]);}
 
 /* ================= станции ================= */
 const HALLS=[
  {k:'ritual',cap:'Станция I · вход',t:'Билетная касса',s:'Ритуал: вопросы → подчеркни → из текста → докажи',f:hRitual},
  {k:'signal',cap:'Станция II · слова условия',t:'Стрелочный перевод',s:'Накануне, вдвое, кроме, половина пятого',f:hSignal},
  {k:'pismo',cap:'Станция III · 610: 2022, 2024',t:'Письмо из поезда',s:'Ответ и строчка-доказательство',f:hPismo},
- {k:'tablica',cap:'Станция IV · 610: 2024 «день Феди»',t:'Таблица дежурных',s:'Разложи текст по клеточкам',f:hTab},
- {k:'egipet',cap:'Станция V · 610: 2025 календарь',t:'Календарь фараона',s:'Правила чужого мира — точно по тексту',f:hEg},
- {k:'slukh',cap:'Станция VI · 610: 2017, 2018',t:'Объявление по вокзалу',s:'Текст на слух: только уши',f:hSlukh},
- {k:'korrektor',cap:'Станция VII · 610: 2025 Хармс',t:'Путевой журнал',s:'Где текст спорит сам с собой?',f:hKor},
- {k:'list',cap:'Станция VIII · как на экзамене',t:'Лист 610',s:'Целое задание 1а–1ж, вторичные баллы',f:hList}
+ {k:'fest',cap:'Станция IV · 610: 2024 «день Феди»',t:'Научный фестиваль',s:'Предмет → наука, пушка в полдень, фазан',f:hFest},
+ {k:'egipet',cap:'Станция V · 610: 2025 календарь',t:'Календарь фараона',s:'Правила чужого мира + папирус и иероглифы',f:hEg},
+ {k:'remi',cap:'Станция VI · 610: 2022 «Реми»',t:'Вагон-ресторан',s:'Ресторан → день → страна → столица',f:hRemi},
+ {k:'paganel',cap:'Станция VII · 610: 2025 Паганель',t:'Путешествие Паганеля',s:'Выбери верное в скобках: Южная Америка',f:hPag},
+ {k:'slukh',cap:'Станция VIII · 610: 2017, 2018',t:'Объявление по вокзалу',s:'Текст на слух: только уши',f:hSlukh},
+ {k:'vln',cap:'Станция IX · 610: 2025 Хармс',t:'Верно, неверно или нельзя?',s:'Суди только по тексту: В / Л / Н',f:hVln},
+ {k:'anachron',cap:'Станция X · 610: 2026 анахронизмы',t:'Машина времени',s:'Могло так быть? Подчеркни ошибку',f:hAnach},
+ {k:'list',cap:'Станция XI · как на экзамене',t:'Лист 610',s:'Целое задание 1а–1ж, вторичные баллы',f:hList}
 ];
 
 function home(){view='home';player.pause();$('#tt').textContent='Экспресс «Внимательный»';holesUI();scrollTo(0,0);
  const n=nH(),miss=Object.keys(S.miss);
  m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Паровоз ар-деко вылетает из ночного вокзала, луч фонаря освещает раскрытую книгу">
  <div class="ov"><p class="cap" style="color:var(--gold)">Зал «Логика и письмо» · для 610</p><h1>Экспресс<em>«Внимательный»</em></h1><p>Длинные условия: читай, подчёркивай, сверяйся с текстом</p></div></div>
- <p class="lead">Первое задание экзамена 610 последних лет — страница текста и много маленьких вопросов: крысёнок Реми, день Феди, ассирийский календарь. Знать ничего не нужно, всё написано в тексте. Но именно это задание стоит дороже всех.</p>
+ <p class="lead">Первое задание экзамена 610 последних лет — страница текста и много маленьких вопросов: крысёнок Реми, день Феди, ассирийский календарь. Именно это задание стоит дороже всех. Большая часть ответов спрятана в тексте, но в каждый текст вшиты и вопросы на эрудицию: страны и столицы, науки, история, география.</p>
  <div class="stats"><div><b>205</b><small>вторичных баллов в 2022 году</small></div><div><b>494</b><small>в 2024 году</small></div><div class="top"><b>580</b><small>в 2025 году из 2000 — больше лингвистики</small></div></div>
  <div class="row"><button class="btn gold" id="hi">▶ Послушать диктора</button></div>
  <div class="tickets">${HALLS.map((h,i)=>`<div class="tk ${S.holes[h.k]?'on':''}" title="${h.t}">${i+1}</div>`).join('')}</div>
- <p class="rankline">Звание: <b>${RANKS[n]}</b> · отметок ${n} из 8</p>
+ <p class="rankline">Звание: <b>${RANKS[n]}</b> · отметок ${n} из ${HALLS.length}</p>
+ <div class="card legend"><p class="cap">Главный вопрос пассажира: откуда ответ?</p><p>${srcB('t')} ответ написан в тексте — найди и докажи строчкой.<br>${srcB('m')} в тексте его нет — нужно знать: страну, науку, век.<br>${srcB('tm')} часть из текста, часть из головы.</p><p class="muted" style="margin:0">Ошибки в вопросах 🧠 уходят в повторы Музея — факт вернётся, пока не запомнится.</p></div>
  <div class="halls">${HALLS.map(h=>`<button class="hall ${S.holes[h.k]?'done':''}" data-k="${h.k}"><img src="img/${h.k}.jpg" alt=""><span><b>${h.t}</b><small>${h.s}${S.best[h.k]!=null?` · лучший ${S.best[h.k]}%`:''}</small></span></button>`).join('')}
- ${miss.length?`<button class="hall rep" id="rep"><span style="font:700 34px Oswald;color:var(--red);text-align:center">↺</span><span><b>Ремонт пути</b><small>${miss.length} слов-стрелок ждут повторения</small></span></button>`:''}</div>
- <div class="tip">Правило экзамена: <b>пустое поле — ноль</b>. Каждый верный кусочек приносит баллы, а последние пункты стоят дороже всего. Ответ бери из текста, а не из головы.</div>`;
+ ${miss.length?`<button class="hall rep" id="rep"><span style="font:700 34px Oswald;color:var(--red);text-align:center">↺</span><span><b>Ремонт пути</b><small>${miss.length} слов и фактов ждут повторения</small></span></button>`:''}</div>
+ <div class="tip">Правило экзамена: <b>пустое поле — ноль</b>. Каждый верный кусочек приносит баллы, а последние пункты стоят дороже всего. Сначала ищи ответ в тексте 📖. Если его там нет — это вопрос на эрудицию 🧠: вспоминай, что знаешь.</div>`;
  $('#hi').onclick=()=>say('hello',true);
  m.querySelectorAll('.hall[data-k]').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());
  if($('#rep'))$('#rep').onclick=hRepair;}
@@ -270,7 +295,7 @@ function reader(h,cfg){go(h);say(h.k);
   function ask(){const q=Q[i];evSel=null;doc.classList.remove('evmode');doc.querySelectorAll('.ln').forEach(l=>l.classList.remove('ev','right','wrong'));
    $('#st').innerHTML=stepsHTML(2);
    if(q.mode==='demo'&&cfg.mark)autoMark(doc,cfg.mark);
-   $('#qa').innerHTML=`<div class="qbox">${prog(Q.length,i,res)}<p class="cap">Вопрос ${i+1} из ${Q.length}${q.mode==='demo'?' · разбор':q.mode==='hint'?' · с подсказкой':''}</p><h3>${esc(q.q)}</h3>
+   $('#qa').innerHTML=`<div class="qbox">${prog(Q.length,i,res)}<p class="cap">Вопрос ${i+1} из ${Q.length}${q.mode==='demo'?' · разбор':q.mode==='hint'?' · с подсказкой':''}${srcB(q.src)}</p><h3>${esc(q.q)}</h3>
     ${q.demo?`<div class="fb info">${esc(q.demo)}</div>`:''}${q.hint?`<div class="fb info">${esc(q.hint)}</div>`:''}<div id="ch"></div><div id="ev"></div></div>`;
    $('#qa').scrollIntoView({block:'start',behavior:'smooth'});
    choice($('#ch'),shuffle(q.o),q.a,ok=>{let pts=ok?1:0;
@@ -288,60 +313,33 @@ function reader(h,cfg){go(h);say(h.k);
  }}
 
 /* ---------- I. Билетная касса ---------- */
-function hRitual(){reader(HALLS[0],Object.assign({intro:'Четыре шага превращают страницу текста в короткую задачу. Первый вопрос разберём вместе, во втором будет подсказка, третий — сам.'},D.RIT))}
+function hRitual(){reader(H('ritual'),Object.assign({intro:'Четыре шага превращают страницу текста в короткую задачу. Первый вопрос разберём вместе, во втором будет подсказка, третий — сам.'},D.RIT))}
 /* ---------- III. Письмо ---------- */
-function hPismo(){reader(HALLS[2],Object.assign({intro:'За каждый вопрос — два балла: один за ответ, второй за строчку-доказательство. Память здесь не помощник: верь только письму.'},D.PIS))}
+function hPismo(){reader(H('pismo'),Object.assign({intro:'За каждый вопрос — два балла: один за ответ, второй за строчку-доказательство. Память здесь не помощник: верь только письму.'},D.PIS))}
 
 /* ---------- II. Стрелочный перевод: слова условия ---------- */
 function sigRound(h,items){go(h);say(h.k);let i=0,got=0;const res=[],miss=[];
  const step=()=>{const e=items[i];
   m.innerHTML=hallHead(h,i===0?'Маленькое слово в условии переводит стрелку: «вдвое» и «на два» ведут в разные стороны. Десять коротких вопросов.':'')+prog(items.length,i,res)+
-   `<div class="qbox"><p class="cap">Слово-стрелка</p><div class="big">«${esc(e.name)}»</div><h3>${esc(e.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
+   `<div class="qbox"><p class="cap">${e.id.startsWith('er')?'Факт эрудиции'+srcB('m'):'Слово-стрелка'}</p><div class="big">${e.id.startsWith('er')?esc(e.name):'«'+esc(e.name)+'»'}</div><h3>${esc(e.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
   sayBtn(h.k);
   choice($('#ch'),shuffle(e.o),e.n,ok=>{res[i]=ok;if(ok)got++;else miss.push(e.id);if(ok&&S.miss[e.id]){delete S.miss[e.id];save()}
    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${esc(e.name)}</b> — ${esc(e.def)}. ${esc(e.fact)}</div><div class="row"><button class="btn" id="nx">${i+1<items.length?'Дальше':'Итог'}</button></div>`;
    $('#nx').onclick=()=>{i++;if(i<items.length)step();else finish(h.k,got,items.length,miss)}})};
  step()}
-function hSignal(){sigRound(HALLS[1],pick(D.SIG,10))}
-function hRepair(){const ids=Object.keys(S.miss),it=D.SIG.filter(e=>ids.includes(e.id));if(!it.length){home();return}
- const h={k:'signal',cap:'Ремонт пути',t:'Ремонт пути',f:hRepair};go(h);sigRound(Object.assign({},HALLS[1],{t:'Ремонт пути',cap:'Слова, на которых были ошибки'}),shuffle(it).slice(0,10))}
-
-/* ---------- IV. Таблица дежурных ---------- */
-function hTab(){const h=HALLS[3],T=D.TAB;go(h);say(h.k);
- m.innerHTML=hallHead(h,'Так выглядело задание 2024 года: текст, а по нему — большая таблица. Сначала заполни таблицу, потом ответь на вопросы. Подчёркивай всё, что пригодится.')+docHTML(T.s)+
- `<div class="card"><p class="cap">Таблица · 10 клеточек, балл за каждую</p><div style="overflow-x:auto"><table class="grid"><tr><th>Кто</th><th>Должность</th><th>Пирожков съел(а)</th></tr>
- ${T.names.map(n=>`<tr><td class="n">${n}</td><td><select data-r="${n}"><option value="">—</option>${T.roles.map(r=>`<option>${r}</option>`).join('')}</select></td><td><select data-p="${n}"><option value="">—</option>${[0,1,2,3,4].map(x=>`<option>${x}</option>`).join('')}</select></td></tr>`).join('')}</table></div>
- <div class="row"><button class="btn red" id="chk">Проверить таблицу</button></div><div id="tfb"></div></div><div id="qa"></div>`;
- sayBtn(h.k);bindDoc($('#doc'));
- $('#chk').onclick=()=>{let got=0;
-  T.names.forEach(n=>{const r=m.querySelector(`[data-r="${n}"]`),p=m.querySelector(`[data-p="${n}"]`);
-   const okR=r.value===T.role[n],okP=p.value!==''&&+p.value===T.pies[n];got+=okR+okP;
-   r.classList.add(okR?'ok':'no');p.classList.add(okP?'ok':'no');r.disabled=p.disabled=true;
-   if(!okR)r.insertAdjacentHTML('afterend',`<div class="muted" style="font-size:15px">${T.role[n]}</div>`);
-   if(!okP)p.insertAdjacentHTML('afterend',`<div class="muted" style="font-size:15px">${T.pies[n]}</div>`)});
-  $('#chk').disabled=true;
-  $('#tfb').innerHTML=`<div class="fb ${got>=8?'ok':'no'}">Таблица: ${got} из 10. Ловушки: «младший из мальчиков» — это Боря (11 лет), а Гоша старше; Вика отдала оба пирожка Боре — у неё 0, у Бори 4.</div>`;
-  let i=0,qg=0;const res=[];
-  const ask=()=>{const q=T.q[i];$('#qa').innerHTML=`<div class="qbox">${prog(T.q.length,i,res)}<p class="cap">Вопрос по таблице ${i+1} из ${T.q.length}</p><h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
-   if(i===0)$('#qa').scrollIntoView({block:'start',behavior:'smooth'});
-   choice($('#ch'),shuffle(q.o),q.a,ok=>{res[i]=ok;if(ok)qg++;$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Правильно: <b>'+esc(q.a)+'</b>.'} ${esc(q.why)}</div><div class="row"><button class="btn" id="nx">${i+1<T.q.length?'Дальше':'Итог станции'}</button></div>`;
-    $('#nx').onclick=()=>{i++;if(i<T.q.length)ask();else finish(h.k,got+qg,10+T.q.length,[])}})};
-  ask()}}
+function hSignal(){sigRound(H('signal'),pick(D.SIG,10))}
+function hRepair(){const ids=Object.keys(S.miss),it=D.SIG.concat(D.ER).filter(e=>ids.includes(e.id));if(!it.length){home();return}
+ sigRound(Object.assign({},H('signal'),{t:'Ремонт пути',cap:'Слова и факты, на которых были ошибки'}),shuffle(it).slice(0,10))}
 
 /* ---------- V. Календарь фараона ---------- */
-function hEg(){const h=HALLS[4],E=D.EG;go(h);say(h.k);let i=0,got=0;const res=[];
- m.innerHTML=hallHead(h,'В 2025 году первым заданием был ассирийский календарь — 580 баллов. Здесь календарь Древнего Египта: он настоящий, а все правила есть в тексте. Считай по правилам текста, а не по нашему календарю.')+docHTML(E.s)+
+function hEg(){const h=H('egipet'),E=D.EG;go(h);say(h.k);const miss=[];
+ m.innerHTML=hallHead(h,'В 2025 году первым заданием был ассирийский календарь — 580 баллов. Здесь календарь Древнего Египта: он настоящий. Пункты 1а–1ж — строго по правилам текста 📖, а не по нашему календарю. В конце, как и на экзамене, несколько пунктов на эрудицию 🧠: их в тексте нет.')+docHTML(E.s)+
  `<div class="rule">Подсказка писца: если нужно считать дни — нарисуй на черновике месяцы полосками по 30 клеточек.</div><div id="qa"></div>`;
  sayBtn(h.k);bindDoc($('#doc'));
- const ask=()=>{const q=E.q[i];$('#qa').innerHTML=`<div class="qbox">${prog(E.q.length,i,res)}<p class="cap">Пункт ${q.k}</p><h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
-  if(i>0)$('#qa').scrollIntoView({block:'start',behavior:'smooth'});
-  const done=ok=>{res[i]=ok;if(ok)got++;$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Правильно: <b>'+esc(q.num||q.a)+'</b>.'} ${esc(q.why)}</div><div class="row"><button class="btn" id="nx">${i+1<E.q.length?'Дальше':'Итог станции'}</button></div>`;
-   $('#nx').onclick=()=>{i++;if(i<E.q.length)ask();else finish(h.k,got,E.q.length,[])}};
-  if(q.num)numIn($('#ch'),q.num,done);else choice($('#ch'),shuffle(q.o),q.a,done)};
- ask()}
+ quiz($('#qa'),E.q,miss,g=>finish(h.k,g,E.q.length,miss))}
 
 /* ---------- VI. Объявление по вокзалу: на слух ---------- */
-function hSlukh(){const h=HALLS[5],A=D.ANN;go(h);let plays=0;
+function hSlukh(){const h=H('slukh'),A=D.ANN;go(h);let plays=0;
  m.innerHTML=hallHead(h,'В 2017 и 2018 годах экзамен начинался с текста, который читали вслух. Сейчас прозвучит объявление. Текста на экране не будет — только уши. Можно послушать два раза, потом вопросы.')+
  `<div class="radio" id="rd"><div class="horn">📢</div><div class="wave">${'<i></i>'.repeat(24)}</div></div>
  <div class="row"><button class="btn red" id="pl">▶ Слушать объявление (осталось 2)</button><button class="btn ghost" id="gq" disabled>К вопросам</button></div>
@@ -351,35 +349,113 @@ function hSlukh(){const h=HALLS[5],A=D.ANN;go(h);let plays=0;
  player.addEventListener('play',sync);player.addEventListener('pause',sync);player.addEventListener('ended',sync);
  $('#pl').onclick=()=>{if(plays>=2)return;plays++;say('announce',true);$('#pl').textContent=plays<2?'▶ Ещё раз (осталось 1)':'Прослушано 2 раза';if(plays>=2)$('#pl').disabled=true;$('#gq').disabled=false};
  $('#gq').onclick=()=>{player.pause();let i=0,got=0;const res=[];
-  const ask=()=>{const q=A.q[i];m.innerHTML=`<p class="cap">${h.cap}</p><h2>${h.t}</h2>${prog(A.q.length,i,res)}<div class="qbox"><p class="cap">Вопрос ${i+1} из ${A.q.length} · без текста</p><h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
+  const ask=()=>{const q=A.q[i];m.innerHTML=`<p class="cap">${h.cap}</p><h2>${h.t}</h2>${prog(A.q.length,i,res)}<div class="qbox"><p class="cap">Вопрос ${i+1} из ${A.q.length} · без текста${srcB('t')}</p><h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
    choice($('#ch'),shuffle(q.o),q.a,ok=>{res[i]=ok;if(ok)got++;$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Правильно: <b>'+esc(q.a)+'</b>.'} ${esc(q.why||'')}</div><div class="row"><button class="btn" id="nx">${i+1<A.q.length?'Дальше':'Итог станции'}</button></div>`;
     $('#nx').onclick=()=>{i++;if(i<A.q.length)ask();else finish(h.k,got,A.q.length,[],`<div class="card"><p class="cap">Текст объявления</p><p>${esc(A.t)}</p></div>`)}})};
   ask()}}
 
-/* ---------- VII. Путевой журнал: найди противоречия ---------- */
-function hKor(){const h=HALLS[6],K=D.KOR;go(h);say(h.k);let found={},wrong=0,pend=null;
- const NE=Object.keys(K.err).length;
- m.innerHTML=hallHead(h,'В 2025 году на экзамене был странный текст Хармса: в нём важно замечать, что с чем не сходится. В журнале проводника четыре строчки спорят с тем, что написано раньше. Нажми на номер строки с ошибкой, потом — на номер строки, с которой она спорит.')+
- docHTML(K.s)+`<div id="kfb" class="fb info">Найдено ошибок: 0 из ${NE}. Нажми на номер строки, где есть ошибка.</div><div class="row"><button class="btn red" id="fin">Я нашёл все — итог</button></div>`;
- sayBtn(h.k);const doc=$('#doc');
- const info=t=>{$('#kfb').className='fb info';$('#kfb').innerHTML=t};
- bindDoc(doc,(n,ln)=>{
-  if(pend===null){if(found[n]!==undefined)return;
-   if(K.err[n]){pend=n;ln.classList.add('wrong');info(`Строка ${n+1} — да, тут что-то не так! А с какой строкой она спорит? Нажми её номер.`)}
-   else{wrong++;ln.classList.add('ev');setTimeout(()=>ln.classList.remove('ev'),700);info(`В строке ${n+1} ничего не противоречит тексту. Ищи дальше (лишних нажатий: ${wrong}).`)}}
-  else{if(n===pend)return;const e=K.err[pend],okVs=e.vs.includes(n);found[pend]=okVs?2:1;
-   doc.querySelector(`.ln[data-i="${pend}"]`).classList.remove('wrong');doc.querySelector(`.ln[data-i="${pend}"]`).classList.add('right');
-   e.vs.forEach(v=>doc.querySelector(`.ln[data-i="${v}"]`).classList.add('ev'));
-   const c=Object.keys(found).length;$('#kfb').className='fb '+(okVs?'ok':'no');
-   $('#kfb').innerHTML=`${okVs?'Точно!':'Спорит она со строкой '+e.vs.map(v=>v+1).join(' и ')+'.'} ${esc(e.why)}<br><b>Найдено ошибок: ${c} из ${NE}.</b>`;pend=null;
-   if(c===NE)setTimeout(fin,1200)}});
- const fin=()=>{let got=0;Object.values(found).forEach(v=>got+=v);got=Math.max(0,got-Math.floor(wrong/2));
-  const left=Object.keys(K.err).filter(k=>found[k]===undefined);
-  finish(h.k,got,NE*2,[],left.length?`<div class="card"><p class="cap">Пропущенные ошибки</p>${left.map(k=>`<p><b>Строка ${+k+1}:</b> ${esc(K.s[k])}<br><span class="muted">${esc(K.err[k].why)}</span></p>`).join('')}</div>`:(wrong?`<p class="muted">Каждые два лишних нажатия — минус балл: на экзамене «лишнее» тоже ошибка.</p>`:''))};
- $('#fin').onclick=fin}
+/* ---------- IV. Научный фестиваль (формат 2024) ---------- */
+function hFest(){const h=H('fest'),F=D.FEST;go(h);say(h.k);const miss=[];
+ m.innerHTML=hallHead(h,'Так было в 2024 году (день Феди, 302 балла): по тексту надо понять, в каком кабинете какая наука. Сам текст науку не называет — её приносишь из головы 🧠. А время и порядок кабинетов — только из текста 📖.')+docHTML(F.s)+
+ `<div class="card"><p class="cap">Таблица · какая наука в кабинете? ${srcB('m')}</p><div style="overflow-x:auto"><table class="grid"><tr><th>Каб.</th><th>Что там делала Таня</th><th>Наука</th></tr>
+ ${F.rooms.map(r=>`<tr><td class="n">${r.n}</td><td>${r.what}</td><td><select data-r="${r.n}" aria-label="Наука в кабинете ${r.n}"><option value="">—</option>${F.sci.map(x=>`<option>${x}</option>`).join('')}</select></td></tr>`).join('')}</table></div>
+ <div class="row"><button class="btn red" id="chk">Проверить таблицу</button></div><div id="tfb"></div></div><div id="qa"></div>`;
+ sayBtn(h.k);bindDoc($('#doc'));
+ $('#chk').onclick=()=>{let got=0;
+  F.rooms.forEach(r=>{const s=m.querySelector(`[data-r="${r.n}"]`),ok=s.value===r.a;got+=ok;s.classList.add(ok?'ok':'no');s.disabled=true;
+   if(!ok){s.insertAdjacentHTML('afterend',`<div class="muted" style="font-size:15px">${r.a}</div>`);if(r.er)miss.push(r.er)}});
+  $('#chk').disabled=true;
+  $('#tfb').innerHTML=`<div class="fb ${got>=6?'ok':'no'}">Таблица: ${got} из 8. Археология — древние вещи людей (амфора), палеонтология — древние животные (динозавр). Оптика — наука о свете.</div>`;
+  quiz($('#qa'),F.q,miss,qg=>finish(h.k,got+qg,8+F.q.length,miss))}}
+
+/* общий опросник с пометками 📖/🧠 и фактом после ответа */
+function quiz(box,Q,miss,done){let i=0,g=0;const res=[];
+ const ask=()=>{const q=Q[i];box.innerHTML=`<div class="qbox">${prog(Q.length,i,res)}<p class="cap">${q.k?'Пункт '+q.k:'Вопрос '+(i+1)+' из '+Q.length}${srcB(q.src)}</p><h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
+  box.scrollIntoView({block:'start',behavior:'smooth'});
+  const fin=ok=>{res[i]=ok;if(ok)g++;else if(q.er)miss.push(q.er);
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Правильно: <b>'+esc(q.num||q.a)+'</b>.'} ${esc(q.why||'')}</div><div class="row"><button class="btn" id="nx">${i+1<Q.length?'Дальше':'Итог станции'}</button></div>`;
+   $('#nx').onclick=()=>{i++;if(i<Q.length)ask();else done(g)}};
+  if(q.num)numIn($('#ch'),q.num,fin);else choice($('#ch'),shuffle(q.o),q.a,fin)};
+ ask()}
+
+/* ---------- VI. Вагон-ресторан (формат 2022 «Реми») ---------- */
+function hRemi(){const h=H('remi'),R=D.REMI;go(h);say(h.k);
+ const sel=(k,arr,v)=>`<select data-c="${k}" aria-label="${k}"><option value="">—</option>${arr.map(x=>`<option${x===v?' selected':''}>${x}</option>`).join('')}</select>`;
+ m.innerHTML=hallHead(h,'Так было в 2022 году (крысёнок Реми, 205 баллов): таблица из ресторанов. День недели и блюдо ищи в тексте 📖, а страну и столицу по названию ресторана приносишь из головы 🧠. Первая строчка заполнена для примера.')+docHTML(R.s)+
+ `<div class="card"><p class="cap">Таблица · балл за каждую клеточку</p><div style="overflow-x:auto"><table class="grid remi"><tr><th>Ресторан</th><th>День 📖</th><th>Блюдо 📖</th><th>Страна 🧠</th><th>Столица 🧠</th></tr>
+ ${R.rows.map((r,j)=>`<tr data-j="${j}"${r.ex?' class="ex"':''}><td class="n">«${r.r}»${r.ex?' <small class="muted">пример</small>':''}</td><td data-l="День 📖">${sel('d',R.days,r.ex&&r.d)}</td><td data-l="Блюдо 📖">${sel('f',R.dishes,r.ex&&r.f)}</td><td data-l="Страна 🧠">${sel('c',R.countries,r.ex&&r.c)}</td><td data-l="Столица 🧠">${sel('k',R.caps,r.ex&&r.k)}</td></tr>`).join('')}</table></div>
+ <div class="row"><button class="btn red" id="chk">Проверить таблицу</button></div><div id="tfb"></div></div>`;
+ m.querySelectorAll('tr.ex select').forEach(s=>s.disabled=true);
+ sayBtn(h.k);bindDoc($('#doc'));
+ $('#chk').onclick=()=>{let got=0,max=0;const miss=[],notes=[];
+  R.rows.forEach((r,j)=>{if(r.ex)return;const tr=m.querySelector(`tr[data-j="${j}"]`);let mind=true;
+   [['d',r.d],['f',r.f],['c',r.c],['k',r.k]].forEach(([c,v])=>{const s=tr.querySelector(`[data-c="${c}"]`),ok=s.value===v;max++;got+=ok;s.classList.add(ok?'ok':'no');s.disabled=true;
+    if(!ok){s.insertAdjacentHTML('afterend',`<div class="muted" style="font-size:14px">${v}</div>`);if(c==='c'||c==='k')mind=false}});
+   if(!mind&&r.er)miss.push(r.er);notes.push(`<p><b>«${r.r}»</b> — ${esc(r.why)}</p>`)});
+  $('#chk').disabled=true;
+  $('#tfb').innerHTML=`<div class="fb ${got>=max*.7?'ok':'no'}">Таблица: ${got} из ${max}. Дни: «назавтра после понедельника» — вторник, «накануне пятницы» — четверг, «последний день недели» — воскресенье.</div>
+   <div class="card" style="background:#fff"><p class="cap">🧠 Откуда страна</p>${notes.join('')}<p class="muted">${esc(R.trap)}</p></div>
+   <div class="row"><button class="btn" id="fn">Итог станции</button></div>`;
+  $('#fn').onclick=()=>finish(h.k,got,max,miss)}}
+
+/* ---------- VII. Путешествие Паганеля (формат 2025 Ч2: выбери в скобках) ---------- */
+function hPag(){const h=H('paganel'),P=D.PAG;go(h);say(h.k);let bi=0;const B=[];
+ const line=t=>esc(t).replace(/\{([^}]+)\}/g,(_,g)=>{const o=g.split('|');B.push(o[0]);return `<select class="bsel" data-b="${bi++}" aria-label="Выбери вариант"><option value="">( … )</option>${shuffle(o).map(x=>`<option>${x}</option>`).join('')}</select>`});
+ m.innerHTML=hallHead(h,'Так было в 2025 году (Ч2 № 4, 180 баллов): длинный текст путешествия, и в каждой скобке нужно выбрать верное. Всё это — из головы 🧠: география, природа, звёзды. В конце — два вопроса по тексту 📖.')+
+ `<div class="rule">${esc(P.intro)}</div><div class="doc pag">${P.s.map((t,i)=>`<div class="ln"><span class="no" style="display:grid;place-items:center">${i+1}</span><div class="txt">${line(t)}</div></div>`).join('')}</div>
+ <div class="row"><button class="btn red" id="chk">Проверить скобки</button></div><div id="pfb"></div><div id="qa"></div>`;
+ sayBtn(h.k);
+ $('#chk').onclick=()=>{const sels=[...m.querySelectorAll('.bsel')];if(sels.filter(s=>s.value).length<sels.length/2){toast('Выбери хотя бы половину скобок');return}
+  let got=0;const miss=[],notes=[];
+  sels.forEach((s,j)=>{const a=B[j],ok=s.value===a;got+=ok;s.classList.add(ok?'ok':'no');s.disabled=true;
+   if(!ok){s.insertAdjacentHTML('afterend',` <b style="color:var(--ok)">→ ${esc(a)}</b>`)}
+   const f=P.fact[a];if(f){if(!ok)miss.push(f[0]);notes.push(`<p class="${ok?'':'bad'}"><b>${esc(a)}.</b> ${esc(f[1])}</p>`)}});
+  $('#chk').disabled=true;
+  $('#pfb').innerHTML=`<div class="fb ${got>=sels.length*.7?'ok':'no'}">Скобки: ${got} из ${sels.length}.</div><div class="card"><p class="cap">🧠 Справка географа</p>${notes.join('')}</div>`;
+  quiz($('#qa'),P.q,miss,qg=>finish(h.k,got+qg,sels.length+P.q.length,miss))}}
+
+/* ---------- IX. Верно / неверно / нельзя сделать вывод (формат 2025 Хармс) ---------- */
+function hVln(){const h=H('vln'),V=D.VLN;go(h);say(h.k);let i=0,got=0;const res=[];
+ const NAME={'В':'Верно','Л':'Неверно','Н':'Нельзя сделать вывод'};
+ m.innerHTML=hallHead(h,'Так было в 2025 году (рассказ Хармса): про каждое утверждение реши — верно, неверно или из текста этого понять нельзя. Главное правило: судим только по тексту 📖. Если в тексте не сказано — «нельзя сделать вывод», даже если в жизни так обычно и бывает.')+docHTML(V.s)+
+ `<div class="rule"><b>В</b> — в тексте так и написано. <b>Л</b> — в тексте написано иначе. <b>Н</b> — в тексте об этом ничего нет.</div><div id="qa"></div>`;
+ sayBtn(h.k);const doc=$('#doc');bindDoc(doc);
+ const ask=()=>{const q=V.q[i];doc.querySelectorAll('.ln').forEach(l=>l.classList.remove('right','wrong','ev'));
+  $('#qa').innerHTML=`<div class="qbox">${prog(V.q.length,i,res)}<p class="cap">Утверждение ${i+1} из ${V.q.length}${srcB('t')}</p><h3>${esc(q.t)}</h3>
+  <div class="opts" style="grid-template-columns:repeat(3,1fr)">${['В','Л','Н'].map(x=>`<button class="opt vl" data-v="${x}"><b style="font:700 24px Oswald">${x}</b><br><small>${NAME[x]}</small></button>`).join('')}</div><div id="fb"></div></div>`;
+  if(i>0)$('#qa').scrollIntoView({block:'start',behavior:'smooth'});
+  m.querySelectorAll('.vl').forEach(b=>b.onclick=()=>{const ok=b.dataset.v===q.a;res[i]=ok;if(ok)got++;
+   m.querySelectorAll('.vl').forEach(x=>{x.disabled=true;if(x.dataset.v===q.a)x.classList.add('ok')});if(!ok)b.classList.add('no');
+   (q.ev||[]).forEach(n=>doc.querySelector(`.ln[data-i="${n}"]`).classList.add('right'));
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Правильно: <b>'+q.a+' — '+NAME[q.a]+'</b>.'} ${esc(q.why)}</div><div class="row"><button class="btn" id="nx">${i+1<V.q.length?'Дальше':'Итог станции'}</button></div>`;
+   $('#nx').onclick=()=>{i++;if(i<V.q.length)ask();else finish(h.k,got,V.q.length,[],`<div class="tip">Ловушка «Н»: утверждения «Все коты не любят музыку» и «Петя любит колбасу» звучат правдоподобно, но в тексте их нет. На экзамене за «В» здесь — ноль.</div>`)}})};
+ ask()}
+
+/* ---------- X. Машина времени: анахронизмы (формат 2026 Ч2) ---------- */
+function hAnach(){const h=H('anachron'),A=shuffle(D.ANACH);go(h);say(h.k);let i=0,got=0,max=0;const res=[],miss=[];
+ A.forEach(a=>max+=a.ok?1:2);
+ m.innerHTML=hallHead(h,'Так было в 2026 году (Ч2): профессор читает исторический роман и сердится на ошибки против времени. Про каждую фразу реши, могло ли так быть. Если нет — подчеркни слово-ошибку. Это знание из головы 🧠: что когда изобрели и откуда что привезли.')+`<div id="qa"></div>`;
+ sayBtn(h.k);
+ const ask=()=>{const a=A[i];
+  $('#qa').innerHTML=`<div class="qbox">${prog(A.length,i,res)}<p class="cap">Фраза ${i+1} из ${A.length}${srcB('m')}</p><h3 id="ph">${a.s.split(/(\s+)/).map(w=>/\S/.test(w)?`<span class="w">${esc(w)}</span>`:w).join('')}</h3>
+  <div class="opts"><button class="opt yn" data-v="1">✓ Так могло быть</button><button class="opt yn" data-v="0">✗ Ошибка против истории</button></div><div id="fb"></div></div>`;
+  const next=()=>{$('#fb').insertAdjacentHTML('beforeend',`<div class="row"><button class="btn" id="nx">${i+1<A.length?'Дальше':'Итог станции'}</button></div>`);
+   $('#nx').onclick=()=>{i++;if(i<A.length)ask();else finish(h.k,got,max,miss)}};
+  m.querySelectorAll('.yn').forEach(b=>b.onclick=()=>{const v=+b.dataset.v,ok=v===a.ok;
+   m.querySelectorAll('.yn').forEach(x=>{x.disabled=true;if(+x.dataset.v===a.ok)x.classList.add('ok')});if(!ok)b.classList.add('no');
+   if(ok)got++;
+   if(ok&&!a.ok){$('#fb').innerHTML=`<div class="fb info">Верно, ошибка есть! Теперь <b>подчеркни слово</b>, которое выдаёт ошибку.</div>`;
+    m.querySelectorAll('#ph .w').forEach(w=>w.onclick=()=>{const t=w.textContent.toLowerCase().replace(/[^а-яё]/g,''),hit=a.bad.includes(t);
+     m.querySelectorAll('#ph .w').forEach(x=>{x.onclick=null;if(a.bad.includes(x.textContent.toLowerCase().replace(/[^а-яё]/g,'')))x.classList.add('mk')});
+     if(hit)got++;else if(a.er)miss.push(a.er);res[i]=hit;
+     $('#fb').innerHTML=`<div class="fb ${hit?'ok':'no'}">${hit?'Точно!':'Ошибка — в слове «'+a.bad[0]+'».'} ${esc(a.why)}</div>`;next()})}
+   else{res[i]=ok;if(!ok&&a.er)miss.push(a.er);
+    if(!a.ok)m.querySelectorAll('#ph .w').forEach(x=>{if(a.bad.includes(x.textContent.toLowerCase().replace(/[^а-яё]/g,'')))x.classList.add('mk')});
+    $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':a.ok?'Так могло быть!':'Здесь ошибка против истории.'} ${esc(a.why)}</div>`;next()}})};
+ ask()}
 
 /* ---------- VIII. Лист 610 ---------- */
-function hList(){const h=HALLS[7],L=D.LIST;go(h);say(h.k);
+function hList(){const h=H('list'),L=D.LIST;go(h);say(h.k);
  const T=L.tasks,maxSec=T.reduce((s,t)=>s+t.sec[t.sec.length-1],0);
  const field=t=>t.t==='pts'?`<div style="overflow-x:auto"><table class="grid"><tr><th>Команда</th>${L.teams.map(x=>`<th>«${x}»</th>`).join('')}</tr><tr><td class="n">Очки</td>${L.teams.map(x=>`<td><input class="tx sm" inputmode="numeric" data-pt="${x}" aria-label="Очки ${x}"></td>`).join('')}</tr></table></div>`
   :t.t==='score'?`<div class="row" style="margin:6px 0">«Семафор» <input class="tx sm" inputmode="numeric" data-s="0" aria-label="Мячи Семафора"> : <input class="tx sm" inputmode="numeric" data-s="1" aria-label="Мячи Стрелки"> «Стрелка»</div>`
