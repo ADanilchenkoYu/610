@@ -57,6 +57,17 @@ summary{cursor:pointer;font-weight:700;min-height:28px}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 .btn{min-height:50px;padding:8px 22px;border-radius:999px;border:0;background:var(--coral);color:#fff;font-family:Rubik,sans-serif;font-weight:700;box-shadow:0 4px 0 #b8332a}
 .btn:active{transform:translateY(2px);box-shadow:0 2px 0 #b8332a}
+.fire{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,#3a1f14,#5a2d17);color:#fff3d6;border-radius:18px;padding:14px 16px;margin:14px 0;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.fire .play{flex:0 0 auto;width:60px;height:60px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#ffe07a,#ff8a3d 60%,#e2482f);color:#3a1f14;font-size:24px;font-weight:700;box-shadow:0 0 0 4px #ffcc3355,0 4px 0 #0005;cursor:pointer}
+.fire .play.on{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 10px #ffcc3322,0 4px 0 #0005}}
+.fire .fi{flex:1;min-width:0}.fire b{font-family:Rubik,sans-serif;font-size:18px;color:#ffe07a}
+.fire .bar{height:6px;background:#ffffff22;border-radius:3px;margin:8px 0 6px;overflow:hidden}.fire .bar i{display:block;height:100%;width:0;background:#ffcc33}
+.fire ol{margin:6px 0 4px;padding-left:22px;font-size:16px;line-height:1.4}.fire li{margin:4px 0}
+.fire .q{font-size:13.5px;letter-spacing:.06em;text-transform:uppercase;color:#ffb98a;margin-top:4px}
+.fire label{display:inline-flex;gap:8px;align-items:center;font-size:15px;margin-top:4px;cursor:pointer}.fire input{width:20px;height:20px;accent-color:#ffcc33}
+.frow{display:flex;gap:12px;align-items:center;margin:0 0 -6px}.frow img{width:56px;height:56px;border-radius:12px;object-fit:cover;border:2px solid #fff}
+.frow span{font-family:Rubik,sans-serif;font-weight:700;color:#fff;font-size:18px;text-shadow:0 1px 2px #0006}
 .btn.ghost{background:#fff;color:var(--deep);box-shadow:0 4px 0 #0003}
 /* карта */
 .map{position:relative;border-radius:14px;overflow:hidden;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.18);background:#13a3b4}
@@ -261,7 +272,7 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]/g,'');
 let S={seen:{},seals:{},best:{},miss:{}};
 try{const s=JSON.parse(localStorage.getItem('geo-puti')||'null');if(s)S=Object.assign(S,s)}catch(e){}
-S.miss=S.miss||{};
+S.miss=S.miss||{};S.talk=S.talk||{};
 const save=()=>{try{localStorage.setItem('geo-puti',JSON.stringify(S))}catch(e){}};
 const seals=()=>{$('#sc').textContent=Object.keys(S.seals).length};seals();
 const medal=k=>{if(!S.seals[k]){S.seals[k]=1;save();seals();toast('★ Звезда компаса за зал!')}};
@@ -273,7 +284,7 @@ function report(got,max,miss){MR.got+=got;MR.max+=max;miss.forEach(id=>{const e=
 const fixed=(id)=>{if(S.miss[id]){delete S.miss[id];save()}};
 let view='home';
 $('#home').onclick=()=>{if(view!=='home'){home()}else{location.href='../'}};
-const goTop=()=>window.scrollTo({top:0,behavior:'instant'});
+const goTop=()=>{if(typeof talkStop==='function')talkStop();window.scrollTo({top:0,behavior:'instant'})};
 const back=t=>`<div class="row"><button class="btn" id="ag">${t}</button><button class="btn ghost" id="hm">Все залы</button></div>`;
 const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
 
@@ -293,6 +304,28 @@ function routeSVG(t,anim){
 }
 function pointSVG(ll){const [x,y]=P(...ll);return `<circle class="pulse" cx="${x}" cy="${y}" r="16"/><circle class="pt" cx="${x}" cy="${y}" r="8"/>`}
 
+
+/* ---------- разговор у костра: озвучка ---------- */
+const TALK={"intro": ["Как ты думаешь, что заставляет человека уйти туда, где карта кончается?", "Кого из шестнадцати ты хочешь послушать первым и почему?"], "t01": ["Если бы ты вернулся из далёкой страны, а тебе не поверили, как бы ты доказал, что всё это правда?", "Какое чудо нашего времени показалось бы Марко Поло самым невероятным?"], "t02": ["Почему после беды Никитин не вернулся домой? А что сделал бы ты?", "Что бы ты записал в свой дневник, если бы оказался в стране, где всё по-другому?"], "t03": ["Чьё название тебе нравится больше, Диаша или короля, и почему?", "Если бы ты открыл мыс, как бы ты его назвал: по тому, что пережил, или по тому, на что надеешься?"], "t04": ["Бывает ли так, что ошибка приводит к великому открытию? Вспомни такой случай.", "Справедливо ли, что Америку назвали не в честь Колумба?"], "t05": ["Почему люди были готовы плыть целый год и рисковать жизнью ради перца?", "Кто важнее в плавании: смелый капитан или знающий лоцман?"], "t06": ["Кто здесь настоящий герой: Магеллан, который придумал путь, или моряки, которые его закончили?", "Что бы ты почувствовал на «Виктории», увидев родной берег?"], "t07": ["Почему маленький отряд смог победить большое войско?", "А каково было людям хана Кучума? Всегда ли у истории одна правда?"], "t08": ["В Англии Дрейка звали героем, а в Испании пиратом. Кто прав?", "Бывает ли, что один и тот же поступок одни считают подвигом, а другие преступлением?"], "t09": ["Должен ли был Гудзон повернуть назад раньше?", "Что важнее для капитана: цель или люди?"], "t10": ["Тебе надо построить корабль на краю света, где нет ни завода, ни магазина. Что ты возьмёшь с собой?", "Зачем царю было знать ответ на такую загадку?"], "t11": ["Что важнее хорошему капитану: смелость или забота о команде?", "Как бы ты описал кенгуру человеку, который никогда его не видел?"], "t12": ["Почему в такое плавание лучше идти на двух кораблях, а не на одном?", "Что бы ты почувствовал, первым увидев целый новый материк?"], "t13": ["Какое название тебе нравится больше: «Гремящий дым» или «Виктория»? Почему?", "Что важнее путешественнику: открыть новое место или понять людей, которые там живут?"], "t14": ["Почему на памятнике верблюд, а не лошадь?", "Какое животное или растение ты хотел бы открыть первым и как бы его назвал?"], "t15": ["Почему победил Амундсен: ему повезло или он лучше подготовился?", "Что значит хорошо подготовиться, например, к экзамену?"], "t16": ["Что ещё осталось открыть в наше время: под водой, в космосе, в науке?", "О каком своём путешествии ты мечтаешь?"]};
+const AU=new Audio();let curK=null;
+function talkHTML(k,title){const q=TALK[k];return `<div class="fire" data-k="${k}"><button class="play" data-k="${k}" aria-label="Слушать">▶</button><div class="fi"><b>${title}</b><div class="bar"><i></i></div><div class="q">Поговорите</div><ol>${q.map(x=>`<li>${x}</li>`).join('')}</ol><label><input type="checkbox" data-t="${k}" ${S.talk[k]?'checked':''}> Поговорили</label></div></div>`}
+function talkWire(root){root.querySelectorAll('.fire .play').forEach(b=>b.onclick=()=>talkToggle(b.dataset.k));
+ root.querySelectorAll('.fire input[data-t]').forEach(c=>c.onchange=()=>{if(c.checked)S.talk[c.dataset.t]=1;else delete S.talk[c.dataset.t];save()})}
+function talkUI(){document.querySelectorAll('.fire .play').forEach(b=>{const on=b.dataset.k===curK&&!AU.paused;b.textContent=on?'❚❚':'▶';b.classList.toggle('on',on)})}
+function talkToggle(k){if(curK===k){AU.paused?AU.play().catch(()=>{}):AU.pause()}else{AU.pause();document.querySelectorAll('.fire .bar i').forEach(i=>i.style.width='0');curK=k;AU.src='aud/'+k+'.mp3';AU.play().catch(()=>{})}talkUI()}
+function talkStop(){AU.pause();curK=null}
+AU.onplay=AU.onpause=talkUI;
+AU.ontimeupdate=()=>{const i=document.querySelector(`.fire[data-k="${curK}"] .bar i`);if(i&&AU.duration)i.style.width=(AU.currentTime/AU.duration*100)+'%'};
+AU.onended=()=>{talkUI()};
+function fire(){enter('fire');
+ const n=Object.keys(S.talk).filter(k=>k!=='intro').length;
+ m.innerHTML=`<h2 class="white">Разговор у костра</h2><p class="lead" style="color:#fff">Штурман рассказывает историю, а в конце задаёт вопросы, на которые нет правильного ответа. Послушайте, остановитесь и поговорите. Поговорили о ${n} из ${T.length}.</p>
+ ${talkHTML('intro','Слово штурмана')}
+ ${T.map(t=>`<div class="frow"><img src="${t.img}" alt="" loading="lazy"><span>${t.name}</span></div>${talkHTML(t.id,'Послушать и поговорить')}`).join('')}
+ ${back('Все залы').replace('id="ag"','id="ag" style="display:none"')}`;
+ talkWire(m);$('#hm').onclick=home;
+}
+
 /* ---------- главная ---------- */
 function home(){view='home';goTop();$('#tt').textContent='Великие путешественники';
  const missN=Object.keys(S.miss).length;
@@ -300,12 +333,13 @@ function home(){view='home';goTop();$('#tt').textContent='Великие пут�
  <h1 style="margin-top:18px">Великие путешественники</h1>
  <p class="lead">Шестнадцать людей, которые раздвинули карту мира: от Марко Поло до Фёдора Конюхова. В каждом зале по одной звезде компаса. Собери все восемь!</p>
  <div class="halls">${HALLS.map(h=>`<button class="hall" data-k="${h.k}"><span class="n" style="--c:${h.c}">${h.ic}</span><span><b>${h.n}</b><span>${h.s}</span>${S.seals[h.k]?'<em>★ звезда получена'+(S.best[h.k]?' · '+S.best[h.k]:'')+'</em>':S.best[h.k]?'<em style="color:var(--muted)">лучший: '+S.best[h.k]+'</em>':''}</span></button>`).join('')}
+ <button class="hall" data-k="fire" style="background:linear-gradient(135deg,#fff3d6,#ffe0b8)"><span class="n" style="--c:#ff8a3d">🔥</span><span><b>Разговор у костра</b><span>Штурман рассказывает о каждом путешественнике и задаёт вопросы для разговора с папой</span>${Object.keys(S.talk).length?'<em style="color:var(--muted)">поговорили: '+Object.keys(S.talk).filter(k=>k!=='intro').length+' из 16</em>':''}</span></button>
  ${missN?`<button class="hall" data-k="retry"><span class="n" style="--c:#ff5a4e">↺</span><span><b>Вернуть пропущенные звёзды</b><span>Путешественники, на которых были ошибки: ${missN}</span></span></button>`:''}</div>
  <details><summary>Для взрослого</summary><p>Основа — упражнения LearningApps из раздела «География и известные люди»: «Путешественники и их маршруты», «Путешественники» и «Имена мореплавателей на карте мира». Добавлены Афанасий Никитин, Бартоломеу Диаш, Ермак, Гудзон и другие, кого любят спрашивать на кругозор. Портреты-плакаты нарисованы в ElevenLabs, маршруты проведены по опорным точкам на настоящей карте (Natural Earth), поэтому их форма достоверна, хотя и упрощена.</p>
- <p>Методика: знакомство (кают-компания) → узнавание по маршруту и топонимам → описание → время → классификация (найди лишнего, с объяснением) → припоминание без подсказок (три улики, формат 610). Ошибки собираются в «Вернуть пропущенные звёзды», а 16 путешественников уходят в Музей на повторение.</p></details>`;
- m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>({gal,route,names,log,line,odd,clue,tf,retry})[b.dataset.k]());
+ <p>Методика: знакомство (кают-компания) → узнавание по маршруту и топонимам → описание → время → классификация (найди лишнего, с объяснением) → припоминание без подсказок (три улики, формат 610). «Разговор у костра» — 17 озвученных историй (голос ElevenLabs) с открытыми вопросами: не на проверку знаний, а на рассуждение и собственное мнение, как на собеседовании. Ошибки собираются в «Вернуть пропущенные звёзды», а 16 путешественников уходят в Музей на повторение.</p></details>`;
+ m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>({gal,route,names,log,line,odd,clue,tf,retry,fire})[b.dataset.k]());
 }
-function enter(k){view=k;goTop();const h=HALLS.find(x=>x.k===k);$('#tt').textContent=h?h.n:'Вернуть пропущенные звёзды'}
+function enter(k){view=k;goTop();const h=HALLS.find(x=>x.k===k);$('#tt').textContent=h?h.n:k==='fire'?'Разговор у костра':'Вернуть пропущенные звёзды'}
 
 /* ---------- 1. кают-компания ---------- */
 function gal(){enter('gal');
@@ -321,9 +355,10 @@ function card(id){const t=BY[id];view='card';goTop();S.seen[id]=1;save();
  <h2>${t.name}</h2><div class="tags"><span class="tag">${t.when}</span><span class="tag c">${t.cen}</span><span class="tag c">${t.from}</span></div>
  <p style="font-size:18px;font-weight:700;margin:0 0 8px">${t.deed}.</p><p>${t.fact}</p>
  <p class="muted" style="font-size:14.5px">Улики для запоминания: ${t.clue.join(' – ')}</p></div></div>
+ ${talkHTML(t.id,'Послушать и поговорить')}
  <h3 style="margin-top:14px">Маршрут</h3><div class="map">${mapSVG(routeSVG(t,true))}</div><p class="muted" style="font-size:14px;margin:6px 0 0">Белая точка — начало пути, красная — конец.</p>
  <div class="row"><button class="btn" id="nx">Следующий: ${nx.sh}</button><button class="btn ghost" id="bk">Вся кают-компания</button></div></div>`;
- $('#nx').onclick=()=>card(nx.id);$('#bk').onclick=gal;
+ $('#nx').onclick=()=>card(nx.id);$('#bk').onclick=gal;talkWire(m);
 }
 
 /* ---------- общий «вопрос с вариантами» ---------- */
