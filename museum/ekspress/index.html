@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2e38">
+<title>Экспресс «Внимательный» — длинные условия 610</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA: «длинное условие» — самое дорогое задание первой части 610: 2022 — 205 вторичных баллов (Реми), 2024 — 494 (день Феди),
+   2025 — 580 из 2000 (ассирийский календарь), больше лингвистики. Знаний не требует: проверяет внимательное чтение.
+   METHOD: (1) ритуал из анализа архива — вопросы до текста → подчеркни данные → ответ из текста, не из памяти → докажи строчкой
+   (разобранный пример → подсказка → сам); (2) «слова-стрелки» условия (накануне, вдвое, кроме, соответственно, половина пятого) —
+   короткая тренировка с интервальными повторами в Музее; (3) поиск доказательства в тексте (text evidence, как в PIRLS/PISA);
+   (4) извлечение в таблицу; (5) применение правил чужого мира (египетский календарь) вместо житейской памяти;
+   (6) текст на слух; (7) корректура — найти, где текст спорит сам с собой; (8) лист целиком с частичными баллами
+   и пересчётом во вторичные (S-кривая, последний балл дороже).
+   STYLE: железнодорожные плакаты ар-деко 1930-х: глубокий бирюзовый, крем, киноварь, горчичное золото. Oswald + PT Serif.
+   VOICE: вокзальный диктор (ElevenLabs, Vishnevski, eleven_v4). Награда — 8 отметок компостера. */
+:root{--teal:#0f4c5c;--deep:#0b2e38;--cream:#f3ead8;--paper:#fbf6ea;--red:#d8452f;--gold:#e0a93b;--char:#1f2326;--ink:#1f2326;--ink2:#4c5357;
+ --muted:#7c8285;--line:#d9ccb2;--ok:#2f7a55;--okbg:#e1efe5;--bad:#b4472f;--badbg:#f7e0d8;--mark:rgba(224,169,59,.55)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--cream);scroll-padding-top:80px}
+body{margin:0;min-height:100vh;color:var(--ink);font:19px/1.6 'PT Serif',Georgia,serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Oswald,'PT Sans',sans-serif;font-weight:600;line-height:1.05;margin:0 0 .3em;text-transform:uppercase;letter-spacing:.02em;text-wrap:balance}
+h1{font-size:clamp(40px,9vw,78px);font-weight:700}
+h2{font-size:clamp(28px,5.5vw,40px)}
+h3{font-size:24px}
+.cap{font:600 13px/1.2 Oswald,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--red)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:var(--deep);color:var(--cream);box-shadow:0 3px 0 var(--red)}
+.bar{display:flex;align-items:center;gap:10px;padding:6px max(4vw,12px);max-width:980px;margin:0 auto;min-height:62px}
+.bar .t{flex:1;font:600 22px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:48px;min-height:48px;border:1.5px solid rgba(243,234,216,.45);background:transparent;color:var(--cream);font-size:20px;border-radius:8px;padding:0 10px}
+.ib[aria-pressed="false"]{opacity:.45}
+.holes{display:flex;gap:3px}
+.holes i{width:12px;height:12px;border-radius:50%;border:1.5px solid #6f8f95;display:block}
+.holes i.on{background:var(--gold);border-color:var(--gold)}
+@media(max-width:520px){.holes i{width:9px;height:9px}.bar .t{font-size:18px}}
+main{max-width:980px;margin:0 auto;padding:18px max(4vw,14px) 96px}
+.lead{font-size:20px;max-width:40em}
+.muted{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0;align-items:center}
+.btn{min-height:54px;padding:10px 24px;border:0;background:var(--teal);color:#fff;font:600 17px/1 Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:6px;box-shadow:0 4px 0 var(--deep);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 0 0 var(--deep)}
+.btn.ghost{background:transparent;color:var(--teal);box-shadow:inset 0 0 0 2px var(--teal)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 #8c2a1b}
+.btn.gold{background:var(--gold);color:var(--char);box-shadow:0 4px 0 #9c7220}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn.small{min-height:44px;padding:6px 16px;font-size:15px}
+.say{min-height:44px;border:1.5px solid var(--red);color:var(--red);background:var(--paper);border-radius:999px;padding:4px 16px;font:600 14px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.say.on{background:var(--red);color:#fff}
+.hero{position:relative;border-radius:4px;overflow:hidden;box-shadow:0 0 0 6px var(--paper),0 0 0 8px var(--teal),0 14px 34px rgba(11,46,56,.35);margin:10px 8px 28px;background:var(--deep)}
+.hero img{display:block;width:100%;aspect-ratio:16/8.6;object-fit:cover}
+.hero .ov{position:absolute;inset:0 auto 0 0;width:min(52%,440px);padding:max(4vw,18px);display:flex;flex-direction:column;justify-content:flex-end;color:var(--cream);background:linear-gradient(90deg,rgba(11,46,56,.92),rgba(11,46,56,.55) 75%,transparent)}
+.hero .ov h1{color:var(--cream);margin:0}.hero .ov h1 em{font-style:normal;color:var(--gold);display:block;font-size:.62em}
+.hero .ov p{margin:.4em 0 0;font-size:17px;opacity:.95}
+@media(max-width:600px){.hero .ov{position:static;width:auto;background:var(--deep)}.hero img{aspect-ratio:16/9}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.stats div{background:var(--paper);border-top:5px solid var(--teal);padding:10px 12px}
+.stats b{display:block;font:700 clamp(26px,6vw,38px)/1 Oswald,sans-serif;color:var(--red)}
+.stats small{font:400 14px/1.3 'PT Sans',sans-serif;color:var(--ink2)}
+.stats div.top{border-top-color:var(--red)}
+.tickets{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px}
+.tk{width:58px;height:38px;border-radius:3px;background:#e9dfc8;position:relative;display:grid;place-items:center;font:600 13px Oswald,sans-serif;color:#b3a689;
+ -webkit-mask:radial-gradient(circle 5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;
+ mask:radial-gradient(circle 5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+.tk.on{background:var(--gold);color:var(--char)}
+.tk.on::after{content:'';position:absolute;right:8px;top:6px;width:8px;height:8px;border-radius:50%;background:var(--cream);box-shadow:0 15px 0 var(--cream)}
+.rankline{font-size:17px;margin:6px 0 0}.rankline b{font:600 22px Oswald,sans-serif;color:var(--red);text-transform:uppercase}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;margin:18px 0}
+.hall{display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;text-align:left;padding:8px 14px 8px 8px;border:0;border-radius:4px;background:var(--paper);box-shadow:0 1px 0 var(--line),0 4px 14px rgba(11,46,56,.1);min-height:92px;border-left:6px solid var(--teal)}
+.hall:active{transform:translateY(2px)}
+.hall img{width:104px;height:72px;object-fit:cover;border-radius:2px}
+.hall b{display:block;font:600 19px/1.15 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin-bottom:3px}
+.hall small{display:block;font:400 15px/1.35 'PT Sans',sans-serif;color:var(--ink2)}
+.hall.done{border-left-color:var(--gold)}.hall.done b::after{content:' ●';color:var(--gold)}
+.hall.rep{border-left-color:var(--red);background:#fff1e6}
+.card{background:var(--paper);border-radius:4px;padding:18px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(11,46,56,.08);margin:14px 0}
+.pic{display:block;width:100%;border-radius:3px;aspect-ratio:16/7;object-fit:cover;margin:4px 0 12px}
+.tip{border-left:4px solid var(--gold);padding:6px 0 6px 14px;margin:12px 0;color:var(--ink2)}
+.rule{background:#dfe9ea;border-radius:4px;padding:12px 16px;margin:12px 0;color:var(--deep);font-size:18px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}
+.steps div{border-radius:3px;padding:8px 6px;background:#e6dcc6;font:600 13px/1.2 Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:center}
+.steps div.cur{background:var(--red);color:#fff}.steps div.done{background:var(--okbg);color:var(--ok)}
+@media(max-width:520px){.steps div{font-size:11px;padding:6px 3px}}
+/* текст условия */
+.doc{background:#fffdf7;border-radius:3px;padding:16px 18px 12px 10px;box-shadow:inset 0 0 0 1.5px var(--line),0 3px 0 var(--line);margin:12px 0;position:relative}
+.doc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:repeating-linear-gradient(var(--teal) 0 14px,transparent 14px 22px)}
+.ln{display:grid;grid-template-columns:38px 1fr;gap:6px;align-items:start;padding:3px 0;border-radius:4px}
+.ln .no{min-height:32px;min-width:32px;border:1.5px solid var(--line);background:#fff;border-radius:50%;font:700 14px 'PT Sans',sans-serif;color:var(--muted);padding:0;margin-top:2px}
+.ln.ev .no{background:var(--teal);color:#fff;border-color:var(--teal)}
+.ln.right{background:var(--okbg)}.ln.wrong{background:var(--badbg)}
+.ln.ev{background:#e4eef0}
+.doc.evmode .no{border-color:var(--teal);color:var(--teal);animation:pulse 1.6s ease-in-out 2}
+@keyframes pulse{50%{transform:scale(1.15)}}
+.w{border-radius:3px;cursor:pointer;padding:0 1px;-webkit-tap-highlight-color:transparent}
+.w.mk{background:var(--mark);box-shadow:0 2px 0 var(--gold)}
+.doc .txt{font-size:19px;line-height:1.65}
+.mkbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font:400 15px 'PT Sans',sans-serif;color:var(--ink2);margin:4px 0}
+.mkbar .sw{display:inline-block;width:28px;height:14px;background:var(--mark);border-bottom:2px solid var(--gold);vertical-align:middle}
+.qlist{counter-reset:q;list-style:none;padding:0;margin:10px 0}
+.qlist li{counter-increment:q;padding:8px 0 8px 44px;position:relative;border-bottom:1px dotted var(--line)}
+.qlist li::before{content:counter(q);position:absolute;left:0;top:7px;width:32px;height:32px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:600 16px Oswald,sans-serif}
+.qbox{background:var(--paper);border-top:5px solid var(--red);border-radius:3px;padding:14px 16px;margin:14px 0;box-shadow:0 6px 18px rgba(11,46,56,.1)}
+.qbox h3{text-transform:none;font:600 22px/1.25 'PT Serif',serif;letter-spacing:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+@media(max-width:560px){.opts{grid-template-columns:1fr}}
+.opt{min-height:54px;padding:10px 14px;border:1.5px solid var(--line);background:#fff;border-radius:4px;font:700 18px/1.25 'PT Sans',sans-serif;text-align:left}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}
+.opt[disabled]{cursor:default}
+.fb{border-radius:4px;padding:12px 16px;margin:12px 0;font-size:18px}
+.fb.ok{background:var(--okbg);border-left:5px solid var(--ok)}.fb.no{background:var(--badbg);border-left:5px solid var(--bad)}
+.fb.info{background:#e4eef0;border-left:5px solid var(--teal)}
+.prog{display:flex;gap:4px;margin:6px 0 14px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.ok{background:var(--ok)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--red)}
+.big{font:600 clamp(26px,6vw,40px)/1.2 Oswald,sans-serif;margin:10px 0;color:var(--teal)}
+input.tx{font:700 22px 'PT Sans',sans-serif;width:100%;max-width:200px;min-height:52px;padding:6px 12px;border:2px solid var(--line);border-radius:4px;background:#fff}
+input.tx.sm{max-width:80px;text-align:center}
+input.tx.ok,select.ok{border-color:var(--ok);background:var(--okbg)}input.tx.no,select.no{border-color:var(--bad);background:var(--badbg)}
+select{min-height:48px;border:2px solid var(--line);border-radius:4px;background:#fff;padding:4px 8px;font:700 16px 'PT Sans',sans-serif;max-width:100%}
+table.grid{border-collapse:collapse;width:100%;margin:10px 0;background:#fff}
+table.grid th,table.grid td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+table.grid th{background:var(--teal);color:#fff;font:600 15px Oswald,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+table.grid td.n{font:700 18px 'PT Sans',sans-serif;white-space:nowrap}
+.score{font:700 clamp(52px,13vw,88px)/1 Oswald,sans-serif;color:var(--red)}
+.pts{display:inline-block;font:600 13px Oswald,sans-serif;letter-spacing:.06em;background:var(--teal);color:#fff;border-radius:3px;padding:3px 9px;vertical-align:middle;margin-left:6px}
+.pts.hot{background:var(--red)}
+.task{border-top:1px solid var(--line);padding:14px 0}
+.task h4{margin:0 0 8px;font:700 19px/1.3 'PT Serif',serif}
+.task h4 .k{font:700 16px Oswald,sans-serif;color:#fff;background:var(--red);border-radius:3px;padding:2px 8px;margin-right:8px}
+.chart{background:#fffdf7;border-radius:3px;padding:12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.radio{background:var(--deep);color:var(--cream);border-radius:4px;padding:18px;display:flex;gap:16px;align-items:center;margin:14px 0}
+.radio .horn{font-size:44px}
+.radio .wave{flex:1;height:34px;display:flex;align-items:center;gap:3px}
+.radio .wave i{flex:1;background:var(--gold);border-radius:2px;height:20%;transition:height .2s}
+.radio.on .wave i{animation:wv .9s ease-in-out infinite alternate}
+@keyframes wv{from{height:15%}to{height:100%}}
+.radio .wave i:nth-child(3n){animation-delay:.2s}.radio .wave i:nth-child(4n){animation-delay:.45s}.radio .wave i:nth-child(5n+1){animation-delay:.1s}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--deep);color:var(--cream);padding:12px 20px;border-radius:4px;z-index:50;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw;text-align:center;border-bottom:3px solid var(--gold)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+ <button class="ib" id="home" aria-label="Назад">←</button>
+ <div class="t" id="tt">Экспресс «Внимательный»</div>
+ <div class="holes" id="holes" aria-label="Отметки компостера"></div>
+ <button class="ib" id="snd" aria-pressed="true" aria-label="Голос диктора">🔊</button>
+</div></header>
+<main id="m"></main>
+<script src="data.js"></script>
+<script>
+const D=window.EKS;
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const digits=s=>String(s||'').replace(/\D/g,'');
+
+/* ---------- состояние ---------- */
+let S={holes:{},best:{},miss:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem('ekspress')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('ekspress',JSON.stringify(S))}catch(e){}};
+const RANKS=['Пассажир','Помощник проводника','Проводник','Кондуктор','Контролёр','Дежурный по станции','Помощник машиниста','Машинист','Главный диспетчер внимательного чтения'];
+const nH=()=>Object.keys(S.holes).length;
+/* связь с Музеем: результат и пропущенные слова-стрелки (ul-NN) уходят в повторы */
+const MR={got:0,max:0,miss:new Set()};
+function report(got,max,miss){MR.got+=got;MR.max+=max;(miss||[]).forEach(id=>{MR.miss.add(id);S.miss[id]=1});save();
+ const r=MR.max?MR.got/MR.max:1,rate=r>=.85?'easy':r>=.6?'ok':'hard';
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'ekspress',rate,missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+
+/* ---------- голос ---------- */
+const player=new Audio();player.preload='auto';
+function say(src,force){if(!S.sound&&!force)return;try{const u=new URL('audio/'+src+'.mp3?v=1',location.href).href;player.pause();
+ if(player.src!==u){player.src=u;player.load()}else{try{player.currentTime=0}catch(e){}}
+ const p=player.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+let sayB=null,sayS='';
+const sayLab=()=>{if(!sayB||!sayB.isConnected)return;const on=!player.paused&&player.src.includes('/'+sayS+'.mp3');sayB.textContent=on?'■ Остановить':'▶ Послушать диктора';sayB.classList.toggle('on',on)};
+['play','playing','pause','ended'].forEach(ev=>player.addEventListener(ev,sayLab));
+function sayBtn(src){const b=$('#sy');if(!b)return;sayB=b;sayS=src;b.onclick=()=>{if(!player.paused&&player.src.includes('/'+src+'.mp3'))player.pause();else say(src,true);setTimeout(sayLab,60)};sayLab()}
+const sndBtn=$('#snd');const sndUI=()=>{sndBtn.setAttribute('aria-pressed',S.sound?'true':'false');sndBtn.textContent=S.sound?'🔊':'🔈'};sndUI();
+sndBtn.onclick=()=>{S.sound=!S.sound;save();sndUI();if(!S.sound)player.pause()};
+function holesUI(){$('#holes').innerHTML=HALLS.map(h=>`<i class="${S.holes[h.k]?'on':''}"></i>`).join('')}
+
+/* ---------- каркас ---------- */
+let view='home';
+$('#home').onclick=()=>{player.pause();if(view!=='home')home();else location.href='../'};
+const go=h=>{view='hall';$('#tt').textContent=h.t;scrollTo(0,0)};
+const prog=(n,i,res)=>`<div class="prog">${Array.from({length:n},(_,j)=>`<i class="${j<i?(res[j]?'ok':'bad'):j===i?'cur':''}"></i>`).join('')}</div>`;
+const hallHead=(h,txt)=>`<p class="cap">${h.cap}</p><h2>${h.t}</h2><img class="pic" src="img/${h.k}.jpg" alt="">
+ <div class="row" style="margin:6px 0"><button class="say" id="sy">▶ Послушать диктора</button></div>${txt?`<p class="lead">${txt}</p>`:''}`;
+
+/* текст условия: каждое слово можно подчеркнуть маркером, номер строки — доказательство */
+function docHTML(lines,id){return `<div class="doc" id="${id||'doc'}"><div class="mkbar"><span class="sw"></span> нажимай на слова, чтобы подчеркнуть числа и имена · номер строки — чтобы показать доказательство</div>
+ ${lines.map((s,i)=>`<div class="ln" data-i="${i}"><button class="no" data-n="${i}" aria-label="Строка ${i+1}">${i+1}</button><div class="txt">${s.split(/(\s+)/).map(w=>/\S/.test(w)?`<span class="w">${esc(w)}</span>`:w).join('')}</div></div>`).join('')}</div>`}
+function bindDoc(root,onNo){root.querySelectorAll('.w').forEach(w=>w.onclick=()=>w.classList.toggle('mk'));
+ root.querySelectorAll('.no').forEach(b=>b.onclick=()=>{if(onNo)onNo(+b.dataset.n,b.closest('.ln'))})}
+const marks=root=>root.querySelectorAll('.w.mk').length;
+function autoMark(root,words){root.querySelectorAll('.w').forEach(w=>{const t=w.textContent.toLowerCase();if(words.some(x=>t.includes(x.toLowerCase())))w.classList.add('mk')})}
+
+/* вопрос с вариантами: done(ok) */
+function choice(el,opts,answer,done){el.innerHTML=`<div class="opts">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div>`;
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=b.textContent===answer;el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===answer)x.classList.add('ok')});if(!ok)b.classList.add('no');done(ok)})}
+/* ввод числа: done(ok) */
+function numIn(el,answer,done){el.innerHTML=`<form class="row" style="margin:8px 0"><input class="tx" inputmode="numeric" autocomplete="off" placeholder="число" aria-label="Ответ"><button class="btn">Проверить</button></form>`;
+ const f=el.querySelector('form'),i=el.querySelector('input');i.focus({preventScroll:true});
+ f.onsubmit=ev=>{ev.preventDefault();if(!i.value.trim())return;const ok=digits(i.value)===answer;i.classList.add(ok?'ok':'no');i.disabled=true;f.querySelector('button').disabled=true;done(ok)}}
+
+function finish(k,got,max,miss,extra){
+ report(got,max,miss);
+ const r=max?got/max:0,h=HALLS.find(x=>x.k===k);let fresh=false;
+ S.best[k]=Math.max(S.best[k]||0,Math.round(r*100));
+ if(r>=.7&&!S.holes[k]){S.holes[k]=1;fresh=true}
+ save();holesUI();
+ m.innerHTML=`<p class="cap">${h.t}</p><div class="score">${got} из ${max}</div>
+ <p class="lead">${r>=.9?'Ни одной пропущенной детали — так читают диспетчеры!':r>=.7?'Хорошо! Пара деталей проскочила мимо — перечитай разбор.':'Часть деталей проехала мимо. Помни ритуал: вопросы → подчеркни → сверяйся с текстом. Пройди станцию ещё раз.'}</p>
+ ${extra||''}
+ ${fresh?`<div class="card" style="display:flex;gap:16px;align-items:center"><div class="tk on" style="width:74px;height:48px">${HALLS.indexOf(h)+1}</div><div><b class="disp" style="font-size:24px">Билет прокомпостирован!</b><br>Звание: ${RANKS[nH()]}</div></div>`:''}
+ <div class="row"><button class="btn" id="ag">Ещё раз</button><button class="btn ghost" id="hm">На вокзал</button></div>`;
+ $('#ag').onclick=()=>h.f();$('#hm').onclick=home;scrollTo(0,0);
+ if(fresh&&nH()===8)setTimeout(()=>say('finale',true),400);else if(fresh)toast('Отметка '+nH()+' из 8. Звание: '+RANKS[nH()]);}
+
+/* ================= станции ================= */
+const HALLS=[
+ {k:'ritual',cap:'Станция I · вход',t:'Билетная касса',s:'Ритуал: вопросы → подчеркни → из текста → докажи',f:hRitual},
+ {k:'signal',cap:'Станция II · слова условия',t:'Стрелочный перевод',s:'Накануне, вдвое, кроме, половина пятого',f:hSignal},
+ {k:'pismo',cap:'Станция III · 610: 2022, 2024',t:'Письмо из поезда',s:'Ответ и строчка-доказательство',f:hPismo},
+ {k:'tablica',cap:'Станция IV · 610: 2024 «день Феди»',t:'Таблица дежурных',s:'Разложи текст по клеточкам',f:hTab},
+ {k:'egipet',cap:'Станция V · 610: 2025 календарь',t:'Календарь фараона',s:'Правила чужого мира — точно по тексту',f:hEg},
+ {k:'slukh',cap:'Станция VI · 610: 2017, 2018',t:'Объявление по вокзалу',s:'Текст на слух: только уши',f:hSlukh},
+ {k:'korrektor',cap:'Станция VII · 610: 2025 Хармс',t:'Путевой журнал',s:'Где текст спорит сам с собой?',f:hKor},
+ {k:'list',cap:'Станция VIII · как на экзамене',t:'Лист 610',s:'Целое задание 1а–1ж, вторичные баллы',f:hList}
+];
+
+function home(){view='home';player.pause();$('#tt').textContent='Экспресс «Внимательный»';holesUI();scrollTo(0,0);
+ const n=nH(),miss=Object.keys(S.miss);
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Паровоз ар-деко вылетает из ночного вокзала, луч фонаря освещает раскрытую книгу">
+ <div class="ov"><p class="cap" style="color:var(--gold)">Зал «Логика и письмо» · для 610</p><h1>Экспресс<em>«Внимательный»</em></h1><p>Длинные условия: читай, подчёркивай, сверяйся с текстом</p></div></div>
+ <p class="lead">Первое задание экзамена 610 последних лет — страница текста и много маленьких вопросов: крысёнок Реми, день Феди, ассирийский календарь. Знать ничего не нужно, всё написано в тексте. Но именно это задание стоит дороже всех.</p>
+ <div class="stats"><div><b>205</b><small>вторичных баллов в 2022 году</small></div><div><b>494</b><small>в 2024 году</small></div><div class="top"><b>580</b><small>в 2025 году из 2000 — больше лингвистики</small></div></div>
+ <div class="row"><button class="btn gold" id="hi">▶ Послушать диктора</button></div>
+ <div class="tickets">${HALLS.map((h,i)=>`<div class="tk ${S.holes[h.k]?'on':''}" title="${h.t}">${i+1}</div>`).join('')}</div>
+ <p class="rankline">Звание: <b>${RANKS[n]}</b> · отметок ${n} из 8</p>
+ <div class="halls">${HALLS.map(h=>`<button class="hall ${S.holes[h.k]?'done':''}" data-k="${h.k}"><img src="img/${h.k}.jpg" alt=""><span><b>${h.t}</b><small>${h.s}${S.best[h.k]!=null?` · лучший ${S.best[h.k]}%`:''}</small></span></button>`).join('')}
+ ${miss.length?`<button class="hall rep" id="rep"><span style="font:700 34px Oswald;color:var(--red);text-align:center">↺</span><span><b>Ремонт пути</b><small>${miss.length} слов-стрелок ждут повторения</small></span></button>`:''}</div>
+ <div class="tip">Правило экзамена: <b>пустое поле — ноль</b>. Каждый верный кусочек приносит баллы, а последние пункты стоят дороже всего. Ответ бери из текста, а не из головы.</div>`;
+ $('#hi').onclick=()=>say('hello',true);
+ m.querySelectorAll('.hall[data-k]').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());
+ if($('#rep'))$('#rep').onclick=hRepair;}
+
+/* ---------- движок чтения: вопросы → текст с маркером → ответ → доказательство ---------- */
+function reader(h,cfg){go(h);say(h.k);
+ const L=cfg.s,Q=cfg.q;let i=0,got=0,max=Q.length*2;const res=[];
+ const stepsHTML=c=>`<div class="steps">${['Вопросы','Подчеркни','Ответ','Докажи'].map((t,j)=>`<div class="${j<c?'done':j===c?'cur':''}">${j+1}. ${t}</div>`).join('')}</div>`;
+ /* шаг 1: вопросы до текста */
+ m.innerHTML=hallHead(h,cfg.intro)+stepsHTML(0)+`<div class="card"><p class="cap">Шаг 1 · сначала вопросы</p><p>Прочитай вопросы <b>до</b> текста — тогда будешь знать, что искать.</p>
+  <ol class="qlist">${Q.map(q=>`<li>${esc(q.q)}</li>`).join('')}</ol><div class="row"><button class="btn" id="go">Вопросы прочитаны → к тексту</button></div></div>`;
+ sayBtn(h.k);
+ $('#go').onclick=()=>{
+  m.innerHTML=hallHead(h)+`<div id="st">${stepsHTML(1)}</div>`+docHTML(L)+`<div id="qa"><div class="card"><p class="cap">Шаг 2 · подчеркни</p><p>Нажимай на числа, имена и слова-стрелки («кроме», «вдвое», «накануне»). ${cfg.mark?'Пару слов я уже подчеркнул для примера.':''}</p><div class="row"><button class="btn" id="go2">Готово → к вопросам</button></div></div></div>`;
+  sayBtn(h.k);const doc=$('#doc');let evSel=null;
+  bindDoc(doc,(n,ln)=>{if(!evSel)return;if(evSel.has(n)){evSel.delete(n);ln.classList.remove('ev')}else{evSel.add(n);ln.classList.add('ev')}});
+  if(cfg.mark)autoMark(doc,cfg.mark.slice(0,2));
+  $('#go2').onclick=()=>{if(marks(doc)<2){toast('Подчеркни хотя бы пару чисел или имён');return}ask()};
+  function ask(){const q=Q[i];evSel=null;doc.classList.remove('evmode');doc.querySelectorAll('.ln').forEach(l=>l.classList.remove('ev','right','wrong'));
+   $('#st').innerHTML=stepsHTML(2);
+   if(q.mode==='demo'&&cfg.mark)autoMark(doc,cfg.mark);
+   $('#qa').innerHTML=`<div class="qbox">${prog(Q.length,i,res)}<p class="cap">Вопрос ${i+1} из ${Q.length}${q.mode==='demo'?' · разбор':q.mode==='hint'?' · с подсказкой':''}</p><h3>${esc(q.q)}</h3>
+    ${q.demo?`<div class="fb info">${esc(q.demo)}</div>`:''}${q.hint?`<div class="fb info">${esc(q.hint)}</div>`:''}<div id="ch"></div><div id="ev"></div></div>`;
+   $('#qa').scrollIntoView({block:'start',behavior:'smooth'});
+   choice($('#ch'),shuffle(q.o),q.a,ok=>{let pts=ok?1:0;
+    $('#st').innerHTML=stepsHTML(3);evSel=new Set();doc.classList.add('evmode');
+    $('#ev').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Не совсем: правильный ответ — <b>'+esc(q.a)+'</b>.'} Теперь <b>докажи</b>: нажми номера строк${q.any?'и':''}, где это написано${q.ev.length>1&&!q.any?' (их несколько)':''}.</div><div class="row"><button class="btn red" id="chk">Проверить доказательство</button></div>`;
+    $('#chk').onclick=()=>{const R=new Set(q.ev),extra=[...evSel].filter(x=>!R.has(x)).length;
+     const okEv=evSel.size>0&&extra<=1&&(q.any?[...evSel].some(x=>R.has(x)):[...R].every(x=>evSel.has(x)));
+     if(okEv)pts++;doc.classList.remove('evmode');
+     doc.querySelectorAll('.ln').forEach(l=>{const n=+l.dataset.i;l.classList.remove('ev');if(R.has(n))l.classList.add('right');else if(evSel.has(n))l.classList.add('wrong')});
+     got+=pts;res[i]=pts===2;
+     $('#ev').innerHTML=`<div class="fb ${okEv?'ok':'no'}">${okEv?'Доказано!':'Доказательство — '+(q.any?'строка ':'строки ')+q.ev.map(x=>x+1).join(q.any?' или ':' и ')+' (они подсвечены зелёным).'} ${esc(q.why||'')}</div>
+      <div class="row"><button class="btn" id="nx">${i+1<Q.length?'Дальше':'Итог станции'}</button></div>`;
+     evSel=null;
+     $('#nx').onclick=()=>{i++;if(i<Q.length)ask();else finish(h.k,got,max,[])}}})}
+ }}
+
+/* ---------- I. Билетная касса ---------- */
+function hRitual(){reader(HALLS[0],Object.assign({intro:'Четыре шага превращают страницу текста в короткую задачу. Первый вопрос разберём вместе, во втором будет подсказка, третий — сам.'},D.RIT))}
+/* ---------- III. Письмо ---------- */
+function hPismo(){reader(HALLS[2],Object.assign({intro:'За каждый вопрос — два балла: один за ответ, второй за строчку-доказательство. Память здесь не помощник: верь только письму.'},D.PIS))}
+
+/* ---------- II. Стрелочный перевод: слова условия ---------- */
+function sigRound(h,items){go(h);say(h.k);let i=0,got=0;const res=[],miss=[];
+ const step=()=>{const e=items[i];
+  m.innerHTML=hallHead(h,i===0?'Маленькое слово в условии переводит стрелку: «вдвое» и «на два» ведут в разные стороны. Десять коротких вопросов.':'')+prog(items.length,i,res)+
+   `<div class="qbox"><p class="cap">Слово-стрелка</p><div class="big">«${esc(e.name)}»</div><h3>${esc(e.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
+  sayBtn(h.k);
+  choice($('#ch'),shuffle(e.o),e.n,ok=>{res[i]=ok;if(ok)got++;else miss.push(e.id);if(ok&&S.miss[e.id]){delete S.miss[e.id];save()}
+   $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${esc(e.name)}</b> — ${esc(e.def)}. ${esc(e.fact)}</div><div class="row"><button class="btn" id="nx">${i+1<items.length?'Дальше':'Итог'}</button></div>`;
+   $('#nx').onclick=()=>{i++;if(i<items.length)step();else finish(h.k,got,items.length,miss)}})};
+ step()}
+function hSignal(){sigRound(HALLS[1],pick(D.SIG,10))}
+function hRepair(){const ids=Object.keys(S.miss),it=D.SIG.filter(e=>ids.includes(e.id));if(!it.length){home();return}
+ const h={k:'signal',cap:'Ремонт пути',t:'Ремонт пути',f:hRepair};go(h);sigRound(Object.assign({},HALLS[1],{t:'Ремонт пути',cap:'Слова, на которых были ошибки'}),shuffle(it).slice(0,10))}
+
+/* ---------- IV. Таблица дежурных ---------- */
+function hTab(){const h=HALLS[3],T=D.TAB;go(h);say(h.k);
+ m.innerHTML=hallHead(h,'Так выглядело задание 2024 года: текст, а по нему — большая таблица. Сначала заполни таблицу, потом ответь на вопросы. Подчёркивай всё, что пригодится.')+docHTML(T.s)+
+ `<div class="card"><p class="cap">Таблица · 10 клеточек, балл за каждую</p><div style="overflow-x:auto"><table class="grid"><tr><th>Кто</th><th>Должность</th><th>Пирожков съел(а)</th></tr>
+ ${T.names.map(n=>`<tr><td class="n">${n}</td><td><select data-r="${n}"><option value="">—</option>${T.roles.map(r=>`<option>${r}</option>`).join('')}</select></td><td><select data-p="${n}"><option value="">—</option>${[0,1,2,3,4].map(x=>`<option>${x}</option>`).join('')}</select></td></tr>`).join('')}</table></div>
+ <div class="row"><button class="btn red" id="chk">Проверить таблицу</button></div><div id="tfb"></div></div><div id="qa"></div>`;
+ sayBtn(h.k);bindDoc($('#doc'));
+ $('#chk').onclick=()=>{let got=0;
+  T.names.forEach(n=>{const r=m.querySelector(`[data-r="${n}"]`),p=m.querySelector(`[data-p="${n}"]`);
+   const okR=r.value===T.role[n],okP=p.value!==''&&+p.value===T.pies[n];got+=okR+okP;
+   r.classList.add(okR?'ok':'no');p.classList.add(okP?'ok':'no');r.disabled=p.disabled=true;
+   if(!okR)r.insertAdjacentHTML('afterend',`<div class="muted" style="font-size:15px">${T.role[n]}</div>`);
+   if(!okP)p.insertAdjacentHTML('afterend',`<div class="muted" style="font-size:15px">${T.pies[n]}</div>`)});
+  $('#chk').disabled=true;
+  $('#tfb').innerHTML=`<div class="fb ${got>=8?'ok':'no'}">Таблица: ${got} из 10. Ловушки: «младший из мальчиков» — это Боря (11 лет), а Гоша старше; Вика отдала оба пирожка Боре — у неё 0, у Бори 4.</div>`;
+  let i=0,qg=0;const res=[];
+  const ask=()=>{const q=T.q[i];$('#qa').innerHTML=`<div class="qbox">${prog(T.q.length,i,res)}<p class="cap">Вопрос по таблице ${i+1} из ${T.q.length}</p><h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
+   if(i===0)$('#qa').scrollIntoView({block:'start',behavior:'smooth'});
+   choice($('#ch'),shuffle(q.o),q.a,ok=>{res[i]=ok;if(ok)qg++;$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Правильно: <b>'+esc(q.a)+'</b>.'} ${esc(q.why)}</div><div class="row"><button class="btn" id="nx">${i+1<T.q.length?'Дальше':'Итог станции'}</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<T.q.length)ask();else finish(h.k,got+qg,10+T.q.length,[])}})};
+  ask()}}
+
+/* ---------- V. Календарь фараона ---------- */
+function hEg(){const h=HALLS[4],E=D.EG;go(h);say(h.k);let i=0,got=0;const res=[];
+ m.innerHTML=hallHead(h,'В 2025 году первым заданием был ассирийский календарь — 580 баллов. Здесь календарь Древнего Египта: он настоящий, а все правила есть в тексте. Считай по правилам текста, а не по нашему календарю.')+docHTML(E.s)+
+ `<div class="rule">Подсказка писца: если нужно считать дни — нарисуй на черновике месяцы полосками по 30 клеточек.</div><div id="qa"></div>`;
+ sayBtn(h.k);bindDoc($('#doc'));
+ const ask=()=>{const q=E.q[i];$('#qa').innerHTML=`<div class="qbox">${prog(E.q.length,i,res)}<p class="cap">Пункт ${q.k}</p><h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
+  if(i>0)$('#qa').scrollIntoView({block:'start',behavior:'smooth'});
+  const done=ok=>{res[i]=ok;if(ok)got++;$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Правильно: <b>'+esc(q.num||q.a)+'</b>.'} ${esc(q.why)}</div><div class="row"><button class="btn" id="nx">${i+1<E.q.length?'Дальше':'Итог станции'}</button></div>`;
+   $('#nx').onclick=()=>{i++;if(i<E.q.length)ask();else finish(h.k,got,E.q.length,[])}};
+  if(q.num)numIn($('#ch'),q.num,done);else choice($('#ch'),shuffle(q.o),q.a,done)};
+ ask()}
+
+/* ---------- VI. Объявление по вокзалу: на слух ---------- */
+function hSlukh(){const h=HALLS[5],A=D.ANN;go(h);let plays=0;
+ m.innerHTML=hallHead(h,'В 2017 и 2018 годах экзамен начинался с текста, который читали вслух. Сейчас прозвучит объявление. Текста на экране не будет — только уши. Можно послушать два раза, потом вопросы.')+
+ `<div class="radio" id="rd"><div class="horn">📢</div><div class="wave">${'<i></i>'.repeat(24)}</div></div>
+ <div class="row"><button class="btn red" id="pl">▶ Слушать объявление (осталось 2)</button><button class="btn ghost" id="gq" disabled>К вопросам</button></div>
+ <div class="tip">Совет: пока слушаешь, запиши на бумажке числа. На экзамене черновик разрешён.</div>`;
+ sayBtn(h.k);if(S.sound)say(h.k);
+ const rd=$('#rd');const sync=()=>rd.classList.toggle('on',!player.paused&&player.src.includes('/announce.mp3'));
+ player.addEventListener('play',sync);player.addEventListener('pause',sync);player.addEventListener('ended',sync);
+ $('#pl').onclick=()=>{if(plays>=2)return;plays++;say('announce',true);$('#pl').textContent=plays<2?'▶ Ещё раз (осталось 1)':'Прослушано 2 раза';if(plays>=2)$('#pl').disabled=true;$('#gq').disabled=false};
+ $('#gq').onclick=()=>{player.pause();let i=0,got=0;const res=[];
+  const ask=()=>{const q=A.q[i];m.innerHTML=`<p class="cap">${h.cap}</p><h2>${h.t}</h2>${prog(A.q.length,i,res)}<div class="qbox"><p class="cap">Вопрос ${i+1} из ${A.q.length} · без текста</p><h3>${esc(q.q)}</h3><div id="ch"></div><div id="fb"></div></div>`;
+   choice($('#ch'),shuffle(q.o),q.a,ok=>{res[i]=ok;if(ok)got++;$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}">${ok?'Верно!':'Правильно: <b>'+esc(q.a)+'</b>.'} ${esc(q.why||'')}</div><div class="row"><button class="btn" id="nx">${i+1<A.q.length?'Дальше':'Итог станции'}</button></div>`;
+    $('#nx').onclick=()=>{i++;if(i<A.q.length)ask();else finish(h.k,got,A.q.length,[],`<div class="card"><p class="cap">Текст объявления</p><p>${esc(A.t)}</p></div>`)}})};
+  ask()}}
+
+/* ---------- VII. Путевой журнал: найди противоречия ---------- */
+function hKor(){const h=HALLS[6],K=D.KOR;go(h);say(h.k);let found={},wrong=0,pend=null;
+ const NE=Object.keys(K.err).length;
+ m.innerHTML=hallHead(h,'В 2025 году на экзамене был странный текст Хармса: в нём важно замечать, что с чем не сходится. В журнале проводника четыре строчки спорят с тем, что написано раньше. Нажми на номер строки с ошибкой, потом — на номер строки, с которой она спорит.')+
+ docHTML(K.s)+`<div id="kfb" class="fb info">Найдено ошибок: 0 из ${NE}. Нажми на номер строки, где есть ошибка.</div><div class="row"><button class="btn red" id="fin">Я нашёл все — итог</button></div>`;
+ sayBtn(h.k);const doc=$('#doc');
+ const info=t=>{$('#kfb').className='fb info';$('#kfb').innerHTML=t};
+ bindDoc(doc,(n,ln)=>{
+  if(pend===null){if(found[n]!==undefined)return;
+   if(K.err[n]){pend=n;ln.classList.add('wrong');info(`Строка ${n+1} — да, тут что-то не так! А с какой строкой она спорит? Нажми её номер.`)}
+   else{wrong++;ln.classList.add('ev');setTimeout(()=>ln.classList.remove('ev'),700);info(`В строке ${n+1} ничего не противоречит тексту. Ищи дальше (лишних нажатий: ${wrong}).`)}}
+  else{if(n===pend)return;const e=K.err[pend],okVs=e.vs.includes(n);found[pend]=okVs?2:1;
+   doc.querySelector(`.ln[data-i="${pend}"]`).classList.remove('wrong');doc.querySelector(`.ln[data-i="${pend}"]`).classList.add('right');
+   e.vs.forEach(v=>doc.querySelector(`.ln[data-i="${v}"]`).classList.add('ev'));
+   const c=Object.keys(found).length;$('#kfb').className='fb '+(okVs?'ok':'no');
+   $('#kfb').innerHTML=`${okVs?'Точно!':'Спорит она со строкой '+e.vs.map(v=>v+1).join(' и ')+'.'} ${esc(e.why)}<br><b>Найдено ошибок: ${c} из ${NE}.</b>`;pend=null;
+   if(c===NE)setTimeout(fin,1200)}});
+ const fin=()=>{let got=0;Object.values(found).forEach(v=>got+=v);got=Math.max(0,got-Math.floor(wrong/2));
+  const left=Object.keys(K.err).filter(k=>found[k]===undefined);
+  finish(h.k,got,NE*2,[],left.length?`<div class="card"><p class="cap">Пропущенные ошибки</p>${left.map(k=>`<p><b>Строка ${+k+1}:</b> ${esc(K.s[k])}<br><span class="muted">${esc(K.err[k].why)}</span></p>`).join('')}</div>`:(wrong?`<p class="muted">Каждые два лишних нажатия — минус балл: на экзамене «лишнее» тоже ошибка.</p>`:''))};
+ $('#fin').onclick=fin}
+
+/* ---------- VIII. Лист 610 ---------- */
+function hList(){const h=HALLS[7],L=D.LIST;go(h);say(h.k);
+ const T=L.tasks,maxSec=T.reduce((s,t)=>s+t.sec[t.sec.length-1],0);
+ const field=t=>t.t==='pts'?`<div style="overflow-x:auto"><table class="grid"><tr><th>Команда</th>${L.teams.map(x=>`<th>«${x}»</th>`).join('')}</tr><tr><td class="n">Очки</td>${L.teams.map(x=>`<td><input class="tx sm" inputmode="numeric" data-pt="${x}" aria-label="Очки ${x}"></td>`).join('')}</tr></table></div>`
+  :t.t==='score'?`<div class="row" style="margin:6px 0">«Семафор» <input class="tx sm" inputmode="numeric" data-s="0" aria-label="Мячи Семафора"> : <input class="tx sm" inputmode="numeric" data-s="1" aria-label="Мячи Стрелки"> «Стрелка»</div>`
+  :t.t==='opt'?`<select data-o="${t.k}"><option value="">— выбери —</option>${t.o.map(o=>`<option>${o}</option>`).join('')}</select>`
+  :`<input class="tx" inputmode="numeric" data-n="${t.k}" placeholder="ответ" aria-label="Ответ ${t.k}">`;
+ m.innerHTML=hallHead(h,`Целое задание, как на экзамене: текст и семь пунктов. Сделай сколько получится и сдай лист. Баллы пересчитаем во вторичные — по той же логике, что у задания 1 в 2025 году (максимум ${maxSec}).`)+
+ `<div class="tip">Ритуал: сначала прочитай пункты 1а–1ж, потом текст с маркером, отвечай по тексту, проверяй себя. Пустое поле — ноль.</div>`+docHTML(L.s)+
+ `<div class="card">${T.map(t=>`<div class="task" data-t="${t.k}"><h4><span class="k">${t.k}</span>${esc(t.q)} <span class="pts${t.sec.at(-1)>=90?' hot':''}">до ${t.sec.at(-1)}</span></h4>${field(t)}<div class="tf"></div></div>`).join('')}
+ <div class="row"><button class="btn red" id="sub">Сдать лист</button></div></div>`;
+ sayBtn(h.k);bindDoc($('#doc'));
+ $('#sub').onclick=()=>{let P=0,PM=0,SEC=0;const rows=[];
+  T.forEach(t=>{const box=m.querySelector(`.task[data-t="${t.k}"]`);let p=0,pm=t.sec.length-1;
+   if(t.t==='pts')L.teams.forEach(x=>{const i=box.querySelector(`[data-pt="${x}"]`),ok=i.value.trim()!==''&&+digits(i.value)===L.pts[x];if(ok)p++;i.classList.add(ok?'ok':'no')});
+   else if(t.t==='score')t.a.forEach((v,j)=>{const i=box.querySelector(`[data-s="${j}"]`),ok=digits(i.value)===v;if(ok)p++;i.classList.add(ok?'ok':'no')});
+   else if(t.t==='opt'){const s=box.querySelector('select'),ok=s.value===t.a;if(ok)p=1;s.classList.add(ok?'ok':'no')}
+   else{const i=box.querySelector('input'),ok=digits(i.value)===t.a;if(ok)p=1;i.classList.add(ok?'ok':'no')}
+   box.querySelectorAll('input,select').forEach(x=>x.disabled=true);
+   const sec=t.sec[p];P+=p;PM+=pm;SEC+=sec;rows.push({k:t.k,sec,max:t.sec[pm]});
+   box.querySelector('.tf').innerHTML=`<div class="fb ${p===pm?'ok':'no'}">${p} из ${pm} первичных → <b>${sec}</b> вторичных. ${esc(t.why)}</div>`});
+  $('#sub').disabled=true;
+  const W=640,bh=26,gap=8,H=rows.length*(bh+gap)+10,mx=Math.max(...rows.map(r=>r.max));
+  const chart=`<div class="chart"><p class="cap" style="margin:0 0 8px">Вторичные баллы по пунктам</p><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Вторичные баллы по пунктам">
+   ${rows.map((r,j)=>{const y=j*(bh+gap)+4,w=(W-150)*r.max/mx,g=(W-150)*r.sec/mx;return `<text x="0" y="${y+bh-7}" font-family="Oswald" font-size="17" fill="#1f2326">${r.k}</text>
+    <rect x="40" y="${y}" width="${w}" height="${bh}" fill="#e6dcc6"/><rect x="40" y="${y}" width="${g}" height="${bh}" fill="${r.sec===r.max?'#2f7a55':'#d8452f'}"/>
+    <text x="${44+w}" y="${y+bh-7}" font-family="PT Sans" font-size="15" fill="#4c5357">${r.sec} / ${r.max}</text>`}).join('')}</svg></div>`;
+  const extra=`<div class="card"><p class="cap">Лист сдан</p><p style="font-size:22px"><b>${SEC}</b> вторичных из ${maxSec} · первичных ${P} из ${PM}</p>${chart}
+   <p class="muted">Смотри, как устроена шкала 610: короткие пункты 1е и 1ж стоят больше, чем 1б и 1д, — их решают немногие. В таблице 1а каждая следующая клеточка дороже предыдущей: третья и четвёртая дают больше, чем первые две. Дорешивать выгодно!</p></div>`;
+  $('#sub').closest('.card').insertAdjacentHTML('afterend',extra+`<div class="row"><button class="btn" id="fn">Итог станции</button></div>`);
+  $('#fn').onclick=()=>finish(h.k,P,PM,[],chart);
+  m.querySelector('.task').scrollIntoView({block:'start',behavior:'smooth'})}}
+
+holesUI();home();
+</script>
+</body>
+</html>

@@ -316,6 +316,12 @@ function question(id, box) {
     else { const L = e.k === 'tr' ? 'по-турецки' : 'на суахили'; Q.reveal = e.w + ' — ' + e.name;
       if (F <= 2) { Q.kind = e.k === 'tr' ? 'Турецкие кубики' : 'Суахили'; Q.prompt = 'Что это значит?'; Q.big = e.w; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
       else { Q.kind = 'Формат 610: собери слово'; Q.prompt = 'Как сказать ' + L + ': «' + e.name + '»?'; Q.options = pickDistr(e.w, [ls.map(x => x.w)]); Q.answer = e.w; } }
+  } else if (e.t === 'art' && e.g === 'ul') {
+    const ls = others.filter(x => x.g === 'ul'); Q.fact = e.fact; Q.typed = false; Q.reveal = '«' + e.name + '» — ' + e.def;
+    if (F <= 2) { Q.kind = 'Слово-стрелка в условии'; Q.prompt = e.q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
+    else if (F === 3) { Q.kind = 'Что значит?'; Q.prompt = 'Что значит в условии задачи:'; Q.big = '«' + e.name + '»'; Q.options = pickDistr(e.def, [ls.map(x => x.def)]); Q.answer = e.def; }
+    else if (e.x !== undefined) { Q.typed = true; Q.kind = 'Формат 610: впиши число'; Q.prompt = e.q + ' Напиши ответ цифрами.'; Q.exact = e.x; Q.keys = [e.x]; }
+    else { Q.kind = 'Формат 610: читай точно'; Q.prompt = e.q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
   } else if (e.t === 'art' && e.g === 'lw') {
     const ls = others.filter(x => x.g === 'lw' && x.k === e.k); Q.fact = e.fact; Q.typed = false;
     if (e.k === 'word') { Q.reveal = e.name;
@@ -329,7 +335,7 @@ function question(id, box) {
       if (F <= 2 || e.k === 'trick') { Q.kind = e.k === 'trick' ? 'Вопрос с подвохом' : 'Сколькометр'; Q.prompt = q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
       else { Q.kind = F === 3 ? 'Сколькометр наоборот' : 'Формат 610: число'; Q.prompt = 'Где ответ — ' + e.n + '?'; Q.options = pickDistr(e.name, [ls.filter(x => x.n !== e.n).map(x => x.name)]); Q.answer = e.name; } }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
