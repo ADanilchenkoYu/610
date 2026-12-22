@@ -133,7 +133,7 @@ select.ok{background:var(--okbg);border-color:var(--ok)}select.no{background:var
 <body>
 <header><div class="bar"><button class="ib" id="home" aria-label="Назад">←</button><div class="t" id="tt">Капельмейстер</div><div class="cnt" id="cnt"></div></div></header>
 <main id="m"></main>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 const D=window.KAPEL,$=s=>document.querySelector(s),m=$('#m');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -159,7 +159,7 @@ function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());con
 
 /* ---------- звук ---------- */
 const player=new Audio();player.preload='auto';let cur='',curEl=null,curStop=null;
-const V='?v=3';
+const V='?v=4';
 const paint=()=>{if(!curEl||!curEl.isConnected)return;const on=!player.paused&&!player.ended;const ic=curEl.querySelector('.ic');if(ic)ic.textContent=on?'■':'▶';else{curEl.textContent=on?'■ Остановить':curEl.dataset.l}curEl.classList.toggle('on',on);
  const b=curEl.querySelector('.pb i');if(b)b.style.width=(player.duration?player.currentTime/player.duration*100:0)+'%'};
 ['play','playing','pause','ended','timeupdate'].forEach(e=>player.addEventListener(e,paint));
@@ -267,7 +267,7 @@ function home(){view='home';$('#tt').textContent='Капельмейстер';co
  <p>Шкала в «Листе 610» примерная: она показывает принцип, по которому трудные пункты стоят дороже, но не официальный пересчёт. Ошибки уходят в «Репетицию» и в повторы Музея.</p>
  <p>Портреты нарисованы по известным прижизненным портретам и фотографиям, это не репродукции. Борис Тищенко нарисован по фотографии. В вопросы «Кто это?» он не попадает: в листах 610 он не встречается.</p>
  <p>Настоящие концертные записи звучат у Шопена, Листа, Шуберта, Шумана, Мендельсона, Сен-Санса, Глинки, Балакирева, у «Прогулки» Мусоргского и «Июня» Чайковского. Это фрагменты с Международного конкурса пианистов на роялях с записью, набор <a href="https://magenta.tensorflow.org/datasets/maestro" rel="noopener">MAESTRO v3.0.0</a> (Hawthorne и др., 2019), лицензия <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru" rel="noopener">CC BY-NC-SA 4.0</a>; фрагменты обрезаны, громкость выровнена. Остальные мелодии набраны по нотам, ставшим общественным достоянием, и сыграны виртуальным оркестром.</p>
- <p>«Марш Радецкого» играет оркестр морской пехоты США (1992), «Восточную мелодию» Кюи играет скрипач Ефрем Цимбалист (1912, запись из Библиотеки Конгресса, шум пластинки приглушён). Обе записи в общественном достоянии.</p>
+ <p>«Марш Радецкого» играет оркестр морской пехоты США (1992), запись в общественном достоянии. «Восточная мелодия» Кюи набрана по нотам: виртуальные скрипка и рояль.</p>
  <p id="rec">${recs()}</p>
  <p>Легенды отмечены как легенды: Сальери не травил Моцарта, а название «Лунная» придумал не Бетховен.</p></details>`;
  bindSay();bindPit();m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());scrollTo(0,0)}
