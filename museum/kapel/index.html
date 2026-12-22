@@ -252,7 +252,7 @@ const HALLS=[
 ];
 
 const NT=()=>{const n=D.C.filter(c=>c.aud).length+D.MORE.length,l=n%10;return n+(n>10&&n<20||l>4||!l?' мелодий':l===1?' мелодия':' мелодии')};
-const recs=()=>{const P=Object.keys(D.PRIV).map(k=>D.C.find(c=>c.k===k)),on=P.filter(c=>MEL['m_'+c.k]),off=P.filter(c=>!MEL['m_'+c.k]);
+const recs=()=>{const P=Object.keys(D.PRIV).map(k=>D.C.find(c=>c.k===k)),on=P.filter(c=>MEL['m_'+c.k]),off=P.filter(c=>!c.aud);
  return(on.length?`Записи только для семьи: ${on.map(c=>c.s+' ('+D.PRIV[c.k].by+')').join('; ')}. Они лежат в закрытом хранилище, на открытом сайте их нет. `:'')+(off.length?`Ещё не звучат: ${off.map(c=>c.s).join(', ')}. Эти записи открываются по семейной ссылке Музея. `:'')+'У Тищенко мелодии нет, только озвученная история.'};
 function home(){view='home';$('#tt').textContent='Капельмейстер';count();const nm=Object.keys(S.miss).filter(C).length,n=HAVE().length;
  m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Капельмейстер дирижирует оркестром в старинном театре"><div class="ov"><h1>Капельмейстер<small>${D.C.length} композиторов, <span id="nt">${NT()}</span> и пропавший оркестр</small></h1></div></div>
