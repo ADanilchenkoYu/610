@@ -365,8 +365,25 @@ function question(id, box) {
     else { const q = e.q || e.name; Q.reveal = e.n + (e.k === 'num' ? ' — ' + e.name : '');
       if (F <= 2 || e.k === 'trick') { Q.kind = e.k === 'trick' ? 'Вопрос с подвохом' : 'Сколькометр'; Q.prompt = q; Q.options = shuffle(e.o.slice()); Q.answer = e.n; }
       else { Q.kind = F === 3 ? 'Сколькометр наоборот' : 'Формат 610: число'; Q.prompt = 'Где ответ — ' + e.n + '?'; Q.options = pickDistr(e.name, [ls.filter(x => x.n !== e.n).map(x => x.name)]); Q.answer = e.name; } }
+  } else if (e.t === 'art' && e.g === 'nit') {
+    const ls = others.filter(x => x.g === 'nit'), th = e.th[Math.floor(Math.random() * e.th.length)];
+    Q.reveal = e.name + ' — ' + th.s + ': ' + th.y; Q.fact = e.fact;
+    if (F === 1) { const three = shuffle(e.th).slice(0, 3); Q.kind = 'Красная нить: что в середине?'; Q.typed = false; Q.prompt = 'Что связывает: ' + three.map(x => x.s).join(' · ') + '?'; Q.options = pickDistr(e.sh, [ls.map(x => x.sh)]); Q.answer = e.sh; Q.reveal = e.name; }
+    else if (F === 2) { const ban = th.x || []; Q.kind = 'Красная нить: какая нить отсюда?'; Q.typed = false; Q.img = e.img; Q.prompt = e.name + '. Что с этим связано?'; Q.options = pickDistr(th.s, [ls.filter(x => !ban.includes(x.id)).map(x => (x.th.find(y => y.k === th.k && !(y.x || []).includes(e.id)) || {}).s).filter(Boolean)]); Q.answer = th.s; }
+    else if (F === 3) { Q.kind = 'Вспомни сам'; Q.img = e.img; Q.prompt = 'Подсказка: ' + e.clue3 + '. Какое это событие или имя? Напиши.'; Q.keys = e.key; Q.reveal = e.name; }
+    else { Q.kind = 'Формат 610: три подсказки'; Q.prompt = e.clue3 + '. Какое это событие или имя? Напиши.'; Q.keys = e.key; Q.reveal = e.name; }
+  } else if (e.t === 'art' && e.g === 'nitx') {
+    Q.reveal = e.name + ': ' + e.y; Q.fact = e.fact; Q.typed = false; Q.img = e.img;
+    if (F <= 2) { Q.kind = 'Красная нить: почему они связаны?'; Q.prompt = 'Что связывает: ' + e.a + ' и ' + e.b + '?'; Q.options = shuffle([e.y, ...e.n]); Q.answer = e.y; }
+    else { const near = others.filter(x => x.g === 'nitx' && (x.a === e.a || x.b === e.a)).map(x => x.a === e.a ? x.b : x.a);
+      Q.kind = 'Красная нить: куда она ведёт?'; Q.prompt = e.a + '. Нить: «' + e.s + '». К чему она ведёт?'; Q.options = pickDistr(e.b, [others.filter(x => x.g === 'nit' && x.sh !== e.a && !near.includes(x.sh)).map(x => x.sh)]); Q.answer = e.b; }
+  } else if (e.t === 'art' && e.g === 'nitc') {
+    const ls = others.filter(x => x.g === 'nitc'); Q.reveal = e.name + ' — ' + e.w; Q.fact = e.fact; Q.typed = false;
+    if (F === 1) { Q.kind = 'Город и вода'; Q.prompt = 'У какой воды стоит город?'; Q.big = e.name; Q.options = pickDistr(e.w, [[...new Set(ls.map(x => x.w))].filter(w => !w.includes(e.w) && !e.w.includes(w))]); Q.answer = e.w; }
+    else if (F === 2) { Q.kind = 'Город и событие'; Q.prompt = e.e + '. В каком это городе?'; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
+    else { Q.typed = true; Q.kind = F === 3 ? 'Вспомни сам' : 'Формат 610: город, вода, событие'; Q.prompt = (F === 3 ? '' : e.e + '. ') + 'У какой реки или моря стоит ' + e.name + '? Напиши.'; Q.keys = e.key.filter(k => k.length > 2); }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp' && x.g !== 'nit' && x.g !== 'nitx' && x.g !== 'nitc'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#22304f">
+<title>Красная нить — межпредметные связи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vollkorn:ital,wght@0,500;0,700;0,900;1,500&family=Commissioner:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* IDEA: синтез папки LearningApps «Межпредметные связи» (12 упражнений) и межпредметных заданий 610 за 2003–2026.
+   Вместо пар «начало — конец фразы» здесь 15 узлов (событие, человек, место), и от каждого тянутся нити: когда, где,
+   кто, что написано, что нарисовано или сыграно, какое слово осталось. Нить засчитывается вместе с причиной.
+   METHOD: (1) связь = соединить + объяснить почему; (2) подсказки ступенями, цена ответа падает; (3) новые нити раньше
+   найденных, ошибки возвращаются первыми («Починить гобелен», экспонаты nt-/nx-/nc- в Музее); (4) сессия 5–10 минут;
+   (5) «Лист 610» с частичными баллами, пересчётом и самым дорогим последним заданием.
+   STYLE: петербургская шпалера XVIII века: шерсть, марена, индиго, вау; Vollkorn + Commissioner. Карта-гобелен
+   ткётся сама по мере найденных нитей. VOICE: ткачиха Ариадна Львовна (ElevenLabs). MUSIC: Suno, «Красная нить». */
+:root{--wool:#efe6d0;--card:#fbf6e9;--ink:#2a2430;--ink2:#5a5060;--line:#d8c9a6;--indigo:#22304f;--indigo2:#33456d;
+ --red:#a62b2b;--weld:#d9a441;--moss:#5f7f4f;--ok:#3f7a48;--okbg:#e0eed9;--bad:#a62b2b;--badbg:#f6ddd3}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--wool);scroll-padding-top:80px}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 18px/1.5 'Commissioner',system-ui,sans-serif;overflow-x:clip;font-variant-numeric:lining-nums;
+ background-image:repeating-linear-gradient(0deg,rgba(110,80,30,.055) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(110,80,30,.045) 0 2px,transparent 2px 5px)}
+h1,h2,h3,.disp{font-family:'Vollkorn',Georgia,serif;font-weight:900;line-height:1.1;margin:0 0 .3em;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,68px)}h2{font-size:clamp(27px,5vw,38px)}h3{font-size:22px}
+.cap{font:700 13px/1.3 'Commissioner',sans-serif;color:var(--red);margin:4px 0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--weld);outline-offset:2px}
+header{position:sticky;top:0;z-index:30;background:var(--indigo);color:var(--wool)}
+header::after{content:'';display:block;height:8px;background:repeating-linear-gradient(135deg,var(--red) 0 8px,var(--weld) 8px 12px,var(--moss) 12px 20px,var(--wool) 20px 23px)}
+.bar{display:flex;align-items:center;gap:8px;padding:5px max(3vw,10px);max-width:960px;margin:0 auto;min-height:58px}
+.bar .t{flex:1;font:700 20px 'Vollkorn',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:46px;min-height:46px;border:1.5px solid rgba(239,230,208,.35);background:transparent;color:var(--wool);font-size:19px;border-radius:10px;padding:0 8px}
+.ib.off{opacity:.45;text-decoration:line-through}
+main{max-width:960px;margin:0 auto;padding:14px max(3.5vw,14px) 90px}
+.lead{font-size:19px;max-width:38em;margin:.5em 0}.muted{color:var(--ink2)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0;align-items:center}
+.btn{min-height:54px;padding:10px 24px;border:0;border-radius:10px;background:var(--red);color:#fff8ea;font:700 18px/1.15 'Commissioner',sans-serif;box-shadow:0 4px 0 #6b1717;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.ghost{background:transparent;color:var(--indigo);box-shadow:inset 0 0 0 2px var(--indigo)}
+.btn.blue{background:var(--indigo);box-shadow:0 4px 0 #111a30}.btn[disabled]{opacity:.4;pointer-events:none}
+.say{min-height:46px;border:1.5px solid var(--red);color:var(--red);background:var(--card);border-radius:999px;padding:4px 18px;font-weight:700;font-size:16px}
+.say.on{background:var(--red);color:#fff}
+/* обложка */
+.hero{border-radius:6px;overflow:hidden;background:var(--indigo);color:var(--wool);margin:2px 0 14px}
+.hero img{display:block;width:100%;height:auto}
+.hero div{padding:14px 18px 18px}.hero h1{margin:0}.hero p{margin:6px 0 0;font:italic 500 19px/1.4 'Vollkorn',serif;color:#ecd9a8}
+/* гобелен */
+.tap{background:var(--indigo);border:12px solid var(--red);border-image:repeating-linear-gradient(45deg,#a62b2b 0 10px,#d9a441 10px 14px,#5f7f4f 14px 24px,#efe6d0 24px 27px) 12;max-width:640px;margin:12px auto;padding:0}
+.tap svg{display:block;width:100%;height:auto}
+.tap .n{cursor:pointer}.tap .n text{font:700 22px 'Commissioner',sans-serif;fill:#f6ecd2;text-anchor:middle}
+.tap .n:focus-visible{outline:none}.tap .n:focus-visible .hal{stroke:#fff;stroke-width:4}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stats div{background:var(--card);border:1px solid var(--line);padding:8px 12px;border-radius:8px}
+.stats b{display:block;font:900 28px/1.1 'Vollkorn',serif;color:var(--red)}.stats small{color:var(--ink2);font-size:15px;line-height:1.25;display:block}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:14px 0}
+.hall{position:relative;display:flex;gap:12px;align-items:center;text-align:left;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:92px}
+.hall img{width:76px;height:76px;object-fit:cover;border-radius:6px;flex:none}
+.hall b{display:block;font:700 20px/1.15 'Vollkorn',serif}.hall small{display:block;color:var(--ink2);font-size:15px;line-height:1.3;margin-top:3px}
+.hall .sp{position:absolute;right:8px;top:6px;font-size:18px}
+.hall.rep{border:2px dashed var(--red)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:14px 0}
+details.card summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+/* вопросы */
+.prog{display:flex;gap:4px;margin:4px 0 10px}.prog i{flex:1;height:8px;background:var(--line);border-radius:4px}
+.prog i.ok{background:var(--ok)}.prog i.half{background:var(--weld)}.prog i.bad{background:var(--bad)}.prog i.cur{background:var(--indigo)}
+.q{font:700 21px/1.3 'Vollkorn',serif;margin:8px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.opts.one{grid-template-columns:1fr}
+@media(max-width:560px){.opts:not(.two){grid-template-columns:1fr}}
+.opt{min-height:54px;padding:10px 14px;border:1.5px solid var(--line);background:#fffdf6;border-radius:8px;font-weight:600;font-size:17px;line-height:1.3;text-align:left}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}.opt.pick{border-color:var(--indigo);box-shadow:inset 0 0 0 2px var(--indigo)}
+.opt[disabled]{cursor:default}
+.fb{padding:12px 16px;border-radius:8px;margin:12px 0}.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}.fb b:first-child{font-family:'Vollkorn',serif;font-size:20px}
+/* протяни нить */
+.stage{position:relative;user-select:none;-webkit-user-select:none}
+.stage svg.w{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}@media(min-width:680px){.grid{grid-template-columns:repeat(4,1fr)}}
+.nd{background:var(--card);border:3px solid var(--line);border-radius:8px;padding:0;overflow:hidden;text-align:center;display:block}
+.nd img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 0;pointer-events:none}@media(max-height:760px){.nd img{aspect-ratio:5/4}}
+.nd span{display:block;font-weight:700;font-size:16px;line-height:1.2;padding:7px 4px;pointer-events:none}
+.nd.hov{border-color:var(--red)}.nd.ok{border-color:var(--ok);background:var(--okbg)}.nd.no{border-color:var(--bad);opacity:.6}
+.ball{touch-action:none;display:flex;align-items:center;gap:12px;width:100%;max-width:520px;margin:0 auto;background:var(--red);color:#fff6e2;border:0;border-radius:14px;padding:6px 14px 6px 6px;text-align:left;box-shadow:0 4px 0 #6b1717;position:relative;z-index:6;min-height:70px;cursor:grab}
+.ball.arm{outline:4px solid var(--weld);outline-offset:3px}.ball img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none;pointer-events:none}
+.ball .em{width:58px;height:58px;border-radius:50%;flex:none;pointer-events:none;background:repeating-linear-gradient(35deg,#c94a43 0 4px,#8d1f1f 4px 8px);box-shadow:inset 0 0 0 3px #7c1a1a}
+.ball small{display:block;font-size:14px;color:#f4cfa8;pointer-events:none}.ball b{font:700 20px/1.2 'Vollkorn',serif;pointer-events:none}
+/* цепочка */
+.chain{list-style:none;margin:10px 0;padding:0;border-left:5px dashed var(--red)}
+.chain li{position:relative;margin:0 0 8px 14px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 14px}
+.chain li small{display:block;color:var(--ink2);font-size:14px}.chain li.hole{background:var(--indigo);color:var(--wool);font:700 20px 'Vollkorn',serif}
+.chain li.hid{color:var(--ink2);border-style:dashed}
+select.sel{width:100%;min-height:50px;border:2px solid var(--indigo2);border-radius:8px;background:#fffdf6;padding:4px 8px;font-weight:600;font-size:17px}
+select.sel.ok{border-color:var(--ok);background:var(--okbg)}select.sel.no{border-color:var(--bad);background:var(--badbg)}
+.trow{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.trow{grid-template-columns:1fr 1fr}}
+.trow div small{display:block;color:var(--ink2);font-size:14px}.trow div b{font-weight:600;font-size:17px;line-height:1.25}
+.trow .fix{grid-column:1/-1;color:var(--ok);font-weight:600;font-size:16px}
+.rad{display:none}
+.sent{display:block;width:100%;text-align:left;background:#fffdf6;border:1.5px solid var(--line);border-radius:8px;padding:11px 14px;margin:8px 0;min-height:50px;font-size:18px}
+.sent.ok{background:var(--okbg);border-color:var(--ok)}.sent.no{background:var(--badbg);border-color:var(--bad)}
+.pag{font-size:19px;line-height:2.1;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.pag select{min-height:42px;border:2px solid var(--indigo2);border-radius:6px;background:#fffdf6;font-weight:600;font-size:17px;max-width:100%}
+.pag select.ok{border-color:var(--ok);background:var(--okbg)}.pag select.no{border-color:var(--bad);background:var(--badbg)}
+input.txt{width:100%;max-width:420px;min-height:52px;padding:8px 12px;border:2px solid var(--indigo2);border-radius:8px;background:#fffdf6;font-weight:600;font-size:18px}
+input.txt.ok{border-color:var(--ok);background:var(--okbg)}input.txt.no{border-color:var(--bad);background:var(--badbg)}
+.big{display:block;width:100%;max-width:430px;margin:8px auto;border-radius:8px;border:6px solid var(--indigo)}
+.score{font:900 56px/1 'Vollkorn',serif;color:var(--red);margin:6px 0}
+.pair{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:4px;max-width:480px;margin:8px auto}.pair i{height:4px;background:repeating-linear-gradient(90deg,var(--red) 0 8px,transparent 8px 12px)}
+.th{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;min-height:56px}
+.th small{color:var(--ink2);font-size:15px;display:block}.th b{font:700 19px/1.25 'Vollkorn',serif}.th.got{border:2px solid var(--red)}
+.th p{margin:6px 0 0}.th img{float:right;width:84px;height:84px;object-fit:cover;border-radius:6px;margin:0 0 6px 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--indigo);color:var(--wool);padding:12px 20px;border-radius:10px;font-weight:700;font-size:16px;z-index:60;width:max-content;max-width:90vw}
+@media(prefers-reduced-motion:no-preference){.new{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1.4s .3s forwards ease-out}@keyframes dr{to{stroke-dashoffset:0}}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+ <button class="ib" id="home" aria-label="Назад">←</button>
+ <div class="t" id="tt">Красная нить</div>
+ <button class="ib" id="mus" aria-label="Музыка">🎵</button>
+ <button class="ib" id="snd" aria-label="Голос ткачихи">🔊</button>
+</div></header>
+<main id="m"></main>
+<script src="data.js?v=1"></script>
+<script>
+const D=window.NIT,V='1';
+const $=s=>document.querySelector(s),m=$('#m');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,n)=>shuffle(a).slice(0,n),rnd=a=>a[Math.floor(Math.random()*a.length)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const N=k=>D.N.find(n=>n.k===k),pic=k=>'img/'+k+'.jpg?v='+V;
+const norm=s=>String(s).toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9]/g,'');
+const keyOk=(v,keys)=>{const n=norm(v);return n.length>2&&keys.some(k=>n.includes(norm(k)))};
+const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?b:c;
+const TH=D.N.flatMap(n=>n.th.map((t,i)=>({n,t,i,id:'t:'+n.k+':'+i})));
+const linked=(a,b)=>D.X.some(x=>(x.a===a&&x.b===b)||(x.a===b&&x.b===a));
+
+/* ---------- состояние ---------- */
+let S={th:{},x:{},best:{},marks:{},miss:{},seen:{},talk:{},heard:{},sound:true,music:true};
+try{const s=JSON.parse(localStorage.getItem('nit')||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem('nit',JSON.stringify(S))}catch(e){}};
+const nTh=()=>Object.keys(S.th).length,nX=()=>Object.keys(S.x).length,nTalk=()=>Object.keys(S.talk).length;
+const RANKS=[[0,'Гость мастерской'],[8,'Подмастерье'],[20,'Мотальщик'],[35,'Прядильщик'],[52,'Ткач'],[70,'Старший ткач'],[88,'Мастер узора'],[104,'Мастер шпалеры'],[113,'Хранитель красной нити']];
+const rank=()=>RANKS.filter(r=>nTh()+nX()>=r[0]).pop()[1];
+const nextRank=()=>RANKS.find(r=>nTh()+nX()<r[0]);
+let fresh={th:[],x:[]};
+/* id вопроса → экспонат Музея */
+const exOf=id=>{const p=id.split(':');return p[0]==='t'||p[0]==='g'||p[0]==='z'?N(p[1]).id:p[0]==='x'||p[0]==='c'?p[1]:null};
+const MR={got:0,max:0,miss:new Set()};
+function mark(id,ok){S.seen[id]=(S.seen[id]||0)+1;if(ok)delete S.miss[id];else S.miss[id]=1;const e=exOf(id);if(!ok&&e)MR.miss.add(e);save()}
+function found(id){if(id[0]==='t'){const k=id.slice(2);if(!S.th[k]){S.th[k]=1;fresh.th.push(k)}}else{const k=id.slice(2);if(!S.x[k]){S.x[k]=1;fresh.x.push(k)}}save()}
+function report(got,max){MR.got+=got;MR.max+=max;const r=MR.max?MR.got/MR.max:1;
+ try{localStorage.setItem('museum-result',JSON.stringify({q:'nit',rate:r>=.85?'easy':r>=.6?'ok':'hard',missed:[...MR.miss],at:Date.now()}))}catch(e){}}
+/* выбор: сначала ошибки (не больше половины), потом реже виденное */
+function choose(list,idf,n,okTogether){const w=x=>(S.seen[idf(x)]||0)+Math.random()*.9;
+ const mis=pick(list.filter(x=>S.miss[idf(x)]),Math.floor(n/2)),rest=list.filter(x=>!mis.includes(x)).map(x=>[w(x),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ const out=[];[...mis,...rest].forEach(x=>{if(out.length<n&&(!okTogether||out.every(y=>okTogether(x,y))))out.push(x)});
+ rest.forEach(x=>{if(out.length<n&&!out.includes(x))out.push(x)});return shuffle(out)}
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------- звук ---------- */
+const player=new Audio(),music=new Audio();player.preload='none';music.preload='none';music.loop=true;music.volume=.55;music.src='audio/music.mp3?v='+V;
+let sayB=null,sayS='',touched=false;
+const musicGo=()=>{if(S.music&&touched&&player.paused&&!document.hidden){const p=music.play();if(p)p.catch(()=>{})}else music.pause()};
+function say(src){S.heard[src]=1;save();music.pause();player.src='audio/'+src+'.mp3?v='+V;const p=player.play();if(p)p.catch(()=>{musicGo()})}
+const hush=()=>{player.pause()};
+const sayLab=()=>{if(!sayB||!sayB.isConnected)return;const on=!player.paused&&player.src.includes('/'+sayS+'.mp3');sayB.textContent=on?'■ Остановить':sayB.dataset.l;sayB.classList.toggle('on',on)};
+['play','pause','ended'].forEach(ev=>player.addEventListener(ev,()=>{sayLab();if(ev!=='play')setTimeout(musicGo,250)}));
+function sayBtn(b,src,label,auto){sayB=b;sayS=src;b.dataset.l=label;b.textContent=label;b.onclick=()=>{if(!player.paused&&player.src.includes('/'+src+'.mp3'))hush();else say(src)};if(auto&&S.sound&&!S.heard[src]&&touched)say(src);sayLab()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hush();music.pause()}else musicGo()});
+document.addEventListener('pointerup',()=>{if(!touched){touched=true;setTimeout(musicGo,50)}},{capture:true});
+const ui=()=>{$('#snd').classList.toggle('off',!S.sound);$('#snd').setAttribute('aria-pressed',S.sound);$('#mus').classList.toggle('off',!S.music);$('#mus').setAttribute('aria-pressed',S.music)};ui();
+$('#snd').onclick=()=>{S.sound=!S.sound;save();ui();if(!S.sound)hush();toast(S.sound?'Голос включён':'Голос выключен')};
+$('#mus').onclick=()=>{S.music=!S.music;save();ui();musicGo();toast(S.music?'Музыка включена':'Музыка выключена')};
+let AC;function pluck(fs){if(!S.sound)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();fs.forEach((f,i)=>{const t=AC.currentTime+i*.09,o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.6)})}catch(e){}}
+const ring=ok=>pluck(ok?[523,659,784]:[196,165]);
+
+/* ---------- каркас ---------- */
+let view='home';
+$('#home').onclick=()=>{hush();if(view!=='home')home();else location.href='../'};
+const go=t=>{view='hall';$('#tt').textContent=t;scrollTo(0,0);hush()};
+const el=(h,p)=>{const d=document.createElement('div');d.innerHTML=h;(p||m).appendChild(d);return d};
+const see=e=>setTimeout(()=>{const r=e.getBoundingClientRect();if(r.bottom>innerHeight-10||r.top<80)e.scrollIntoView({behavior:'smooth',block:'nearest'})},60);
+function choice(p,opts,ans,done,cls){const d=el(`<div class="opts ${cls||''}">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div>`,p);
+ d.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{const ok=opts[i]===ans;d.querySelectorAll('.opt').forEach((x,j)=>{x.disabled=true;if(opts[j]===ans)x.classList.add('ok')});if(!ok)b.classList.add('no');ring(ok);done(ok)});return d}
+const fb=(p,ok,t)=>{const d=el(`<div class="fb ${ok?'ok':'no'}" role="status">${t}</div>`,p);return d};
+/* почему: одна своя неверная причина и одна настоящая, но от другой нити; длина не выдаёт ответ */
+function whyOpts(x){const long=shuffle(x.t.n).sort((a,b)=>b.length-a.length)[0];
+ const pool=TH.filter(o=>o.n.k!==x.n.k&&o.t.k===x.t.k&&!linked(o.n.k,x.n.k)&&!x.t.x.includes(o.n.k)).map(o=>o.t.y);
+ const need=x.t.y.length,near=pool.filter(y=>y.length>=need-6&&y.length<=need+34),bigger=near.filter(y=>y.length>=need);
+ const src=bigger.length&&Math.random()<.7?bigger:near.length?near:pool;return shuffle([x.t.y,long,rnd(src)])}
+
+/* ================= вопросы =================
+   каждый вопрос: f(box, done(очки, максимум)) */
+const Q={};
+/* 1. протяни нить */
+Q.thread=x=>(box,done)=>{const ban=[x.n.k,...x.t.x];
+ const opts=shuffle([x.n,...pick(D.N.filter(n=>!ban.includes(n.k)),3)]);
+ drag(box,{img:x.t.img,kind:D.KIND[x.t.k].i+' '+D.KIND[x.t.k].n,label:x.t.s},opts,x.n.k,D.KIND[x.t.k].q+' Веди нить от клубка к картине.',ok1=>{
+  const d=el(`<p class="q">Почему «${esc(x.t.s)}» и «${esc(x.n.sh)}» связаны?</p>`,box);
+  choice(d,whyOpts(x),x.t.y,ok2=>{const both=ok1&&ok2;mark(x.id,both);if(ok2)found(x.id);
+   see(fb(d,ok2,`<b>${ok2?(ok1?'Крепкий узел!':'Причина верная, нить держится.'):'Нить порвалась.'}</b><br>${ok2?'':'Верно так: '+esc(x.t.y)+'. '}${esc(x.t.f)}`));done(ok1+ok2,2)},'one');see(d)})};
+/* красная нить между двумя узлами */
+Q.link=x=>(box,done)=>{const a=N(Math.random()<.5?x.a:x.b),b=N(a.k===x.a?x.b:x.a);
+ const opts=shuffle([b,...pick(D.N.filter(n=>n.k!==a.k&&n.k!==b.k&&!linked(n.k,a.k)),3)]);
+ drag(box,{img:a.k,kind:'🧶 Красная нить между двумя картинами',label:a.sh},opts,b.k,`Подсказка: «${x.s}». К какой картине ведёт нить?`,ok1=>{
+  const d=el(`<p class="q">Что связывает: «${esc(a.sh)}» и «${esc(b.sh)}»?</p>`,box);
+  choice(d,shuffle([x.y,...x.n]),x.y,ok2=>{mark('x:'+x.id,ok1&&ok2);if(ok2)found('x:'+x.id);
+   see(fb(d,ok2,`<b>${ok2?'Красная нить протянута!':'Пока не держится.'}</b><br>${ok2?'':'Верно так: '+esc(x.y)+'. '}${esc(x.f)}`));done(ok1+ok2,2)},'one');see(d)})};
+function drag(box,item,opts,ans,q,cb){
+ const st=el(`<p class="q">${esc(q)}</p><div class="stage"><svg class="w"><path fill="none" stroke="#a62b2b" stroke-width="6" stroke-linecap="round" stroke-dasharray="10 3"/></svg>
+  <button class="ball" aria-label="Клубок: ${esc(item.label)}">${item.img?`<img src="${pic(item.img)}" alt="">`:'<span class="em"></span>'}<span><small>${esc(item.kind)}</small><b>${esc(item.label)}</b></span></button>
+  <div class="grid">${opts.map(n=>`<button class="nd" data-k="${n.k}"><img src="${pic(n.k)}" alt=""><span>${esc(n.sh)}</span></button>`).join('')}</div></div>`,box);
+ const sg=st.querySelector('.stage'),ball=st.querySelector('.ball'),path=st.querySelector('path'),nds=[...st.querySelectorAll('.nd')];let on=false,sx,sy,moved=false,over=null,end=false;
+ const pt=(x,y)=>{const r=sg.getBoundingClientRect();return[x-r.left,y-r.top]};
+ const from=()=>{const r=ball.getBoundingClientRect();return pt(r.left+44,r.bottom-8)};
+ const draw=(x,y)=>{const[a,b]=from();path.setAttribute('d',`M${a},${b} Q${(a+x)/2-18},${(b+y)/2+36} ${x},${y}`)};
+ const hit=(x,y)=>nds.find(n=>{const r=n.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom});
+ const drop=n=>{if(end)return;end=true;const ok=n.dataset.k===ans,right=nds.find(z=>z.dataset.k===ans);n.classList.add(ok?'ok':'no');right.classList.add('ok');
+  const r=right.getBoundingClientRect();draw(...pt(r.left+r.width/2,r.top+14));nds.forEach(z=>z.disabled=true);ball.disabled=true;ball.classList.remove('arm');ring(ok);if(!ok)toast('Нить ведёт сюда: '+N(ans).sh);cb(ok?1:0)};
+ ball.onpointerdown=e=>{if(end)return;e.preventDefault();on=true;moved=false;sx=e.clientX;sy=e.clientY;try{ball.setPointerCapture(e.pointerId)}catch(_){}};
+ ball.onpointermove=e=>{if(!on||end)return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=true;if(!moved)return;draw(...pt(e.clientX,e.clientY));const h=hit(e.clientX,e.clientY);if(h!==over){if(over)over.classList.remove('hov');over=h;if(h)h.classList.add('hov')}};
+ ball.onpointerup=e=>{if(!on||end)return;on=false;if(over)over.classList.remove('hov');const h=hit(e.clientX,e.clientY);over=null;if(moved&&h)drop(h);else{path.setAttribute('d','');if(moved)toast('Доведи нить до картины');else{ball.classList.add('arm');toast('Теперь коснись картины или веди нить пальцем')}}};
+ ball.onpointercancel=()=>{on=false;path.setAttribute('d','')};
+ nds.forEach(n=>n.onclick=()=>drop(n))}
+/* 2. недостающее звено */
+Q.chain=n=>(box,done)=>{const ord=['when','where','who','book','art','word'],hard=shuffle(n.th).filter((t,i,a)=>a.findIndex(z=>z.k===t.k)===i).slice(0,5).sort((a,b)=>ord.indexOf(a.k)-ord.indexOf(b.k));
+ const order=shuffle([0,1,2,3,4]);let open=2,end=false;const d=el('<p class="q">Что было соткано в середине?</p><ul class="chain"></ul><div class="row" style="margin:8px 0"></div>',box);
+ const ul=d.querySelector('ul'),r=d.querySelector('.row'),price=()=>5-open;
+ const draw=()=>{ul.innerHTML=hard.map((t,i)=>{const o=order.indexOf(i)<open||end;const li=o?`<li><small>${D.KIND[t.k].i} ${D.KIND[t.k].n}</small>${esc(t.s)}</li>`:`<li class="hid">${D.KIND[t.k].i} нить спрятана</li>`;return li+(i===2?`<li class="hole">${end?esc(n.sh):'🕳️ Дырка от моли. Что здесь?'}</li>`:'')}).join('');
+  r.innerHTML=end?'':open<4?`<button class="btn ghost">Открыть ещё нить (ответ будет стоить ${price()-1})</button>`:'<span class="muted">Больше подсказок нет</span>';const b=r.querySelector('button');if(b)b.onclick=()=>{open++;draw()}};draw();
+ const near=D.N.filter(z=>z.k!==n.k);choice(d,shuffle([n.sh,...pick(near,5).map(z=>z.sh)]),n.sh,ok=>{const p=ok?price():0;end=true;draw();mark('z:'+n.k,ok);
+  see(fb(d,ok,`<b>${ok?'Дырка заштопана! +'+p:'Здесь было: '+esc(n.sh)+'.'}</b><br>${esc(n.fact)}`));done(p,3)},'two')};
+/* 3. строка таблицы */
+const COLS=[['ev','Событие'],['t','Произведение'],['g','Жанр'],['a','Автор']];
+function tRow(p,w){const gaps=rnd([['ev','a'],['ev','g'],['t','a'],['t','g'],['g','a']]);
+ const d=el(`<div class="trow">${COLS.map(([k,n])=>`<div><small>${n}</small>${gaps.includes(k)?`<select class="sel" data-k="${k}" aria-label="${n}"><option value="">выбери…</option>${shuffle([w[k],...pick([...new Set(D.W.map(z=>z[k]))].filter(z=>z!==w[k]),4)]).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<b>${esc(w[k])}</b>`}</div>`).join('')}</div>`,p);
+ return{max:2,check(){let g=0;d.querySelectorAll('select').forEach(s=>{const ok=s.value===w[s.dataset.k];if(ok)g++;s.classList.add(ok?'ok':'no');s.disabled=true});
+  if(g<2){const f=document.createElement('div');f.className='fix';f.textContent='Верно: '+w.ev+' · '+w.t+' · '+w.g+' · '+w.a;d.querySelector('.trow').appendChild(f)}
+  const id='w:'+w.id;mark(id,g===2);return g},blank:()=>[...d.querySelectorAll('select')].some(s=>!s.value)}}
+/* 4. слова */
+Q.hub=h=>(box,done)=>{const o=shuffle(h.o),d=el(`<p class="q">Какое одно слово подходит ко всем?</p><ul class="chain">${o.map(z=>`<li>${esc(z[0])}</li>`).join('')}</ul>`,box);
+ choice(d,shuffle([h.w,...pick(D.HUB.filter(z=>z.w!==h.w),3).map(z=>z.w)]),h.w,ok1=>{const t=rnd(o),e=el(`<p class="q">«${esc(t[0])}»: из какого это предмета?</p>`,d);
+  const subj=[...new Set(D.HUB.flatMap(z=>z.o.map(y=>y[1])))].filter(s=>!o.some(y=>y[1]===s));
+  choice(e,shuffle([t[1],...pick(o.filter(y=>y!==t).map(y=>y[1]),2),rnd(subj)]),t[1],ok2=>{mark('h:'+h.w,ok1&&ok2);see(fb(e,ok1&&ok2,`<b>Слово «${esc(h.w)}»</b><br>${o.map(y=>`${esc(y[0])} (${esc(y[1])}): ${esc(y[2])}`).join('<br>')}`));done(ok1+ok2,2)},'two');see(e)},'two')};
+Q.ph=p=>(box,done)=>{const d=el(`<p class="q">Закончи: «${esc(p[0])} …»</p>`,box),low=p[1];
+ choice(d,shuffle([low,...pick(D.PH.filter(z=>z[1]!==low&&z[0]!==p[0]),3).map(z=>z[1])]),low,ok1=>{const e=el(`<p class="q">«${esc(p[0])} ${esc(p[1])}»: к какому предмету это относится?</p>`,d);
+  const all=[...new Set(D.PH.map(z=>z[2]))].filter(s=>s!==p[2]&&!(s==='История'&&p[2]==='Мифология')&&!(s==='Мифология'&&p[2]==='История'));
+  choice(e,shuffle([p[2],...pick(all,3)]),p[2],ok2=>{mark('p:'+p[0]+p[1],ok1&&ok2);see(fb(e,ok1&&ok2,`<b>${esc(p[0])} ${esc(p[1])}</b> (${esc(p[2])})<br>${esc(p[3])}`));done(ok1+ok2,2)},'two');see(e)},'two')};
+/* 5. город и вода */
+Q.city=c=>(box,done)=>{const d=el(`<p class="q">${esc(c.c)}. У какой воды стоит этот город?</p>`,box);
+ choice(d,shuffle([c.w,...pick([...new Set(D.C.map(z=>z.w))].filter(w=>w!==c.w&&!w.includes(c.w)&&!c.w.includes(w)),3)]),c.w,ok1=>{const e=el(`<p class="q">А что случилось в этом городе?</p>`,d);
+  choice(e,shuffle([c.e,...pick(D.C.filter(z=>z.c!==c.c),2).map(z=>z.e)]),c.e,ok2=>{mark('c:'+c.id,ok1&&ok2);see(fb(e,ok1&&ok2,`<b>${esc(c.c)}, ${esc(c.w)}</b><br>${esc(c.e)}.`));done(ok1+ok2,2)},'one');see(e)},'two')};
+/* 6. лишний */
+Q.odd=o=>(box,done)=>{const i=D.ODD.indexOf(o),d=el('<p class="q">Какая нитка из другого мотка?</p>',box);
+ choice(d,shuffle(o.i),o.i[o.o],ok1=>{const e=el(`<p class="q">Лишнее здесь: ${esc(o.i[o.o])}. Почему?</p>`,d);
+  choice(e,shuffle([o.y,...o.n]),o.y,ok2=>{mark('o:'+i,ok1&&ok2);see(fb(e,ok2,`<b>${ok2?'Точно!':'Причина другая.'}</b><br>${esc(o.y)}.`));done(ok1+ok2,2)},'one');see(e)},'two')};
+/* 7. экскурсовод */
+Q.tour=t=>(box,done)=>{const d=el(`<img class="big" src="${pic(t.k)}" alt=""><p class="q">Коснись фразы с ошибкой</p>${t.s.map((s,i)=>`<button class="sent" data-i="${i}">${esc(s)}</button>`).join('')}`,box);let end=false;
+ d.querySelectorAll('.sent').forEach(b=>b.onclick=()=>{if(end)return;end=true;const ok1=+b.dataset.i===t.e;b.classList.add(ok1?'ok':'no');d.querySelector(`[data-i="${t.e}"]`).classList.add('ok');d.querySelectorAll('.sent').forEach(z=>z.disabled=true);ring(ok1);
+  const e=el(`<p class="q">${ok1?'Нашли!':'Ошибка в зелёной фразе.'} Как сказать правильно?</p>`,d);
+  choice(e,shuffle([t.y,...t.n]),t.y,ok2=>{mark('g:'+t.k,ok1&&ok2);see(fb(e,ok2,`<b>${ok2?'Экскурсовод покраснел и поблагодарил.':'Поправим вместе.'}</b><br>${esc(t.y)}.`));done(ok1+ok2,2)},'one');see(e)})};
+/* 8. узел */
+Q.knot=n=>(box,done)=>{const good=pick(n.th,4),ban=new Set(n.th.flatMap(t=>t.x)),bad=[];
+ shuffle(TH).forEach(x=>{if(bad.length<4&&x.n.k!==n.k&&!linked(x.n.k,n.k)&&!ban.has(x.n.k)&&!x.t.x.includes(n.k)&&!bad.some(b=>b.n.k===x.n.k))bad.push(x)});
+ const all=shuffle([...good.map(t=>[t,1]),...bad.map(b=>[b.t,0,b.n])]),d=el(`<img class="big" src="${pic(n.k)}" alt=""><p class="q">${esc(n.t)}. Выбери 4 нити, которые сюда подходят</p><div class="opts">${all.map(a=>`<button class="opt">${D.KIND[a[0].k].i} ${esc(a[0].s)}</button>`).join('')}</div><div class="row"><button class="btn" disabled>Затянуть узел</button></div>`,box);
+ const bs=[...d.querySelectorAll('.opt')],go=d.querySelector('.btn');bs.forEach(b=>b.onclick=()=>{if(!b.classList.contains('pick')&&bs.filter(z=>z.classList.contains('pick')).length>=4)return toast('Уже выбрано четыре. Сначала сними лишнюю');b.classList.toggle('pick');go.disabled=bs.filter(z=>z.classList.contains('pick')).length!==4});
+ go.onclick=()=>{let g=0;bs.forEach((b,i)=>{b.disabled=true;const p=b.classList.contains('pick'),r=all[i][1];if(p&&r)g++;if(r)b.classList.add('ok');else if(p)b.classList.add('no')});go.parentElement.remove();ring(g===4);mark('z:'+n.k,g===4);
+  see(fb(d,g===4,`<b>${g===4?'Узел держится крепко!':'Верных нитей: '+g+' из 4.'}</b><br>${bad.map(b=>`«${esc(b.t.s)}» отсюда: ${esc(b.n.sh)}`).join('<br>')}`));done(g,4)}};
+
+/* ---------- прогон ---------- */
+function run(h,list,after){const res=[];let i=0;fresh={th:[],x:[]};
+ const step=()=>{m.innerHTML=`<div class="prog" aria-label="Вопрос ${i+1} из ${list.length}">${list.map((_,j)=>`<i class="${j<i?(res[j][0]===res[j][1]?'ok':res[j][0]?'half':'bad'):j===i?'cur':''}"></i>`).join('')}</div>${i===0&&h.v?'<button class="say" id="sy"></button>':''}`;scrollTo(0,0);
+  if(i===0&&h.v)sayBtn($('#sy'),h.v,'▶ Послушать ткачиху',true);
+  const box=el('');list[i](box,(g,mx)=>{res.push([g,mx]);const r=el(`<div class="row"><button class="btn blue">${i+1<list.length?'Дальше':'Готово'}</button></div>`,box);see(r);r.querySelector('button').onclick=()=>{i++;if(i<list.length)step();else{const got=res.reduce((a,b)=>a+b[0],0),max=res.reduce((a,b)=>a+b[1],0);after?after(got,max):finish(h,got,max)}}})};step()}
+function finish(h,got,max,extra){report(got,max);const r=max?got/max:0;let nm=false;if(h.k)S.best[h.k]=Math.max(S.best[h.k]||0,Math.round(r*100));
+ if(h.mark&&r>=.7&&!S.marks[h.k]){S.marks[h.k]=1;nm=true}save();const nf=fresh.th.length+fresh.x.length;
+ const allM=HALLS.filter(z=>z.mark).every(z=>S.marks[z.k]);
+ m.innerHTML=`<p class="cap">${h.t}</p><div class="score">${got} из ${max}</div>
+ <p class="lead">${r>=.9?'Ровная работа, ни одной петли не пропущено.':r>=.7?'Хорошо соткано! Пара мест просит починки.':'Узор непростой. Порванные нити ждут в починке, вернись к ним.'} ${nf?`Новых нитей на гобелене: <b>${nf}</b>.`:''}</p>
+ ${extra||''}${nm?`<div class="card"><b class="disp" style="font-size:22px">🧵 Катушка за зал «${h.t}» твоя!</b><br>Катушек: ${Object.keys(S.marks).length} из ${HALLS.filter(z=>z.mark).length}</div>`:''}
+ <div class="row"><button class="btn" id="ag">Ещё раз, другие нити</button><button class="btn ghost" id="hm">К гобелену</button></div>${nf?tapestry(true):''}`;
+ $('#ag').onclick=()=>h.f();$('#hm').onclick=home;wireMap();scrollTo(0,0);if(nm&&allM&&S.sound)say('finale')}
+
+/* ---------- залы ---------- */
+const start=(k,list)=>{const h=HALLS.find(z=>z.k===k);go(h.t);run(h,list)};
+const diffN=(a,b)=>a.n.k!==b.n.k;
+const threads=n=>choose(TH,x=>x.id,n,diffN);
+const links=n=>choose(D.X,x=>'x:'+x.id,n);
+const HALLS=[
+ {k:'nit',v:'h_nit',t:'Протяни нить',s:'Соедини и объясни, почему',f:()=>{const t=threads(4),x=links(2);start('nit',[Q.thread(t[0]),Q.thread(t[1]),Q.link(x[0]),Q.thread(t[2]),Q.link(x[1]),Q.thread(t[3])])},mark:1,img:'host'},
+ {k:'zveno',v:'h_zveno',t:'Недостающее звено',s:'Моль проела дырку. Меньше подсказок, больше баллов',f:()=>start('zveno',choose(D.N,n=>'z:'+n.k,5).map(Q.chain)),mark:1,img:'o07'},
+ {k:'tabl',v:'h_tabl',t:'Таблица 610',s:'Событие, произведение, жанр, автор и кто что основал',f:hTabl,mark:1,img:'o10'},
+ {k:'slovo',v:'h_slovo',t:'Одно слово, много предметов',s:'Ночь, корень и ключ в разных науках',f:()=>{const h=choose(D.HUB,x=>'h:'+x.w,3).map(Q.hub),p=choose(D.PH,x=>'p:'+x[0]+x[1],4).map(Q.ph);start('slovo',[p[0],h[0],p[1],h[1],p[2],h[2],p[3]])},mark:1,img:'o09'},
+ {k:'gorod',v:'h_gorod',t:'Город и вода',s:'Река или море и событие в городе',f:()=>start('gorod',choose(D.C,x=>'c:'+x.id,6).map(Q.city)),mark:1,img:'egip'},
+ {k:'lish',v:'h_lish',t:'Лишний в цепочке',s:'Найди чужую нитку и скажи почему',f:()=>start('lish',choose(D.ODD,x=>'o:'+D.ODD.indexOf(x),5).map(Q.odd)),mark:1,img:'o11'},
+ {k:'eks',v:'h_eks',t:'Экскурсовод ошибся',s:'Одна фраза неверная. Исправь',f:()=>start('eks',choose(D.TOUR,x=>'g:'+x.k,4).map(Q.tour)),mark:1,img:'o06'},
+ {k:'uzel',v:'h_uzel',t:'Собери узел',s:'Выбери четыре верные нити из восьми',f:()=>start('uzel',choose(D.N,n=>'z:'+n.k,3).map(Q.knot)),mark:1,img:'o16'},
+ {k:'list',v:'h_list',t:'Лист 610',s:'Экзамен: баллы за каждый кусочек, конец дороже всего',f:hList,mark:1,img:'o12'}];
+
+function hTabl(){const h=HALLS[2];go(h.t);fresh={th:[],x:[]};
+ m.innerHTML=`<button class="say" id="sy"></button><p class="lead">Заполни пустые клетки. За каждую верную один балл.</p><div id="z"></div><h3>Кто основал или открыл?</h3><div id="z2"></div><div class="row"><button class="btn" id="ck">Проверить</button></div>`;
+ sayBtn($('#sy'),h.v,'▶ Послушать ткачиху',true);
+ const rows=choose(D.W,w=>'w:'+w.id,5).map(w=>tRow($('#z'),w)),F=shuffle(['Пётр I','Елизавета Петровна','Екатерина II'].map(k=>rnd(D.FOUND.filter(f=>f[1]===k))));
+ F.push(rnd(D.FOUND.filter(f=>!F.includes(f))));
+ $('#z2').innerHTML=F.map(f=>`<div class="trow" style="grid-template-columns:1fr 1fr"><div><b>${f[0]}</b></div><div><select class="sel" aria-label="${f[0]}"><option value="">кто?</option><option>Пётр I</option><option>Елизавета Петровна</option><option>Екатерина II</option></select></div></div>`).join('');
+ let sure=false;$('#ck').onclick=()=>{const ss=[...$('#z2').querySelectorAll('select')];if(!sure&&(rows.some(r=>r.blank())||ss.some(s=>!s.value))){sure=true;return toast('Есть пустые клетки. Нажми ещё раз, если так и надо')}
+  let g=0;rows.forEach(r=>g+=r.check());ss.forEach((s,i)=>{const ok=s.value===F[i][1];if(ok)g++;s.classList.add(ok?'ok':'no');s.disabled=true;if(!ok){const d=document.createElement('div');d.className='fix';d.textContent='Верно: '+F[i][1];s.closest('.trow').appendChild(d)}});
+  ring(g>=10);$('#ck').parentElement.innerHTML=`<b class="disp" style="font-size:24px">${g} из 14</b><button class="btn blue" id="nx">Дальше</button>`;$('#nx').onclick=()=>finish(h,g,14);scrollTo({top:0,behavior:'smooth'})}}
+
+function radios(root){root.querySelectorAll('select.rad').forEach(s=>{const d=document.createElement('div');d.className='opts one';d.setAttribute('role','radiogroup');[...s.options].slice(1).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o.text;b.onclick=()=>{s.value=o.value;d.querySelectorAll('.opt').forEach(z=>z.classList.toggle('pick',z===b))};d.appendChild(b)});s.after(d);s._b=[...d.children]})}
+function hList(){const h=HALLS[8];go(h.t);fresh={th:[],x:[]};const T=[];
+ m.innerHTML=`<button class="say" id="sy"></button><p class="lead">Семь заданий на одном листе. Проверка будет в конце, когда сдашь работу. Каждый верный кусочек даёт баллы, а последний кусочек задания стоит дороже первых.</p><div id="z"></div><div class="row"><button class="btn" id="ck">Сдать лист</button></div>`;
+ sayBtn($('#sy'),h.v,'▶ Послушать ткачиху',true);const z=$('#z');
+ const task=(t,price,mk)=>{const n=T.length+1,p=el(`<div class="card"><p class="cap">Задание ${n}. До ${price} баллов</p><h3>${t}</h3></div>`,z).firstChild,o=mk(p);o.price=price;o.p=p;T.push(o)};
+ const selCheck=(root,ans)=>()=>{let g=0;root.querySelectorAll('select').forEach((s,i)=>{const ok=s.value===ans[i];if(ok)g++;s.classList.add(ok?'ok':'no');s.disabled=true;if(s._b)s._b.forEach(b=>{b.disabled=true;if(b.textContent===ans[i])b.classList.add('ok');else if(b.textContent===s.value)b.classList.add('no')});else if(!ok)s.insertAdjacentHTML('afterend',` <b style="color:var(--ok)">${esc(ans[i])}</b>`)});return g};
+ const txtCheck=(root,keys,names)=>()=>{let g=0;root.querySelectorAll('input').forEach((s,i)=>{const ok=keyOk(s.value,keys[i]);if(ok)g++;s.classList.add(ok?'ok':'no');s.disabled=true;if(!ok)s.insertAdjacentHTML('afterend',`<div style="color:var(--ok);font-weight:600">${esc(names[i])}</div>`)});return g};
+ task('Город и вода. Напиши, на какой реке стоит город',40,p=>{const c=choose(D.C.filter(c=>c.w!=='Волга и Ока'&&!/океан|море/.test(c.w)),x=>'c:'+x.id,4);const d=el(c.map(x=>`<p style="margin:8px 0"><b>${x.c}</b><br><input class="txt" autocomplete="off" aria-label="${x.c}" placeholder="река"></p>`).join(''),p);return{max:4,check:txtCheck(d,c.map(x=>x.key),c.map(x=>x.w))}});
+ task('Соедини начало и конец. У каждой фразы свой предмет',50,p=>{const f=choose(D.PH,x=>'p:'+x[0]+x[1],5),u=f.map(x=>x[1]);const d=el(f.map(x=>`<p style="margin:8px 0"><b>${x[0]}</b> <select class="sel" style="max-width:260px" aria-label="${x[0]}"><option value="">…</option>${shuffle(u).map(o=>`<option>${o}</option>`).join('')}</select></p>`).join(''),p);return{max:5,check:selCheck(d,u)}});
+ task('Лишний и причина',50,p=>{const os=choose(D.ODD,x=>'o:'+D.ODD.indexOf(x),2),ans=[];const d=el(os.map(o=>{ans.push(o.i[o.o],o.y);return`<p style="margin:10px 0 4px"><b>Что лишнее?</b> ${shuffle(o.i).join(', ')}</p><select class="sel" aria-label="Лишнее"><option value="">лишнее…</option>${shuffle(o.i).map(x=>`<option>${esc(x)}</option>`).join('')}</select><div style="height:6px"></div><select class="sel rad" aria-label="Почему"><option value="">почему…</option>${shuffle([o.y,...o.n]).map(x=>`<option>${esc(x)}</option>`).join('')}</select>`}).join(''),p);return{max:4,check:selCheck(d,ans)}});
+ task('Впиши событие или имя по трём подсказкам',60,p=>{const ns=choose(D.N,n=>'z:'+n.k,3);const d=el(ns.map(n=>`<p style="margin:10px 0">${esc(n.clue3)}<br><input class="txt" autocomplete="off" aria-label="${esc(n.clue3)}" placeholder="событие или имя"></p>`).join(''),p);return{max:3,check:txtCheck(d,ns.map(n=>n.key),ns.map(n=>n.t))}});
+ task('Письмо путешественника. Выбери верные слова',80,p=>{const a=[],t=rnd(D.PAG)[0].split(/(\{[^}]+\})/).map(s=>{if(s[0]!=='{')return esc(s);const o=s.slice(1,-1).split('|');a.push(o[0]);return`<select aria-label="Пропуск ${a.length}"><option value="">…</option>${shuffle(o).map(x=>`<option>${x}</option>`).join('')}</select>`}).join('').replace(/(<select[^]*?<\/select>)([.,!?»]*)/g,'<span style="white-space:nowrap">$1$2</span>');const d=el(`<div class="pag">${t}</div>`,p);return{max:a.length,check:selCheck(d,a)}});
+ task('Таблица: событие, произведение, жанр, автор',110,p=>{const r=choose(D.W,w=>'w:'+w.id,4).map(w=>tRow(p,w));return{max:8,check:()=>r.reduce((g,x)=>g+x.check(),0)}});
+ task('Красная нить: почему эти картины связаны?',120,p=>{const xs=links(3);const d=el(xs.map(x=>`<div class="pair"><img class="big" src="${pic(x.a)}" alt="${N(x.a).sh}"><i></i><img class="big" src="${pic(x.b)}" alt="${N(x.b).sh}"></div><p style="text-align:center;margin:0 0 6px"><b>${N(x.a).sh}</b> и <b>${N(x.b).sh}</b></p><select class="sel rad" aria-label="Почему"><option value="">почему…</option>${shuffle([x.y,...x.n]).map(o=>`<option>${esc(o)}</option>`).join('')}</select><div style="height:16px"></div>`).join(''),p);const c=selCheck(d,xs.map(x=>x.y));return{max:3,check(){const g=c();d.querySelectorAll('select').forEach((s,i)=>{const ok=s.classList.contains('ok');mark('x:'+xs[i].id,ok);if(ok)found('x:'+xs[i].id)});return g}}});
+ radios(z);let sure=false;$('#ck').onclick=()=>{const blank=[...z.querySelectorAll('select,input')].filter(s=>!s.value).length;if(blank&&!sure){sure=true;return toast(`Пустых мест: ${blank}. Нажми ещё раз, чтобы сдать`)}
+  let g=0,mx=0,sc=0,sm=0;const rows=T.map((o,i)=>{const a=o.check(),s=Math.round(o.price*Math.pow(a/o.max,1.35));g+=a;mx+=o.max;sc+=s;sm+=o.price;o.p.querySelector('.cap').textContent=`Задание ${i+1}. Верно ${a} из ${o.max}, это ${s} из ${o.price} баллов`;return`<tr><td>${i+1}. ${o.p.querySelector('h3').textContent.split(/[.:]/)[0]}</td><td>${a}/${o.max}</td><td><b>${s}</b>/${o.price}</td></tr>`});
+  S.listBest=Math.max(S.listBest||0,sc);save();ring(sc/sm>=.7);
+  const tb=`<div class="card"><b class="disp" style="font-size:24px">Баллы листа: ${sc} из ${sm}</b><br>Лучший результат: ${S.listBest}<table style="width:100%;border-spacing:0 6px;font-size:16px"><tr><td class="muted">Задание</td><td class="muted">верно</td><td class="muted">баллы</td></tr>${rows.join('')}</table></div>`;
+  $('#ck').parentElement.innerHTML='<button class="btn blue" id="nx">К результату</button>';$('#nx').onclick=()=>finish(h,g,mx,tb);el(tb,z);toast('Лист проверен. Зелёным показано верное');z.lastChild.scrollIntoView({behavior:'smooth',block:'center'})}}
+
+/* соткать ряд: восемь разных вопросов */
+const RYAD={k:'',t:'Новый ряд',f:hRyad};
+function hRyad(){go('Новый ряд');const t=threads(3),x=links(2),o=choose(D.ODD,x=>'o:'+D.ODD.indexOf(x),1)[0],g=choose(D.TOUR,x=>'g:'+x.k,1)[0],h=choose(D.HUB,x=>'h:'+x.w,1)[0];
+ const c=choose(D.N.filter(n=>!t.some(z=>z.n.k===n.k)),n=>'z:'+n.k,1)[0];run(RYAD,[Q.thread(t[0]),Q.link(x[0]),Q.hub(h),Q.thread(t[1]),Q.tour(g),Q.link(x[1]),Q.chain(c),Q.thread(t[2])])}
+/* починка */
+const byId=id=>{const p=id.split(':'),r=id.slice(2);switch(p[0]){case't':{const x=TH.find(z=>z.id===id);return x&&Q.thread(x)}case'x':{const x=D.X.find(z=>z.id===r);return x&&Q.link(x)}case'z':return N(r)&&Q.chain(N(r));case'c':{const c=D.C.find(z=>z.id===r);return c&&Q.city(c)}case'o':return D.ODD[r]&&Q.odd(D.ODD[r]);case'g':{const t=D.TOUR.find(z=>z.k===r);return t&&Q.tour(t)}case'h':{const h=D.HUB.find(z=>z.w===r);return h&&Q.hub(h)}case'p':{const f=D.PH.find(z=>z[0]+z[1]===r);return f&&Q.ph(f)}
+ case'w':{const w=D.W[r];return w&&((box,done)=>{el('<p class="q">Заполни строку таблицы</p>',box);const t=tRow(box,w),b=el('<div class="row"><button class="btn">Проверить</button></div>',box);b.querySelector('button').onclick=()=>{const g=t.check();b.remove();ring(g===2);done(g,2)}})}}};
+const POCH={k:'',t:'Починить гобелен',f:hPoch};
+function hPoch(){const ids=Object.keys(S.miss).filter(byId);if(!ids.length){go('Починить гобелен');m.innerHTML='<h2>Всё цело!</h2><p class="lead">Порванных нитей нет. Самое время соткать новый ряд.</p><div class="row"><button class="btn" id="r">Соткать ряд</button></div>';$('#r').onclick=hRyad;return}
+ go('Починить гобелен');run(POCH,pick(ids,8).map(byId))}
+
+/* ---------- карточка узла ---------- */
+function node(k){const n=N(k),got=n.th.filter((_,i)=>S.th[k+':'+i]).length,xs=D.X.filter(x=>x.a===k||x.b===k);go(n.sh);
+ m.innerHTML=`<h2>${n.t}</h2><img class="big" src="${pic(k)}" alt="${n.t}"><div class="row" style="justify-content:center"><button class="say" id="sy"></button></div>
+ <p class="lead">${esc(n.fact)}</p><h3>Нити: ${got} из ${n.th.length}</h3><p class="muted">Коснись нити, чтобы прочитать, почему она здесь. В красной рамке те, что уже протянуты в игре.</p>
+ ${n.th.map((t,i)=>`<button class="th ${S.th[k+':'+i]?'got':''}" aria-expanded="false"><small>${D.KIND[t.k].i} ${D.KIND[t.k].n}</small><b>${esc(t.s)}</b><p hidden>${t.img?`<img src="${pic(t.img)}" alt="">`:''}${esc(t.y)}. ${esc(t.f)}</p></button>`).join('')}
+ <h3 style="margin-top:20px">Красные нити к другим картинам</h3>
+ ${xs.map(x=>{const o=N(x.a===k?x.b:x.a);return`<button class="th ${S.x[x.id]?'got':''}" aria-expanded="false"><small>🧶 ${esc(o.sh)}</small><b>${esc(x.s)}</b><p hidden><img src="${pic(o.k)}" alt="">${esc(x.y)}. ${esc(x.f)}</p></button>`}).join('')}
+ <div class="card"><h3>Поговорите с папой</h3><ul>${n.talk.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><label style="display:flex;gap:10px;align-items:center;min-height:46px"><input type="checkbox" id="tk" style="width:24px;height:24px" ${S.talk[k]?'checked':''}> Поговорили</label></div>
+ <p>Дальше по этой теме в Музее: <a href="../${n.see[0]}/">«${n.see[1]}»</a></p><div class="row"><button class="btn" id="pl">Протянуть нити отсюда</button><button class="btn ghost" id="hm">К гобелену</button></div>`;
+ sayBtn($('#sy'),k,'▶ Послушать историю');m.querySelectorAll('.th').forEach(b=>b.onclick=()=>{const p=b.querySelector('p');p.hidden=!p.hidden;b.setAttribute('aria-expanded',!p.hidden)});
+ $('#tk').onchange=e=>{if(e.target.checked)S.talk[k]=1;else delete S.talk[k];save()};$('#hm').onclick=home;
+ $('#pl').onclick=()=>{const H={k:'',t:n.sh,f:()=>node(k)};const l=pick(n.th.map((t,i)=>TH.find(z=>z.n.k===k&&z.i===i)),4).map(Q.thread);if(xs.length)l.push(Q.link(rnd(xs)));go(n.sh);
+  /* узел один, поэтому спрашиваем только причину */run(H,l.map((q,i)=>i===l.length-1&&xs.length?q:whyOnly(n,i)))}}
+let wo=[];function whyOnly(n,i){if(i===0)wo=shuffle(TH.filter(z=>z.n.k===n.k));const x=wo[i];return(box,done)=>{const d=el(`${x.t.img?`<img class="big" src="${pic(x.t.img)}" alt="">`:''}<p class="q">${D.KIND[x.t.k].i} «${esc(x.t.s)}» и «${esc(n.sh)}». Почему они связаны?</p>`,box);
+ choice(d,whyOpts(x),x.t.y,ok=>{mark(x.id,ok);if(ok)found(x.id);see(fb(d,ok,`<b>${ok?'Крепкий узел!':'Нить порвалась.'}</b><br>${ok?'':'Верно так: '+esc(x.t.y)+'. '}${esc(x.t.f)}`));done(ok?1:0,1)},'one')}}
+
+/* ---------- карта-гобелен ---------- */
+D.N.forEach(n=>{n.y=120+(n.y-120)*1.07});
+function tapestry(show){const R=56;let s='';
+ D.X.forEach(x=>{const a=N(x.a),b=N(x.b),got=S.x[x.id],mx=(a.x+b.x)/2+(a.y-b.y)*.1,my=(a.y+b.y)/2+(b.x-a.x)*.1,nw=show&&fresh.x.includes(x.id);
+  const d=`M${a.x},${a.y} Q${mx},${my} ${b.x},${b.y}`;s+=got?`<path d="${d}" fill="none" stroke="#7a1c1c" stroke-width="13"/><path ${nw?'class="new" pathLength="1"':''} d="${d}" fill="none" stroke="#d8453d" stroke-width="7"/>`:`<path d="${d}" fill="none" stroke="#7385ad" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/>`});
+ D.N.forEach(n=>{const c=n.th.length,g=n.th.filter((_,i)=>S.th[n.k+':'+i]).length,L=2*Math.PI*(R+8),seg=L/c;let arcs='';
+  n.th.forEach((t,i)=>{const on=S.th[n.k+':'+i];arcs+=`<circle cx="${n.x}" cy="${n.y}" r="${R+8}" fill="none" stroke="${on?D.KIND[t.k].c:'#4a5b83'}" stroke-width="${on?11:4}" stroke-dasharray="${seg-6} ${L-seg+6}" stroke-dashoffset="${-i*seg}" transform="rotate(-90 ${n.x} ${n.y})"/>`});
+  s+=`<g class="n" data-k="${n.k}" tabindex="0" role="button" aria-label="${n.sh}, нитей ${g} из ${c}"><circle class="hal" cx="${n.x}" cy="${n.y}" r="${R+15}" fill="#22304f"/>${arcs}
+  <clipPath id="c-${n.k}"><circle cx="${n.x}" cy="${n.y}" r="${R}"/></clipPath><image href="${pic(n.k)}" x="${n.x-R}" y="${n.y-R}" width="${2*R}" height="${2*R}" clip-path="url(#c-${n.k})" opacity="${.5+.5*g/c}" style="filter:saturate(${.15+.85*g/c})"/>
+  <text x="${n.x}" y="${n.y+R+36}" stroke="#22304f" stroke-width="6" paint-order="stroke">${n.sh.length>14?n.sh.replace(/^(\S+) (.*)$/,(z,a,b)=>`<tspan x="${n.x}">${a}</tspan><tspan x="${n.x}" dy="23">${b}</tspan>`):n.sh}</text></g>`});
+ return`<div class="tap"><svg viewBox="0 10 600 1070" role="group" aria-label="Гобелен связей"><defs><pattern id="wv" width="8" height="6" patternUnits="userSpaceOnUse"><path d="M0 1h8M0 4h8" stroke="#ffffff" stroke-opacity=".05" stroke-width="1.6"/><path d="M2 0v6M6 0v6" stroke="#000" stroke-opacity=".14" stroke-width="1"/></pattern></defs><rect y="0" width="600" height="1090" fill="#22304f"/><rect y="0" width="600" height="1090" fill="url(#wv)"/>${s}</svg></div>`}
+function wireMap(){m.querySelectorAll('.tap .n').forEach(g=>{g.onclick=()=>node(g.dataset.k);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();node(g.dataset.k)}}})}
+
+/* ---------- главная ---------- */
+function home(){view='home';$('#tt').textContent='Красная нить';fresh={th:[],x:[]};const nm=Object.keys(S.miss).filter(byId).length,tot=TH.length+D.X.length,got=nTh()+nX(),nr=nextRank();
+ m.innerHTML=`${got?'':`<div class="hero"><img src="img/cover.jpg?v=${V}" alt="Ткачиха за станком соединяет картины красной нитью"><div><h1>Красная нить</h1><p>Всё на свете связано. Найди, чем.</p></div></div>`}
+ ${got?'<h1>Красная нить</h1>':''}<div class="row" style="margin:10px 0"><button class="btn" id="ry">${got?'Соткать новый ряд':'Начать ткать'}</button><button class="say" id="sy"></button></div>
+ <div class="stats"><div><b>${got}</b><small>${pl(got,'нить','нити','нитей')} из ${tot}</small></div><div><b>${Object.keys(S.marks).length}</b><small>${pl(Object.keys(S.marks).length,'катушка','катушки','катушек')} из 9</small></div><div><b>${nTalk()}</b><small>${pl(nTalk(),'беседа','беседы','бесед')} с папой из 15</small></div></div>
+ <p>Звание: <b>${rank()}</b>${nr?`. До следующего ещё ${nr[0]-got} ${pl(nr[0]-got,'нить','нити','нитей')}`:''}</p>
+ <h2>Твой гобелен</h2><p class="muted" style="margin:0">Коснись картины: там история, все нити и вопрос для разговора.</p>${tapestry()}
+ <h2>Залы мастерской</h2><div class="halls">${nm?`<button class="hall rep" id="po"><img src="${pic('o15')}" alt=""><span><b>Починить гобелен</b><small>Порванных нитей: ${nm}</small></span></button>`:''}
+ ${HALLS.map(h=>`<button class="hall" data-k="${h.k}"><img src="${pic(h.img)}" alt="" loading="lazy"><span><b>${h.t}</b><small>${h.s}${S.best[h.k]?`. Лучший результат ${S.best[h.k]}%`:''}</small></span>${S.marks[h.k]?'<span class="sp" title="Катушка получена">🧵</span>':''}</button>`).join('')}</div>
+ <details class="card"><summary>Для взрослого</summary>
+ <p><b>Что это.</b> Синтез папки «Межпредметные связи» (строки 53–58, 67, 68, 117, 122, 125, 145 описи) и межпредметных заданий 610 за 2003–2026. ${D.N.length} узлов, ${TH.length} нитей и ${D.X.length} связей между узлами. Нить появляется на гобелене, только когда Саша объяснит причину.</p>
+ <p><b>Как заниматься.</b> Один ряд занимает 5–10 минут: восемь разных вопросов, сначала ещё не найденное и ошибки. Новую картину лучше начать с истории: коснуться её на гобелене, послушать, обсудить вопрос. Ошибки ждут в «Починке» и попадают в «Экскурсию дня» Музея.</p>
+ <p><b>Откуда механики.</b> Таблица «событие, произведение, жанр, автор»: 2018, часть 2, № 2 (до 110 баллов). Слова по предметам: 2018 и 2022. Концы исторических фраз: 2022, № 9. Письмо путешественника с выбором слов: 2025, № 4 (до 180, последние баллы дороже всего). Рассказ с ошибками: 2019, № 8. Все тексты здесь свои. Пересчёт баллов в «Листе 610» условный: он передаёт принцип шкал 2018–2025, но не повторяет их числа.</p>
+ <p><b>Исправлено в исходных упражнениях.</b> Академию художеств основала Елизавета в 1757 году, а Екатерина II дала ей устав. Дели стоит на Джамне, а не на Ганге. Сан-Франциско не стоит на Миссисипи.</p>
+ <p><b>Легенды и спорное.</b> «Потёмкинские деревни» во многом миф. Имя клуба «Спартак» от романа Джованьоли: самая известная версия, не документ. «Мысь» вместо «мысли» в «Слове»: гипотеза. Кутузов, читающий басню: рассказ современников. Лестницы из лозы на Везувии: по Плутарху. Слова «Кто с мечом к нам войдёт» сочинены для фильма. Поединок Пересвета и благословение Сергия известны по преданию.</p>
+ <p><b>Рисунки</b> сделаны нейросетью по описанию: это образы, а не точные копии памятников и картин. На рисунке мозаики условный всадник, а не сама «Полтавская баталия». Голос: ElevenLabs. Музыка: Suno.</p></details>`;
+ $('#ry').onclick=hRyad;sayBtn($('#sy'),'intro','▶ Послушать ткачиху');const p=$('#po');if(p)p.onclick=hPoch;
+ m.querySelectorAll('.hall[data-k]').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());wireMap();scrollTo(0,0)}
+home();
+</script>
+</body>
+</html>
