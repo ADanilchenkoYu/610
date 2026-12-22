@@ -31,18 +31,24 @@ const snd=(u,l)=>`<button class="snd" data-u="${u}" data-l="${l}">▶ ${l}</butt
 m.addEventListener('click',e=>{const b=e.target.closest('.snd');if(b){play(b.dataset.u,b);if(b.dataset.h){S.heard[b.dataset.h]=1;save()}}});
 const say=(k,t)=>`<div class="say"><img src="img/platon.jpg${V}" alt="Капельдинер Платон Ильич"><div><p>${t}</p>${snd('audio/v_'+k+'.mp3'+V,'Послушать')}</div></div>`;
 /* мелодии: открытые файлы и семейные записи из закрытого хранилища */
-const LAW=['zolush','petr','spart','konek','vsad'];
 const FAM={igor:'borodin',romeo:'prokofiev',zhar:'stravinsky',kihot:'minkus',yar:'tishchenko'},MEL={};
+Object.keys(D.PM).forEach(k=>FAM[k]='op-'+k);
+let VOI=D.V.map(v=>({...v,u:v.f+V})),FAMILY=null;
 Object.entries(D.M||{}).forEach(([k,v])=>MEL[k]=v.f+V);
 const tunes=()=>T.filter(x=>MEL[x.k]);
-async function family(){let fam=null;try{const x=location.hash.match(/k=([A-Za-z0-9_-]{16,})/);fam=(x&&x[1])||localStorage.getItem('museum-family')}catch(e){}if(!fam)return;
+async function family(){try{const x=location.hash.match(/k=([A-Za-z0-9_-]{16,})/);FAMILY=(x&&x[1])||localStorage.getItem('museum-family')}catch(e){}if(!FAMILY)return;
  let box=null;try{box=await caches.open('museum-private')}catch(e){}
- for(const [k,c] of Object.entries(FAM)){const key=new URL('../__kapel-mel-'+c,location.href.split('#')[0]).href;let b=null;
+ const get=async c=>{const key=new URL('../__kapel-mel-'+c,location.href.split('#')[0]).href;let b=null;
   try{const r=box&&await box.match(key);if(r)b=await r.blob()}catch(e){}
-  if(!b)try{const r=await fetch('https://akunilczueybkyoaiksa.supabase.co/rest/v1/rpc/museum_get',{method:'POST',headers:{apikey:'sb_publishable_FTw98SWhHvXRiRuIHdfJPg_zZ8DOPsU','Content-Type':'application/json'},body:JSON.stringify({p_id:fam+'-mel-'+c})});
-   const j=r.ok&&await r.json();if(!j||!j.mp3)continue;const t=atob(j.mp3),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);b=new Blob([u],{type:'audio/mpeg'});
-   if(box)await box.put(key,new Response(b,{headers:{'Content-Type':'audio/mpeg'}})).catch(()=>{})}catch(e){continue}
-  MEL[k]=URL.createObjectURL(b)}}
+  if(!b)try{const r=await fetch('https://akunilczueybkyoaiksa.supabase.co/rest/v1/rpc/museum_get',{method:'POST',headers:{apikey:'sb_publishable_FTw98SWhHvXRiRuIHdfJPg_zZ8DOPsU','Content-Type':'application/json'},body:JSON.stringify({p_id:FAMILY+'-mel-'+c})});
+   const j=r.ok&&await r.json();if(!j||!j.mp3)return null;const t=atob(j.mp3),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);b=new Blob([u],{type:'audio/mpeg'});
+   if(box)await box.put(key,new Response(b,{headers:{'Content-Type':'audio/mpeg'}})).catch(()=>{})}catch(e){return null}
+  return URL.createObjectURL(b)};
+ /* три загрузки сразу; голоса подменяют нейросетевые, только когда пришли все шесть */
+ const real={},Q=[...D.PV.map(v=>['op-v-'+v.k,u=>{real[v.k]=u;if(D.PV.every(z=>real[z.k]))VOI=D.PV.map(z=>({...z,u:real[z.k]}))}]),
+  ...Object.entries(FAM).map(([k,c])=>[c,u=>{MEL[k]=u;const w=document.getElementById('mel-'+k);if(w)w.outerHTML=snd(u,T.find(x=>x.k===k).m)}])];
+ const work=async()=>{while(Q.length){const [c,f]=Q.shift(),u=await get(c);if(u)f(u)}};
+ await Promise.all([work(),work(),work()])}
 
 /* ---------- каркас ---------- */
 let view='home';
@@ -84,7 +90,7 @@ const BADWHY=['Здесь красивые костюмы','Сюжет взят 
 const qGenre=x=>({ids:[x.id],max:2,draw(b,done){b.innerHTML=`<p class="q">Это опера или балет?</p><div class="scene"><img src="${img(x)}" alt="Сцена из спектакля"></div><div id="o"></div><div id="o2"></div>`;
  opts($('#o'),['Опера','Балет'],cap(kind(x)),ok=>{const w=one(WHY[x.g]);$('#o2').innerHTML='<p class="q">Что это доказывает?</p><div></div>';
   opts($('#o2').lastChild,shuffle([w,...pick(BADWHY,2)]),w,k=>done((ok?1:0)+(k?1:0),`${brief(x)} Костюмы, оркестр и книга бывают и в опере, и в балете.`))})}});
-const qTune=x=>({ids:[x.id],max:2,draw(b,done){let tr=0;const M=(D.M||{})[x.k];b.innerHTML=`<p class="q">Из какого спектакля эта музыка?</p><div class="row">${snd(MEL[x.k],'Включить музыку')}</div><div id="h"></div><div id="o"></div>`;
+const qTune=x=>({ids:[x.id],max:2,draw(b,done){let tr=0;const M=D.M[x.k]||D.PM[x.k];b.innerHTML=`<p class="q">Из какого спектакля эта музыка?</p><div class="row">${snd(MEL[x.k],'Включить музыку')}</div><div id="h"></div><div id="o"></div>`;
  opts($('#o'),near(x,ttl,4),ttl(x),ok=>{stop();done(ok?2-tr:0,`${brief(x)} Звучало: ${x.m}.${M&&M.e?' '+M.e:''}`)},c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Послушай ещё раз. Подсказка: это ${kind(x)}, а на сцене ${hide(x.d,x)}.</p>`;return true})}});
 const qBook=x=>({ids:[x.id],max:2,draw(b,done){const two=T.filter(y=>y.w===x.w),L=near(x,src,4);b.innerHTML=`<p class="q">Откуда пришёл сюжет: ${kind(x)} ${ttl(x)}?</p><div class="scene"><img src="${img(x)}" alt="${x.t}"></div><div id="o"></div><div id="o2"></div>`;
  opts($('#o'),L,src(x),ok=>{$('#o2').innerHTML='<p class="q">Что это за сочинение?</p><div></div>';const P=['сказка','поэма','легенда','роман','трагедия','былина','комедия','событие истории','миф'].filter(z=>z!==x.kind&&!x.kind.includes(z)&&!(x.kind==='миф'&&z==='легенда')&&!(x.kind==='легенда'&&/миф|сказка/.test(z))&&!(x.k==='kihot'&&z==='комедия'));
@@ -99,7 +105,8 @@ const VD={'Сопрано':'самый высокий женский','Мецц�
 const HERO=T.filter(x=>x.g==='o').flatMap(x=>x.r.filter(r=>VO.includes(cap(r[1]))).map(r=>({x,n:r[0],v:cap(r[1])})));
 const qHero=h=>({ids:[h.x.id],max:2,draw(b,done){let tr=0;b.innerHTML=`<p class="q">${ttl(h.x)}. ${cap(h.n)}. Какой это голос?</p><div class="scene"><img src="${img(h.x)}" alt="${h.x.t}"></div><div id="h"></div><div id="o"></div>`;
  opts($('#o'),VO,h.v,ok=>done(ok?2-tr:0,`${cap(h.n)} — ${h.v.toLowerCase()}, ${VD[h.v]} голос.${h.n==='Лель'||h.n==='Ваня'||h.n==='Ратмир'?' Мужскую роль поёт женщина: так композитор показал, что герой совсем юный.':''}`),c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Подсказка: это ${VD[h.v]} голос.</p>`;return true})}});
-const qEar=v=>({ids:null,max:2,draw(b,done){b.innerHTML=`<p class="q">Послушай. Какой это голос?</p><div class="row">${snd(v.f+V,'Включить голос')}</div><div id="o"></div>`;opts($('#o'),v.o,v.v,ok=>{stop();done(ok?2:0,`${v.v}, ${VD[v.v]} голос. ${v.t}`)})}});
+const qEar=v=>({ids:null,max:2,draw(b,done){let tr=0;b.innerHTML=`<p class="q">Послушай. Какой это голос?</p><div class="row">${snd(v.u,'Включить голос')}</div><div id="h"></div><div id="o"></div>`;
+ opts($('#o'),v.o||VO,v.v,ok=>{stop();done(ok?2-tr:0,`${v.v}, ${VD[v.v]} голос. ${v.t}`)},c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Послушай ещё раз. Подсказка: это ${VD[v.v]} голос.</p>`;return true})}});
 const qOrderV=()=>order('Расставь голоса от самого высокого к самому низкому.',VO,null,'Сопрано, меццо-сопрано, контральто, тенор, баритон, бас. Сначала три женских, потом три мужских.',3);
 const qProp=x=>({ids:[x.id],max:3,draw(b,done){let p=3;const z=3.6,px=(x.pr[1]*z-.5)/(z-1)*100,H=1.5,py=(x.pr[2]*z-.5*H)/(z-H)*100;const c=v=>Math.max(0,Math.min(100,v));
  b.innerHTML=`<p class="q">Из какого спектакля эта вещь?</p><div class="lens" role="img" aria-label="${x.pr[0]}" style="background-image:url('${img(x)}');background-size:${z*100}% auto;background-position:${c(px)}% ${c(py)}%"></div><p style="text-align:center"><b>${cap(x.pr[0])}</b></p><div class="stp"><button class="btn g" id="hi">Подсказка</button></div><div id="h"></div><div id="o"></div>`;
@@ -156,7 +163,7 @@ H('zanaves','Занавес','Узнай спектакль по кусочку 
 H('zhanr','Опера или балет?','Поют или танцуют? И чем это доказать.','zhar',()=>mix(6).map(qGenre)),
 H('takty','Угадай с первых тактов','Закрой глаза и послушай.','saltan',()=>order1(tunes()).slice(0,6).map(qTune)),
 H('kniga','Из книги на сцену','Сказка, роман, миф: откуда пришёл сюжет. И полка Пушкина.','ruslan',()=>[...mix(4).map(qBook),qShelf()]),
-H('golosa','Кто как поёт','Сопрано звенит, бас гудит. Чей это голос?','fleita',()=>[...pick(D.V||[],3).map(qEar),...pick(HERO,(D.V||[]).length?2:4).map(qHero),qOrderV()]),
+H('golosa','Кто как поёт','Сопрано звенит, бас гудит. Чей это голос?','fleita',()=>[...pick(VOI,3).map(qEar),...pick(HERO,2).map(qHero),qOrderV()]),
 H('kostyum','Костюмерная','Вещи перепутались. Верни каждую на свою сцену.','zolush',()=>mix(6).map(qProp)),
 H('libretto','Перепутанное либретто','Собери историю по порядку.','petush',()=>mix(4).map(qPlot)),
 H('sufler','Суфлёр ошибся','Найди неверное слово и исправь.','boris',()=>mix(6).map(qErr)),
@@ -199,7 +206,7 @@ function poster(){page('poster','Программка',`<h2 style="margin-top:18
 const bindTiles=()=>$$('.pos').forEach(b=>b.onclick=()=>show(X(b.dataset.k)));
 function show(x){const i=T.indexOf(x),pr=T[(i+T.length-1)%T.length],nx=T[(i+1)%T.length],M=(D.M||{})[x.k];
  page('show',x.t,`<div class="scene"><img src="${img(x)}" alt="${x.s}"></div><p class="cap" style="color:var(--${x.g==='o'?'op':'ba'})">${cap(kind(x))}</p><h2>${x.t}</h2>${x.alt?`<p class="lead">Второе название: ${q(x.alt)}</p>`:''}
- <div class="row">${snd('audio/v_'+x.k+'.mp3'+V,'Рассказ капельдинера').replace('data-u','data-h="'+x.id+'" data-u')}${MEL[x.k]?snd(MEL[x.k],x.m.replace(/"/g,'&quot;')):''}</div>${MEL[x.k]?'':`<p class="mute">${FAM[x.k]?'Музыка этого спектакля откроется по семейной ссылке Музея.':LAW.includes(x.k)?'Музыку этого спектакля пока охраняет закон, поэтому записи здесь нет.':'Записи этой музыки здесь пока нет. Самое известное место: '+x.m+'.'}</p>`}
+ <div class="row">${snd('audio/v_'+x.k+'.mp3'+V,'Рассказ капельдинера').replace('data-u','data-h="'+x.id+'" data-u')}${MEL[x.k]?snd(MEL[x.k],x.m.replace(/"/g,'&quot;')):''}</div>${MEL[x.k]?'':`<p class="mute" id="mel-${x.k}">${FAMILY?'Музыка загружается или нет связи. Скоро здесь появится кнопка: '+x.m+'.':'Музыка этого спектакля откроется по семейной ссылке Музея. Самое известное место: '+x.m+'.'}</p>`}
  <div class="duo"><div><dl class="fact"><dt>Композитор</dt><dd>${x.cn} ${x.c}</dd><dt>Премьера</dt><dd>${x.y}, ${x.city}${x.yn?' ('+x.yn+')':''}</dd><dt>${x.g==='o'?'Либретто':'Балетмейстер'}</dt><dd>${x.by}</dd><dt>Откуда сюжет</dt><dd>${src(x)} (${x.kind})</dd></dl>
  <h3>Герои</h3>${x.g==='o'?`<dl class="fact">${x.r.map(r=>`<dt>${cap(r[0])}</dt><dd>${r[1]}</dd>`).join('')}</dl>`:`<p>${x.r.map(cap).join(', ')}</p>`}</div>
  <div><h3 style="margin-top:14px">Что происходит</h3><ol>${x.p.map(p=>`<li>${p}</li>`).join('')}</ol><p><b>На сцене:</b> ${x.s}</p><p><b>Узнать легко:</b> ${x.d}.</p><p><b>Связь:</b> ${x.ln}</p></div></div>
@@ -220,5 +227,5 @@ function home(){const L=HALLS.filter(h=>h.k!=='takty'||tunes().length>4),n=L.fil
 const ADULT=()=>`<p>Лучший режим: одна «Вечерняя афиша» в день и один рассказ с вопросом для разговора. Спектакль попадает в репертуар после трёх верных ответов и возвращается через 1, 3, 7, 14 и 30 дней.</p>
  <p>Форматы 610: таблица «автор, жанр, источник» (2007, 2018), слова по областям (2018), «опера − пение + танец» (2026), что раньше (2021), новые названия (2022), лишний с причиной (2014). Тексты заданий свои. Пересчёт баллов в «Листе 610» учебный.</p>
  <p>Взрослые сюжеты пересказаны мягко. Концовки у постановок бывают разные, поэтому рядом с театром сверьтесь с программкой.</p>
- <p>Картинки нарисованы нейросетью в духе театральных эскизов 1910-х годов. Рассказывает голос ElevenLabs.</p><p><b>Музыка.</b> ${T.filter(x=>D.M&&D.M[x.k]).map(x=>ttl(x)+': '+D.M[x.k].by).join('; ')}.${(D.V||[]).length?' Голоса в зале «Кто как поёт»: '+D.VBY+'. Увертюра театра тоже новая, написана там же.':''} Музыку к «Золушке», «Петрушке», «Спартаку», «Коньку-Горбунку» и «Медному всаднику» охраняет закон, поэтому её здесь нет.</p>`;
+ <p>Картинки нарисованы нейросетью в духе театральных эскизов 1910-х годов. Рассказывает голос ElevenLabs.</p><p><b>Музыка.</b> ${T.filter(x=>D.M&&D.M[x.k]).map(x=>ttl(x)+': '+D.M[x.k].by).join('; ')}. Голоса в зале «Кто как поёт» без семейной ссылки: ${D.VBY}. Увертюра театра тоже новая, написана там же.</p><p><b>По семейной ссылке</b> звучат отрывки из записей семьи, в открытом доступе их нет. ${T.filter(x=>D.PM[x.k]).map(x=>ttl(x)+': '+x.m+', '+D.PM[x.k].by).join('; ')}. Ещё пять мелодий общие с «Капельмейстером». Голоса: ${D.PV.map(v=>v.v.toLowerCase()+' — '+v.by).join('; ')}.</p>`;
 home();family();
