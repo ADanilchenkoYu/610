@@ -133,7 +133,7 @@ select.ok{background:var(--okbg);border-color:var(--ok)}select.no{background:var
 <body>
 <header><div class="bar"><button class="ib" id="home" aria-label="Назад">←</button><div class="t" id="tt">Капельмейстер</div><div class="cnt" id="cnt"></div></div></header>
 <main id="m"></main>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 const D=window.KAPEL,$=s=>document.querySelector(s),m=$('#m');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -159,13 +159,24 @@ function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());con
 
 /* ---------- звук ---------- */
 const player=new Audio();player.preload='auto';let cur='',curEl=null,curStop=null;
-const V='?v=2';
+const V='?v=3';
 const paint=()=>{if(!curEl||!curEl.isConnected)return;const on=!player.paused&&!player.ended;const ic=curEl.querySelector('.ic');if(ic)ic.textContent=on?'■':'▶';else{curEl.textContent=on?'■ Остановить':curEl.dataset.l}curEl.classList.toggle('on',on);
  const b=curEl.querySelector('.pb i');if(b)b.style.width=(player.duration?player.currentTime/player.duration*100:0)+'%'};
 ['play','playing','pause','ended','timeupdate'].forEach(e=>player.addEventListener(e,paint));
 function stopAll(){player.pause();if(curStop){curStop();curStop=null}}
 function play(src,el){const same=cur===src&&curEl===el&&!player.paused;const old=curEl;stopAll();if(same)return;if(old&&old!==el){player.currentTime=0;curEl=old;paint()}
- cur=src;curEl=el;player.src='audio/'+src+'.mp3'+V;const p=player.play();if(p&&p.catch)p.catch(()=>paint())}
+ cur=src;curEl=el;player.src=MEL[src]||'audio/'+src+'.mp3'+V;const p=player.play();if(p&&p.catch)p.catch(()=>paint())}
+/* семейные записи: строка «код-mel-<ключ>» закрытой базы, после первого раза берём из памяти устройства */
+const MEL={};
+async function melodies(){let fam=null;try{const x=location.hash.match(/k=([A-Za-z0-9_-]{16,})/);fam=(x&&x[1])||localStorage.getItem('museum-family')}catch(e){}if(!fam)return;
+ let box=null;try{box=await caches.open('museum-private')}catch(e){}const q=Object.keys(D.PRIV);
+ const one=async k=>{const key=new URL('../__kapel-mel-'+k,location.href.split('#')[0]).href;let b=null;
+  try{const r=box&&await box.match(key);if(r)b=await r.blob()}catch(e){}
+  if(!b)try{const r=await fetch('https://akunilczueybkyoaiksa.supabase.co/rest/v1/rpc/museum_get',{method:'POST',headers:{apikey:'sb_publishable_FTw98SWhHvXRiRuIHdfJPg_zZ8DOPsU','Content-Type':'application/json'},body:JSON.stringify({p_id:fam+'-mel-'+k})});
+   const j=r.ok&&await r.json();if(!j||!j.mp3)return;const t=atob(j.mp3),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);b=new Blob([u],{type:'audio/mpeg'});
+   try{if(box)await box.put(key,new Response(b,{headers:{'Content-Type':'audio/mpeg'}}))}catch(e){}}catch(e){return}
+  const c=D.C.find(x=>x.k===k),p=D.PRIV[k];MEL['m_'+k]=URL.createObjectURL(b);c.aud=k;c.at=p.at;D.EAR[k]=p.ear;const n=$('#nt'),r=$('#rec');if(n)n.textContent=NT();if(r)r.innerHTML=recs()};
+ await Promise.all([0,1,2].map(async()=>{while(q.length)await one(q.shift())}))}
 const playBtn=(id,title,sub)=>`<button class="play" id="${id}"><span class="ic">▶</span><span class="w"><b>${title}</b><small>${sub}</small><span class="pb"><i></i></span></span></button>`;
 const bindPlay=(id,src)=>{const b=$('#'+id);b.onclick=()=>play(src,b)};
 const sayRow=(k,l='Послушать капельмейстера')=>D.VOICE.includes(k)?`<div class="row" style="margin:8px 0"><button class="say" data-say="${k}" data-l="▶ ${l}">▶ ${l}</button></div>`:'';
@@ -240,9 +251,11 @@ const HALLS=[
  {k:'rep',cap:'Работа над ошибками',t:'Репетиция',s:'Композиторы, на которых ты сбился',f:hRep,img:'beethoven'}
 ];
 
-const NT=D.C.filter(c=>c.aud).length+D.MORE.length;
+const NT=()=>{const n=D.C.filter(c=>c.aud).length+D.MORE.length,l=n%10;return n+(n>10&&n<20||l>4||!l?' мелодий':l===1?' мелодия':' мелодии')};
+const recs=()=>{const P=Object.keys(D.PRIV).map(k=>D.C.find(c=>c.k===k)),on=P.filter(c=>c.aud),off=P.filter(c=>!c.aud);
+ return(on.length?`Записи только для семьи: ${on.map(c=>c.s+' ('+D.PRIV[c.k].by+')').join('; ')}. Они лежат в закрытом хранилище, на открытом сайте их нет. `:'')+(off.length?`Ещё не звучат: ${off.map(c=>c.s).join(', ')}. Эти записи открываются по семейной ссылке Музея. `:'')+'У Тищенко мелодии нет, только озвученная история.'};
 function home(){view='home';$('#tt').textContent='Капельмейстер';count();const nm=Object.keys(S.miss).filter(C).length,n=HAVE().length;
- m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Капельмейстер дирижирует оркестром в старинном театре"><div class="ov"><h1>Капельмейстер<small>${D.C.length} композиторов, ${NT} мелодий и пропавший оркестр</small></h1></div></div>
+ m.innerHTML=`<div class="hero"><img src="img/cover.jpg" alt="Капельмейстер дирижирует оркестром в старинном театре"><div class="ov"><h1>Капельмейстер<small>${D.C.length} композиторов, <span id="nt">${NT()}</span> и пропавший оркестр</small></h1></div></div>
  <p class="lead">Перед премьерой из театра разбежались музыканты. Каждый зал возвращает одного. Собери всех одиннадцать, и «Ода к радости» зазвучит во всю силу.</p>
  ${sayRow(n===11?'fin':'intro')}
  <section class="pit"><h3>${RANKS[n]}</h3><p>${n?'Нажми на музыканта, чтобы он помолчал или снова заиграл.':'Первой вернётся скрипка. Она ждёт в зале «Увертюра».'}</p><div class="seats">${seats()}</div><div class="row"><button class="btn" id="ode">▶ «Ода к радости»</button></div></section>
@@ -254,7 +267,8 @@ function home(){view='home';$('#tt').textContent='Капельмейстер';co
  <p>Шкала в «Листе 610» примерная: она показывает принцип, по которому трудные пункты стоят дороже, но не официальный пересчёт. Ошибки уходят в «Репетицию» и в повторы Музея.</p>
  <p>Портреты нарисованы по известным прижизненным портретам и фотографиям, это не репродукции. Борис Тищенко нарисован по фотографии. В вопросы «Кто это?» он не попадает: в листах 610 он не встречается.</p>
  <p>Настоящие концертные записи звучат у Шопена, Листа, Шуберта, Шумана, Мендельсона, Сен-Санса, Глинки, Балакирева, у «Прогулки» Мусоргского и «Июня» Чайковского. Это фрагменты с Международного конкурса пианистов на роялях с записью, набор <a href="https://magenta.tensorflow.org/datasets/maestro" rel="noopener">MAESTRO v3.0.0</a> (Hawthorne и др., 2019), лицензия <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru" rel="noopener">CC BY-NC-SA 4.0</a>; фрагменты обрезаны, громкость выровнена. Остальные мелодии набраны по нотам, ставшим общественным достоянием, и сыграны виртуальным оркестром.</p>
- <p>Без мелодии пока ${D.C.filter(c=>!c.aud).map(c=>c.s).join(', ')}. У одних музыка ещё под охраной авторского права, у других не нашлось записи со свободной лицензией. Вместо мелодии у них озвученная история.</p>
+ <p>«Марш Радецкого» играет оркестр морской пехоты США (1992), «Восточную мелодию» Кюи играет скрипач Ефрем Цимбалист (1912, запись из Библиотеки Конгресса, шум пластинки приглушён). Обе записи в общественном достоянии.</p>
+ <p id="rec">${recs()}</p>
  <p>Легенды отмечены как легенды: Сальери не травил Моцарта, а название «Лунная» придумал не Бетховен.</p></details>`;
  bindSay();bindPit();m.querySelectorAll('.hall').forEach(b=>b.onclick=()=>HALLS.find(h=>h.k===b.dataset.k).f());scrollTo(0,0)}
 
@@ -343,7 +357,7 @@ function hTf(){run(HALLS[10],'Суфлёр подсказывает из буд�
 
 /* 11. Лист 610 */
 function hList(){const h=HALLS[11];go(h);
- const P=pick(faces.filter(c=>c.core),2),N=pick(named.filter(c=>c.core&&!P.includes(c)),4),tr=pick(D.TRAP,1)[0],R=mkTable(4),WR=shuffle([...pick(D.WORDS.filter(w=>w[1]==='Музыка'),3),...pick(D.WORDS.filter(w=>w[1]==='Балет'),2),...pick(D.WORDS.filter(w=>w[1]==='Живопись'),1)]),A=pick(D.ALCH,2),X=pick(D.C.filter(c=>c.aud),2);
+ const P=pick(faces.filter(c=>c.core),2),N=pick(named.filter(c=>c.core&&!P.includes(c)),4),tr=pick(D.TRAP,1)[0],R=mkTable(4),WR=shuffle([...pick(D.WORDS.filter(w=>w[1]==='Музыка'),3),...pick(D.WORDS.filter(w=>w[1]==='Балет'),2),...pick(D.WORDS.filter(w=>w[1]==='Живопись'),1)]),A=pick(D.ALCH,2),X=pick(D.C.filter(c=>c.aud&&!c.rare),2);
  let O;do{O=pick(D.C,4).sort((a,b)=>a.b-b.b)}while(O.some((c,i)=>i&&c.b-O[i-1].b<15));const OS=shuffle(O);
  const fam=shuffle([...N.map(c=>c.s),tr.s,...pick(named.filter(c=>c.s!=='Бах'&&!N.includes(c)).map(c=>c.s),2)]),nm=shuffle([...N.map(c=>({n:c.n,s:c.s,id:c.id})),tr]);
  const sel=(id,op,l)=>`<select class="sel" data-q="${id}" aria-label="${esc(l)}"><option value="">?</option>${op.map(x=>`<option>${esc(x)}</option>`).join('')}</select>`;
@@ -391,6 +405,7 @@ function hRep(){const h=HALLS[13],ids=Object.keys(S.miss).filter(C);if(!ids.leng
 
 addEventListener('pagehide',stopAll);
 const sh=HALLS.find(x=>x.k===location.hash.slice(1));if(sh)sh.f();else home();
+melodies();
 </script>
 </body>
 </html>
