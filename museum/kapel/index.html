@@ -133,7 +133,7 @@ select.ok{background:var(--okbg);border-color:var(--ok)}select.no{background:var
 <body>
 <header><div class="bar"><button class="ib" id="home" aria-label="Назад">←</button><div class="t" id="tt">Капельмейстер</div><div class="cnt" id="cnt"></div></div></header>
 <main id="m"></main>
-<script src="data.js?v=6"></script>
+<script src="data.js?v=7"></script>
 <script>
 const D=window.KAPEL,$=s=>document.querySelector(s),m=$('#m');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -159,7 +159,7 @@ function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());con
 
 /* ---------- звук ---------- */
 const player=new Audio();player.preload='auto';let cur='',curEl=null,curStop=null;
-const V='?v=6';
+const V='?v=7';
 const paint=()=>{if(!curEl||!curEl.isConnected)return;const on=!player.paused&&!player.ended;const ic=curEl.querySelector('.ic');if(ic)ic.textContent=on?'■':'▶';else{curEl.textContent=on?'■ Остановить':curEl.dataset.l}curEl.classList.toggle('on',on);
  const b=curEl.querySelector('.pb i');if(b)b.style.width=(player.duration?player.currentTime/player.duration*100:0)+'%'};
 ['play','playing','pause','ended','timeupdate'].forEach(e=>player.addEventListener(e,paint));
