@@ -54,11 +54,12 @@ async function family(){try{const x=location.hash.match(/k=([A-Za-z0-9_-]{16,})/
 let view='home';
 $('#back').onclick=()=>{stop();view==='home'?location.href='../':view==='show'?poster():home()};
 const page=(v,t,h)=>{stop();view=v;$('#tt').textContent=t;$('#cnt').textContent=T.filter(lit).length+' из '+T.length;m.innerHTML=h;scrollTo(0,0)};
-const fb=(r,h)=>`<div class="fb ${r===1?'':r>0?'mid':'no'}" role="status"><b>${r===1?one(['Браво!','Верно!','Аплодисменты!']):r>0?'Почти!':'Мимо.'}</b> ${h}</div>`;
+/* late: ответ верный, но со второй попытки или с подсказкой; «Почти!» остаётся для частично верных */
+const fb=(r,h,late)=>`<div class="fb ${r===1||late?'':r>0?'mid':'no'}" role="status"><b>${late?late:r===1?one(['Браво!','Верно!','Аплодисменты!']):r>0?'Почти!':'Мимо.'}</b> ${h}</div>`;
 /* подсказка не должна называть спектакль */
 const STEM=/^(из|за|и|о|на|царя|царе|князь|жизнь|сказка|красавица|волшебная|золотой|озеро)$/i;
 const hide=(t,x)=>{const W=x.t.split(/[ -]/).filter(w=>!STEM.test(w)).map(w=>w.slice(0,Math.max(4,w.length-2)).toLowerCase());return t.replace(/[А-Яа-яЁё-]+/g,w=>W.some(z=>w.toLowerCase().includes(z))?'…':w)};
-const brief=x=>`${ttl(x)} — ${kind(x)}, ${x.c}, ${x.y}. Сюжет: ${src(x)}.`;
+const brief=x=>`${ttl(x)} — ${kind(x)}, ${x.c}, ${x.y}. Сюжет: ${FOLK.includes(x.a)?x.w:src(x)}.`;
 const near=(x,f,n)=>{/* похожие спектакли труднее отличить */const v=f(x),same=uniq(shuffle(T.filter(y=>y.g===x.g)).map(f)).filter(z=>z!==v),far=uniq(shuffle(T.filter(y=>y.g!==x.g)).map(f)).filter(z=>z!==v&&!same.includes(z));
  return shuffle([v,...uniq([...same.slice(0,2),...far.slice(0,1),...same.slice(2),...far.slice(1)]).slice(0,n-1)])};
 function opts(box,list,ans,done,keep){box.innerHTML=`<div class="opts">${list.map(o=>`<button class="opt">${o}</button>`).join('')}</div>`;
@@ -67,8 +68,8 @@ function opts(box,list,ans,done,keep){box.innerHTML=`<div class="opts">${list.ma
 function run(h,Q,end){let i=0,got=0,max=0;const R=[];
  const step=()=>{if(i===Q.length)return end?end(got,max):finish(h,got,max);const c=Q[i];
   page('hall',h.t,`<div class="prog">${Q.map((_,j)=>`<i class="${j<i?(R[j]===1?'ok':R[j]>0?'mid':'bad'):j===i?'cur':''}"></i>`).join('')}</div>${i===0&&h.k&&h.v?say(h.v,h.s):''}<div id="b"></div><div id="f"></div>`);
-  c.draw($('#b'),(g,t)=>{got+=g;max+=c.max;R[i]=g/c.max;if(c.ids)note(c.ids,g/c.max>=.6);S.claps+=g;save();
-   $('#f').innerHTML=fb(R[i],t)+`<div class="row"><button class="btn" id="nx">${i<Q.length-1?'Дальше':'Итог'}</button></div>`;$('#nx').onclick=()=>{i++;step()};
+  c.draw($('#b'),(g,t,late)=>{got+=g;max+=c.max;R[i]=g/c.max;if(c.ids)note(c.ids,g/c.max>=.6);S.claps+=g;save();
+   $('#f').innerHTML=fb(R[i],t,late)+`<div class="row"><button class="btn" id="nx">${i<Q.length-1?'Дальше':'Итог'}</button></div>`;$('#nx').onclick=()=>{i++;step()};
    const y=$('#f').getBoundingClientRect();if(y.bottom>innerHeight)$('#f').scrollIntoView({block:y.height<innerHeight-70?'end':'start',behavior:'smooth'})})};step()}
 function finish(h,got,max){report(got,max);const r=Math.round(got/max*100),was=S.best[h.k]||0;S.best[h.k]=Math.max(was,r);save();const all=HALLS.filter(z=>(S.best[z.k]||0)>=70).length,fresh=was<70&&r>=70;
  page('hall',h.t,`<p class="cap">${h.t}</p><div class="score">${got} из ${max}</div>
@@ -84,14 +85,14 @@ const qCurtain=x=>({ids:[x.id],max:6,draw(b,done){let left=shuffle([0,1,2,3,4,5]
  const C=$$('.ct',b),lift=()=>{const i=left.pop();if(i!==undefined)C[i].classList.add('up')},cnt=()=>{$('#pt').textContent=over?'':'Сейчас за верный ответ: '+pts+(pts===1?' балл':pts<5?' балла':' баллов');$('#op').disabled=over||pts===1};
  setTimeout(lift,350);cnt();$('#op').onclick=()=>{lift();pts--;cnt()};
  opts($('#o'),near(x,ttl,4),ttl(x),ok=>{over=true;C.forEach(c=>c.classList.add('up'));$('.stp').remove();const g=ok?pts:0;
-  $('#o2').innerHTML='<p class="q">Последний балл: кто сочинил музыку?</p><div></div>';opts($('#o2').lastChild,near(x,y=>y.c,4),x.c,k=>done(g+(k?1:0),`${brief(x)} Примета сцены: ${x.d}.`))})}});
+  $('#o2').innerHTML='<p class="q">Последний балл: кто сочинил музыку?</p><div></div>';opts($('#o2').lastChild,near(x,y=>y.c,4),x.c,k=>done(g+(k?1:0),`${brief(x)} Примета сцены: ${x.d}.`,ok&&k?'Верно!':''))})}});
 const WHY={o:['История рассказана пением: герой поёт','Герой не танцует, а поёт во весь голос'],b:['История рассказана танцем, без слов','Герои танцуют, и никто не поёт']};
 const BADWHY=['Здесь красивые костюмы','Сюжет взят из книги','Играет большой оркестр','На сцене много артистов','Действие идёт в старину'];
 const qGenre=x=>({ids:[x.id],max:2,draw(b,done){b.innerHTML=`<p class="q">Это опера или балет?</p><div class="scene"><img src="${img(x)}" alt="Сцена из спектакля"></div><div id="o"></div><div id="o2"></div>`;
  opts($('#o'),['Опера','Балет'],cap(kind(x)),ok=>{const w=one(WHY[x.g]);$('#o2').innerHTML='<p class="q">Что это доказывает?</p><div></div>';
   opts($('#o2').lastChild,shuffle([w,...pick(BADWHY,2)]),w,k=>done((ok?1:0)+(k?1:0),`${brief(x)} Костюмы, оркестр и книга бывают и в опере, и в балете.`))})}});
 const qTune=x=>({ids:[x.id],max:2,draw(b,done){let tr=0;const M=D.M[x.k]||D.PM[x.k];b.innerHTML=`<p class="q">Из какого спектакля эта музыка?</p><div class="row">${snd(MEL[x.k],'Включить музыку')}</div><div id="h"></div><div id="o"></div>`;
- opts($('#o'),near(x,ttl,4),ttl(x),ok=>{stop();done(ok?2-tr:0,`${brief(x)} Звучало: ${x.m}.${M&&M.e?' '+M.e:''}`)},c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Послушай ещё раз. Подсказка: это ${kind(x)}, а на сцене ${hide(x.d,x)}.</p>`;return true})}});
+ opts($('#o'),near(x,ttl,4),ttl(x),ok=>{stop();done(ok?2-tr:0,`${brief(x)} Звучало: ${x.m}.${M&&M.e?' '+M.e:''}`,ok&&tr?'Верно, со второй попытки!':'')},c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Послушай ещё раз. Подсказка: это ${kind(x)}, а на сцене ${hide(x.d,x)}.</p>`;return true})}});
 const qBook=x=>({ids:[x.id],max:2,draw(b,done){const two=T.filter(y=>y.w===x.w),L=near(x,src,4);b.innerHTML=`<p class="q">Откуда пришёл сюжет: ${kind(x)} ${ttl(x)}?</p><div class="scene"><img src="${img(x)}" alt="${x.t}"></div><div id="o"></div><div id="o2"></div>`;
  opts($('#o'),L,src(x),ok=>{$('#o2').innerHTML='<p class="q">Что это за сочинение?</p><div></div>';const P=['сказка','поэма','легенда','роман','трагедия','былина','комедия','событие истории','миф'].filter(z=>z!==x.kind&&!x.kind.includes(z)&&!(x.kind==='миф'&&z==='легенда')&&!(x.kind==='легенда'&&/миф|сказка/.test(z))&&!(x.k==='kihot'&&z==='комедия'));
   opts($('#o2').lastChild,shuffle([x.kind,...pick(P,3)]).map(cap),cap(x.kind),k=>done((ok?1:0)+(k?1:0),`${brief(x)} ${x.ln}`))})}});
@@ -104,14 +105,14 @@ const VO=['Сопрано','Меццо-сопрано','Контральто','�
 const VD={'Сопрано':'самый высокий женский','Меццо-сопрано':'средний женский','Контральто':'самый низкий женский','Тенор':'высокий мужской','Баритон':'средний мужской','Бас':'самый низкий мужской'};
 const HERO=T.filter(x=>x.g==='o').flatMap(x=>x.r.filter(r=>VO.includes(cap(r[1]))).map(r=>({x,n:r[0],v:cap(r[1])})));
 const qHero=h=>({ids:[h.x.id],max:2,draw(b,done){let tr=0;b.innerHTML=`<p class="q">${ttl(h.x)}. ${cap(h.n)}. Какой это голос?</p><div class="scene"><img src="${img(h.x)}" alt="${h.x.t}"></div><div id="h"></div><div id="o"></div>`;
- opts($('#o'),VO,h.v,ok=>done(ok?2-tr:0,`${cap(h.n)} — ${h.v.toLowerCase()}, ${VD[h.v]} голос.${h.n==='Лель'||h.n==='Ваня'||h.n==='Ратмир'?' Мужскую роль поёт женщина: так композитор показал, что герой совсем юный.':''}`),c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Подсказка: это ${VD[h.v]} голос.</p>`;return true})}});
+ opts($('#o'),VO,h.v,ok=>done(ok?2-tr:0,`${cap(h.n)} — ${h.v.toLowerCase()}, ${VD[h.v]} голос.${h.n==='Лель'||h.n==='Ваня'||h.n==='Ратмир'?' Мужскую роль поёт женщина: так композитор показал, что герой совсем юный.':''}`,ok&&tr?'Верно, со второй попытки!':''),c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Подсказка: это ${VD[h.v]} голос.</p>`;return true})}});
 const qEar=v=>({ids:null,max:2,draw(b,done){let tr=0;b.innerHTML=`<p class="q">Послушай. Какой это голос?</p><div class="row">${snd(v.u,'Включить голос')}</div><div id="h"></div><div id="o"></div>`;
- opts($('#o'),v.o||VO,v.v,ok=>{stop();done(ok?2-tr:0,`${v.v}, ${VD[v.v]} голос. ${v.t}`)},c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Послушай ещё раз. Подсказка: это ${VD[v.v]} голос.</p>`;return true})}});
+ opts($('#o'),v.o||VO,v.v,ok=>{stop();done(ok?2-tr:0,`${v.v}, ${VD[v.v]} голос. ${v.t}`,ok&&tr?'Верно, со второй попытки!':'')},c=>{if(tr)return false;tr=1;c.disabled=true;c.classList.add('no');$('#h').innerHTML=`<p class="rule">Послушай ещё раз. Подсказка: это ${VD[v.v]} голос.</p>`;return true})}});
 const qOrderV=()=>order('Расставь голоса от самого высокого к самому низкому.',VO,null,'Сопрано, меццо-сопрано, контральто, тенор, баритон, бас. Сначала три женских, потом три мужских.',3);
 const qProp=x=>({ids:[x.id],max:3,draw(b,done){let p=3;const z=3.6,px=(x.pr[1]*z-.5)/(z-1)*100,H=1.5,py=(x.pr[2]*z-.5*H)/(z-H)*100;const c=v=>Math.max(0,Math.min(100,v));
  b.innerHTML=`<p class="q">Из какого спектакля эта вещь?</p><div class="lens" role="img" aria-label="${x.pr[0]}" style="background-image:url('${img(x)}');background-size:${z*100}% auto;background-position:${c(px)}% ${c(py)}%"></div><p style="text-align:center"><b>${cap(x.pr[0])}</b></p><div class="stp"><button class="btn g" id="hi">Подсказка</button></div><div id="h"></div><div id="o"></div>`;
  $('#hi').onclick=()=>{p--;$('#h').insertAdjacentHTML('beforeend',`<p class="rule">${p===2?'Это '+kind(x)+'. '+hide(x.p[0],x):'Музыку написал '+x.c+'.'}</p>`);if(p===1)$('#hi').remove()};
- opts($('#o'),near(x,ttl,4),ttl(x),ok=>{const s=$('.stp');if(s)s.remove();done(ok?p:0,`${brief(x)} ${x.p[2]}`)})}});
+ opts($('#o'),near(x,ttl,4),ttl(x),ok=>{const s=$('.stp');if(s)s.remove();done(ok?p:0,`${brief(x)} ${x.p[2]}`,ok&&p<3?'Верно, с подсказкой!':'')})}});
 /* расставить по порядку */
 function order(t,right,ids,why,max){return{ids,max,draw(b,done){let L=shuffle(right),o=[];if(L.join()===right.join())L.push(L.shift());
  b.innerHTML=`<p class="q">${t}</p><p class="mute">Нажимай по порядку. Нажмёшь ещё раз, номер исчезнет.</p><div class="ord">${L.map(s=>`<button><u></u><span>${s}</span></button>`).join('')}</div><button class="btn" id="ck" disabled>Проверить</button>`;
@@ -133,7 +134,7 @@ const qPairs=n=>{const P=pick(D.P,n);return{ids:null,max:n,draw(b,done){const R=
  $$('[data-b]',G).forEach(z=>z.onclick=()=>{if(!a)return toast('Сначала выбери героя слева.');const p=P[a.dataset.a];if(p[1]===z.textContent){a.classList.remove('pick');[a,z].forEach(y=>{y.classList.add('ok');y.disabled=true});note([X(p[2]).id],!bad.has(p[0]));a=null;if(!--left)done(n-bad.size,P.map(p=>p[0]+' и '+p[1]+' — '+ttl(X(p[2]))).join('. ')+'.')}
   else{bad.add(p[0]);z.classList.add('no');setTimeout(()=>z.classList.remove('no'),600)}})}}};
 const qNew=([k,h,t,keys])=>{const x=X(k);return{ids:[x.id],max:3,draw(b,done){let p=3;b.innerHTML=`<p class="q">Новое название старого спектакля. Кто главный герой?</p><div class="eq">${q(t)}</div><input class="txt" id="i" aria-label="Имя героя" placeholder="Напиши имя" autocomplete="off"><div class="row"><button class="btn" id="ok">Ответить</button><button class="btn g" id="hi">Подсказка</button></div><div id="h"></div><div id="o"></div>`;
- const end=g=>{$('#i').disabled=true;$$('.row,.opts',b).forEach(z=>z.remove());done(g,`${h} ${t.replace('… ','')}. ${brief(x)}`)};
+ const end=g=>{$('#i').disabled=true;$$('.row,.opts',b).forEach(z=>z.remove());done(g,`${h} ${t.replace('… ','')}. ${brief(x)}`,g&&g<3?'Верно, с подсказкой!':'')};
  const go=()=>{const v=norm($('#i').value);if(v.length<3)return toast('Напиши имя героя.');if(keys.some(z=>v.includes(norm(z))))end(p);else hint('Не этот герой. ')};
  const hint=t=>{p--;if(p===2)$('#h').innerHTML=`<p class="rule">${t||''}Это ${kind(x)}, композитор ${x.c}.</p>`;else{$('.row',b).remove();$('#i').disabled=true;$('#h').innerHTML=`<p class="rule">${t||''}Выбери героя.</p>`;opts($('#o'),shuffle([h,...pick(D.N.filter(z=>z[1]!==h&&z[1]!=='Иван').map(z=>z[1]),3)]),h,ok=>end(ok?1:0))}};
  $('#ok').onclick=go;$('#i').onkeydown=e=>{if(e.key==='Enter')go()};$('#hi').onclick=()=>hint()}}};
