@@ -119,23 +119,47 @@ async function loadFen() {
 /* «Семейная полка» квиза «Златая цепь»: стихи под охраной лежат в закрытой строке базы «код-stihi», в репозитории их нет.
    Квиз сам в сеть не ходит, он читает копию из Cache Storage, которую кладёт сюда Музей. */
 const POLKA_KEY = () => new URL('__stihi-polka', location.href.split('#')[0]).href;
-const polkaOk = j => !!(j && j.v === 1 && Array.isArray(j.poems) && j.poems.every(p => p.id && Array.isArray(p.text) && j.sources && j.sources[p.src]) && j.tasks);
+const polkaOk = j => !!(j && (j.v === 1 || j.v === 2) && Array.isArray(j.poems) && j.poems.every(p => p.id && Array.isArray(p.text) && j.sources && j.sources[p.src]) && j.tasks);
 async function polkaKeep(j) { const c = await caches.open('museum-private'); await c.put(POLKA_KEY(), new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } })); }
 async function polkaCall(fn, body) { const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(fn + ' ' + r.status); return r; }
 async function loadPolka() {
   if (!FAMILY || !navigator.onLine) return;
-  try { const j = await (await polkaCall('museum_get', { p_id: FAMILY + '-stihi' })).json(); if (polkaOk(j)) await polkaKeep(j); } catch (e) {}
+  try { const j = await (await polkaCall('museum_get', { p_id: FAMILY + '-stihi' })).json(); if (polkaOk(j)) { await polkaKeep(j); await loadZvuk(j); } } catch (e) {}
+}
+/* Чтение стихов с полки: каждая запись — своя строка базы «код-stihi-z-имя». Музей понемногу докачивает их в кэш, квиз берёт оттуда. */
+const ZVUK_KEY = n => new URL('__stihi-zvuk-' + n, location.href.split('#')[0]).href;
+const zvukNames = j => j.poems.flatMap(p => (p.zv || []).flatMap(z => z[1]));
+const zvukBlob = b => { const t = atob(b), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return new Blob([u], { type: 'audio/mpeg' }); };
+const polkaSay = t => { const el = document.getElementById('polkas'); if (el) el.textContent = t; };
+async function pool(list, n, job) { const q = list.slice(); await Promise.all([...Array(n)].map(async () => { while (q.length) await job(q.shift()); })); }
+let zvukBusy = false;
+async function loadZvuk(j) {
+  if (zvukBusy) return; zvukBusy = true;
+  try { const c = await caches.open('museum-private'), need = new Set(zvukNames(j).map(ZVUK_KEY));
+    const have = new Set((await c.keys()).map(r => r.url).filter(u => u.includes('__stihi-zvuk-')));
+    for (const u of have) if (!need.has(u)) await c.delete(u);
+    const todo = zvukNames(j).filter(n => !have.has(ZVUK_KEY(n))); let bad = 0;
+    await pool(todo, 3, async n => { if (bad > 5) return;
+      try { const r = await (await polkaCall('museum_get', { p_id: FAMILY + '-stihi-z-' + n })).json(); if (!r || !r.mp3) throw 0; await c.put(ZVUK_KEY(n), new Response(zvukBlob(r.mp3), { headers: { 'Content-Type': 'audio/mpeg' } })); } catch (e) { bad++; } });
+  } catch (e) {} finally { zvukBusy = false; }
 }
 async function putPolka(file) {
-  const say = t => { const el = document.getElementById('polkas'); if (el) el.textContent = t; };
+  const say = polkaSay;
   let j; try { j = JSON.parse(await file.text()); } catch (e) {}
   if (!polkaOk(j)) return say('Это не файл полки. Нужен файл semeynaya-polka.json.');
   say('Сохраняю…');
-  try { await polkaCall('museum_put', { p_id: FAMILY + '-stihi', p_data: j });
+  const snd = j.snd || {}, names = zvukNames(j); delete j.snd; j.v = 1;
+  if (names.some(n => !snd[n])) return say('В файле не хватает записей. Скачайте файл полки ещё раз.');
+  try { const c = await caches.open('museum-private'); let done = 0;
+    await pool(names, 4, async n => { const k = ZVUK_KEY(n);
+      if (!(await c.match(k))) { for (let t = 0; ; t++) try { await polkaCall('museum_put', { p_id: FAMILY + '-stihi-z-' + n, p_data: { mp3: snd[n] } }); break; } catch (e) { if (t > 1) throw e; }
+        await c.put(k, new Response(zvukBlob(snd[n]), { headers: { 'Content-Type': 'audio/mpeg' } })); }
+      say('Сохраняю чтение: ' + (++done) + ' из ' + names.length + '. Не закрывайте страницу.'); });
+    await polkaCall('museum_put', { p_id: FAMILY + '-stihi', p_data: j });
     const back = await (await polkaCall('museum_get', { p_id: FAMILY + '-stihi' })).json();
     if (!polkaOk(back)) throw new Error('not saved');
-    await polkaKeep(back); say('Готово. На полке: ' + back.poems.map(p => '«' + back.sources[p.src].title + '»').join(', ') + '. Они появятся в «Златой цепи» на всех устройствах семьи.');
-  } catch (e) { say('Не сохранилось. Проверьте интернет и попробуйте ещё раз.'); }
+    await polkaKeep(back); say('Готово. На полке стихотворений: ' + back.poems.length + (names.length ? ', записей чтения: ' + names.length : '') + '. Они появятся в «Златой цепи» на всех устройствах семьи.');
+  } catch (e) { say('Не сохранилось. Проверьте интернет и выберите файл ещё раз: уже сохранённое не пропадёт.'); }
 }
 async function loadPack() {
   try { const c = localStorage.getItem('museum-img'); if (c) { PACK = JSON.parse(c); return; } } catch (e) {}
