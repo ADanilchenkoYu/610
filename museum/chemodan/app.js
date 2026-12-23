@@ -1,5 +1,5 @@
 /* Чемодан с наклейками: игра. Данные — data.js (window.CHEM), контуры — map.js (window.KARTA). */
-const D=window.CHEM,{C,P,H}=D,V='?v=2',$=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
+const D=window.CHEM,{C,P,H}=D,V='?v=3',$=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
 const CK=Object.keys(C),PK=Object.keys(P);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(a,n)=>shuffle(a).slice(0,n),one=a=>a[Math.floor(Math.random()*a.length)],uniq=a=>[...new Set(a)];
@@ -163,7 +163,7 @@ function sheet(){const h=HALLS.find(x=>x.k==='sheet'),A=pick(CK.filter(c=>c!=='Z
 /* ---------- чемодан, карточки ---------- */
 const stk=(c,nw)=>{const n=(S.h[c]||[]).length,on=has(c);return`<button class="st ${on?'':'no'}" data-c="${c}" style="--a:${(CK.indexOf(c)*37%15)-7}deg"><i class="${nw?'new':''}" ${on?`style="background-image:url('${th(C[c].i)}')"`:''}>${on?'':n+' из 3'}</i>${C[c].n}</button>`};
 const bindS=()=>{$$('.st').forEach(b=>b.onclick=()=>country(b.dataset.c));$$('.pos').forEach(b=>b.onclick=()=>place(b.dataset.k))};
-const tile=k=>`<button class="pos" data-k="${k}"><img loading="lazy" src="${th(k)}" alt=""><b>${P[k].n}</b><small>${P[k].s?'есть история':''}</small></button>`;
+const tile=k=>`<button class="pos" data-k="${k}"><img loading="lazy" src="${th(k)}" alt=""><b>${P[k].n}</b><small>${S.talk[k]?'✓ обсудили':where(k)}</small></button>`;
 function country(c){const x=C[c],L=PK.filter(k=>P[k].c===c),i=D.M.findIndex(z=>z[0]===c);
  page('card',x.n,`<div class="duo"><img class="pic" src="${img(x.i)}" alt=""><div><h2>${x.n}</h2><p class="lead">${brief(c)}</p><ol class="clue">${x.u.map((u,j)=>`<li><u>${j+1}</u><span>${u}</span></li>`).join('')}</ol>${i>=0?`<div class="ln c">${coin(i,'s')}<span>${D.M[i][1]}</span></div>`:''}</div></div>${L.length?`<h3>Что посмотреть</h3><div class="rep">${L.map(tile).join('')}</div>`:''}<div class="row"><button class="btn g" id="hm">К чемодану</button></div>`);$('#hm').onclick=home;bindS()}
 function place(k){const p=P[k],x=P[p.mix],L=PK.filter(z=>P[z].s),nx=L[(L.indexOf(k)+1)%L.length];let bw=0;
@@ -175,13 +175,13 @@ function home(){const n=stickers(),due=Object.keys(S.due).filter(i=>S.miss[i]||S
  ${say(n===CK.length?'fin':'intro')}
  <div class="case"><div class="stk">${CK.map(c=>stk(c)).join('')}</div></div><p class="mute">Наклейка появляется, когда страна узнана в трёх разных залах. Нажми на любую, чтобы прочесть о стране.</p>
  <h3>Залы</h3><div class="halls">${HALLS.map((h,i)=>`<button class="hall ${(S.best[h.k]||0)>=70?'done':''}" data-i="${i}"><i style="background-image:url('${h.p?pen(h.i):th(h.i)}')"></i><span><b>${h.t}</b><small>${h.s}</small>${S.best[h.k]?`<em>лучший результат ${S.best[h.k]} %</em>`:''}</span></button>`).join('')}</div>
- <h3>Альбом мест</h3><p>В нём 36 мест и 16 историй с вопросом для разговора.</p><div class="rep">${PK.map(tile).join('')}</div>
+ <h3>Альбом мест</h3><p>В нём 36 мест, и про каждое географ рассказывает историю с вопросом для разговора.</p><div class="rep">${PK.map(tile).join('')}</div>
  <details><summary>Для взрослого</summary>${ADULT}</details>`);
  $('#dy').onclick=daily;$$('.hall').forEach(b=>b.onclick=()=>HALLS[b.dataset.i].f());bindS()}
 const ADULT=`<p>Лучший режим: один «Чемоданчик» в день и одна история с вопросом. Ошибки возвращаются в конце захода, а потом через 1, 3, 7, 14 и 30 дней.</p>
 <p><b>Форматы 610.</b> Страна по уликам (2015, часть 2, № 1), перепутанный рассказ о путешествии (2003 и 2019, часть 2, № 8), выбор разумного варианта (2025, часть 2, № 4), памятник и его образец (2018, часть 2, № 7), монеты (2024, часть 2, № 8), лишний с причиной (2014, часть 2, № 3), «Дунай − Будапешт + Казань» (2026, № 2), узнать памятник (2006, 2016). Тексты заданий свои, баллы в «Листе 610» учебные.</p>
 <p><b>Рисунки</b> сделаны нейросетью ElevenLabs и сверены с фотографиями мест, но это плакаты, а не чертежи. Шесть исчезнувших чудес света нарисованы по описаниям: как они выглядели, точно не знает никто. Колосс нарисован по гравюрам Мартена ван Хемскерка (1572) и Фишера фон Эрлаха (1721); поза с расставленными ногами — легенда, записанная Николо де Мартони в 1395 году. Монеты нарисованы по мотивам настоящих, без надписей.</p>
 <p><b>Карты</b> построены по открытым данным Natural Earth, масштаб 1:50 млн. Границы там проведены по фактическому контролю. Спорные территории в вопросы не входят.</p>
-<p><b>Что стоит оговорить вслух.</b> Дата Карлова моста и слова Гауди о заказчике — предания. Имя мастера Нестора в Кижах — легенда. Сиртаки придумали в 1964 году для фильма «Грек Зорба», это не старинный танец. Храм Геры в Пестуме построен греками на земле нынешней Италии. Эверест стоит на границе Непала и Китая. У ЮАР три столицы.</p>
+<p><b>Что стоит оговорить вслух.</b> Дата Карлова моста и слова Гауди о заказчике — предания. Имя мастера Нестора в Кижах — легенда. Сиртаки придумали в 1964 году для фильма «Грек Зорба», это не старинный танец. Храм Геры в Пестуме построен греками на земле нынешней Италии. Эверест стоит на границе Непала и Китая. У ЮАР три столицы. Кошка и колыбель в Киндердейке, пират на Столовой горе, царица, тосковавшая в Вавилоне, — легенды. Имена на обороте камешков в Рио известны по рассказам. Надпись на кружке Фидия некоторые учёные считают подделкой. Под мостом «Золотые Ворота» сеть спасла девятнадцать человек, но при строительстве были и погибшие.</p>
 <p><b>Звук.</b> Голос географа — ElevenLabs, музыка написана в Suno для этого квиза. Кнопка с нотой включает музыку; пока географ говорит, она молчит.</p>`;
 music();home();
