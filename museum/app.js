@@ -46,7 +46,7 @@ function connectFamily(text) {
   const m = String(text || '').match(/([A-Za-z0-9_-]{20,})/); if (!m) { toast('Не похоже на семейную ссылку'); return; }
   FAMILY = m[1]; try { localStorage.setItem('museum-family', FAMILY); localStorage.removeItem('museum-img'); localStorage.removeItem('museum-fen'); FENP = {}; VAZP = {}; caches.delete('museum-private').catch(() => {}); } catch (e) {}
   history.replaceState(null, '', location.pathname + '#k=' + FAMILY); setSync('подключаю…');
-  loadPack().then(() => sync()).then(() => { toast('Семья подключена!'); render(); });
+  loadPack().then(() => { loadPolka(); return sync(); }).then(() => { toast('Семья подключена!'); render(); });
 }
 let dirty = false;
 function lsLoad() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.S) { S = Object.assign(EMPTY(), j.S); LOG = j.LOG || LOG; dirty = !!j.dirty; } } catch (e) {} }
@@ -116,6 +116,27 @@ async function loadFen() {
   try { const r = await fetch(SB_URL + '/rest/v1/rpc/museum_get', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: FAMILY + '-fen' }) });
     const j = await r.json(); if (j && j.imgs) { FENP = j.imgs; try { localStorage.setItem('museum-fen', JSON.stringify(FENP)); } catch (e) {} } } catch (e) {}
 }
+/* «Семейная полка» квиза «Златая цепь»: стихи под охраной лежат в закрытой строке базы «код-stihi», в репозитории их нет.
+   Квиз сам в сеть не ходит, он читает копию из Cache Storage, которую кладёт сюда Музей. */
+const POLKA_KEY = () => new URL('__stihi-polka', location.href.split('#')[0]).href;
+const polkaOk = j => !!(j && j.v === 1 && Array.isArray(j.poems) && j.poems.every(p => p.id && Array.isArray(p.text) && j.sources && j.sources[p.src]) && j.tasks);
+async function polkaKeep(j) { const c = await caches.open('museum-private'); await c.put(POLKA_KEY(), new Response(JSON.stringify(j), { headers: { 'Content-Type': 'application/json' } })); }
+async function polkaCall(fn, body) { const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(fn + ' ' + r.status); return r; }
+async function loadPolka() {
+  if (!FAMILY || !navigator.onLine) return;
+  try { const j = await (await polkaCall('museum_get', { p_id: FAMILY + '-stihi' })).json(); if (polkaOk(j)) await polkaKeep(j); } catch (e) {}
+}
+async function putPolka(file) {
+  const say = t => { const el = document.getElementById('polkas'); if (el) el.textContent = t; };
+  let j; try { j = JSON.parse(await file.text()); } catch (e) {}
+  if (!polkaOk(j)) return say('Это не файл полки. Нужен файл semeynaya-polka.json.');
+  say('Сохраняю…');
+  try { await polkaCall('museum_put', { p_id: FAMILY + '-stihi', p_data: j });
+    const back = await (await polkaCall('museum_get', { p_id: FAMILY + '-stihi' })).json();
+    if (!polkaOk(back)) throw new Error('not saved');
+    await polkaKeep(back); say('Готово. На полке: ' + back.poems.map(p => '«' + back.sources[p.src].title + '»').join(', ') + '. Они появятся в «Златой цепи» на всех устройствах семьи.');
+  } catch (e) { say('Не сохранилось. Проверьте интернет и попробуйте ещё раз.'); }
+}
 async function loadPack() {
   try { const c = localStorage.getItem('museum-img'); if (c) { PACK = JSON.parse(c); return; } } catch (e) {}
   if (!FAMILY || !navigator.onLine) return;
@@ -127,7 +148,7 @@ function consumeResult() {
     if (Date.now() - r.at < 6 * 3600e3) { rateQuiz(r.q, r.rate, r.missed || []); setTimeout(() => toast('«' + QZM[r.q].title + '» записан в журнал: ' + { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate]), 300); } } catch (e) {}
 }
 async function initStore() {
-  lsLoad(); consumeResult(); render(); loadPack(); loadFen(); loadVaz();
+  lsLoad(); consumeResult(); render(); loadPack(); loadFen(); loadVaz(); loadPolka();
   if (!FAMILY) { setSync('нет семейной ссылки'); return; }
   await sync(); if (!inSession && !document.querySelector('.ov')) render();
 }
@@ -550,12 +571,14 @@ function curHTML() {
     <h3>Трудные экспонаты</h3>${hard.length ? `<table><tr><th>Экспонат</th><th>Ошибок</th><th>Ступень</th><th>Следующая встреча</th></tr>${hard.map(([i, r]) => `<tr><td>${esc(label(EXM[i]))}</td><td>${r.bad}</td><td>${BOX[r.b].n}</td><td>${fmtIn(r.d)}</td></tr>`).join('')}</table>` : '<p class="muted">Пока нет.</p>'}
     <h3>Нагрузка на неделю вперёд</h3><p>${up.map((n, i) => `<span class="tag">${['завтра', '+2', '+3', '+4', '+5', '+6', '+7'][i]}: ${n}</span>`).join(' ')}</p>
     <h3>Квизы</h3><table><tr><th>Квиз</th><th>Пройден</th><th>Оценка</th><th>Повтор</th></tr>${C.quizzes.map(q => { const r = S.qz[q.id]; return `<tr><td>${esc(q.title)}</td><td>${r ? razy(r.n) + ', ' + ds(r.last) : '—'}</td><td>${r ? { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate] : ''}</td><td>${r ? fmtIn(r.d) : ''}</td></tr>`; }).join('')}</table>
+    ${FAMILY ? `<h3>Семейная полка стихов</h3><p>Стихи под охраной видны только по семейной ссылке. Выберите файл полки, и он сохранится в семейной базе.</p><p><input type="file" id="polkaf" accept=".json,application/json" aria-label="Файл полки"></p><p class="muted" id="polkas" role="status"></p>` : ''}
     <h3>Настройки</h3><label><input type="checkbox" data-set="freeze" ${S.settings.freeze ? 'checked' : ''}> Летняя пауза 1 июня – 31 августа 2027 (интервалы замораживаются)</label></div>`;
 }
 function label(e) { return e.t === 'event' ? e.date + ' — ' + e.name : e.t === 'order' ? e.a + ' / ' + e.b : e.t === 'phrase' ? e.phrase : e.t === 'poem' ? e.title + ' (' + e.auth + ')' : e.t === 'work' ? e.work + ' — ' + e.auth : e.t === 'writer' ? e.name : e.name + ' — ' + e.work; }
 
 function bind() {
   const ff = document.getElementById('famf'); if (ff) ff.onsubmit = ev => { ev.preventDefault(); connectFamily(document.getElementById('fami').value); };
+  const pf = document.getElementById('polkaf'); if (pf) pf.onchange = () => pf.files[0] && putPolka(pf.files[0]);
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openQuiz(b.dataset.open));
   document.querySelectorAll('[data-act="start"]').forEach(b => b.onclick = startSession);
   document.querySelectorAll('[data-hall]').forEach(b => b.onclick = () => { go('halls'); const el = document.getElementById('hall-' + b.dataset.hall); if (el) el.scrollIntoView({ behavior: 'smooth' }); });

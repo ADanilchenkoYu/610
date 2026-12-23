@@ -87,5 +87,7 @@ function workshop(){const M=S.my=S.my||{},L=T.limerik[Math.floor(Date.now()/DAY)
  $('#rd').onclick=()=>DB.do('readwrite',s=>s.delete('dv')).then(()=>{stop();say('Запись стёрта.');$('#rc').textContent='Записать голос';load()})}
 
 /* ---------- старт ---------- */
+/* семейная полка: стихи под охраной. Их нет в репозитории, копию кладёт в кэш сам Музей, когда открыт по семейной ссылке */
+const shelf=async()=>{try{const r=await (await caches.open('museum-private')).match(new URL('../__stihi-polka',location.href.split('#')[0]).href),j=r&&await r.json();if(!j||j.v!==1)return;P.push(...j.poems);Object.assign(SRC,j.sources);Object.keys(j.tasks).forEach(k=>T[k]&&T[k].push(...j.tasks[k]))}catch(e){}};
 quiet();
-Promise.all(['poems','tasks'].map(f=>fetch('data/'+f+'.json'+V).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([a,b])=>{P=a.poems;SRC=a.sources;T=b;T.ritm=T.meter;['fix','rare','date','trope','meter','telegraf','who','prod','strofa','zvuk','tri','hokku','kuski','shifr','limerik'].forEach(k=>T[k].forEach(x=>ID[x.id]=x));home()}).catch(()=>{m.innerHTML='<section><h2>Стихи не загрузились</h2><p>Проверь интернет и обнови страницу.</p></section>'});
+Promise.all(['poems','tasks'].map(f=>fetch('data/'+f+'.json'+V).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(async([a,b])=>{P=a.poems;SRC=a.sources;T=b;await shelf();T.ritm=T.meter;['fix','rare','date','trope','meter','telegraf','who','prod','strofa','zvuk','tri','hokku','kuski','shifr','limerik'].forEach(k=>T[k].forEach(x=>ID[x.id]=x));home()}).catch(()=>{m.innerHTML='<section><h2>Стихи не загрузились</h2><p>Проверь интернет и обнови страницу.</p></section>'});
