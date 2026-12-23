@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Валидатор «Златой цепи». Запуск: python3 tools/validate.py [--texts папка] [--report файл.md]
 Проверяет: 1) схему ударений каждой строки против заявленного размера; 2) три неверных варианта в «Починке строки»;
-3) источник и права каждого текста; 4) состав листов 610. Смысл вариантов программа не проверяет: он помечен отдельно."""
+3) источник и права каждого текста; 4) состав листов 610; 5) остальные механики: рифмовку рассыпанных строф, продолжения,
+слоги хокку, размер и рифму лимериков, счёт звуков, осколки слов, варианты черновиков. Смысл вариантов программа не проверяет: он помечен отдельно."""
 import json, os, re, sys, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, '..', 'data')
 P = json.load(open(os.path.join(DATA, 'poems.json'), encoding='utf-8')); T = json.load(open(os.path.join(DATA, 'tasks.json'), encoding='utf-8'))
@@ -11,10 +12,11 @@ err, warn, table = [], [], {}
 arg = lambda n: sys.argv[sys.argv.index(n) + 1] if n in sys.argv else None
 
 def words(s): return re.findall(r'[А-Яа-яЁё' + ACC + ']+', s)
-LIGHT = set('его её ему она оно они меня тебя себя тебе себе моя моё мои моей моих твоя твоё твои твоей твоих своя своё свои своей своих мою твою свою'.split())
+LIGHT = set('его её ему она оно они меня тебя себя тебе себе моя моё мои моей моих твоя твоё твои твоей твоих своя своё свои своей своих мою твою свою моим твоим своим какой какая такой'.split())
+WEAK = set('между перед против чтобы или'.split())   # служебные двусложные слова: удар слабый в любом размере
 def pattern(s):
     """1 — ударный слог, 0 — безударный, ? — односложное слово (может нести удар, может не нести),
-    + — удар двусложного местоимения: в трёхсложных размерах он лёгкий и на слабом месте разрешён."""
+    ~ — удар служебного слова («между», «или»), + — удар двусложного местоимения: в трёхсложных размерах он лёгкий и на слабом месте разрешён."""
     out = ''; shifted = False
     for w in words(s):
         v = [i for i, c in enumerate(w) if c.lower() in VOW]
@@ -24,7 +26,7 @@ def pattern(s):
         if not a and shifted: out += '0' * len(v); shifted = False; continue   # «за́ морем»: удар перешёл на предлог
         shifted = False
         if len(a) != 1: err.append(f'слово «{w}»: ударений {len(a)}, нужно ровно одно'); return None
-        hit = '+' if w.replace(ACC, '').lower() in LIGHT else '1'
+        hit = '~' if w.replace(ACC, '').lower() in WEAK else '+' if w.replace(ACC, '').lower() in LIGHT else '1'
         out += ''.join(hit if i == a[0] else '0' for i in v)
     return out
 def scheme(m, feet, n):
@@ -36,8 +38,8 @@ def fits(p, m, feet):
     s, last = scheme(m, feet, len(p))
     if not last < len(p) <= last + 3: return False, f'слогов {len(p)}, для {feet} стоп нужно {last+1}–{last+3}', 0
     for i, (a, b) in enumerate(zip(p, s)):
-        light = len(CELL[m]) == 3 and (a == '+' or (m == 'anapest' and i == 0))   # лёгкий удар и первый слог анапеста
-        if a in '1+' and b == '0' and not light: return False, f'удар на слабом слоге {i+1}', 0
+        light = a == '~' or len(CELL[m]) == 3 and (a == '+' or (m == 'anapest' and i == 0))   # лёгкий удар и первый слог анапеста
+        if a in '1+~' and b == '0' and not light: return False, f'удар на слабом слоге {i+1}', 0
     if p[last] == '0': return False, 'нет последнего удара', 0
     return True, '', sum(1 for a, b in zip(p, s) if b == '1' and a == '0')
 def any_fit(p, m, feets):
@@ -70,14 +72,17 @@ except ImportError:
 
 plain = lambda s: s.replace(ACC, '')
 # 0. текст и ударения одной строки должны совпадать буква в букву
-items = [('стихотворение', p) for p in P['poems']] + [(k, x) for k in ('fix', 'rare', 'date', 'trope', 'meter') for x in T[k]]
+items = [('стихотворение', p) for p in P['poems']] + [(k, x) for k in ('fix', 'rare', 'date', 'trope', 'meter', 'telegraf', 'who', 'prod', 'strofa', 'zvuk') for x in T[k]]
 for k, x in items:
     for a, b in zip(x['text'], x['stress']):
         if plain(b) != a: err.append(f"{k} {x.get('id')}: строка с ударениями не равна тексту: {a} / {b}")
 
 # 1. размер
-rows = []; missed = total = 0
+rows = []; free = []; missed = total = 0
 for p in P['poems']:
+    if p['meter'] == 'free':
+        if not p.get('free'): err.append(f"размер · {p['id']}: не проверяется, а причина не указана")
+        free.append((p['id'], p.get('free'))); continue
     for a, s in zip(p['text'], p['stress']):
         if not a: continue
         q = pattern(s); total += 1
@@ -151,7 +156,7 @@ for s in T['sheet']:
 # 5. дословность
 cmp = None
 if arg('--texts'):
-    n = lambda s: re.sub(r'[^а-я]', '', s.lower().replace('ё', 'е').replace(ACC, ''))
+    n = lambda s: re.sub(r'[^а-я]', '', s.lower().replace('ё', 'е').replace(ACC, '')).replace('разс', 'расс')
     big = n(' '.join(open(f, encoding='utf-8').read() for f in glob.glob(arg('--texts') + '/*.txt'))); cmp = [0, []]
     for k, x in items:
         for l in x['text']:
@@ -159,12 +164,68 @@ if arg('--texts'):
             if n(l) in big: cmp[0] += 1
             elif P['sources'][x['src']]['check'] == 'sheet610': cmp[1].append((x['id'], l))
             else: err.append(f"дословность · {x.get('id')}: «{l}» нет в выверенном тексте")
+    for k, ls in [('продолжение ' + x['id'], x['next'] + [l for o in x['bad'] for l in o['text']]) for x in T['prod']] + [('переводчики ' + x['id'], [l for t in x['texts'] for l in t['text']]) for x in T['tri']] + [('черновик ' + x['id'], x['a'] + x['b']) for x in T['chern']] + [('шифр ' + x['id'], x['text']) for x in T['shifr']]:
+        for l in ls:
+            if n(l) in big: cmp[0] += 1
+            else: err.append(f'дословность · {k}: «{l}» нет в выверенном тексте')
 
+# 6. остальные механики
+for p in P['poems']:
+    if p.get('parts') and sum(p['parts']) != len([l for l in p['text'] if l]): err.append(f"{p['id']}: части {sum(p['parts'])}, а строк {len([l for l in p['text'] if l])}")
+low = lambda s: plain(s).lower(); opts = lambda k, x, a: len({low(w) for w in a}) == len(a) or err.append(f"{k} · {x['id']}: варианты повторяются")
+for x in T['telegraf']:
+    opts('телеграф', x, [x['answer'], x['bad'], *x['ws']]); l = x['text'][x['line']]
+    if not re.search(r'(?<![А-Яа-яЁё])' + x['answer'] + r'(?![А-Яа-яЁё])', l): err.append(f"телеграф · {x['id']}: слова «{x['answer']}» нет в строке")
+for x in T['who']:
+    opts('герой', x, [x['answer'], *x['ws']]); t = ' '.join(x['text']).lower(); st = low(x['answer'])[:4]
+    if st in t and not x.get('hide'): err.append(f"герой · {x['id']}: ответ виден в тексте")
+    if x.get('hide') and not re.search(low(x['hide']), t): err.append(f"герой · {x['id']}: нечего закрывать")
+def best(q4):
+    """Каким размером и с каким числом стоп читается вся строфа."""
+    return {(m, tuple(f)) for m in CELL for f in ([a, b] for a in range(2, 7) for b in range(2, a + 1)) if all(fits(q, m, f[i % 2])[0] for i, q in enumerate(q4)) or all(fits(q, m, f[1 - i % 2])[0] for i, q in enumerate(q4))}
+pr = []
+for x in T['prod']:
+    a = best([pattern(l) for l in x['stress']]); b = best([pattern(l) for l in x['next_s']])
+    if not a & b: err.append(f"продолжение · {x['id']}: верная строфа идёт другим шагом")
+    if len(x['bad']) != 3: err.append(f"продолжение · {x['id']}: нужно три неверных строфы")
+    for o in x['bad']:
+        if o['src'] == x['src']: err.append(f"продолжение · {x['id']}: неверная строфа из того же стихотворения")
+        g = best([pattern(l) for l in o['stress']]); same = bool(a & g)
+        if ('Шаг тот же' in o['why'] or 'Шаг такой же' in o['why']) != same: err.append(f"продолжение · {x['id']}: «{o['text'][0]}» шаг {'тот же' if same else 'другой'}, а в пояснении иначе: {o['why']}")
+        pr.append((x['id'], x['text'][0], o['text'][0], 'тот же' if same else 'другой', o['why']))
+table['prod'] = pr
+def rscheme(st):
+    k = [rhyme(l) for l in st]; m = {}; return ''.join(m.setdefault(a, 'ABCDE'[len(m)]) for a in k)
+for x in T['strofa']:
+    r = rscheme(x['stress'])
+    if r != x['rs']: err.append(f"строфа · {x['id']}: рифмовка {r}, заявлено {x['rs']} {[rhyme(l) for l in x['stress']]}")
+for x in T['tri']: opts('переводчики', x, [x['a'], *x['w']])
+for x in T['hokku']:
+    n = [sum(c in VOW for c in l.lower()) for l in x['h']]; opts('хокку', x, [x['a'], *x['w']])
+    if n != [5, 7, 5]: err.append(f"хокку · {x['id']}: слогов {n}, нужно 5, 7, 5")
+zv = []
+for x in T['zvuk']:
+    t = ' '.join(x['text']).lower(); n = {c: t.count(c) for c in [x['a'], *x['w']]}; zv.append((x['id'], x['text'][0], n))
+    if n[x['a']] < 3 or any(n[x['a']] < 2 * n[c] for c in x['w']): err.append(f"звук · {x['id']}: {n}, звук «{x['a']}» должен звучать вдвое чаще остальных")
+table['zvuk'] = zv
+for x in T['kuski']:
+    if ''.join(p for p, _ in x['p']) != low(x['answer']): err.append(f"осколки · {x['id']}: {''.join(p for p, _ in x['p'])} вместо {x['answer']}")
+    for p, w in x['p']:
+        if p not in w: err.append(f"осколки · {x['id']}: «{p}» нет в слове «{w}»")
+for x in T['limerik']:
+    opts('лимерик', x, [x['a'], *[w for w, _ in x['ws']]])
+    for i, (l, f) in enumerate(zip(x['stress'], (3, 3, 2, 2, 3))):
+        q = pattern(l); r = fits(q, 'anapest', f) if q else (0, 'нет схемы')
+        if not r[0]: err.append(f"лимерик · {x['id']}: «{x['text'][i]}» [{q}] {r[1]}")
+    if rscheme(x['stress']) != 'AABBA': err.append(f"лимерик · {x['id']}: рифмовка {rscheme(x['stress'])}")
+    if not re.search(x['a'] + r'[.,]?$', x['text'][0]): err.append(f"лимерик · {x['id']}: ответ не в конце первой строки")
+
+CH = {'wikisource': 'Викитека', 'own': 'сочинено'}
 yes = lambda b: '✓' if b else '✗'
 if arg('--report'):
-    L = ['# «Златая цепь»: отчёт валидатора', '', f'**Ошибок: {len(err)}.** Стихов в шести стихотворениях: {total}, строк в «Лапой по бочонку»: {len(uniq)}, строк в «Починке»: {len(fx)}, редких слов: {len(T["rare"])}.', '']
+    L = ['# «Златая цепь»: отчёт валидатора', '', f'**Ошибок: {len(err)}.** Строк в стихотворениях с размером: {total}, строк в «Лапой по бочонку»: {len(uniq)}, строк в «Починке»: {len(fx)}, редких слов: {len(T["rare"])}.', '']
     L += [f'- {e}' for e in err] + [f'- Предупреждение: {w}' for w in warn]
-    L += ['', '## Как считается размер', '', 'Каждый слог получает знак: `1` ударный, `0` безударный, `?` односложное слово. Строка подходит, если удар многосложного слова ни разу не попал на слабое место, последний удар есть, а слогов ровно столько, сколько нужно. Пропуск удара внутри строки разрешён: так устроен русский стих. Такие строки посчитаны отдельно. Две обычные вольности трёхсложных размеров тоже разрешены: лёгкий удар двусложного местоимения («его», «тебя», знак `+`) и удар на первом слоге анапеста («В тайне смеха»).', '', f'Строк с пропущенным ударом в шести стихотворениях: {missed} из {total}.', '', '## Где я поправил программу ударений', '', 'Ударения ставила независимая программа silero-stress, а не я. Ошибки и старинные ударения:', '', '| Слово | Ударение | Причина |', '|---|---|---|']
+    L += ['', '## Как считается размер', '', 'Каждый слог получает знак: `1` ударный, `0` безударный, `?` односложное слово. Строка подходит, если удар многосложного слова ни разу не попал на слабое место, последний удар есть, а слогов ровно столько, сколько нужно. Пропуск удара внутри строки разрешён: так устроен русский стих. Такие строки посчитаны отдельно. Две обычные вольности трёхсложных размеров тоже разрешены: лёгкий удар двусложного местоимения («его», «тебя», знак `+`) и удар на первом слоге анапеста («В тайне смеха»).', '', f'Строк с пропущенным ударом в стихотворениях: {missed} из {total}.', '', '## Где я поправил программу ударений', '', 'Ударения ставила независимая программа silero-stress, а не я. Ошибки и старинные ударения:', '', '| Слово | Ударение | Причина |', '|---|---|---|']
     L += [f"| {o['word']} | {o['stress']} | {o['why']} |" for o in P['overrides']]
     L += ['', '## Починка строки: матрица', '', 'Р — рифма держится, Ш — размер держится.', '', '| № | Рифма к слову | Верно | Ломает только рифму | Ломает только размер | Ломает только смысл |', '|---|---|---|---|---|---|']
     c = lambda t: f'{t[0]} (Р{yes(t[1])} Ш{yes(t[2])})'
@@ -172,8 +233,11 @@ if arg('--report'):
     L += ['', 'Рифму, размер, часть речи и длину проверяет программа. Что вариант нарушает смысл, программа проверить не может, это решал я.', '', '## Лапой по бочонку', '', 'Каждая строка проверена на все пять размеров от 2 до 6 стоп и подходит ровно к одному.', '', '| Строка | Схема | Размер | Пропущено ударов |', '|---|---|---|---|']
     L += [f'| {l} | `{q}` | {", ".join(NAME[a]+" "+str(b) for a, b in g)} | {ms} |' for i, l, q, g, ok, ms in uniq]
     L += ['', '## Редкое слово: чем плохи лишние слова', '', '| Ответ | Лишнее | Что ломает |', '|---|---|---|'] + [f'| {a} | {w} | {y} |' for i, a, w, y in rr]
-    L += ['', '## Шесть стихотворений построчно', '', '| Строка | Схема | Итог |', '|---|---|---|'] + [f"| {a} | `{q}` | {'✓' if ok else '✗ ' + why}{' (пропуск удара)' if ms else ''} |" for t, a, q, ok, why, ms in rows]
-    L += ['', '## Источники и права', '', '| Автор | Название | Год | Права | Сверка | Адрес |', '|---|---|---|---|---|---|'] + [f"| {s['author']} | {s['title']} | {s['year']}{' (' + s['year_note'] + ')' if s.get('year_note') else ''} | {s['rights']} | {'Викитека' if s['check'] == 'wikisource' else 'только лист 610'} | [ссылка](<{s['source_url']}>) |" for s in P['sources'].values()]
+    L += ['', '## Кто продолжит: чем плохи чужие строфы', '', '| Начало | Чужая строфа | Шаг | Пояснение для Саши |', '|---|---|---|---|'] + [f'| {a} | {b} | {c_} | {d} |' for _, a, b, c_, d in pr]
+    L += ['', '## Шуршат камыши: счёт букв', ''] + [f"- «{a}»: " + ', '.join(f'{k} — {v}' for k, v in n_.items()) for _, a, n_ in zv]
+    L += ['', '## Где размер не проверяется', ''] + [f'- {a}: {b}' for a, b in free]
+    L += ['', '## Стихотворения построчно', '', '| Строка | Схема | Итог |', '|---|---|---|'] + [f"| {a} | `{q}` | {'✓' if ok else '✗ ' + why}{' (пропуск удара)' if ms else ''} |" for t, a, q, ok, why, ms in rows]
+    L += ['', '## Источники и права', '', '| Автор | Название | Год | Права | Сверка | Адрес |', '|---|---|---|---|---|---|'] + [f"| {s['author']} | {s['title']} | {s['year']}{' (' + s['year_note'] + ')' if s.get('year_note') else ''} | {s['rights']} | {CH.get(s['check'], 'только лист 610')} | [ссылка](<{s['source_url']}>) |" for s in P['sources'].values()]
     if cmp: L += ['', f'Дословно совпало с выверенными текстами: {cmp[0]} строк. Только по фотографии листа 610, без второго источника: {len(cmp[1])} строк.']
     open(arg('--report'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 print('\n'.join(err) or 'Ошибок нет'); print(f'Ошибок: {len(err)}; строк {total}, с пропуском удара {missed}', '; дословно', cmp and (cmp[0], len(cmp[1])))
