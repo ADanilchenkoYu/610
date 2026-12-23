@@ -1,5 +1,5 @@
 /* Златая цепь: ядро. Данные — data/poems.json и data/tasks.json, их проверяет tools/validate.py. */
-const V='?v=1',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
+const V='?v=2',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const one=a=>a[Math.floor(Math.random()*a.length)],cap=s=>s[0].toUpperCase()+s.slice(1),low=s=>s?s[0].toLowerCase()+s.slice(1):'';
 const norm=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е').replace(/[.,!?«»"]/g,'').replace(/\s+/g,' ');
@@ -25,9 +25,13 @@ const paint=()=>{if(el&&el.isConnected){const on=!pl.paused&&!pl.ended;el.textCo
 const stop=()=>{pl.pause();paint();el=null};
 m.addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(!b||S.quiet)return;const same=el===b&&!pl.paused;stop();if(same)return;el=b;pl.src=b.dataset.u;pl.play().catch(x=>{if(x.name!=='AbortError'){toast('Звук не загрузился. Можно прочитать глазами.');paint()}})});
 const knock=s=>{if(S.quiet||S.lv===3)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(s?150:300,t);o.frequency.exponentialRampToValueAtTime(s?70:210,t+.12);g.gain.setValueAtTime(s?.5:.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)}catch(e){}};
+/* тема кота: выключена, пока её не включат кнопкой; под голос замолкает */
+const mu=new Audio();mu.preload='none';mu.loop=true;let muOn=0;
+const music=()=>{const go=muOn&&!S.quiet&&!document.hidden&&view!=='blank'&&S.lv!==3&&(pl.paused||pl.ended);$('#mt').setAttribute('aria-pressed',!!muOn);$('#mt').hidden=S.lv===3||view==='blank';if(!go)return mu.pause();if(!mu.src)mu.src='audio/tema.mp3'+V;if(mu.paused)mu.play().catch(x=>{if(x.name!=='AbortError'){muOn=0;music();toast('Музыка не загрузилась.')}})};
+$('#mt').onclick=()=>{muOn=muOn?0:1;music()};['play','pause','ended'].forEach(e=>pl.addEventListener(e,music));
 const quiet=()=>{document.body.classList.toggle('quiet',!!S.quiet);$('#qt').setAttribute('aria-pressed',!!S.quiet)};
-$('#qt').onclick=()=>{S.quiet=S.quiet?0:1;if(S.quiet)stop();save();quiet()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+$('#qt').onclick=()=>{S.quiet=S.quiet?0:1;if(S.quiet){stop();muOn=0}save();quiet();music()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();music()});
 
 /* ---------- стихи и схемы ---------- */
 const ACC='\u0301',VOW=/[аеёиоуыэюя]/i,esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -47,12 +51,13 @@ const dots=(a,g=[])=>`<div class="dots" role="img" aria-label="${a.map(x=>x?'у�
 function gapDots(x){const s=SRC[x.src],W=sylls(x.stress[x.line]),n=W.flat().length,c=s.feet.find(f=>{const l=(f-1)*T.meters[s.meter].cell.length+T.meters[s.meter].cell.indexOf('1');return n>l&&n<=l+3});const ans=norm(x.answer);let i=0,g=[0,0];for(const w of W){const t=norm(w.map(y=>y.t).join(''));if(t===ans)g=[i,i+w.length];i+=w.length}return {h:dots(scheme(s.meter,c,n),g),n:g[1]-g[0],name:T.meters[s.meter].n}}
 
 /* ---------- каркас ---------- */
-const page=(v,t,h)=>{stop();view=v;$$('.toast').forEach(x=>x.remove());$('#tt').textContent=t;m.innerHTML=h;scrollTo(0,0)};
+const page=(v,t,h)=>{stop();view=v;$$('.toast').forEach(x=>x.remove());$('#tt').textContent=t;m.innerHTML=h;music();scrollTo(0,0)};
 $('#back').onclick=()=>view==='home'?location.href='../':home();
-const cat=t=>S.lv===3?'':`<div class="cat"><i role="img" aria-label="Кот учёный"></i><p>${t}</p></div>`;
+const voice=(u,l,c='')=>`<button class="btn snd ${c}" data-u="audio/${u}.mp3${V}" data-l="${l}">▶ ${l}</button>`;
+const cat=(t,u)=>S.lv===3?'':`<div class="cat"><i role="img" aria-label="Кот учёный"></i><div><p>${t}</p>${u?voice(u,'Послушать кота','g'):''}</div></div>`;
 const LV=[['Котёнок','без спешки'],['Учёный кот','редкие слова'],['Экзамен 610','сам, с клавиатуры']];
 const HALLS=[['fix','Починка строки','Верни слово по рифме, размеру и смыслу'],['rare','Редкое слово','Пойми старинное слово без словаря'],['date','Письмо без даты','Узнай год по приметам в стихах'],['meter','Лапой по бочонку','Отстучи ритм и назови размер'],['trope','Зеркала','Шесть приёмов с листа 2026 года'],['sheet','Лист 610','Чёрно-белый бланк, без подсказок']];
-const thumb=p=>p.img?`<img src="img/t_${p.img}.jpg${V}" alt="" loading="lazy">`:SCENE[p.scene];
+const thumb=p=>`<img src="img/t_${p.img}.jpg${V}" alt="" loading="lazy">`;
 function home(){page('home','Златая цепь',`<div class="hero"><img src="img/kot.jpg${V}" alt="Чёрный кот в очках идёт по золотой цепи на дубе у моря"><div><h1>Златая цепь</h1><p>Цепь у лукоморья рассыпалась. Каждое стихотворение, которое ты услышал и разгадал, возвращает одно звено.</p><button class="btn" id="go">Вечерний заход</button></div></div>
 <section><h2>Уровень</h2><div class="seg">${LV.map((l,i)=>`<button data-lv="${i+1}" aria-pressed="${S.lv===i+1}">${l[0]}<small>${l[1]}</small></button>`).join('')}</div></section>
 <section><h2>Звенья цепи</h2><div class="chain">${P.map(p=>`<button class="lk ${S.ch[p.id]?'on':''}" data-p="${p.id}"><i>${thumb(p)}</i><b>${SRC[p.src].title}</b>${SRC[p.src].author}</button>`).join('')}</div></section>
@@ -100,7 +105,7 @@ trope(x){const M=T.tropes,k=S.lv===1?shuffle([x.trope,...shuffle(Object.keys(M).
 
 /* ---------- заход: ошибка возвращается в конце ---------- */
 function run(h,Q,end){let i=0,got=0,max=0;const R=[];Q=Q.slice();const back={};
- const step=()=>{if(i===Q.length)return fin();const c=Q[i],q=c.k?G[c.k](c.x):c;page('run',h.t,`<div class="prog" aria-label="Вопрос ${i+1} из ${Q.length}">${Q.map((_,j)=>`<i class="${j<i?R[j]:j===i?'cur':''}"></i>`).join('')}</div>${c.rep?cat('Эта строка вернулась. Теперь ты знаешь, как её слушать.'):i===0&&h.say?cat(h.say):''}<div class="card" id="b"></div><div id="f"></div>`);
+ const step=()=>{if(i===Q.length)return fin();const c=Q[i],q=c.k?G[c.k](c.x):c;page('run',h.t,`<div class="prog" aria-label="Вопрос ${i+1} из ${Q.length}">${Q.map((_,j)=>`<i class="${j<i?R[j]:j===i?'cur':''}"></i>`).join('')}</div>${c.rep?cat('Эта строка вернулась. Теперь ты знаешь, как её слушать.','k_back'):i===0&&h.say?cat(h.say,'k_'+h.k):''}<div class="card" id="b"></div><div id="f"></div>`);
   q.draw($('#b'),(g,bad)=>{const r=g/q.max;R[i]=r>=.99?'ok':r>=.5?'mid':'bad';if(!c.rep){got+=g;max+=q.max}note(q.id,r>=.7&&!bad);
    if((bad||r<.5)&&!back[q.id]){back[q.id]=1;Q.push({...c,rep:1})}
    $('#f').innerHTML=`<div class="row"><button class="btn" id="nx">${i<Q.length-1?'Дальше':'Итог'}</button></div>`;$('#nx').onclick=()=>{i++;step()};const y=$('#nx').getBoundingClientRect();if(y.bottom>innerHeight)$('#f').scrollIntoView({block:'end',behavior:'smooth'})})};
@@ -115,10 +120,10 @@ function evening(){const p=queue(P.map(p=>({...p,id:'p-'+p.id})),1)[0],pid=p.id.
 
 /* ---------- стихотворение: услышать, увидеть, открыть секрет, поиграть ---------- */
 function poem(id,then){const p=P.find(x=>x.id===id),s=SRC[p.src],st=[[]];p.text.forEach(l=>l?st[st.length-1].push(l):st.push([]));if(id==='tsar'||id==='vsadnik'){const f=p.text.filter(Boolean);st.length=0;for(let i=0;i<f.length;i+=4)st.push(f.slice(i,i+4))}
- let k=0;page('poem',s.title,`<div class="dark"><h2>${s.title}</h2><p class="mute">${s.author}${p.excerpt?'. '+p.excerpt:''}</p>${p.note?`<p class="mute">${p.note}</p>`:''}${p.audio?`<div class="row snd"><button class="btn" data-u="audio/${p.audio[0]}.mp3${V}" data-l="Первый чтец">▶ Первый чтец</button><button class="btn" data-u="audio/${p.audio[1]}.mp3${V}" data-l="Второй чтец">▶ Второй чтец</button></div>`:''}<div id="ln" style="margin-top:22px"></div><div class="row"><button class="btn" id="mo">Открыть строки</button></div></div>`);
+ let k=0;page('poem',s.title,`<div class="dark"><h2>${s.title}</h2><p class="mute">${s.author}${p.excerpt?'. '+p.excerpt:''}</p>${p.note?`<p class="mute">${p.note}</p>`:''}${p.audio?`<div class="row snd">${voice(p.audio[0],p.alab?'Один чтец':'Первый чтец')}${voice(p.audio[1],p.alab||'Второй чтец')}</div>`:''}<div id="ln" style="margin-top:22px"></div><div class="row"><button class="btn" id="mo">Открыть строки</button></div></div>`);
  $('#mo').onclick=()=>{if(k===st.length)return see();$('#ln').insertAdjacentHTML('beforeend',`<div class="fade" style="margin-bottom:20px">${verse(st[k])}</div>`);k++;$('#mo').textContent=k===st.length?'Что ты увидел?':'Дальше';$('#mo').scrollIntoView({block:'end',behavior:'smooth'})};
- const see=()=>{page('poem',s.title,`<section class="two"><div class="pic">${p.img?`<img src="img/${p.img}.jpg${V}" alt="Силуэтный рисунок к стихотворению «${s.title}»" style="width:100%;display:block">`:SCENE[p.scene]}</div><div><p class="q">${p.see.q}</p><div class="opts w">${p.see.o.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join('')}</div><div id="r"></div></div></section>`);
-  $$('.opt').forEach(b=>b.onclick=()=>{$$('.opt').forEach(x=>x.classList.toggle('ok',x===b));const t=p.see.o[b.dataset.i][1];$('#r').innerHTML=(cat(t)||`<p>${t}</p>`)+`<div class="card"><h3>Секрет</h3><p>${p.sec}</p><p class="mute" style="margin:0">${p.bio}</p></div><div class="row"><button class="btn" id="pl">Поиграть</button></div>`;$('#pl').scrollIntoView({block:'end',behavior:'smooth'});
+ const see=()=>{page('poem',s.title,`<section class="two"><div class="pic"><img src="img/${p.img}.jpg${V}" alt="Силуэтный рисунок к стихотворению «${s.title}»" style="width:100%;display:block"></div><div><p class="q">${p.see.q}</p><div class="opts w">${p.see.o.map((o,i)=>`<button class="opt" data-i="${i}">${o[0]}</button>`).join('')}</div><div id="r"></div></div></section>`);
+  $$('.opt').forEach(b=>b.onclick=()=>{stop();$$('.opt').forEach(x=>x.classList.toggle('ok',x===b));const t=p.see.o[b.dataset.i][1];$('#r').innerHTML=(cat(t,`k_${id}_${b.dataset.i}`)||`<p>${t}</p>`)+`<div class="card"><h3>Секрет</h3><p>${p.sec}</p>${S.lv===3?'':voice(`k_${id}_3`,'Послушать секрет','g')}<p class="mute" style="margin:0">${p.bio}</p></div><div class="row"><button class="btn" id="pl">Поиграть</button></div>`;$('#pl').scrollIntoView({block:'end',behavior:'smooth'});
    $('#pl').onclick=()=>{S.ch[id]=1;S.due['p-'+id]=Date.now()+3*DAY;save();if(then)return then();if(S.lv===3)return exam('fix','Починка строки');const own=['fix','rare','trope'].flatMap(k=>T[k].filter(x=>x.src===p.src&&!(S.lv===1&&x.sheet)).map(x=>({k,x})));const mt=T.meter.filter(x=>x.src===p.src&&(S.lv>1||bankFor('meter').includes(x))).map(x=>({k:'meter',x}));run({t:s.title,ask:p.ask,again:()=>poem(id)},[...shuffle(own).slice(0,3),...shuffle(mt).slice(0,1)])}})};}
 
 /* ---------- уровень 3 и «Лист 610»: без звука, кота и подсказок; ответы пишутся руками ---------- */
@@ -139,9 +144,6 @@ function sheetMenu(){page('sheets','Лист 610',`<section><h2>Лист 610</h2
 function sheet(i){const s=T.sheet[i];paper('Лист 610, вариант '+(i+1),['fix','rare','date','trope','meter'].map(k=>[k,s[k].map(id=>ID[id]),s[k+'x']||[]]),'sheet'+S.lv,sheetMenu)}
 
 /* ---------- два рисунка-аппликации, пока нет рисунков художника ---------- */
-const SCENE={tuchi:`<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Тучи плывут над Невой и решёткой сада"><rect width="400" height="500" fill="#8fa9b4"/><path d="M0 330h400v170H0z" fill="#6c8a98"/><g fill="#dbe5e8"><path d="M20 120c0-26 34-34 46-16 10-30 62-28 66 4 26-10 50 6 46 30H30c-10 0-14-8-10-18z"/><path d="M210 205c0-24 32-32 44-14 12-28 60-24 62 6 28-6 44 10 40 28H222c-10 0-14-10-12-20z"/></g><g fill="#49616e"><path d="M170 78c0-22 30-30 42-14 12-26 58-22 60 6 26-8 44 8 40 26H182c-10 0-14-8-12-18z"/><path d="M-10 250c0-24 34-32 46-14 12-28 62-24 64 6 28-6 46 10 42 28H0c-10 0-14-10-10-20z"/></g><path d="M0 332h60v-20h34v-16h14v-34l6-52 6 52v34h14v16h50v20h60v-12h46v12h110v12H0z" fill="#17191c"/><path d="M0 420h400M0 486h400" stroke="#17191c" stroke-width="7"/><path d="${[...Array(17)].map((_,i)=>`M${i*25+4} 408v92`).join('')}" stroke="#17191c" stroke-width="4"/><path d="M-6 500V392q18-22 36 0v108zM370 500V392q18-22 36 0v108z" fill="#17191c"/></svg>`,
-vesna:`<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Весеннее дерево с почками и солнце над холмом"><rect width="400" height="500" fill="#b9cfc4"/><circle cx="282" cy="150" r="56" fill="#f0e3c2"/><path d="M0 370q110-70 220-20t180-20v170H0z" fill="#7da08c"/><path d="M0 425q150-60 400-10v85H0z" fill="#17191c"/><g fill="none" stroke="#17191c" stroke-linecap="round"><path d="M130 440q8-110-4-190" stroke-width="20"/><path d="M126 290q-46-42-66-100M128 270q30-60 82-88M126 255q-6-70 14-130" stroke-width="9"/><path d="M90 245q-34-10-56-6M74 215q-4-30 10-56M172 208q8-34 4-62M182 200q30 4 54-10M131 190q-22-18-28-46M133 170q18-14 24-36" stroke-width="5"/></g><g fill="#4d7a5e">${[[34,239],[60,190],[84,159],[176,146],[236,190],[210,182],[103,144],[157,134],[140,125],[58,236],[178,170],[120,166]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="11" transform="rotate(25 ${x} ${y})"/>`).join('')}</g></svg>`};
-
 /* ---------- старт ---------- */
 quiet();
 Promise.all(['poems','tasks'].map(f=>fetch('data/'+f+'.json'+V).then(r=>{if(!r.ok)throw 0;return r.json()}))).then(([a,b])=>{P=a.poems;SRC=a.sources;T=b;['fix','rare','date','trope','meter'].forEach(k=>T[k].forEach(x=>ID[x.id]=x));home()}).catch(()=>{m.innerHTML='<section><h2>Стихи не загрузились</h2><p>Проверь интернет и обнови страницу.</p></section>'});
