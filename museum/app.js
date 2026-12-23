@@ -526,8 +526,10 @@ function render() {
   bind();
   if (S.pending && QZM[S.pending] && !document.querySelector('.ov')) ratePanel(S.pending);
 }
+/* old — экспонат убранного квиза LearningApps: виден, только если Саша его уже знает; остаётся и для неверных вариантов ответа */
+const shown = e => !e.old || !!S.ex[e.id];
 function hallStats(h) {
-  const ids = C.ex.filter(e => e.h === h).map(e => e.id); const c = [0, 0, 0, 0, 0, 0];
+  const ids = C.ex.filter(e => e.h === h && shown(e)).map(e => e.id); const c = [0, 0, 0, 0, 0, 0];
   ids.forEach(i => { const r = S.ex[i]; c[r ? r.b : 0]++; });
   return { total: ids.length, c };
 }
@@ -538,7 +540,7 @@ function barHTML(st) {
 function legendHTML() { return '<div class="legend">' + [1, 2, 3, 4, 5].map(b => `<span style="--c:${BOX[b].c}">${BOX[b].n}</span>`).join('') + '<span style="--c:#e4d6b4">ещё не знакомы</span></div>'; }
 function qcardHTML(item, btnText) {
   const q = item.q;
-  return `<div class="qcard"><div class="grow"><span class="tag ${q.where}">${q.where === 'la' ? 'LearningApps' : q.where === 'app' ? 'Музей' : 'Docfarm'}</span><span class="tag">${esc(HALLM[q.h].name)}</span><span class="tag">≈${q.min} мин</span>
+  return `<div class="qcard"><div class="grow"><span class="tag ${q.where}">${q.where === 'app' ? 'Музей' : 'Docfarm'}</span><span class="tag">${esc(HALLM[q.h].name)}</span><span class="tag">≈${q.min} мин</span>
     <div style="font-size:20px;font-weight:700;margin-top:4px">${esc(q.title)}</div><div class="muted" style="font-size:15px">${esc(item.why)} · ${esc(q.note)}</div></div>
     <button class="btn" data-open="${q.id}">${btnText || 'Открыть'}</button></div>`;
 }
@@ -590,7 +592,7 @@ function curHTML() {
   return `<div class="panel"><h2>Кабинет куратора</h2><p class="muted">Этап: <b>${phase}</b>. До экзамена ${EXAM - t} дн. Данные: ${mode === 'cloud' ? 'общая база — одинаково на всех устройствах' : FAMILY ? 'пока только это устройство (нет связи)' : 'нет семейной ссылки — прогресс только на этом устройстве'}.</p>
     <div class="kpis"><div class="kpi"><b>${Math.round(wMin)}</b>минут за 7 дней</div><div class="kpi"><b>${wN ? Math.round(wOk / wN * 100) + '%' : '—'}</b>верных в экскурсиях (${wN})</div><div class="kpi"><b>${wQ}</b>квизов за 7 дней</div><div class="kpi"><b>${Object.keys(S.ex).length}/${C.ex.length}</b>экспонатов знакомо</div></div>
     <h3>Минуты по дням (4 недели)</h3><div class="spark">${days.map(x => `<i class="${x.d.m ? '' : 'z'}" style="height:${Math.max(3, x.d.m / maxM * 100)}%" title="${x.k}: ${x.d.m} мин, ${x.d.n} экспонатов, квизы: ${x.d.q.length}"></i>`).join('')}</div>
-    <h3>Залы</h3><table><tr><th>Зал</th><th>Знакомо</th><th>Выставка и выше</th><th>Золото</th><th>Верных всего</th></tr>${C.halls.map(h => { const ids = C.ex.filter(e => e.h === h.id).map(e => e.id); if (!ids.length) return ''; const rs = ids.map(i => S.ex[i]).filter(Boolean); const ok = rs.reduce((s, r) => s + r.ok, 0), bad = rs.reduce((s, r) => s + r.bad, 0);
+    <h3>Залы</h3><table><tr><th>Зал</th><th>Знакомо</th><th>Выставка и выше</th><th>Золото</th><th>Верных всего</th></tr>${C.halls.map(h => { const ids = C.ex.filter(e => e.h === h.id && shown(e)).map(e => e.id); if (!ids.length) return ''; const rs = ids.map(i => S.ex[i]).filter(Boolean); const ok = rs.reduce((s, r) => s + r.ok, 0), bad = rs.reduce((s, r) => s + r.bad, 0);
       return `<tr><td>${esc(h.name)}</td><td>${rs.length}/${ids.length}</td><td>${rs.filter(r => r.b >= 3).length}</td><td>${rs.filter(r => r.b === 5).length}</td><td>${ok + bad ? Math.round(ok / (ok + bad) * 100) + '%' : '—'}</td></tr>`; }).join('')}</table>
     <h3>Трудные экспонаты</h3>${hard.length ? `<table><tr><th>Экспонат</th><th>Ошибок</th><th>Ступень</th><th>Следующая встреча</th></tr>${hard.map(([i, r]) => `<tr><td>${esc(label(EXM[i]))}</td><td>${r.bad}</td><td>${BOX[r.b].n}</td><td>${fmtIn(r.d)}</td></tr>`).join('')}</table>` : '<p class="muted">Пока нет.</p>'}
     <h3>Нагрузка на неделю вперёд</h3><p>${up.map((n, i) => `<span class="tag">${['завтра', '+2', '+3', '+4', '+5', '+6', '+7'][i]}: ${n}</span>`).join(' ')}</p>
