@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17191c">
+<title>Златая цепь</title>
+<style>
+/* Златая цепь: ядро. Форматы 610: пропуск по рифме, размеру и смыслу (2016 ч. 2 № 6, 2018 ч. 2 № 1), редкие слова (2021 № 5, 2024 ч. 2 № 7),
+   дата по приметам (2025 ч. 2 № 3), шесть тропов (2026 ч. 2 № 4), размеры (2008 ч. 1 № 8).
+   Стиль: чёрный бумажный силуэт на цветной бумаге, золото только у цепи. */
+@font-face{font-family:Lora;src:url(../fonts/Lora-Variable.ttf);font-weight:400 700;font-display:swap}
+@font-face{font-family:Lora;src:url(../fonts/Lora-Italic-Variable.ttf);font-weight:400 700;font-style:italic;font-display:swap}
+:root{--ink:#17191c;--ink2:#46525a;--sky:#c4d2d2;--paper:#eef2f0;--deep:#2b4650;--mauve:#6d4c69;--gold:#c39a45;--ok:#1f5e45;--okb:#d3e6da;--no:#8c2f2b;--nob:#f1d9d5;--ln:#a9bbbb}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--sky);color:var(--ink);font:18px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:normal;word-break:normal;hyphens:none}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mauve);outline-offset:2px}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.14;margin:0;text-wrap:balance}h2{font-size:clamp(27px,7vw,40px)}h3{font-size:22px}
+header{position:sticky;top:0;z-index:20;background:var(--ink);color:#eef2f0}
+.bar{max-width:980px;margin:auto;display:flex;align-items:center;gap:8px;padding:6px 12px}.bar .t{flex:1;min-width:0;font:600 19px Lora,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{min-width:46px;height:46px;border:0;background:#2a2f34;color:#eef2f0;border-radius:8px;padding:0 12px;font-size:16px;white-space:nowrap}.ib[aria-pressed=true]{background:#eef2f0;color:var(--ink)}
+main{max-width:980px;margin:auto;padding:0 16px 80px}
+.hero{margin:0 -16px;background:#7f9a9d;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}.hero img{width:100%;height:100%;max-height:520px;object-fit:cover;object-position:60% 38%;display:block}.hero div{padding:28px}
+.hero h1{font-size:clamp(38px,8vw,66px)}.hero p{margin:12px 0 18px;font-size:19px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hero img{height:64vw}.hero div{padding:18px 18px 24px}}
+section{margin-top:34px}.mute{color:var(--ink2);font-size:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.btn{min-height:50px;border:0;border-radius:8px;background:var(--ink);color:#fff;padding:8px 22px;font-weight:650}.btn.g{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.btn[disabled]{opacity:.45;cursor:default}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.seg button{min-height:66px;border:2px solid var(--ln);background:var(--paper);border-radius:8px;padding:6px;line-height:1.2;font-size:clamp(14px,3.9vw,17px);font-weight:650}.seg small{display:block;font-weight:400;font-size:14px;color:var(--ink2)}.seg [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}.seg [aria-pressed=true] small{color:#d5dedd}
+.chain{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:22px 14px;margin:18px 0 0}
+.lk{border:0;background:none;padding:0;text-align:left;line-height:1.25;font-size:16px}.lk i{display:block;aspect-ratio:4/5;border-radius:44px;border:6px solid #8b9c9d;overflow:hidden;margin-bottom:8px;background:#7f9a9d;position:relative}.lk i>*{width:100%;height:100%;object-fit:cover;display:block}.lk.on i{border-color:var(--gold)}.lk b{font-family:Lora,serif;display:block}
+.halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:10px;margin-top:14px}
+.hall{border:0;border-radius:8px;background:var(--paper);text-align:left;padding:14px 16px;min-height:92px}.hall b{font:600 20px Lora,serif;display:block}.hall span{font-size:16px;color:var(--ink2);display:block}.hall em{font-style:normal;font-size:15px;color:var(--ok);font-weight:650}
+.prog{display:flex;gap:5px;margin:16px 0}.prog i{flex:1;height:7px;border-radius:4px;background:#a9bbbb}.prog .cur{background:var(--ink)}.prog .ok{background:var(--ok)}.prog .mid{background:#7d8f3f}.prog .bad{background:var(--no)}
+.card{background:var(--paper);border-radius:10px;padding:18px 16px 20px;margin:12px 0}.q{font-size:20px;font-weight:650;margin:20px 0 12px;text-wrap:balance}.q:first-child{margin-top:0}.card .card{padding:16px 0 0;margin-top:18px;border-top:2px solid var(--ln);border-radius:0}
+/* стих: длинная строка переносится только по пробелу и с отступом, слово не рвётся никогда */
+.v{font:400 clamp(15px,4.3vw,22px)/1.5 Lora,Georgia,serif;margin:0 0 4px}.v p{margin:0;padding-left:1.3em;text-indent:-1.3em;overflow-wrap:normal;word-break:normal;hyphens:none}.v p.sp{height:.8em}
+.gap{display:inline-block;min-width:4.4em;border-bottom:2px solid var(--ink);text-indent:0;text-align:center;line-height:1.15}.gap.done{font-weight:700;border-color:var(--ok);color:var(--ok);min-width:0}
+mark{background:none;color:inherit;box-shadow:inset 0 -.42em #d8bfd5}.src{font-size:15px;color:var(--ink2);margin:10px 0 0}.tag{display:inline-block;background:var(--mauve);color:#fff;border-radius:5px;padding:2px 9px;font-size:14px;font-weight:650;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:16px}.opts.w{grid-template-columns:1fr}.opt{min-height:54px;border:2px solid var(--ln);background:#fff;border-radius:8px;padding:8px 10px;font-size:clamp(16px,4.5vw,18px);line-height:1.25}.opts.w .opt{text-align:left;padding:10px 14px}.opt small{display:block;color:var(--ink2);font-size:15px}
+.opt.no{border-color:var(--no);background:var(--nob)}.opt.ok{border-color:var(--ok);background:var(--okb)}.opt[disabled]{cursor:default;color:var(--ink)}.opts.lock .opt:not(.ok):not(.no){opacity:.5}
+.fb{border-radius:8px;padding:12px 14px;margin-top:14px;background:var(--okb);overflow-wrap:normal}.fb.no{background:var(--nob)}.fb.st{background:#dfe6ea}.fb p{margin:0}.fb p+p{margin-top:8px}
+.cat{display:grid;grid-template-columns:74px 1fr;gap:14px;align-items:center;margin:18px 0}.cat i{width:74px;height:74px;border-radius:50%;background:#7f9a9d url(img/kot.jpg) 62% 36%/330%}.cat p{margin:0}
+.brl{display:flex;flex-wrap:wrap;gap:12px 14px;margin:14px 0}.wd{display:flex;gap:4px}.br{min-width:46px;min-height:58px;border:2px solid var(--ink);border-radius:12px/18px;background:#fff;padding:4px 7px;font:500 18px Lora,serif}.br[aria-pressed=true]{background:var(--ink);color:#fff}.br.miss{box-shadow:0 0 0 3px var(--no)}.br.hit{background:var(--ok);border-color:var(--ok);color:#fff}.br.beat{transform:translateY(5px)}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);margin-top:5px}.dots i.s{width:20px;height:20px;background:var(--ink);margin-top:1px}.dots i.g{border-color:var(--mauve);outline:2px dashed var(--mauve);outline-offset:2px}.dots i.g.s{background:var(--mauve)}
+input[type=text],select{min-height:48px;border:2px solid var(--ink2);border-radius:6px;background:#fff;padding:6px 10px;width:100%;max-width:300px;font-size:17px}.fld{display:grid;gap:5px;margin-top:12px;font-size:16px}
+.bank{font-weight:650;margin:10px 0 0}.res{border-top:1px solid var(--ln);padding:12px 0}.score{font:600 54px Lora,serif}
+.dark{background:var(--ink);color:#eef2f0;margin:0 -16px;padding:34px 20px;min-height:calc(100vh - 60px)}.dark .v{font-size:clamp(17px,5vw,27px)}.dark .btn{background:#eef2f0;color:var(--ink)}.dark .mute{color:#b3c1c3}.fade p{animation:f .7s both}@keyframes f{from{opacity:0}}@media(prefers-reduced-motion:reduce){.fade p{animation:none}}
+.pic{max-width:420px;width:100%;border-radius:10px;display:block;overflow:hidden}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}@media(max-width:720px){.two{grid-template-columns:1fr}}
+/* чёрно-белый бланк */
+.blank{background:#fff;color:#000;margin:16px -16px 0;padding:18px 16px 30px;font:16px/1.4 Arial,'Liberation Sans',sans-serif}.blank .hd{display:flex;flex-wrap:wrap;gap:4px 16px;font:italic 700 14px 'Times New Roman',serif;border-bottom:1.5px solid #000;padding-bottom:8px}
+.blank ol{list-style:none;margin:0;padding:0}.blank .tk{margin-top:22px}.blank .tk>em{display:block}.blank .tb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid #000;border-width:1px 0 0 1px;margin-top:10px}.blank .tb>div{border:1px solid #000;border-width:0 1px 1px 0;padding:9px}@media(max-width:620px){.blank .tb{grid-template-columns:1fr}}
+.blank .v{font:clamp(14px,4vw,16px)/1.45 Arial,'Liberation Sans',sans-serif}.blank input,.blank select{border:0;border-bottom:1.5px dotted #000;border-radius:0;min-height:44px;background:#fff;color:#000;max-width:none;font-size:16px}.blank .v input{display:inline-block;width:9em;min-height:36px;padding:2px 4px;text-indent:0}.blank .btn{background:#000;border-radius:0}.blank .bad{font-weight:700;text-decoration:underline wavy 1px}.blank .fix{border-left:4px solid #000;padding:4px 0 4px 10px;margin-top:8px;font-size:15px}.blank table{border-collapse:collapse;width:100%;margin-top:8px}.blank td{border:1px solid #000;padding:5px 7px;vertical-align:top}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:12px 18px;z-index:40;width:max-content;max-width:92vw}
+.quiet .snd{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="bar"><button class="ib" id="back" aria-label="Назад">←</button><div class="t" id="tt">Златая цепь</div><button class="ib" id="qt" aria-pressed="false">Без звука</button></div></header>
+<main id="m"><p class="mute" style="padding-top:30px">Кот расправляет цепь…</p></main>
+<script src="app.js?v=1"></script>
+</body>
+</html>
