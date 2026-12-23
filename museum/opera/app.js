@@ -1,5 +1,5 @@
 /* Знаменитые оперы и балеты: игра. Данные — data.js (window.TEATR). */
-const D=window.TEATR,T=D.T,V='?v=2',$=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
+const D=window.TEATR,T=D.T,V='?v=3',$=s=>document.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(a,n)=>shuffle(a).slice(0,n),one=a=>a[Math.floor(Math.random()*a.length)],uniq=a=>[...new Set(a)];
 const X=k=>T.find(x=>x.k===k),q=t=>'«'+t+'»',ttl=x=>q(x.t),kind=x=>x.g==='o'?'опера':'балет';
