@@ -50,7 +50,7 @@ function connectFamily(text) {
 }
 let dirty = false;
 /* режим проверки для взрослого: снимок всей памяти Музея и квизов на этом устройстве, в семейную базу ничего не уходит; в конце снимок возвращается */
-const TK = 'museum-test', KEEP = ['museum-family', 'museum-img', 'museum-fen', 'museum-kopiya', TK];
+const TK = 'museum-test', KEEP = ['museum-family', 'museum-img', 'museum-fen', 'museum-kopiya', 'museum-sbros', TK];
 let TEST = false; try { TEST = !!localStorage.getItem(TK); } catch (e) {}
 async function testStart() {
   await sync(); clearTimeout(saveTimer);
@@ -61,7 +61,7 @@ async function testStart() {
 function testEnd() {
   let snap; try { snap = JSON.parse(localStorage.getItem(TK)); } catch (e) {} if (!snap) { TEST = false; return location.reload(); }
   clearTimeout(saveTimer); for (const k of Object.keys(localStorage)) if (!KEEP.includes(k)) localStorage.removeItem(k);
-  for (const k in snap) localStorage.setItem(k, snap[k]); localStorage.removeItem(TK); location.reload();
+  for (const k in snap) localStorage.setItem(k, snap[k]); localStorage.removeItem(TK); localStorage.setItem('museum-sbros', Date.now()); location.reload();
 }
 function testBar() {
   let b = document.getElementById('tbar'); if (!TEST || b) return;
@@ -71,24 +71,32 @@ function testBar() {
 /* сброс с копией: последнюю операцию можно вернуть на этом же устройстве */
 const QLS = { chemodan: 'chemodan', deshifr: 'deshifr', det: 'lit-detektiv', ekspress: 'ekspress', kamen: 'kamen', kapel: 'kapel', klassiki: 'klassiki-deti-v1', logika: 'logic-hod', nevsky: 'spb-nevsky', nit: 'nit', opera: 'opera', pamyatniki: 'spb-bronze', puti: 'geo-puti', reka: 'reka', skulptura: 'hellas-night', stihi: 'stihi', stil: 'spb-stil', stroika: 'spb-stroika', voda: 'spb-voda', zony: 'geo-zony' };
 const QLS_ALL = [...Object.values(QLS), 'raek-slov', 'palekh-poslovicy', 'nabornaya-kassa'];
+/* одна память на несколько выпусков: стирается, только если другие выпуски не пройдены */
+const QGR = [['raek-slov', /^fr\d/], ['palekh-poslovicy', /^fed\d/], ['nabornaya-kassa', /^sl\d/]];
+function qKey(qid) {
+  if (QLS[qid]) return QLS[qid]; const g = QGR.find(x => x[1].test(qid));
+  return g && !C.quizzes.some(q => q.id !== qid && g[1].test(q.id) && S.qz[q.id]) ? g[0] : null;
+}
+/* квиз начат, но до конца не пройден: в журнале его нет, а внутри уже есть отметки */
+function begun(qid) { try { const k = qKey(qid); return !!k && localStorage.getItem(k) !== null; } catch (e) { return false; } }
 function forget(qid) {
-  const keys = qid ? [QLS[qid]].filter(Boolean) : QLS_ALL, now = Date.now(), ls = {};
+  const keys = qid ? [qKey(qid)].filter(Boolean) : QLS_ALL, now = Date.now(), ls = {};
   keys.forEach(k => { const v = localStorage.getItem(k); if (v !== null) ls[k] = v; });
   try { localStorage.setItem('museum-kopiya', JSON.stringify({ S, LOG, ls, t: qid ? QZM[qid].title : 'весь прогресс' })); } catch (e) { toast('Не получилось сохранить копию, поэтому ничего не сброшено'); return; }
   const g = S.gone = Object.assign({}, S.gone);
   if (qid) { const keep = new Set(C.quizzes.filter(q => q.id !== qid && S.qz[q.id]).flatMap(q => q.ex));
     delete S.qz[qid]; g['q:' + qid] = now; QZM[qid].ex.filter(i => !keep.has(i)).forEach(i => { delete S.ex[i]; g[i] = now; }); }
   else { const b = S.books, st = S.settings; S = Object.assign(EMPTY(), { books: b, settings: st, gone: { '*': now } }); LOG = { days: {} }; }
-  S.pending = null; keys.forEach(k => localStorage.removeItem(k)); save(); render(); toast('Сброшено: ' + (qid ? QZM[qid].title : 'весь прогресс'));
+  S.pending = null; keys.forEach(k => localStorage.removeItem(k)); localStorage.removeItem('museum-result'); localStorage.setItem('museum-sbros', now); save(); render(); toast('Сброшено: ' + (qid ? QZM[qid].title : 'весь прогресс'));
 }
 function unforget() {
   let k; try { k = JSON.parse(localStorage.getItem('museum-kopiya')); } catch (e) {} if (!k) return;
   const now = Date.now(), g = S.gone; Object.values(k.S.ex).forEach(r => r.at = now); Object.values(k.S.qz).forEach(r => r.at = now); Object.values(k.LOG.days).forEach(d => d.at = now);
-  S = Object.assign(k.S, { gone: g }); LOG = k.LOG; for (const i in k.ls) localStorage.setItem(i, k.ls[i]); localStorage.removeItem('museum-kopiya'); save(); render(); toast('Прогресс возвращён');
+  S = Object.assign(k.S, { gone: g }); LOG = k.LOG; for (const i in k.ls) localStorage.setItem(i, k.ls[i]); localStorage.removeItem('museum-kopiya'); localStorage.setItem('museum-sbros', now); save(); render(); toast('Прогресс возвращён');
 }
 function askReset(qid) {
   const ov = document.createElement('div'); ov.className = 'ov';
-  ov.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><h2>${qid ? 'Сбросить квиз?' : 'Сбросить весь прогресс?'}</h2><p>${qid ? `<b>${esc(QZM[qid].title)}</b> станет непройденным на всех устройствах. Его экспонаты уйдут из экскурсий, если их не открыл другой пройденный квиз. Сбросится всё, что здесь прошёл и Саша.` : 'Все квизы станут непройденными, экспонаты незнакомыми, журнал пустым. На всех устройствах, и у Саши тоже. Отметки о книгах останутся.'}</p><p class="muted">Последний сброс можно вернуть в «Куратору» на этом же устройстве.${qid && !QLS[qid] ? ' Очки внутри самого квиза останутся.' : ' Очки внутри квизов на других устройствах останутся.'}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="ry">Сбросить</button><button class="btn ghost" id="rn">Оставить</button></div></div>`;
+  ov.innerHTML = `<div class="panel" role="dialog" aria-modal="true"><h2>${qid ? 'Сбросить квиз?' : 'Сбросить весь прогресс?'}</h2><p>${qid ? `<b>${esc(QZM[qid].title)}</b> станет непройденным на всех устройствах. Его экспонаты уйдут из экскурсий, если их не открыл другой пройденный квиз. Сбросится всё, что здесь прошёл и Саша.` : 'Все квизы станут непройденными, экспонаты незнакомыми, журнал пустым. На всех устройствах, и у Саши тоже. Отметки о книгах останутся.'}</p><p class="muted">Последний сброс можно вернуть в «Куратору» на этом же устройстве.${qid && !qKey(qid) ? ' Очки внутри самого квиза останутся.' : ' Очки внутри квизов на других устройствах останутся.'}</p><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="ry">Сбросить</button><button class="btn ghost" id="rn">Оставить</button></div></div>`;
   document.body.appendChild(ov); ov.querySelector('#rn').onclick = () => ov.remove(); ov.querySelector('#ry').onclick = () => { ov.remove(); forget(qid); }; ov.querySelector('#rn').focus();
 }
 function lsLoad() { try { const j = JSON.parse(localStorage.getItem(LS) || 'null'); if (j && j.S) { S = Object.assign(EMPTY(), j.S); LOG = j.LOG || LOG; dirty = !!j.dirty; } } catch (e) {} }
@@ -643,7 +651,7 @@ function curHTML() {
   const phase = t < SUMMER[0] ? 'Набор экспонатов (до лета 2027)' : t <= SUMMER[1] ? 'Лето: пауза' : t < REV_START ? 'Реставрация и расширение (4 класс)' : t <= REV_END ? 'Генеральная ревизия: каждый экспонат — финальное вспоминание' : 'Финиш: только смешанные задания в формате 610';
   let kop = null; try { kop = JSON.parse(localStorage.getItem('museum-kopiya') || 'null'); } catch (e) {}
   return `<div class="panel"><h2>Проверка и сброс</h2>${TEST ? '<p>Режим проверки включён. Проходите что угодно, потом нажмите «Закончить и сбросить» наверху.</p>' : `<p>Хотите пройти квиз сами? Включите режим проверки: в прогресс Саши ничего не запишется, а в конце всё вернётся как было.</p><p><button class="btn" id="tstart">Включить режим проверки</button></p>
-    <p class="muted">Один пройденный квиз сбрасывается ниже, в таблице «Квизы».</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost small" id="rall">Сбросить весь прогресс</button>${kop ? `<button class="btn ghost small" id="rback">Вернуть последний сброс: ${esc(kop.t)}</button>` : ''}</p>`}</div>
+    <p class="muted">Один квиз, пройденный или только начатый, сбрасывается ниже, в таблице «Квизы».</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost small" id="rall">Сбросить весь прогресс</button>${kop ? `<button class="btn ghost small" id="rback">Вернуть последний сброс: ${esc(kop.t)}</button>` : ''}</p>`}</div>
   <div class="panel"><h2>Кабинет куратора</h2><p class="muted">Этап: <b>${phase}</b>. До экзамена ${EXAM - t} дн. Данные: ${mode === 'cloud' ? 'общая база — одинаково на всех устройствах' : FAMILY ? 'пока только это устройство (нет связи)' : 'нет семейной ссылки — прогресс только на этом устройстве'}.</p>
     <div class="kpis"><div class="kpi"><b>${Math.round(wMin)}</b>минут за 7 дней</div><div class="kpi"><b>${wN ? Math.round(wOk / wN * 100) + '%' : '—'}</b>верных в экскурсиях (${wN})</div><div class="kpi"><b>${wQ}</b>квизов за 7 дней</div><div class="kpi"><b>${mine().length}/${C.ex.length}</b>экспонатов знакомо</div></div>
     <h3>Минуты по дням (4 недели)</h3><div class="spark">${days.map(x => `<i class="${x.d.m ? '' : 'z'}" style="height:${Math.max(3, x.d.m / maxM * 100)}%" title="${x.k}: ${x.d.m} мин, ${x.d.n} экспонатов, квизы: ${x.d.q.length}"></i>`).join('')}</div>
@@ -651,7 +659,7 @@ function curHTML() {
       return `<tr><td>${esc(h.name)}</td><td>${rs.length}/${ids.length}</td><td>${rs.filter(r => r.b >= 3).length}</td><td>${rs.filter(r => r.b === 5).length}</td><td>${ok + bad ? Math.round(ok / (ok + bad) * 100) + '%' : '—'}</td></tr>`; }).join('')}</table>
     <h3>Трудные экспонаты</h3>${hard.length ? `<table><tr><th>Экспонат</th><th>Ошибок</th><th>Ступень</th><th>Следующая встреча</th></tr>${hard.map(([i, r]) => `<tr><td>${esc(label(EXM[i]))}</td><td>${r.bad}</td><td>${BOX[r.b].n}</td><td>${fmtIn(r.d)}</td></tr>`).join('')}</table>` : '<p class="muted">Пока нет.</p>'}
     <h3>Нагрузка на неделю вперёд</h3><p>${up.map((n, i) => `<span class="tag">${['завтра', '+2', '+3', '+4', '+5', '+6', '+7'][i]}: ${n}</span>`).join(' ')}</p>
-    <h3>Квизы</h3><table><tr><th>Квиз</th><th>Пройден</th><th>Оценка</th><th>Повтор</th></tr>${C.quizzes.map(q => { const r = S.qz[q.id]; return `<tr><td>${esc(q.title)}${r ? `<br><button class="btn ghost small" data-forget="${q.id}" aria-label="Сбросить: ${esc(q.title)}">Сбросить</button>` : ''}</td><td>${r ? razy(r.n) + ', ' + ds(r.last) : '—'}</td><td>${r ? { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate] : ''}</td><td>${r ? fmtIn(r.d) : ''}</td></tr>`; }).join('')}</table>
+    <h3>Квизы</h3><table><tr><th>Квиз</th><th>Пройден</th><th>Оценка</th><th>Повтор</th></tr>${C.quizzes.map(q => { const r = S.qz[q.id]; return `<tr><td>${esc(q.title)}${r || begun(q.id) ? `<br><button class="btn ghost small" data-forget="${q.id}" aria-label="Сбросить: ${esc(q.title)}">Сбросить</button>` : ''}</td><td>${r ? razy(r.n) + ', ' + ds(r.last) : begun(q.id) ? 'начат' : '—'}</td><td>${r ? { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate] : ''}</td><td>${r ? fmtIn(r.d) : ''}</td></tr>`; }).join('')}</table>
     ${FAMILY ? `<h3>Семейная полка стихов</h3><p>Стихи под охраной видны только по семейной ссылке. Выберите файл полки, и он сохранится в семейной базе.</p><p><input type="file" id="polkaf" accept=".json,application/json" aria-label="Файл полки"></p><p class="muted" id="polkas" role="status"></p>` : ''}
     <h3>Настройки</h3><label><input type="checkbox" data-set="freeze" ${S.settings.freeze ? 'checked' : ''}> Летняя пауза 1 июня – 31 августа 2027 (интервалы замораживаются)</label></div>`;
 }
@@ -737,5 +745,6 @@ function endSession() {
 
 /* ---------- старт ---------- */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.pending && !document.querySelector('.ov') && !inSession) render(); });
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 testBar(); initStore();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
