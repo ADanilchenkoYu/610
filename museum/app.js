@@ -389,8 +389,15 @@ function question(id, box) {
     if (F === 1) { Q.kind = 'Город и вода'; Q.prompt = 'У какой воды стоит город?'; Q.big = e.name; Q.options = pickDistr(e.w, [[...new Set(ls.map(x => x.w))].filter(w => !w.includes(e.w) && !e.w.includes(w))]); Q.answer = e.w; }
     else if (F === 2) { Q.kind = 'Город и событие'; Q.prompt = e.e + '. В каком это городе?'; Q.options = pickDistr(e.name, [ls.map(x => x.name)]); Q.answer = e.name; }
     else { Q.typed = true; Q.kind = F === 3 ? 'Вспомни сам' : 'Формат 610: город, вода, событие'; Q.prompt = (F === 3 ? '' : e.e + '. ') + 'У какой реки или моря стоит ' + e.name + '? Напиши.'; Q.keys = e.key.filter(k => k.length > 2); }
+  } else if (e.t === 'art' && e.g === 'chem') {
+    const cs = others.filter(x => x.g === 'chem');
+    Q.reveal = e.name + ' — ' + e.land; Q.fact = e.fact;
+    if (F === 1) { Q.kind = 'Узнай место'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что это за место?'; Q.options = pickDistr(e.name, [cs.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 2) { Q.kind = 'Где это?'; Q.typed = false; Q.prompt = e.name + '. Где это?'; Q.options = pickDistr(e.land, [cs.map(x => x.land)]); Q.answer = e.land; }
+    else if (F === 3) { Q.kind = 'Вспомни сам'; Q.prompt = 'Узнай место по примете: ' + e.clue3 + '. Напиши название.'; Q.keys = e.key; }
+    else { Q.kind = 'Формат 610: узнай по рисунку'; Q.img = e.img.replace('.jpg', '_p.jpg'); Q.prompt = 'Что здесь нарисовано? Напиши название.'; Q.keys = e.key; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp' && x.g !== 'nit' && x.g !== 'nitx' && x.g !== 'nitc' && x.g !== 'opera'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp' && x.g !== 'nit' && x.g !== 'nitx' && x.g !== 'nitc' && x.g !== 'opera' && x.g !== 'chem'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
