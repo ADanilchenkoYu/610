@@ -526,10 +526,10 @@ function render() {
   bind();
   if (S.pending && QZM[S.pending] && !document.querySelector('.ov')) ratePanel(S.pending);
 }
-/* old — экспонат убранного квиза LearningApps: виден, только если Саша его уже знает; остаётся и для неверных вариантов ответа */
-const shown = e => !e.old || !!S.ex[e.id];
+/* записи прогресса только по экспонатам, которые есть в каталоге */
+const mine = () => Object.keys(S.ex).filter(i => EXM[i]).map(i => S.ex[i]);
 function hallStats(h) {
-  const ids = C.ex.filter(e => e.h === h && shown(e)).map(e => e.id); const c = [0, 0, 0, 0, 0, 0];
+  const ids = C.ex.filter(e => e.h === h).map(e => e.id); const c = [0, 0, 0, 0, 0, 0];
   ids.forEach(i => { const r = S.ex[i]; c[r ? r.b : 0]++; });
   return { total: ids.length, c };
 }
@@ -546,7 +546,7 @@ function qcardHTML(item, btnText) {
 }
 function homeHTML() {
   const due = dueExhibits(); const nq = nextQuizzes(); const t = TODAY();
-  const gold = Object.values(S.ex).filter(r => r.b === 5).length, known = Object.keys(S.ex).length;
+  const gold = mine().filter(r => r.b === 5).length, known = mine().length;
   const todayLog = LOG.days[ds(t)];
   let main;
   if (summerNow()) main = `<h2>Летние каникулы музея</h2><p>Залы отдыхают до 1 сентября. Если очень хочется — можно пройти экскурсию.</p><button class="btn" data-act="start">Экскурсия по желанию</button>`;
@@ -587,12 +587,12 @@ function curHTML() {
   const week = days.slice(-7); const wMin = week.reduce((s, x) => s + x.d.m, 0), wN = week.reduce((s, x) => s + x.d.n, 0), wOk = week.reduce((s, x) => s + x.d.ok, 0), wQ = week.reduce((s, x) => s + x.d.q.length, 0);
   const maxM = Math.max(10, ...days.map(x => x.d.m));
   const hard = Object.entries(S.ex).filter(([i, r]) => r.bad > 0 && EXM[i]).sort((a, b) => b[1].bad - a[1].bad || a[1].b - b[1].b).slice(0, 12);
-  const up = []; for (let i = 1; i <= 7; i++) up.push(Object.values(S.ex).filter(r => r.d === t + i).length);
+  const up = []; for (let i = 1; i <= 7; i++) up.push(mine().filter(r => r.d === t + i).length);
   const phase = t < SUMMER[0] ? 'Набор экспонатов (до лета 2027)' : t <= SUMMER[1] ? 'Лето: пауза' : t < REV_START ? 'Реставрация и расширение (4 класс)' : t <= REV_END ? 'Генеральная ревизия: каждый экспонат — финальное вспоминание' : 'Финиш: только смешанные задания в формате 610';
   return `<div class="panel"><h2>Кабинет куратора</h2><p class="muted">Этап: <b>${phase}</b>. До экзамена ${EXAM - t} дн. Данные: ${mode === 'cloud' ? 'общая база — одинаково на всех устройствах' : FAMILY ? 'пока только это устройство (нет связи)' : 'нет семейной ссылки — прогресс только на этом устройстве'}.</p>
-    <div class="kpis"><div class="kpi"><b>${Math.round(wMin)}</b>минут за 7 дней</div><div class="kpi"><b>${wN ? Math.round(wOk / wN * 100) + '%' : '—'}</b>верных в экскурсиях (${wN})</div><div class="kpi"><b>${wQ}</b>квизов за 7 дней</div><div class="kpi"><b>${Object.keys(S.ex).length}/${C.ex.length}</b>экспонатов знакомо</div></div>
+    <div class="kpis"><div class="kpi"><b>${Math.round(wMin)}</b>минут за 7 дней</div><div class="kpi"><b>${wN ? Math.round(wOk / wN * 100) + '%' : '—'}</b>верных в экскурсиях (${wN})</div><div class="kpi"><b>${wQ}</b>квизов за 7 дней</div><div class="kpi"><b>${mine().length}/${C.ex.length}</b>экспонатов знакомо</div></div>
     <h3>Минуты по дням (4 недели)</h3><div class="spark">${days.map(x => `<i class="${x.d.m ? '' : 'z'}" style="height:${Math.max(3, x.d.m / maxM * 100)}%" title="${x.k}: ${x.d.m} мин, ${x.d.n} экспонатов, квизы: ${x.d.q.length}"></i>`).join('')}</div>
-    <h3>Залы</h3><table><tr><th>Зал</th><th>Знакомо</th><th>Выставка и выше</th><th>Золото</th><th>Верных всего</th></tr>${C.halls.map(h => { const ids = C.ex.filter(e => e.h === h.id && shown(e)).map(e => e.id); if (!ids.length) return ''; const rs = ids.map(i => S.ex[i]).filter(Boolean); const ok = rs.reduce((s, r) => s + r.ok, 0), bad = rs.reduce((s, r) => s + r.bad, 0);
+    <h3>Залы</h3><table><tr><th>Зал</th><th>Знакомо</th><th>Выставка и выше</th><th>Золото</th><th>Верных всего</th></tr>${C.halls.map(h => { const ids = C.ex.filter(e => e.h === h.id).map(e => e.id); if (!ids.length) return ''; const rs = ids.map(i => S.ex[i]).filter(Boolean); const ok = rs.reduce((s, r) => s + r.ok, 0), bad = rs.reduce((s, r) => s + r.bad, 0);
       return `<tr><td>${esc(h.name)}</td><td>${rs.length}/${ids.length}</td><td>${rs.filter(r => r.b >= 3).length}</td><td>${rs.filter(r => r.b === 5).length}</td><td>${ok + bad ? Math.round(ok / (ok + bad) * 100) + '%' : '—'}</td></tr>`; }).join('')}</table>
     <h3>Трудные экспонаты</h3>${hard.length ? `<table><tr><th>Экспонат</th><th>Ошибок</th><th>Ступень</th><th>Следующая встреча</th></tr>${hard.map(([i, r]) => `<tr><td>${esc(label(EXM[i]))}</td><td>${r.bad}</td><td>${BOX[r.b].n}</td><td>${fmtIn(r.d)}</td></tr>`).join('')}</table>` : '<p class="muted">Пока нет.</p>'}
     <h3>Нагрузка на неделю вперёд</h3><p>${up.map((n, i) => `<span class="tag">${['завтра', '+2', '+3', '+4', '+5', '+6', '+7'][i]}: ${n}</span>`).join(' ')}</p>
