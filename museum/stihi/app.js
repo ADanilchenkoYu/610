@@ -1,6 +1,6 @@
 /* Златая цепь: ядро и общий каркас. Остальные механики — в zaly.js, он же и запускает страницу.
    Данные — data/poems.json и data/tasks.json, их проверяет tools/validate.py. */
-const V='?v=3',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
+const V='?v=4',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const one=a=>a[Math.floor(Math.random()*a.length)],cap=s=>s[0].toUpperCase()+s.slice(1),low=s=>s?s[0].toLowerCase()+s.slice(1):'';
 const norm=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е').replace(/[.,!?«»"]/g,'').replace(/\s+/g,' ');
@@ -54,7 +54,7 @@ function gapDots(x){const s=SRC[x.src],W=sylls(x.stress[x.line]),n=W.flat().leng
 /* ---------- каркас ---------- */
 const page=(v,t,h)=>{stop();if(rec)rec.stop();view=v;$$('.toast').forEach(x=>x.remove());$('#tt').textContent=t;m.innerHTML=h;music();scrollTo(0,0)};
 $('#back').onclick=()=>view==='home'?location.href='../':home();
-const REC=new Set(['fix','rare','date','meter','trope','back']);/* реплики кота, у которых есть запись */
+const REC=new Set(['fix','rare','date','meter','trope','back','telegraf','who','prod','strofa','ritm','zvuk','tri','hokku','kuski','shifr','limerik']);/* реплики кота, у которых есть запись */
 const voice=(u,l,c='')=>`<button class="btn snd ${c}" data-u="audio/${u}.mp3${V}" data-l="${l}">▶ ${l}</button>`;
 const cat=(t,u)=>S.lv===3?'':`<div class="cat"><i role="img" aria-label="Кот учёный"></i><div><p>${t}</p>${u?voice(u,'Послушать кота','g'):''}</div></div>`;
 const LV=[['Котёнок','без спешки'],['Учёный кот','редкие слова'],['Экзамен 610','сам, с клавиатуры']];
