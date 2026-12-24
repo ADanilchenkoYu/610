@@ -1,7 +1,7 @@
 /* Дневник великих: ядро и залы. Данные — data.js (открытые) и семейная полка из кэша Музея (рисунки Виктора Чижикова, только по семейной ссылке). */
 (async () => {
 'use strict';
-const D = window.DNEVNIK, V = 3, DAY = 864e5, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], m = $('#m');
+const D = window.DNEVNIK, V = 4, DAY = 864e5, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], m = $('#m');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, one = a => a[Math.random() * a.length | 0];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -212,12 +212,12 @@ const about = d => d.h.map(id => `<p class="big"><b>${B[id].n}.</b> ${E(id)}</p>
 const cap = d => `<p class="rem" style="color:inherit">${esc(d.cap)}</p>`;
 const dpic = (d, c = 'pic') => `<img class="${c}" data-i="${d.id}" alt="Рисунок Виктора Чижикова">`;
 const who = d => d.h.map(h => B[h].n).join(' и ');
-/* угадать, кого нарисовал художник: сначала по одному рисунку, потом с подписью и уликами; если герой уже угадан, имя пишут сами */
+/* угадать, кого нарисовал художник: рисунок и подпись без имени видны сразу, улики по кнопке; если герой уже угадан, имя пишут сами */
 const DUO = () => F.draw.filter(d => d.h.length > 1 || d.id === 'grimm');
-const qFace = d => ({ id: d.h[0], d, kind: 'face', draw(box, done) { const c = B[d.h[0]], duo = DUO().includes(d), wr = (S.f || {})[d.id] && !duo, H = [`<p class="rem" style="color:inherit">${esc(d.m)}</p>`, c.c[0], c.c[1], c.c[2]]; let hn = 0, bad = 0;
-  box.innerHTML = `<div class="q">${dpic(d)}<div><h2>${duo ? 'Кого нарисовал Чижиков? Их двое' : 'Кого нарисовал Чижиков?'}</h2><div class="hn"></div><button class="btn g" id="ul">Прочесть подпись</button>${wr ? '<form class="row"><input class="tx" style="min-height:50px;border:2px solid;border-radius:6px;padding:6px 12px;flex:1 1 200px;min-width:0" aria-label="Имя героя" placeholder="Напиши, кто это" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn">Ответить</button></form>' : '<div class="ops two"></div>'}<p class="say" role="status"></p></div></div>`;
-  const ul = $('#ul', box), more = () => { if (hn >= H.length) return; $('.hn', box).insertAdjacentHTML('beforeend', hn ? `<p>${dot(H[hn])}</p>` : H[0]); hn++; ul.textContent = 'Взять улику'; if (hn >= H.length) ul.disabled = true; }; ul.onclick = more;
-  const hint = () => { const f = !hn; more(); return f ? 'Не он. Прочти подпись к рисунку.' : 'Не он. Вот ещё улика.'; };
+const qFace = d => ({ id: d.h[0], d, kind: 'face', draw(box, done) { const c = B[d.h[0]], duo = DUO().includes(d), wr = (S.f || {})[d.id] && !duo, H = c.c; let hn = 0, bad = 0;
+  box.innerHTML = `<div class="q">${dpic(d)}<div><h2>${duo ? 'Кого нарисовал Чижиков? Их двое' : 'Кого нарисовал Чижиков?'}</h2><p class="rem" style="color:inherit">${esc(d.m)}</p><ul class="cl"></ul><button class="btn g" id="ul">Взять улику</button>${wr ? '<form class="row"><input class="tx" style="min-height:50px;border:2px solid;border-radius:6px;padding:6px 12px;flex:1 1 200px;min-width:0" aria-label="Имя героя" placeholder="Напиши, кто это" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn">Ответить</button></form>' : '<div class="ops two"></div>'}<p class="say" role="status"></p></div></div>`;
+  const ul = $('#ul', box), more = () => { if (hn >= H.length) return; $('.cl', box).insertAdjacentHTML('beforeend', `<li>${H[hn++]}</li>`); if (hn >= H.length) ul.disabled = true; }; ul.onclick = more;
+  const hint = () => { more(); return duo ? 'Не они. Вот улика.' : 'Не он. Вот улика.'; };
   const end = (first, ok) => { const pts = ok ? Math.max(1, 3 - hn) : 0; ul.remove(); d.h.forEach(h => note(h, first, 'face')); if (ok) (S.f = S.f || {})[d.id] = 1; S.solved++; save();
     answer(box, `${pts ? `<p class="five b">${'5 '.repeat(pts)}</p>` : ''}<h2>${who(d)}</h2>${cap(d)}${about(d)}${src(c)}`); done(first, pts); };
   if (!wr) return choose(box, shuffle([who(d), ...(duo ? shuffle(DUO().filter(x => x !== d)).slice(0, 3).map(who) : near(c, ALL.filter(x => x.id !== 'grimm'), 3).map(x => x.n))]), who(d), hint, end);
