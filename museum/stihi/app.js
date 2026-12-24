@@ -1,6 +1,6 @@
 /* Златая цепь: ядро и общий каркас. Остальные механики — в zaly.js, он же и запускает страницу.
    Данные — data/poems.json и data/tasks.json, их проверяет tools/validate.py. */
-const V='?v=12',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
+const V='?v=13',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const one=a=>a[Math.floor(Math.random()*a.length)],cap=s=>s[0].toUpperCase()+s.slice(1),low=s=>s?s[0].toLowerCase()+s.slice(1):'';
 const norm=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е').replace(/[.,!?«»"]/g,'').replace(/\s+/g,' ');
