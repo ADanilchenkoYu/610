@@ -46,7 +46,7 @@ function connectFamily(text) {
   const m = String(text || '').match(/([A-Za-z0-9_-]{20,})/); if (!m) { toast('Не похоже на семейную ссылку'); return; }
   FAMILY = m[1]; try { localStorage.setItem('museum-family', FAMILY); localStorage.removeItem('museum-img'); localStorage.removeItem('museum-fen'); FENP = {}; VAZP = {}; caches.delete('museum-private').catch(() => {}); } catch (e) {}
   history.replaceState(null, '', location.pathname + '#k=' + FAMILY); setSync('подключаю…');
-  loadPack().then(() => { loadPolka(); return sync(); }).then(() => { toast('Семья подключена!'); render(); });
+  loadPack().then(() => { loadPolka(); loadDnev(); return sync(); }).then(() => { toast('Семья подключена!'); render(); });
 }
 let dirty = false;
 /* режим проверки для взрослого: снимок всей памяти Музея и квизов на этом устройстве, в семейную базу ничего не уходит; в конце снимок возвращается */
@@ -69,7 +69,7 @@ function testBar() {
   b.querySelector('button').onclick = testEnd; document.body.prepend(b);
 }
 /* сброс с копией: последнюю операцию можно вернуть на этом же устройстве */
-const QLS = { chemodan: 'chemodan', deshifr: 'deshifr', det: 'lit-detektiv', ekspress: 'ekspress', kamen: 'kamen', kapel: 'kapel', klassiki: 'klassiki-deti-v1', logika: 'logic-hod', nevsky: 'spb-nevsky', nit: 'nit', opera: 'opera', pamyatniki: 'spb-bronze', puti: 'geo-puti', reka: 'reka', skulptura: 'hellas-night', stihi: 'stihi', stil: 'spb-stil', stroika: 'spb-stroika', voda: 'spb-voda', zony: 'geo-zony' };
+const QLS = { chemodan: 'chemodan', deshifr: 'deshifr', det: 'lit-detektiv', dnevnik: 'dnevnik', ekspress: 'ekspress', kamen: 'kamen', kapel: 'kapel', klassiki: 'klassiki-deti-v1', logika: 'logic-hod', nevsky: 'spb-nevsky', nit: 'nit', opera: 'opera', pamyatniki: 'spb-bronze', puti: 'geo-puti', reka: 'reka', skulptura: 'hellas-night', stihi: 'stihi', stil: 'spb-stil', stroika: 'spb-stroika', voda: 'spb-voda', zony: 'geo-zony' };
 const QLS_ALL = [...Object.values(QLS), 'raek-slov', 'palekh-poslovicy', 'nabornaya-kassa'];
 /* одна память на несколько выпусков: стирается, только если другие выпуски не пройдены */
 const QGR = [['raek-slov', /^fr\d/], ['palekh-poslovicy', /^fed\d/], ['nabornaya-kassa', /^sl\d/]];
@@ -221,6 +221,38 @@ async function putPolka(file) {
     await polkaKeep(back); say('Готово. На полке стихотворений: ' + back.poems.length + (names.length ? ', записей чтения: ' + names.length : '') + '. Они появятся в «Златой цепи» на всех устройствах семьи.');
   } catch (e) { say('Не сохранилось. Проверьте интернет и выберите файл ещё раз: уже сохранённое не пропадёт.'); }
 }
+/* «Семейная полка» квиза «Дневник великих»: рисунки Виктора Чижикова и рассказы к ним. Строка «код-dnevnik» — описание, «код-dnevnik-m-имя» — рисунок или запись. В репозитории их нет. */
+const DN_KEY = n => new URL('__dnevnik-' + n, location.href.split('#')[0]).href;
+const dnOk = j => !!(j && j.kind === 'dnevnik' && j.v === 1 && Array.isArray(j.draw) && j.draw.length && Array.isArray(j.heroes) && j.e && j.media && j.rev);
+const dnBlob = (b, t) => new Blob([zvukBlob(b)], { type: t });
+const dnPut = (c, n, body, t) => c.put(DN_KEY(n), new Response(body, { headers: { 'Content-Type': t } }));
+let dnBusy = false;
+async function loadDnev() {
+  if (dnBusy || !FAMILY || !navigator.onLine) return; dnBusy = true;
+  try { const j = await (await polkaCall('museum_get', { p_id: FAMILY + '-dnevnik' })).json(); if (!dnOk(j)) return;
+    const c = await caches.open('museum-private'), old = await c.match(DN_KEY('polka')), was = old ? await old.json() : null;
+    if (!was || was.rev !== j.rev) for (const k of await c.keys()) if (k.url.includes('__dnevnik-m-')) await c.delete(k);
+    await dnPut(c, 'polka', JSON.stringify(j), 'application/json');
+    const have = new Set((await c.keys()).map(k => k.url)); let bad = 0;
+    await pool(Object.keys(j.media).filter(n => !have.has(DN_KEY('m-' + n))), 3, async n => { if (bad > 5) return;
+      try { const r = await (await polkaCall('museum_get', { p_id: FAMILY + '-dnevnik-m-' + n })).json(); if (!r || !r.b) throw 0; await dnPut(c, 'm-' + n, dnBlob(r.b, j.media[n]), j.media[n]); } catch (e) { bad++; } });
+  } catch (e) {} finally { dnBusy = false; }
+}
+async function putDnev(file) {
+  const say = t => { const el = document.getElementById('dnevs'); if (el) el.textContent = t; };
+  let j; try { j = JSON.parse(await file.text()); } catch (e) {}
+  if (!dnOk(j) || !j.m) return say('Это не тот файл. Нужен semeynaya-polka-dnevnik.json.');
+  const M = j.m, names = Object.keys(j.media); delete j.m; if (names.some(n => !M[n])) return say('Файл неполный. Скачайте его ещё раз.');
+  say('Сохраняю…');
+  try { const c = await caches.open('museum-private'); let done = 0;
+    await pool(names, 3, async n => { for (let t = 0; ; t++) try { await polkaCall('museum_put', { p_id: FAMILY + '-dnevnik-m-' + n, p_data: { b: M[n] } }); break; } catch (e) { if (t > 1) throw e; }
+      await dnPut(c, 'm-' + n, dnBlob(M[n], j.media[n]), j.media[n]); say('Сохраняю: ' + (++done) + ' из ' + names.length + '. Не закрывайте страницу.'); });
+    await polkaCall('museum_put', { p_id: FAMILY + '-dnevnik', p_data: j });
+    const back = await (await polkaCall('museum_get', { p_id: FAMILY + '-dnevnik' })).json(); if (!dnOk(back) || back.rev !== j.rev) throw new Error('not saved');
+    await dnPut(c, 'polka', JSON.stringify(back), 'application/json');
+    say('Готово. Рисунков: ' + j.draw.length + '. «Зал Чижикова» открыт в «Дневнике великих» на всех устройствах семьи.');
+  } catch (e) { say('Не сохранилось. Проверьте интернет и выберите файл ещё раз.'); }
+}
 async function loadPack() {
   try { const c = localStorage.getItem('museum-img'); if (c) { PACK = JSON.parse(c); return; } } catch (e) {}
   if (!FAMILY || !navigator.onLine) return;
@@ -232,7 +264,7 @@ function consumeResult() {
     if (Date.now() - r.at < 6 * 3600e3) { rateQuiz(r.q, r.rate, r.missed || []); setTimeout(() => toast('«' + QZM[r.q].title + '» записан в журнал: ' + { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate]), 300); } } catch (e) {}
 }
 async function initStore() {
-  lsLoad(); consumeResult(); render(); loadPack(); loadFen(); loadVaz(); loadPolka();
+  lsLoad(); consumeResult(); render(); loadPack(); loadFen(); loadVaz(); loadPolka(); loadDnev();
   if (!FAMILY) { setSync('нет семейной ссылки'); return; }
   await sync(); if (!inSession && !document.querySelector('.ov')) render();
 }
@@ -507,8 +539,13 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Узнай стихотворение'; Q.typed = false; Q.big = e.s2; Q.prompt = 'Откуда эти строки?'; Q.options = pickDistr(e.name, [ps.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 3 && e.key[0].length > 2) { Q.kind = 'Вспомни сам'; Q.big = e.s; Q.prompt = 'Кто написал эти стихи? Напиши фамилию.' + (/перевод/.test(e.auth) ? ' Нужен автор, а не переводчик.' : ''); Q.keys = e.key; }
     else { Q.kind = 'Формат 610: пропуск в стихах'; Q.big = e.gap; Q.prompt = 'Верни пропущенное слово.'; Q.keys = e.wk; }
+  } else if (e.t === 'art' && e.g === 'dnev') {
+    const ds = others.filter(x => x.g === 'dnev'); Q.reveal = e.name + ' — ' + e.why; Q.fact = e.fact;
+    if (F === 1) { Q.kind = 'Дневник великих'; Q.typed = false; Q.img = e.img; Q.big = e.rem; Q.prompt = 'Чей это дневник?'; Q.options = pickDistr(e.name, [ds.filter(x => x.grp === e.grp).map(x => x.name), ds.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 2) { Q.kind = 'Почему это смешно?'; Q.typed = false; Q.big = e.rem; Q.prompt = e.name + '. На чём держится шутка?'; Q.options = pickDistr(e.why, [e.w]); Q.answer = e.why; }
+    else { Q.kind = F === 3 ? 'Вспомни сам' : 'Формат 610: узнай по приметам'; Q.img = F === 3 ? e.img : ''; Q.prompt = e.clue3 + '. Кто это? Напиши.'; Q.keys = e.key; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp' && x.g !== 'nit' && x.g !== 'nitx' && x.g !== 'nitc' && x.g !== 'opera' && x.g !== 'chem' && x.g !== 'stih'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp' && x.g !== 'nit' && x.g !== 'nitx' && x.g !== 'nitc' && x.g !== 'opera' && x.g !== 'chem' && x.g !== 'stih' && x.g !== 'dnev'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
@@ -660,13 +697,15 @@ function curHTML() {
     <h3>Трудные экспонаты</h3>${hard.length ? `<table><tr><th>Экспонат</th><th>Ошибок</th><th>Ступень</th><th>Следующая встреча</th></tr>${hard.map(([i, r]) => `<tr><td>${esc(label(EXM[i]))}</td><td>${r.bad}</td><td>${BOX[r.b].n}</td><td>${fmtIn(r.d)}</td></tr>`).join('')}</table>` : '<p class="muted">Пока нет.</p>'}
     <h3>Нагрузка на неделю вперёд</h3><p>${up.map((n, i) => `<span class="tag">${['завтра', '+2', '+3', '+4', '+5', '+6', '+7'][i]}: ${n}</span>`).join(' ')}</p>
     <h3>Квизы</h3><table><tr><th>Квиз</th><th>Пройден</th><th>Оценка</th><th>Повтор</th></tr>${C.quizzes.map(q => { const r = S.qz[q.id]; return `<tr><td>${esc(q.title)}${r || begun(q.id) ? `<br><button class="btn ghost small" data-forget="${q.id}" aria-label="Сбросить: ${esc(q.title)}">Сбросить</button>` : ''}</td><td>${r ? razy(r.n) + ', ' + ds(r.last) : begun(q.id) ? 'начат' : '—'}</td><td>${r ? { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate] : ''}</td><td>${r ? fmtIn(r.d) : ''}</td></tr>`; }).join('')}</table>
-    ${FAMILY ? `<h3>Семейная полка стихов</h3><p>Стихи под охраной видны только по семейной ссылке. Выберите файл полки, и он сохранится в семейной базе.</p><p><input type="file" id="polkaf" accept=".json,application/json" aria-label="Файл полки"></p><p class="muted" id="polkas" role="status"></p>` : ''}
+    ${FAMILY ? `<h3>Семейная полка стихов</h3><p>Стихи под охраной видны только по семейной ссылке. Выберите файл полки, и он сохранится в семейной базе.</p><p><input type="file" id="polkaf" accept=".json,application/json" aria-label="Файл полки"></p><p class="muted" id="polkas" role="status"></p>
+    <h3>Семейная полка «Дневника великих»</h3><p>Рисунки Виктора Чижикова видны только по семейной ссылке. Выберите файл полки один раз, и в квизе откроется «Зал Чижикова».</p><p><input type="file" id="dnevf" accept=".json,application/json" aria-label="Файл полки «Дневника великих»"></p><p class="muted" id="dnevs" role="status"></p>` : ''}
     <h3>Настройки</h3><label><input type="checkbox" data-set="freeze" ${S.settings.freeze ? 'checked' : ''}> Летняя пауза 1 июня – 31 августа 2027 (интервалы замораживаются)</label></div>`;
 }
 function label(e) { return e.t === 'event' ? e.date + ' — ' + e.name : e.t === 'order' ? e.a + ' / ' + e.b : e.t === 'phrase' ? e.phrase : e.t === 'poem' ? e.title + ' (' + e.auth + ')' : e.t === 'work' ? e.work + ' — ' + e.auth : e.t === 'writer' ? e.name : e.name + ' — ' + e.work; }
 
 function bind() {
   const ff = document.getElementById('famf'); if (ff) ff.onsubmit = ev => { ev.preventDefault(); connectFamily(document.getElementById('fami').value); };
+  const df = document.getElementById('dnevf'); if (df) df.onchange = () => df.files[0] && putDnev(df.files[0]);
   const pf = document.getElementById('polkaf'); if (pf) pf.onchange = () => pf.files[0] && putPolka(pf.files[0]);
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openQuiz(b.dataset.open));
   document.querySelectorAll('[data-act="start"]').forEach(b => b.onclick = startSession);
