@@ -1,6 +1,6 @@
 /* Златая цепь: ядро и общий каркас. Остальные механики — в zaly.js, он же и запускает страницу.
    Данные — data/poems.json и data/tasks.json, их проверяет tools/validate.py. */
-const V='?v=10',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
+const V='?v=11',$=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)],m=$('#m');
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const one=a=>a[Math.floor(Math.random()*a.length)],cap=s=>s[0].toUpperCase()+s.slice(1),low=s=>s?s[0].toLowerCase()+s.slice(1):'';
 const norm=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е').replace(/[.,!?«»"]/g,'').replace(/\s+/g,' ');
@@ -130,7 +130,7 @@ function evening(){const p=queue(P.filter(p=>!p.kid).map(p=>({...p,id:'p-'+p.id}
 
 /* ---------- стихотворение: услышать, увидеть, открыть секрет, поиграть ---------- */
 function poem(id,then){const p=P.find(x=>x.id===id),s=SRC[p.src],st=[[]];p.text.forEach(l=>l?st[st.length-1].push(l):st.push([]));if(p.parts){const f=p.text.filter(Boolean);st.length=0;let i=0;for(const n of p.parts)st.push(f.slice(i,i+=n))}else if(id==='tsar'||id==='vsadnik'){const f=p.text.filter(Boolean);st.length=0;for(let i=0;i<f.length;i+=4)st.push(f.slice(i,i+4))}
- let k=0;page('poem',s.title,`<div class="dark"><h2>${s.title}</h2><p class="mute">${s.author}${p.excerpt?'. '+p.excerpt:''}</p>${p.note?`<p class="mute">${p.note}</p>`:''}<div class="row snd" id="zv" hidden></div>${p.audio?`<div class="row snd">${voice(p.audio[0],p.alab?'Один чтец':'Первый чтец')}${voice(p.audio[1],p.alab||'Второй чтец')}</div>`:''}<div id="ln" style="margin-top:22px"></div><div class="row"><button class="btn" id="mo">Открыть строки</button></div></div>`);
+ let k=0;page('poem',s.title,`<div class="dark${p.img?' read':''}"><div class="hd2"><h2>${s.title}</h2><p class="mute">${s.author}${p.excerpt?'. '+p.excerpt:''}</p>${p.note?`<p class="mute">${p.note}</p>`:''}<div class="row snd" id="zv" hidden></div>${p.audio?`<div class="row snd">${voice(p.audio[0],p.alab?'Один чтец':'Первый чтец')}${voice(p.audio[1],p.alab||'Второй чтец')}</div>`:''}</div>${p.img?`<img class="rp" src="img/${p.img}.jpg${V}" alt="Силуэтный рисунок к стихотворению «${s.title}»">`:''}<div class="tx"><div id="ln" style="margin-top:22px"></div><div class="row"><button class="btn" id="mo">Открыть строки</button></div></div></div>`);
  let zu=null;const parts=()=>{if(zu&&zu.length===1&&zu[0][1].length===st.length&&st.length>1)$$('[data-part]').forEach(d=>{if(!d.firstChild)d.innerHTML=blobBtn([zu[0][1][d.dataset.part]],'Послушать эту часть','g sm')})};
  if(p.zv)zvuk(p).then(z=>{const b=$('#zv');if(!b||view!=='poem')return;b.hidden=false;zu=z;b.innerHTML=z?z.map(([l,u])=>blobBtn(u,l)).join(''):'<p class="mute" style="margin:0">Чтение ещё в пути. Открой Музей, подожди пару минут и вернись сюда.</p>';parts()});
  $('#mo').onclick=()=>{if(k===st.length)return see();$('#ln').insertAdjacentHTML('beforeend',`<div class="fade" style="margin-bottom:20px">${verse(st[k])}<div class="snd" data-part="${k}"></div></div>`);k++;parts();$('#mo').textContent=k===st.length?'Что ты увидел?':'Дальше';$('#mo').scrollIntoView({block:'end',behavior:'smooth'})};
