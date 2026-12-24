@@ -241,7 +241,14 @@ async function loadDnev() {
 async function putDnev(file) {
   const say = t => { const el = document.getElementById('dnevs'); if (el) el.textContent = t; };
   let j; try { j = JSON.parse(await file.text()); } catch (e) {}
-  if (!dnOk(j) || !j.m) return say('Это не тот файл. Нужен semeynaya-polka-dnevnik.json.');
+  if (!dnOk(j)) return say('Это не тот файл. Нужен semeynaya-polka-dnevnik.json.');
+  if (!j.m) { /* дополнение без рисунков: новые тексты к уже загруженной полке */
+    say('Сохраняю…');
+    try { const id = FAMILY + '-dnevnik', cur = await (await polkaCall('museum_get', { p_id: id })).json();
+      if (!dnOk(cur) || cur.rev !== j.rev) return say('Сначала загрузите основной файл: semeynaya-polka-dnevnik.json. Дополнение тогда не нужно, оно уже внутри.');
+      await polkaCall('museum_put', { p_id: id, p_data: j }); const back = await (await polkaCall('museum_get', { p_id: id })).json(); if (!dnOk(back) || !back.f) throw 0;
+      await dnPut(await caches.open('museum-private'), 'polka', JSON.stringify(back), 'application/json'); say('Готово. Новые факты добавлены, рисунки на месте.');
+    } catch (e) { say('Не сохранилось. Проверьте интернет и выберите файл ещё раз.'); } return; }
   const M = j.m, names = Object.keys(j.media); delete j.m; if (names.some(n => !M[n])) return say('Файл неполный. Скачайте его ещё раз.');
   say('Сохраняю…');
   try { const c = await caches.open('museum-private'); let done = 0;
@@ -541,7 +548,7 @@ function question(id, box) {
     else { Q.kind = 'Формат 610: пропуск в стихах'; Q.big = e.gap; Q.prompt = 'Верни пропущенное слово.'; Q.keys = e.wk; }
   } else if (e.t === 'art' && e.g === 'dnev') {
     const ds = others.filter(x => x.g === 'dnev'); Q.reveal = e.name + ' — ' + e.why; Q.fact = e.fact;
-    if (F === 1) { Q.kind = 'Дневник великих'; Q.typed = false; Q.img = e.img; Q.big = e.rem; Q.prompt = 'Чей это дневник?'; Q.options = pickDistr(e.name, [ds.filter(x => x.grp === e.grp).map(x => x.name), ds.map(x => x.name)]); Q.answer = e.name; }
+    if (F === 1) { Q.kind = 'Дневник великих'; Q.typed = false; Q.img = e.img; Q.big = e.m; Q.prompt = 'К кому обращается учитель?'; Q.options = pickDistr(e.name, [ds.filter(x => x.grp === e.grp).map(x => x.name), ds.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 2) { Q.kind = 'Почему это смешно?'; Q.typed = false; Q.big = e.rem; Q.prompt = e.name + '. На чём держится шутка?'; Q.options = pickDistr(e.why, [e.w]); Q.answer = e.why; }
     else { Q.kind = F === 3 ? 'Вспомни сам' : 'Формат 610: узнай по приметам'; Q.img = F === 3 ? e.img : ''; Q.prompt = e.clue3 + '. Кто это? Напиши.'; Q.keys = e.key; }
   } else if (e.t === 'art') {

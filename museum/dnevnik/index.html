@@ -28,6 +28,7 @@ main{max-width:1000px;margin:auto;padding:0 16px 80px}
 .cover{display:block;width:100%;max-height:52vh;object-fit:contain;margin-top:8px}
 .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end;margin-top:8px}@media(max-width:760px){.hero{grid-template-columns:1fr;gap:8px}}
 .rem{color:var(--red);font:clamp(26px,6.4vw,34px)/1.35 Marck,cursive;margin:0;overflow-wrap:break-word}
+.ink{color:inherit;margin:8px 0}
 .sheet{background:repeating-linear-gradient(#fff 0 45px,var(--ln) 45px 46px);padding:0 0 1px}.sheet .rem{line-height:46px;padding-top:4px}
 .kind{color:var(--ink2);font-size:16px;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
@@ -44,7 +45,7 @@ main{max-width:1000px;margin:auto;padding:0 16px 80px}
 .lab{border:2px solid var(--ink);border-radius:4px;padding:1px 9px;font-weight:700;white-space:nowrap}.lab.l{border-style:dashed}.lab.s{border-style:dotted}
 .big{font-size:19px;line-height:1.6;max-width:62ch}
 .src{font-size:15px;color:var(--ink2);overflow-wrap:anywhere}details{margin:12px 0}summary{cursor:pointer;min-height:44px;padding:9px 0;text-decoration:underline;text-underline-offset:4px}
-.ask{background:var(--soft);padding:12px 16px;margin:16px 0}.ask b{display:block}
+.ask{background:var(--soft);padding:12px 16px;margin:16px 0}.ask b{display:block}.ask .src{margin:8px 0 0}
 .halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 26px;margin-top:8px}.hall{border:0;border-top:1px solid var(--ink);background:none;text-align:left;padding:12px 0 16px;min-height:80px}.hall:hover b{text-decoration:underline;text-underline-offset:4px}.hall b{display:block;font-size:20px}.hall span{color:var(--ink2);font-size:16px;line-height:1.35;display:block}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 10px;margin-top:10px}.ph{border:0;background:none;padding:0;text-align:center;font-size:15px;line-height:1.2}.ph i{display:block;aspect-ratio:1;border:1.5px solid var(--ink);background:#fff center/contain no-repeat;margin-bottom:5px}.ph.no{color:var(--ink2);cursor:default}.ph.no i{border:1.5px dashed #a5a19a;display:grid;place-items:center;font:34px Marck,cursive;color:#a5a19a}.ph b{color:var(--red)}
 .ge{margin:22px 0 0;font-weight:700}.ge span{font-weight:400;color:var(--ink2)}
@@ -65,7 +66,7 @@ main{max-width:1000px;margin:auto;padding:0 16px 80px}
 <body>
 <header><div class="bar"><button class="ib" id="back" aria-label="Назад">←</button><div class="t" id="tt">Дневник великих</div><span class="five" id="fv" aria-label="Красных пятёрок"></span><button class="ib snd" id="mt" aria-pressed="false" aria-label="Музыка" title="Музыка">♪</button><button class="ib" id="qt" aria-pressed="false">Тихо</button></div></header>
 <main id="m"><p style="padding-top:30px">Завуч ищет журнал…</p></main>
-<script src="data.js?v=2"></script>
-<script src="app.js?v=5"></script>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

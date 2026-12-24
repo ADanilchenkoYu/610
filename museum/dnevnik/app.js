@@ -1,7 +1,7 @@
 /* Дневник великих: ядро и залы. Данные — data.js (открытые) и семейная полка из кэша Музея (рисунки Виктора Чижикова, только по семейной ссылке). */
 (async () => {
 'use strict';
-const D = window.DNEVNIK, V = 5, DAY = 864e5, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], m = $('#m');
+const D = window.DNEVNIK, V = 6, DAY = 864e5, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], m = $('#m');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, one = a => a[Math.random() * a.length | 0];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -62,17 +62,22 @@ const pic = (id, cls = 'pic', alt = '') => PUB.has(id) ? `<img class="${cls}" sr
 const mini = id => PUB.has(id) ? `<img src="img/m_${id}.jpg?v=${V}" alt="" loading="lazy">` : `<img data-i="${(drawOf(id)[0] || {}).id}" alt="" loading="lazy">`;
 const lab = l => `<span class="lab ${l[0] === 'л' ? 'l' : l[0] === 'ш' ? 's' : ''}">${l}</span>`;
 const host = u => { try { const h = new URL(u); return h.hostname.replace(/^www\./, '') + ': ' + decodeURIComponent(h.pathname.split('/').filter(Boolean).pop() || '').replace(/_/g, ' '); } catch (e) { return u; } };
+const LIB = { 'plato.stanford.edu': 'Стэнфордская энциклопедия философии', 'iep.utm.edu': 'Интернет-энциклопедия философии', 'mathshistory.st-andrews.ac.uk': 'Университет Сент-Эндрюс, история математики', 'perseus.tufts.edu': 'Библиотека Персей, Университет Тафтса', 'penelope.uchicago.edu': 'Чикагский университет, античные тексты', 'livius.org': 'Livius, античные тексты', 'feb-web.ru': 'Фундаментальная электронная библиотека', 'nlr.ru': 'Российская национальная библиотека', 'prlib.ru': 'Президентская библиотека', 'histrf.ru': 'Российское военно-историческое общество', 'kunstkamera.ru': 'Кунсткамера', 'hermitagemuseum.org': 'Эрмитаж', 'bigenc.ru': 'Большая российская энциклопедия', 'bioslovhist.spbu.ru': 'Санкт-Петербургский университет', 'tolstoymuseum.ru': 'Музей Л. Н. Толстого', 'culture.ru': 'Культура.РФ', 'kpfu.ru': 'Казанский университет', 'cambridge.org': 'Издательство Кембриджского университета', 'assets.cambridge.org': 'Издательство Кембриджского университета', 'airandspace.si.edu': 'Смитсоновский музей авиации', 'si.edu': 'Смитсоновский институт', 'ssec.si.edu': 'Смитсоновский институт', 'eclipse.gsfc.nasa.gov': 'НАСА, каталог затмений', 'dme.mozarteum.at': 'Моцартеум, Зальцбург', 'academy.allaboutbirds.org': 'Корнеллская лаборатория орнитологии', 'grimmwelt.de': 'Музей «Гриммвельт», Кассель', 'napoleon.org': 'Фонд Наполеона', 'thejns.org': 'Журнал Neurosurgical Focus', 'pubmed.ncbi.nlm.nih.gov': 'PubMed, база медицинских статей', 'arxiv.org': 'arXiv, архив научных статей', 'dumaspere.com': 'Общество друзей Дюма', 'gallica.bnf.fr': 'Национальная библиотека Франции', 'gutenberg.org': 'Проект «Гутенберг»', 'afe.easia.columbia.edu': 'Колумбийский университет', 'folger.edu': 'Шекспировская библиотека Фолджера', 'pubsapp.acs.org': 'Американское химическое общество', 'sciencehistory.org': 'Институт истории науки', 'history.aip.org': 'Американский институт физики', 'amnh.org': 'Американский музей естественной истории', 'rijksmuseum.nl': 'Рейксмузеум, Амстердам', 'archaeology.org': 'Журнал Archaeology', 'senate.gov': 'Сенат США, исторический отдел', 'rmg.co.uk': 'Морской музей, Гринвич', 'royalsociety.org': 'Лондонское королевское общество', 'nature.com': 'Журнал Nature', 'astro.uu.se': 'Уппсальский университет', 'paper.gatech.edu': 'Музей бумаги, Технологический институт Джорджии', 'nm.cz': 'Национальный музей, Прага', 'publikace.nm.cz': 'Национальный музей, Прага', 'museidigenova.it': 'Музеи Генуи', 'premiopaganini.it': 'Конкурс имени Паганини, Генуя', 'charliechaplin.com': 'Архив Чаплина' };
+const factOf = c => c.f || (F && F.f && F.f[c.id]);
+const lib = u => { const h = new URL(u).hostname.replace(/^www\./, ''); return LIB[h] || h; };
+const fact = c => { const f = factOf(c); return f ? `<div class="ask"><b>Знаешь ли ты?</b>${esc(f[0])}<p class="src">${f[1].map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(lib(u))}</a>`).join('<br>')}</p></div>` : ''; };
 const src = c => `<details><summary>Откуда это известно</summary><p class="src">${c.s.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(host(u))}</a>`).join('<br>')}</p></details>`;
 const link = c => c.l ? `<p>Продолжение в Музее: <a href="../${c.l[0]}/">«${c.l[1]}»</a></p>` : '';
 /* экскурс завуча после ответа */
 const excursion = (c, o = {}) => `<h2>${c.full}<small>${dot(c.yrs)} ${dot(c.land)} ${c.who[0].toUpperCase() + c.who.slice(1)}, ${c.deed}.</small></h2>
  ${c.key && !o.nokey ? `<p><b>В чём шутка.</b> ${c.key}.</p><p>${lab(c.lab)} ${c.ln}.</p>` : ''}<p class="big">${c.x || F.e[c.id]}</p>
- <div class="row">${c.x ? say('e_' + c.id, 'Послушать завуча') : F.media['z_' + c.id] ? say('z_' + c.id, 'Послушать завуча') : ''}</div><div class="ask"><b>Вопрос на перемену</b>${c.q}</div>${src(c)}${link(c)}`;
+ <div class="row">${c.x ? say('e_' + c.id, 'Послушать завуча') : F.media['z_' + c.id] ? say('z_' + c.id, 'Послушать завуча') : ''}</div>${fact(c)}<div class="ask"><b>Вопрос на перемену</b>${c.q}</div>${src(c)}${link(c)}`;
 
 /* ---------- вопросы ----------
    Каждый вопрос: {id, kind, draw(box, done)}; done(ok, pts) вызывается один раз, когда вопрос закрыт. */
 const near = (c, pool, n) => { const s = shuffle(pool.filter(x => x.id !== c.id)); s.sort((a, b) => ((b.grp === c.grp) + (Math.abs(b.e1 - c.e1) < 150)) - ((a.grp === c.grp) + (Math.abs(a.e1 - c.e1) < 150))); return shuffle([...s.slice(0, n - 1), one(s.slice(n - 1, n + 6))]); };
-const remark = c => `<p class="kind">${c.gen[0].toUpperCase() + c.gen.slice(1)}</p><div class="sheet"><p class="rem">${c.r}</p></div>`;
+/* реплика учителя: в вопросе имя пропущено, в ответе стоит */
+const remark = (c, hide) => `<p class="rem ink">${esc(hide ? c.m : c.r)}</p>`;
 /* общий ход: первая ошибка — мягкая подсказка, вторая — ответ и экскурс */
 function choose(box, opts, right, hint, end) {
   let bad = 0; const ops = $('.ops', box), msg = $('.say', box);
@@ -88,13 +93,12 @@ const answer = (box, html) => { const a = document.createElement('div'); a.class
 
 const qWho = c => ({ id: c.id, kind: 'who', draw(box, done) {
   let cl = 0; const opts = shuffle([c.n, ...near(c, C, 3).map(x => x.n)]);
-  box.innerHTML = `<div class="q">${pic(c.id, 'pic', 'Рисунок к замечанию')}<div><h2>Чей это дневник?</h2>${remark(c)}<ul class="cl"></ul><button class="btn g" id="ul">Взять улику</button><div class="ops two"></div><p class="say" role="status"></p></div></div>`;
+  box.innerHTML = `<div class="q">${pic(c.id, 'pic', 'Рисунок к реплике')}<div><h2>Кто этот ученик?</h2>${remark(c, 1)}<ul class="cl"></ul><button class="btn g" id="ul">Взять улику</button><div class="ops two"></div><p class="say" role="status"></p></div></div>`;
   const more = () => { if (cl < c.c.length) { $('.cl', box).insertAdjacentHTML('beforeend', `<li>${c.c[cl++]}</li>`); } if (cl >= c.c.length) $('#ul', box).disabled = true; };
   $('#ul', box).onclick = more;
-  $('#ul', box).insertAdjacentHTML('afterend', ' ' + say('r_' + c.id, 'Прочесть вслух'));
   choose(box, opts, c.n, () => { more(); return 'Не он. Вот ещё улика.'; }, (first, ok) => {
     const pts = ok ? Math.max(1, 3 - cl) : 0; $('#ul', box).remove(); S.solved++; note(c.id, first, 'who');
-    answer(box, (pts ? `<p class="five b">${'5 '.repeat(pts)}</p>` : '') + excursion(c)); done(first, pts); });
+    answer(box, (pts ? `<p class="five b">${'5 '.repeat(pts)}</p>` : '') + remark(c) + excursion(c)); done(first, pts); });
 } });
 const qWhy = c => ({ id: c.id, kind: 'why', draw(box, done) {
   box.innerHTML = `<div class="q">${pic(c.id, 'pic', c.n)}<div><h2>Почему это смешно?</h2><p class="kind">${c.full}</p>${remark(c)}<div class="ops"></div><p class="say" role="status"></p></div></div>`;
@@ -151,7 +155,7 @@ function finish(title, pts, marks, after, again) {
   let gift = null; if (S.solved >= (S.gift + 1) * 5) { gift = C.find(c => !met(c.id)); S.gift = Math.floor(S.solved / 5); if (gift) S.h[gift.id] = { ok: 0, bad: 0, g: 1 }; } save();
   page('end', title, `<p class="score">${r === 1 ? '5' : r >= .75 ? '5 −' : r >= .5 ? '4' : '3 +'}</p><h2>${r === 1 ? 'Замечаний нет' : r >= .5 ? 'Хороший урок' : 'Трудный урок. Так тоже учатся'}</h2>
    <p>С первого раза: ${good} из ${marks.length}. Красных пятёрок за урок: ${pts}.</p>${missed.size ? `<p>Вернутся в другом задании: ${[...missed].map(i => B[i].n).join(', ')}.</p>` : ''}
-   ${gift ? `<h3>К нам новенький</h3><div class="q">${pic(gift.id, 'pic', gift.n)}<div>${remark(gift)}<p><b>${gift.full}</b>, ${gift.who}. Пять разгаданных дневников открыли его личное дело.</p><button class="btn g" data-p="${gift.id}">Открыть дело</button></div></div>` : ''}
+   ${gift ? `<h3>К нам новенький</h3><div class="q">${pic(gift.id, 'pic', gift.n)}<div>${remark(gift)}<p><b>${gift.full}</b>, ${gift.who}. Пять разгаданных героев открыли его личное дело.</p><button class="btn g" data-p="${gift.id}">Открыть дело</button></div></div>` : ''}
    <div class="row"><button class="btn" id="ag">Ещё урок</button><button class="btn g" id="hm">В учительскую</button></div>`);
   if (r === 1 && musOn) speak('k_fin'); $('#ag').onclick = again; $('#hm').onclick = home;
 }
@@ -174,7 +178,7 @@ function daily() {
 }
 const best = (k, r) => { S.best[k] = Math.max(S.best[k] || 0, Math.round(r * 100)); };
 const HALLS = [
-  { k: 'who', t: 'Чей дневник?', s: 'Узнай ученика по замечанию. Без улик пятёрок больше', q: () => line(6).map(qWho) },
+  { k: 'who', t: 'Кто этот ученик?', s: 'Узнай по рисунку и реплике учителя. Без улик пятёрок больше', q: () => line(6).map(qWho) },
   { k: 'why', t: 'Почему это смешно?', s: 'Найди, на чём держится шутка', q: () => line(6).map(qWhy) },
   { k: 'lab', t: 'Правда, легенда или шутка?', s: 'Красиво — ещё не значит было', q: () => { const T = shuffle(TALES()), g = l => T.filter(x => x[2] === l); return shuffle([...g('правда').slice(0, 3), ...g('легенда').slice(0, 3), ...g('шутка').slice(0, 2)]).map(qLab); } },
   { k: 'era', t: 'Рассади класс', s: 'Сначала по векам, потом по партам: кто с кем мог дружить', q: () => [qEra(), ...shuffle(PAIRS()).slice(0, 5).map(qPair)] },
@@ -191,7 +195,7 @@ function sheet() {
    <div class="tk"><p>2. О ком это? Напиши фамилию. 8 баллов</p>${U.map((c, i) => `<div class="l1"><span>${dot(c.c[1])} ${dot(c.c[0])}</span>${inp('b' + i, 'Имя ' + (i + 1))}</div>`).join('')}</div>
    <div class="tk"><p>3. Правда, легенда или шутка? 4 балла</p>${T.map((t, i) => `<div class="l1"><span>${B[t[0]].n}. ${t[1]}.</span>${sel('c' + i, 'Ответ ' + (i + 1), ['правда', 'легенда', 'шутка'])}</div>`).join('')}</div>
    <div class="tk"><p>4. Расставь от самого древнего к самому новому: 1, 2, 3, 4. 4 балла</p>${O.map((c, i) => `<div class="l1"><span>${c.full}</span>${sel('d' + i, c.n, ['1', '2', '3', '4'])}</div>`).join('')}</div>
-   <div class="tk"><p>5. Объясни шутку. 8 баллов</p>${J.map((c, i) => `<div style="margin:14px 0"><span>${c.n}. «${c.r}»</span>${sel('e' + i, 'Объяснение ' + (i + 1), jo[i])}</div>`).join('')}</div>
+   <div class="tk"><p>5. Объясни шутку. 8 баллов</p>${J.map((c, i) => `<div style="margin:14px 0"><span>${c.r}</span>${sel('e' + i, 'Объяснение ' + (i + 1), jo[i])}</div>`).join('')}</div>
    <div class="row" style="margin-top:26px"><button class="btn" id="ck">Сдать лист</button></div></div><div id="f"></div>`);
   missed = new Set(); $('#ck').onclick = () => { const E = $$('.blank input,.blank select').filter(x => !x.value).length; if (E && !$('#ck').dataset.w) { $('#ck').dataset.w = 1; $('#ck').textContent = 'Всё равно сдать'; return toast('Пустых мест: ' + E + '. За попытку баллы не снимают.'); }
     let got = 0; const ck = (i, ok, right, p, id) => { const e = $('#' + i); e.disabled = true; if (ok) got += p; e.insertAdjacentHTML('afterend', `<span class="rt">${ok ? '✓' : esc(right)}</span>`); if (id) note(id, ok, 'type'); };
@@ -202,21 +206,21 @@ function sheet() {
 
 /* ---------- личные дела ---------- */
 function passport(id) { const c = B[id], dr = drawOf(id); if (!S.h[id]) { S.h[id] = { ok: 0, bad: 0, g: 1 }; save(); }
-  page('pass', c.n, `<div class="q">${pic(id, 'pic', c.n)}<div>${c.r ? remark(c) + `<div class="row">${say('r_' + id, 'Прочесть вслух')}</div>` : ''}<p>${lab(c.t[1])} ${c.t[0]}: ${c.t[2]}.</p>${dr.length ? `<div class="row">${dr.map(d => `<button class="btn g" data-d="${d.id}">Рисунок Виктора Чижикова</button>`).join('')}</div>` : ''}</div></div><div class="ans">${excursion(c)}</div><div class="row"><button class="btn g" id="hm">В учительскую</button></div>`);
+  page('pass', c.n, `<div class="q">${pic(id, 'pic', c.n)}<div>${c.r ? remark(c) : ''}<p>${lab(c.t[1])} ${c.t[0]}: ${c.t[2]}.</p>${dr.length ? `<div class="row">${dr.map(d => `<button class="btn g" data-d="${d.id}">Рисунок Виктора Чижикова</button>`).join('')}</div>` : ''}</div></div><div class="ans">${excursion(c)}</div><div class="row"><button class="btn g" id="hm">В учительскую</button></div>`);
   $$('[data-d]').forEach(b => b.onclick = () => drawing(b.dataset.d)); $('#hm').onclick = home; }
 const face = c => met(c.id) ? `<button class="ph" data-p="${c.id}"><i ${PUB.has(c.id) ? `style="background-image:url(img/m_${c.id}.jpg?v=${V})"` : `data-bg="${drawOf(c.id)[0].id}"`}></i>${c.n}${S.h[c.id].ok ? ' <b>5</b>' : ''}</button>` : '<div class="ph no"><i>?</i>ещё в коридоре</div>';
 const bg = () => $$('[data-bg]').forEach(async e => { e.style.backgroundImage = `url(${await media('i_' + e.dataset.bg)})`; });
 
 /* ---------- Зал Чижикова: только по семейной ссылке ---------- */
 const E = id => F.e[id] || B[id].x, zz = id => F.media['z_' + id] ? say('z_' + id, 'Послушать про: ' + B[id].n) : '';
-const about = d => d.h.map(id => `<p class="big"><b>${B[id].n}.</b> ${E(id)}</p>`).join('') + `<div class="row">${d.h.map(zz).join('')}</div>`;
-const cap = d => `<p class="rem" style="color:inherit">${esc(d.cap)}</p>`;
+const about = d => d.h.map(id => `<p class="big"><b>${B[id].n}.</b> ${E(id)}</p>`).join('') + `<div class="row">${d.h.map(zz).join('')}</div>` + d.h.map(id => fact(B[id])).join('');
+const cap = d => `<p class="rem ink">${esc(d.cap)}</p>`;
 const dpic = (d, c = 'pic') => `<img class="${c}" data-i="${d.id}" alt="Рисунок Виктора Чижикова">`;
 const who = d => d.h.map(h => B[h].n).join(' и ');
 /* угадать, кого нарисовал художник: рисунок и подпись без имени видны сразу, улики по кнопке; если герой уже угадан, имя пишут сами */
 const DUO = () => F.draw.filter(d => d.h.length > 1 || d.id === 'grimm');
 const qFace = d => ({ id: d.h[0], d, kind: 'face', draw(box, done) { const c = B[d.h[0]], duo = DUO().includes(d), wr = (S.f || {})[d.id] && !duo, H = c.c; let hn = 0, bad = 0;
-  box.innerHTML = `<div class="q">${dpic(d)}<div><h2>${duo ? 'Кого нарисовал Чижиков? Их двое' : 'Кого нарисовал Чижиков?'}</h2><p class="rem" style="color:inherit">${esc(d.m)}</p><ul class="cl"></ul><button class="btn g" id="ul">Взять улику</button>${wr ? '<form class="row"><input class="tx" style="min-height:50px;border:2px solid;border-radius:6px;padding:6px 12px;flex:1 1 200px;min-width:0" aria-label="Имя героя" placeholder="Напиши, кто это" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn">Ответить</button></form>' : '<div class="ops two"></div>'}<p class="say" role="status"></p></div></div>`;
+  box.innerHTML = `<div class="q">${dpic(d)}<div><h2>${duo ? 'Кого нарисовал Чижиков? Их двое' : 'Кого нарисовал Чижиков?'}</h2><p class="rem ink">${esc(d.m)}</p><ul class="cl"></ul><button class="btn g" id="ul">Взять улику</button>${wr ? '<form class="row"><input class="tx" style="min-height:50px;border:2px solid;border-radius:6px;padding:6px 12px;flex:1 1 200px;min-width:0" aria-label="Имя героя" placeholder="Напиши, кто это" autocomplete="off" autocapitalize="words" spellcheck="false"><button class="btn">Ответить</button></form>' : '<div class="ops two"></div>'}<p class="say" role="status"></p></div></div>`;
   const ul = $('#ul', box), more = () => { if (hn >= H.length) return; $('.cl', box).insertAdjacentHTML('beforeend', `<li>${H[hn++]}</li>`); if (hn >= H.length) ul.disabled = true; }; ul.onclick = more;
   const hint = () => { more(); return duo ? 'Не они. Вот улика.' : 'Не он. Вот улика.'; };
   const end = (first, ok) => { const pts = ok ? Math.max(1, 3 - hn) : 0; ul.remove(); d.h.forEach(h => note(h, first, 'face')); if (ok) (S.f = S.f || {})[d.id] = 1; S.solved++; save();
@@ -258,14 +262,14 @@ function two() { const [a, b] = drawOf('tolstoy'); page('two', 'Два Толс�
 function home() {
   const n = ALL.filter(c => met(c.id)).length, tot = D.total[F ? 1 : 0], dn = S.day === today(), dy = new Date(), day = C[(Math.floor((dy - dy.getTimezoneOffset() * 6e4) / DAY)) % C.length];
   page('home', 'Дневник великих', `<img class="cover" src="img/oblozhka.jpg?v=${V}" alt="Школьный коридор: мимо завуча бегут ученики из разных эпох">
-  <div class="hero"><div><h1>Дневник великих</h1><p class="big">${dn ? 'Сегодняшний урок уже был. Можно остаться на второй.' : 'Все они тоже учились. И все получали замечания. Угадай, чей это дневник и что тут смешного.'}</p></div><div class="row"><button class="btn" id="go">${dn ? 'Ещё урок' : 'Начать урок'}</button>${say('k_privet', 'Знакомство с завучем')}</div></div>
-  <h3>Замечание дня</h3><div class="sheet"><p class="rem">${day.r}</p></div><details><summary>Чьё?</summary><p><b>${day.full}.</b> ${day.key}.</p><button class="btn g" data-p="${day.id}">Открыть личное дело</button></details>
+  <div class="hero"><div><h1>Дневник великих</h1><p class="big">${dn ? 'Сегодняшний урок уже был. Можно остаться на второй.' : 'Все они тоже учились. И всем доставалось от учителей. Угадай, кто на рисунке и что тут смешного.'}</p></div><div class="row"><button class="btn" id="go">${dn ? 'Ещё урок' : 'Начать урок'}</button>${say('k_privet', 'Знакомство с завучем')}</div></div>
+  <h3>Реплика дня</h3>${remark(day, 1)}<details><summary>К кому обращаются?</summary><p><b>${day.full}.</b> ${day.key}.</p><button class="btn g" data-p="${day.id}">Открыть личное дело</button></details>
   <h3>Кабинеты</h3><div class="halls">${F ? `<button class="hall" id="zl"><b>Зал Чижикова</b><span>Угадай, кто на рисунке. Угадано ${guessed()} из 31. Только для семьи</span></button>` : ''}${HALLS.map((h, i) => `<button class="hall" data-h="${i}"><b>${h.t}</b><span>${h.s}${S.best[h.k] ? `. Лучший результат: ${S.best[h.k]} %` : ''}</span></button>`).join('')}</div>
   <h3>Личные дела</h3><p>Открыто: ${n}. Всего в списке школы ${tot} великих, это все, кого вспоминали листы гимназии${F ? ', и герои рисунков Виктора Чижикова' : ''}. Сейчас учатся ${ALL.length}, остальные придут позже.</p>
   ${S.jokes >= 10 ? '<p class="five">Завуч улыбнулась</p>' : `<p>Завуч улыбнётся после десяти объяснённых шуток. Пока их ${S.jokes}.</p>`}
   ${D.G.map(([g, t]) => { const L = ALL.filter(c => c.grp === g); return `<p class="ge">${t} <span>${L.length ? L.filter(c => met(c.id)).length + ' из ' + L.length : 'фотографируются в следующем выпуске'}</span></p>${L.length ? `<div class="album">${L.map(face).join('')}</div>` : ''}`; }).join('')}
   <h3>О квизе</h3><details><summary>Кто это придумал и нарисовал</summary>${F ? '<p>31 рисунок и подписи к ним — Виктор Чижиков, «Великие за партами». Остальные рисунки созданы специально для квиза в близкой графической манере, это не работы художника.</p>' : '<p>Придумано под впечатлением от серии Виктора Чижикова <a href="https://old-crocodile.livejournal.com/12787.html" target="_blank" rel="noopener">«Великие за партами»</a>. Рисунки созданы специально для квиза, это не работы художника.</p>'}
-  <p>Рисунки и голос завуча Клио Зевсовны сделаны в ElevenLabs, музыка в Suno. Все замечания выдуманы: в школьных дневниках их не было. Что в них правда, а что нет, подписано после каждого ответа, там же источники.</p></details>
+  <p>Рисунки и голос завуча Клио Зевсовны сделаны в ElevenLabs, музыка в Suno. Все школьные реплики выдуманы. Что в них правда, а что нет, подписано после каждого ответа, там же источники.</p></details>
   <details><summary>Для взрослого</summary><p>Один урок в день, минут шесть. Ошибки возвращаются в конце урока, а потом через 1, 3, 7 и 14 дней и каждый раз в другом задании. «Вопрос на перемену» лучше обсудить вслух.</p><p>На что это похоже на листах гимназии: узнать человека по приметам, объяснить смысл выражения или шутки, отличить факт от вымысла, найти на рисунке лишнее для той эпохи, расставить по времени. Задания свои, баллы на «Листе 610» учебные.</p></details>`);
   bg(); $('#go').onclick = daily; if ($('#zl')) $('#zl').onclick = zal; $$('[data-h]').forEach(b => b.onclick = () => HALLS[b.dataset.h].go());
 }
