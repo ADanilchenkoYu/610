@@ -48,6 +48,10 @@ main{max-width:1000px;margin:auto;padding:0 16px 80px}
 .ask{background:var(--soft);padding:12px 16px;margin:16px 0}.ask b{display:block}.ask .src{margin:8px 0 0}
 .halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 26px;margin-top:8px}.hall{border:0;border-top:1px solid var(--ink);background:none;text-align:left;padding:12px 0 16px;min-height:80px}.hall:hover b{text-decoration:underline;text-underline-offset:4px}.hall b{display:block;font-size:20px}.hall span{color:var(--ink2);font-size:16px;line-height:1.35;display:block}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px 10px;margin-top:10px}.ph{border:0;background:none;padding:0;text-align:center;font-size:15px;line-height:1.2}.ph i{display:block;aspect-ratio:1;border:1.5px solid var(--ink);background:#fff center/contain no-repeat;margin-bottom:5px}.ph.no{color:var(--ink2);cursor:default}.ph.no i{border:1.5px dashed #a5a19a;display:grid;place-items:center;font:34px Marck,cursive;color:#a5a19a}.ph b{color:var(--red)}
+.q h2 small{display:block;font-size:17px;font-weight:400;line-height:1.4;color:var(--ink2);margin-top:4px}@media(max-width:760px){.meet .pic{max-height:32vh}}
+.album,.seat,.halls{align-items:start}button.ph.no{cursor:pointer}button.ph.no:hover i,button.ph.no:hover{color:var(--ink)}.ph.wait i{border-style:dashed;opacity:.6}.ph small{color:var(--ink2)}.hall[disabled]{cursor:default;color:var(--ink2)}.hall[disabled]:hover b{text-decoration:none}
+/* перекличка: шесть портретов, по три в ряд */
+.seat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:16px 0;max-width:640px}.seat .ph{min-height:48px;overflow-wrap:anywhere}.seat .ph:hover:not([disabled]) i{outline:2px solid var(--ink)}.seat .ph.no{color:var(--ink2);text-decoration:line-through}.seat .ph.no i{display:block;opacity:.35}.seat .ph.ok{color:var(--red);font-weight:700}.seat .ph.ok i{border-color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}.seat .ph[disabled]{cursor:default}
 .ge{margin:22px 0 0;font-weight:700}.ge span{font-weight:400;color:var(--ink2)}
 #ul,#ul+.btn{margin:10px 8px 8px 0}
 .eye{position:relative;margin-top:10px;cursor:crosshair}.eye img{display:block;width:100%}.eye u{position:absolute;border:4px solid var(--red);border-radius:50%;pointer-events:none}
@@ -66,7 +70,8 @@ main{max-width:1000px;margin:auto;padding:0 16px 80px}
 <body>
 <header><div class="bar"><button class="ib" id="back" aria-label="Назад">←</button><div class="t" id="tt">Дневник великих</div><span class="five" id="fv" aria-label="Красных пятёрок"></span><button class="ib snd" id="mt" aria-pressed="false" aria-label="Музыка" title="Музыка">♪</button><button class="ib" id="qt" aria-pressed="false">Тихо</button></div></header>
 <main id="m"><p style="padding-top:30px">Завуч ищет журнал…</p></main>
-<script src="data.js?v=23"></script>
-<script src="app.js?v=23"></script>
+<script src="data.js?v=24"></script>
+<script src="suflyor.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>
