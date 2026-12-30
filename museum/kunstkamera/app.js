@@ -1,7 +1,7 @@
 'use strict';
 /* Кунсткамера слов. Каждый выпуск — запись в data.js и папка с картинками и звуком. Счёта и таймера нет: ошибку ведущий закрывает отрывком из книги. */
 {
-const V = '?v=2', $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const V = '?v=3', $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ISS = window.KUNST, app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -25,7 +25,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-au]'
 
 /* ---------- окно ---------- */
 function open(html) { hush(); if (kino) kino.pause(); dlg.innerHTML = '<button class="x" aria-label="Закрыть">×</button><div class="d">' + html + '</div>'; $('.x', dlg).onclick = () => dlg.close(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
-dlg.addEventListener('close', hush);
+dlg.addEventListener('close', () => { hush(); if (dlg.classList.contains('cine')) { dlg.classList.remove('cine'); dlg.innerHTML = ''; } });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
 /* ---------- шкаф ---------- */
@@ -92,6 +92,12 @@ function oddDraw() {
   $('#nx').onclick = () => { odd = (odd + 1) % I.odd.length; oddDraw(); };
 }
 
+/* ---------- фильм и мультфильм: плеер YouTube грузится только по нажатию ---------- */
+function cinema(f) {
+  open(`<h2 id="dt">${f.t}</h2><div class="scr"><iframe src="https://www.youtube-nocookie.com/embed/${f.y}?autoplay=1&rel=0&playsinline=1&hl=ru" title="${f.t}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="yes">Не включается? Открой <a href="https://www.youtube.com/watch?v=${f.y}" target="_blank" rel="noopener">на YouTube</a> или <a href="${f.r}" target="_blank" rel="noopener">на Rutube</a>. Лучшая картинка: шестерёнка, «Качество», 1080p.</p>`);
+  dlg.classList.add('cine');
+}
+
 /* ---------- страница выпуска ---------- */
 function issue(id) {
   I = ISS.find(x => x.id === id); W = Object.fromEntries(I.words.map(w => [w.k, w])); odd = 0; const today = new Date().toLocaleDateString('sv');
@@ -103,6 +109,7 @@ function issue(id) {
   <section><h2>Почта от беглецов</h2><p class="sub">Шестеро прислали открытки. Дед Матвей прочитает их вслух.</p><div class="mail">${mail.map((w, i) => `<button class="pc" data-w="${w.k}" style="--a:${T[i % 6]}deg"><img src="${img(w.m.i + '.jpg')}" alt="" loading="lazy" style="object-position:${w.m.o || '50% 50%'}"><span>${w.n}<em></em></span></button>`).join('')}</div></section>
   <section><h2>Сама книга</h2><p class="sub">${I.by}. «${I.t}». Лучше всего читать вслух, вечером и вдвоём. Если бумажной книги нет под рукой, <a href="${I.book}" target="_blank" rel="noopener">вот повесть целиком</a>.</p></section>
   <section class="ksec" hidden></section>
+  ${I.film ? `<section class="afi"><h2>А теперь в кино</h2><p class="sub">Сначала книга, потом экран: так видно, что придумал Гоголь, а что режиссёр. Смотрите вместе со взрослыми.</p><div class="bil">${I.film.map(f => `<article><button class="pos" data-film="${f.k}" aria-label="Смотреть: ${f.t}"><img src="${img(f.i)}" alt="" loading="lazy"><span class="pt"><b>${f.t}</b></span><i class="pp" aria-hidden="true"></i></button><div class="pi"><h3>${f.s}</h3><p class="pm">${f.m}</p><p>${f.d}</p><p class="pq">${f.q}</p><div class="row"><button class="btn" data-film="${f.k}">Смотреть</button><a class="btn q" href="${f.r}" target="_blank" rel="noopener">Открыть на Rutube</a></div><details><summary>Чем отличаются копии</summary><p>${f.n}</p></details></div></article>`).join('')}</div></section>` : ''}
   <section class="odd"></section>
   <section class="gog"><img src="${img('c7.jpg')}" alt="Кузнец летит на чёрте над ночной Диканькой" loading="lazy"><div><h2>Куда пойдём?</h2><p class="sub">Выбирай сам. Можно и никуда.</p>${snd(I.go.au, 'Послушать деда Матвея')}</div><div class="go" style="grid-column:1/-1">${I.go.l.map(g => { const d = (g.when || []).filter(x => x[0] >= today).map(x => x[1]);
     return g.when && !d.length ? '' : `<div><h3>${g.t}</h3><p>${g.d}${d.length ? ' ' + d.join(' или ') + '.' : ''}</p>${g.u ? `<a href="${g.u}" target="_blank" rel="noopener">Сайт с расписанием</a>` : ''}</div>`; }).join('')}</div></section>
@@ -111,6 +118,7 @@ function issue(id) {
   $('#slovo').value = st().slovo; $('#slovo').onchange = e => { st().slovo = e.target.value; save(); };
   $$('.med button').forEach((b, i) => b.onclick = () => { st().sled[i] = st().sled[i] ? 0 : 1; b.setAttribute('aria-pressed', !!st().sled[i]); save(); });
   $$('.pc').forEach(b => b.onclick = () => show(b.dataset.w));
+  $$('[data-film]').forEach(b => b.onclick = () => cinema(I.film.find(f => f.k === b.dataset.film)));
   $('#fin').onclick = finale; $('#again').onclick = () => { st().f = []; st().miss = []; save(); cabinet(); };
   cabinet(); oddDraw();
   if (I.kino && window.KINO) kino = KINO($('.ksec'), I.id, I.kino, st, save, hush);

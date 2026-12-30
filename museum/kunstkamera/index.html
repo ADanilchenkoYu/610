@@ -66,6 +66,14 @@ dialog::backdrop{background:rgba(5,10,28,.78)}
 .yes{margin:12px 0;font-size:19px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .ph{font:400 clamp(34px,8vw,64px)/1.15 Yes;color:var(--r);text-align:center;margin:20px 0}
 .isl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px;padding-top:70px}.isl a{text-decoration:none}.isl img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:35% 50%;display:block;margin-bottom:10px}
+.bil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:36px 32px}.bil article{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+.pos{position:relative;display:block;width:calc(100% - 18px);margin:9px;padding:0;border:0;aspect-ratio:2/3;background:#060b1c;overflow:hidden;border-radius:4px;box-shadow:0 0 0 7px var(--p),0 0 0 9px var(--r),0 14px 34px #0009;container-type:inline-size}
+.pos img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}.pos:hover img{transform:scale(1.04)}
+.pt{position:absolute;inset:0 0 auto;padding:9cqw 6cqw 14cqw;background:linear-gradient(#0a1638d9,#0a163800);text-align:center;color:var(--w);text-wrap:balance}.pt b{font:400 11.5cqw/1.08 Yes;text-shadow:0 2px 10px #000a}
+.pp{position:absolute;left:50%;bottom:8cqw;width:24cqw;height:24cqw;margin-left:-12cqw;border-radius:50%;background:var(--g);box-shadow:0 6px 22px #000a}.pp:after{content:"";position:absolute;left:39%;top:29%;border-left:8cqw solid #2a1503;border-top:5cqw solid transparent;border-bottom:5cqw solid transparent}
+.pi{padding-top:6px}.pi h3{font-size:23px;color:var(--g);margin-bottom:6px;text-wrap:balance}.pi p+p{margin-top:10px}.pm{font-size:16px}.pq{font:400 20px/1.3 Yes}.pi details p{font-size:16px}
+dialog.cine{width:min(1180px,calc(100vw - 20px),calc((100dvh - 190px)*16/9 + 68px));background:#0a1230;color:var(--w)}.scr{aspect-ratio:16/9;background:#000;margin-top:14px;clear:both}.scr iframe{width:100%;height:100%;border:0;display:block}.cine h2{color:var(--g);font-size:clamp(22px,3vw,32px)}.cine .yes{margin-bottom:0;font-size:17px}
+@media(prefers-reduced-motion:reduce){.pos img{transition:none}}@media(max-width:480px){.bil article{grid-template-columns:minmax(0,1fr)}.bil .pos{max-width:300px}}
 .kino{background:#060b1c;border-radius:8px;overflow:hidden;max-width:960px;display:flex;flex-direction:column}
 .kv{position:relative;aspect-ratio:4/3;overflow:hidden;cursor:pointer;container-type:size}.kl{position:absolute;inset:0;overflow:hidden}.kl img{position:absolute;inset:0;width:100%;height:100%;display:block}.kl .kf{will-change:transform}
 .kbig{position:absolute;inset:0;z-index:5;border:0;background:rgba(6,11,28,.28);width:100%}.kbig span{display:inline-block;background:var(--g);color:#2a1503;font:400 26px/1 Yes;padding:20px 34px;border-radius:40px;box-shadow:0 8px 30px #0008}
@@ -81,8 +89,8 @@ dialog::backdrop{background:rgba(5,10,28,.78)}
 <div id="app"></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <script src="../sbros.js"></script>
-<script src="data.js?v=2"></script>
-<script src="kino.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="data.js?v=3"></script>
+<script src="kino.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
