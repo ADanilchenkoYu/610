@@ -70,9 +70,9 @@ function testBar() {
 }
 /* сброс с копией: последнюю операцию можно вернуть на этом же устройстве */
 const QLS = { chemodan: 'chemodan', deshifr: 'deshifr', det: 'lit-detektiv', dnevnik: 'dnevnik', ekspress: 'ekspress', kamen: 'kamen', kapel: 'kapel', klassiki: 'klassiki-deti-v1', logika: 'logic-hod', nevsky: 'spb-nevsky', nit: 'nit', opera: 'opera', pamyatniki: 'spb-bronze', puti: 'geo-puti', reka: 'reka', skulptura: 'hellas-night', stihi: 'stihi', stil: 'spb-stil', stroika: 'spb-stroika', voda: 'spb-voda', zony: 'geo-zony' };
-const QLS_ALL = [...Object.values(QLS), 'raek-slov', 'palekh-poslovicy', 'nabornaya-kassa'];
+const QLS_ALL = [...Object.values(QLS), 'raek-slov', 'palekh-poslovicy', 'nabornaya-kassa', 'kunstkamera'];
 /* одна память на несколько выпусков: стирается, только если другие выпуски не пройдены */
-const QGR = [['raek-slov', /^fr\d/], ['palekh-poslovicy', /^fed\d/], ['nabornaya-kassa', /^sl\d/]];
+const QGR = [['raek-slov', /^fr\d/], ['palekh-poslovicy', /^fed\d/], ['nabornaya-kassa', /^sl\d/], ['kunstkamera', /^kunst-/]];
 function qKey(qid) {
   if (QLS[qid]) return QLS[qid]; const g = QGR.find(x => x[1].test(qid));
   return g && !C.quizzes.some(q => q.id !== qid && g[1].test(q.id) && S.qz[q.id]) ? g[0] : null;
@@ -546,13 +546,19 @@ function question(id, box) {
     else if (F === 2) { Q.kind = 'Узнай стихотворение'; Q.typed = false; Q.big = e.s2; Q.prompt = 'Откуда эти строки?'; Q.options = pickDistr(e.name, [ps.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 3 && e.key[0].length > 2) { Q.kind = 'Вспомни сам'; Q.big = e.s; Q.prompt = 'Кто написал эти стихи? Напиши фамилию.' + (/перевод/.test(e.auth) ? ' Нужен автор, а не переводчик.' : ''); Q.keys = e.key; }
     else { Q.kind = 'Формат 610: пропуск в стихах'; Q.big = e.gap; Q.prompt = 'Верни пропущенное слово.'; Q.keys = e.wk; }
+  } else if (e.t === 'art' && e.g === 'kunst') {
+    const ks = others.filter(x => x.g === 'kunst'), near = ks.filter(x => x.sh === e.sh), grp = near.map(x => x.name); Q.reveal = e.name + ' — ' + e.def[0].toLowerCase() + e.def.slice(1); Q.fact = e.fact;
+    if (F === 1) { Q.kind = 'Кунсткамера слов: что это значит?'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что значит слово:'; Q.big = e.name; Q.options = pickDistr(e.def, [near.map(x => x.def), ks.map(x => x.def)]); Q.answer = e.def; }
+    else if (F === 2) { Q.kind = 'Кунсткамера слов: какое это слово?'; Q.typed = false; Q.prompt = e.def + '. Какое это слово?'; Q.options = pickDistr(e.name, [grp, ks.map(x => x.name)]); Q.answer = e.name; }
+    else if (F === 4 && e.sh < 3) { Q.kind = 'Формат 610: слова одной группы'; Q.typed = false; Q.prompt = 'Какое слово из той же группы?'; Q.big = shuffle(grp).slice(0, 3).join(', '); Q.options = pickDistr(e.name, [ks.filter(x => x.sh < 3 && x.sh !== e.sh).map(x => x.name)]); Q.answer = e.name; }
+    else { Q.kind = 'Вспомни слово'; Q.img = F === 3 ? e.img : ''; Q.prompt = e.def + '. Напиши это слово.'; Q.keys = e.key; }
   } else if (e.t === 'art' && e.g === 'dnev') {
     const ds = others.filter(x => x.g === 'dnev'); Q.reveal = e.name + ' — ' + e.why; Q.fact = e.fact;
     if (F === 1) { Q.kind = 'Дневник великих'; Q.typed = false; Q.img = e.img; Q.big = e.m; Q.prompt = 'К кому обращается учитель?'; Q.options = pickDistr(e.name, [ds.filter(x => x.grp === e.grp).map(x => x.name), ds.map(x => x.name)]); Q.answer = e.name; }
     else if (F === 2) { Q.kind = 'Почему это смешно?'; Q.typed = false; Q.big = e.rem; Q.prompt = e.name + '. На чём держится шутка?'; Q.options = pickDistr(e.why, [e.w]); Q.answer = e.why; }
     else { Q.kind = F === 3 ? 'Вспомни сам' : 'Формат 610: узнай по приметам'; Q.img = F === 3 ? e.img : ''; Q.prompt = e.clue3 + '. Кто это? Напиши.'; Q.keys = e.key; }
   } else if (e.t === 'art') {
-    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp' && x.g !== 'nit' && x.g !== 'nitx' && x.g !== 'nitc' && x.g !== 'opera' && x.g !== 'chem' && x.g !== 'stih' && x.g !== 'dnev'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
+    const ms = others.filter(x => x.t === 'art' && x.g !== 'vase' && x.g !== 'mon' && x.g !== 'walk' && x.g !== 'style' && x.g !== 'trav' && x.g !== 'zone' && x.g !== 'lw' && x.g !== 'slov' && x.g !== 'voda' && x.g !== 'dsh' && x.g !== 'ul' && x.g !== 'er' && x.g !== 'reka' && x.g !== 'lmon' && x.g !== 'comp' && x.g !== 'nit' && x.g !== 'nitx' && x.g !== 'nitc' && x.g !== 'opera' && x.g !== 'chem' && x.g !== 'stih' && x.g !== 'dnev' && x.g !== 'kunst'), same = ms.filter(x => x.g === e.g), hasImg = !!imgSrc(e.img);
     const tw = e.auth ? '«' + e.name + '» — ' + e.auth : e.name;
     Q.reveal = tw; Q.fact = e.fact;
     if (F === 1 && hasImg) { Q.kind = 'Экспертиза'; Q.typed = false; Q.img = e.img; Q.prompt = 'Что изображено?'; Q.options = pickDistr(e.name, [same.map(x => x.name), ms.map(x => x.name)]); Q.answer = e.name; }
