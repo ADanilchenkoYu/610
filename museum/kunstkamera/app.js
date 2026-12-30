@@ -1,7 +1,7 @@
 'use strict';
 /* Кунсткамера слов. Каждый выпуск — запись в data.js и папка с картинками и звуком. Счёта и таймера нет: ошибку ведущий закрывает отрывком из книги. */
 {
-const V = '?v=3', $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const V = '?v=4', $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ISS = window.KUNST, app = $('#app'), dlg = $('#dlg');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -94,8 +94,15 @@ function oddDraw() {
 
 /* ---------- фильм и мультфильм: плеер YouTube грузится только по нажатию ---------- */
 function cinema(f) {
-  open(`<h2 id="dt">${f.t}</h2><div class="scr"><iframe src="https://www.youtube-nocookie.com/embed/${f.y}?autoplay=1&rel=0&playsinline=1&hl=ru" title="${f.t}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div><p class="yes">Не включается? Открой <a href="https://www.youtube.com/watch?v=${f.y}" target="_blank" rel="noopener">на YouTube</a> или <a href="${f.r}" target="_blank" rel="noopener">на Rutube</a>. Лучшая картинка: шестерёнка, «Качество», 1080p.</p>`);
+  const src = { y: `https://www.youtube.com/embed/${f.y}?autoplay=1&rel=0&playsinline=1&hl=ru`, r: f.r.replace('/video/', '/play/embed/') };
+  open(`<h2 id="dt">${f.t}</h2><div class="scr"></div><div class="row"><button class="btn q" data-s="y">YouTube</button><button class="btn q" data-s="r">Rutube</button></div><p class="yes">Один не включается? Нажми другой. Или открой отдельно: <a href="https://www.youtube.com/watch?v=${f.y}" target="_blank" rel="noopener">YouTube</a>, <a href="${f.r}" target="_blank" rel="noopener">Rutube</a>. Лучшая картинка: шестерёнка, «Качество», самое большое число.</p>`);
   dlg.classList.add('cine');
+  const put = k => {
+    dlg.querySelector('.scr').innerHTML = `<iframe src="${src[k]}" title="${f.t}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    dlg.querySelectorAll('[data-s]').forEach(b => { b.classList.toggle('q', b.dataset.s !== k); b.setAttribute('aria-pressed', b.dataset.s === k); });
+  };
+  dlg.querySelectorAll('[data-s]').forEach(b => b.onclick = () => put(b.dataset.s));
+  put('y');
 }
 
 /* ---------- страница выпуска ---------- */
