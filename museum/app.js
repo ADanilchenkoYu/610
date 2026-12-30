@@ -238,6 +238,20 @@ async function loadDnev() {
       try { const r = await (await polkaCall('museum_get', { p_id: FAMILY + '-dnevnik-m-' + n })).json(); if (!r || !r.b) throw 0; await dnPut(c, 'm-' + n, dnBlob(r.b, j.media[n]), j.media[n]); } catch (e) { bad++; } });
   } catch (e) {} finally { dnBusy = false; }
 }
+/* Фильм «Кунсткамеры слов»: строка «код-kino-выпуск» — описание, «код-kino-выпуск-m-имя» — рисунок, надпись или кусок звука. Показывает kunstkamera/kino.js. */
+async function putKino(file) {
+  const say = t => { const el = document.getElementById('kinos'); if (el) el.textContent = t; };
+  let j; say('Читаю файл…'); try { j = JSON.parse(await file.text()); } catch (e) {}
+  if (!(j && j.kind === 'kino' && j.v === 1 && j.id && j.media && j.m)) return say('Это не тот файл. Нужен semeynyy-film-dikanka.json.');
+  const M = j.m, names = Object.keys(j.media), id = FAMILY + '-kino-' + j.id; delete j.m; if (names.some(n => !M[n])) return say('Файл неполный. Скачайте его ещё раз.');
+  try { let done = 0;
+    await pool(names, 3, async n => { for (let t = 0; ; t++) try { await polkaCall('museum_put', { p_id: id + '-m-' + n, p_data: { b: M[n] } }); break; } catch (e) { if (t > 1) throw e; }
+      say('Сохраняю: ' + (++done) + ' из ' + names.length + '. Не закрывайте страницу.'); });
+    await polkaCall('museum_put', { p_id: id, p_data: j });
+    const back = await (await polkaCall('museum_get', { p_id: id })).json(); if (!back || back.rev !== j.rev) throw new Error('not saved');
+    say('Готово. «Кино у деда Матвея» открыто в «Кунсткамере слов» на всех устройствах семьи.');
+  } catch (e) { say('Не сохранилось. Проверьте интернет и выберите файл ещё раз.'); }
+}
 async function putDnev(file) {
   const say = t => { const el = document.getElementById('dnevs'); if (el) el.textContent = t; };
   let j; try { j = JSON.parse(await file.text()); } catch (e) {}
@@ -711,7 +725,8 @@ function curHTML() {
     <h3>Нагрузка на неделю вперёд</h3><p>${up.map((n, i) => `<span class="tag">${['завтра', '+2', '+3', '+4', '+5', '+6', '+7'][i]}: ${n}</span>`).join(' ')}</p>
     <h3>Квизы</h3><table><tr><th>Квиз</th><th>Пройден</th><th>Оценка</th><th>Повтор</th></tr>${C.quizzes.map(q => { const r = S.qz[q.id]; return `<tr><td>${esc(q.title)}${r || begun(q.id) ? `<br><button class="btn ghost small" data-forget="${q.id}" aria-label="Сбросить: ${esc(q.title)}">Сбросить</button>` : ''}</td><td>${r ? razy(r.n) + ', ' + ds(r.last) : begun(q.id) ? 'начат' : '—'}</td><td>${r ? { easy: 'легко', ok: 'с ошибками', hard: 'трудно' }[r.rate] : ''}</td><td>${r ? fmtIn(r.d) : ''}</td></tr>`; }).join('')}</table>
     ${FAMILY ? `<h3>Семейная полка стихов</h3><p>Стихи под охраной видны только по семейной ссылке. Выберите файл полки, и он сохранится в семейной базе.</p><p><input type="file" id="polkaf" accept=".json,application/json" aria-label="Файл полки"></p><p class="muted" id="polkas" role="status"></p>
-    <h3>Семейная полка «Дневника великих»</h3><p>Рисунки Виктора Чижикова видны только по семейной ссылке. Выберите файл полки один раз, и в квизе откроется «Зал Чижикова».</p><p><input type="file" id="dnevf" accept=".json,application/json" aria-label="Файл полки «Дневника великих»"></p><p class="muted" id="dnevs" role="status"></p>` : ''}
+    <h3>Семейная полка «Дневника великих»</h3><p>Рисунки Виктора Чижикова видны только по семейной ссылке. Выберите файл полки один раз, и в квизе откроется «Зал Чижикова».</p><p><input type="file" id="dnevf" accept=".json,application/json" aria-label="Файл полки «Дневника великих»"></p><p class="muted" id="dnevs" role="status"></p>
+    <h3>Кино для «Кунсткамеры слов»</h3><p>Озвученный диафильм виден только по семейной ссылке. Выберите файл фильма один раз, и в выпуске «Ночь перед Рождеством» появится «Кино у деда Матвея».</p><p><input type="file" id="kinof" accept=".json,application/json" aria-label="Файл фильма для «Кунсткамеры слов»"></p><p class="muted" id="kinos" role="status"></p>` : ''}
     <h3>Настройки</h3><label><input type="checkbox" data-set="freeze" ${S.settings.freeze ? 'checked' : ''}> Летняя пауза 1 июня – 31 августа 2027 (интервалы замораживаются)</label></div>`;
 }
 function label(e) { return e.t === 'event' ? e.date + ' — ' + e.name : e.t === 'order' ? e.a + ' / ' + e.b : e.t === 'phrase' ? e.phrase : e.t === 'poem' ? e.title + ' (' + e.auth + ')' : e.t === 'work' ? e.work + ' — ' + e.auth : e.t === 'writer' ? e.name : e.name + ' — ' + e.work; }
@@ -719,6 +734,7 @@ function label(e) { return e.t === 'event' ? e.date + ' — ' + e.name : e.t ===
 function bind() {
   const ff = document.getElementById('famf'); if (ff) ff.onsubmit = ev => { ev.preventDefault(); connectFamily(document.getElementById('fami').value); };
   const df = document.getElementById('dnevf'); if (df) df.onchange = () => df.files[0] && putDnev(df.files[0]);
+  const kf = document.getElementById('kinof'); if (kf) kf.onchange = () => kf.files[0] && putKino(kf.files[0]);
   const pf = document.getElementById('polkaf'); if (pf) pf.onchange = () => pf.files[0] && putPolka(pf.files[0]);
   document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openQuiz(b.dataset.open));
   document.querySelectorAll('[data-act="start"]').forEach(b => b.onclick = startSession);

@@ -66,7 +66,14 @@ dialog::backdrop{background:rgba(5,10,28,.78)}
 .yes{margin:12px 0;font-size:19px}.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .ph{font:400 clamp(34px,8vw,64px)/1.15 Yes;color:var(--r);text-align:center;margin:20px 0}
 .isl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px;padding-top:70px}.isl a{text-decoration:none}.isl img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:35% 50%;display:block;margin-bottom:10px}
-@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}.hero img{height:58vh;object-position:35% 28%}.four{grid-template-columns:1fr 1fr}.gog{grid-template-columns:minmax(0,1fr)}.wd{grid-template-columns:96px 1fr;gap:14px}.wd img{width:96px;height:96px}main{padding-top:34px}.cab{width:calc(100% + 24px);margin-left:-12px}}
+.kino{background:#060b1c;border-radius:8px;overflow:hidden;max-width:960px;display:flex;flex-direction:column}
+.kv{position:relative;aspect-ratio:4/3;overflow:hidden;cursor:pointer;container-type:size}.kl{position:absolute;inset:0;overflow:hidden}.kl img{position:absolute;inset:0;width:100%;height:100%;display:block}.kl .kf{will-change:transform}
+.kbig{position:absolute;inset:0;z-index:5;border:0;background:rgba(6,11,28,.28);width:100%}.kbig span{display:inline-block;background:var(--g);color:#2a1503;font:400 26px/1 Yes;padding:20px 34px;border-radius:40px;box-shadow:0 8px 30px #0008}
+.kb{display:flex;align-items:center;gap:4px;padding:6px 10px}.kb button{flex:none;width:46px;height:46px;border:0;background:none;font-size:22px;border-radius:50%}.kb button:hover{background:#ffffff1a}.kb .kp{font-size:17px}.kb input{flex:1;min-height:44px;width:auto;margin:0;padding:0;border:0;background:none;accent-color:var(--g)}.ktm{font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kino:fullscreen,.kfix .kino{max-width:none;border-radius:0;width:100%;height:100%}.kino:fullscreen .kv,.kfix .kino .kv{flex:1;aspect-ratio:auto;min-height:0}.kino:fullscreen .kl,.kfix .kl{inset:0;margin:auto;width:min(100cqw,133.334cqh);height:min(100cqh,75cqw)}
+.kfix,.kfix body{overflow:hidden}.kfix .kino{position:fixed;inset:0;z-index:50;height:100dvh}.kmsg{min-height:1.5em;margin-top:8px}.ksec>p{margin-bottom:16px}
+.ktale{margin-top:18px}.ktale h3{font-size:26px;color:var(--g);margin-bottom:14px}.ktl{display:flex;flex-wrap:wrap;gap:10px}.ktl button{min-height:48px;padding:8px 18px;border:2px solid var(--line);border-radius:24px;background:none}.ktl [aria-pressed=true]{background:var(--p);color:var(--ink);border-color:var(--p)}.ktr{margin-top:18px;max-width:40em}.ktr p{margin-bottom:14px;font-size:20px}
+@media(max-width:700px){.ktm{display:none}.hero{grid-template-columns:minmax(0,1fr)}.hero img{height:58vh;object-position:35% 28%}.four{grid-template-columns:1fr 1fr}.gog{grid-template-columns:minmax(0,1fr)}.wd{grid-template-columns:96px 1fr;gap:14px}.wd img{width:96px;height:96px}main{padding-top:34px}.cab{width:calc(100% + 24px);margin-left:-12px}}
 </style>
 </head>
 <body>
@@ -74,7 +81,8 @@ dialog::backdrop{background:rgba(5,10,28,.78)}
 <div id="app"></div>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <script src="../sbros.js"></script>
-<script src="data.js?v=1"></script>
-<script src="app.js?v=1"></script>
+<script src="data.js?v=2"></script>
+<script src="kino.js?v=2"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
