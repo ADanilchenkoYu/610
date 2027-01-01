@@ -300,6 +300,7 @@ function zoomClose(){cancelAnimationFrame(zraf);const o=$('#zo');if(!o)return;o.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if(b)zoomOpen(b.dataset.zoom,b,b.dataset.anim?D.anim[b.dataset.anim]:null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')zoomClose()});
 $('#home').onclick=home;home();
+{const m=/^#karta(\d+)$/.exec(location.hash);if(m&&D.anim&&D.anim[m[1]])zoomOpen('karta/'+D.stops[m[1]-1].map+'.jpg',null,D.anim[m[1]])}
 </script>
 </body>
 </html>
