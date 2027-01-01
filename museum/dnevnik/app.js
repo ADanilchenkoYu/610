@@ -1,7 +1,7 @@
 /* Дневник великих: ядро и залы. Данные — data.js (открытые) и семейная полка из кэша Музея (рисунки Виктора Чижикова, только по семейной ссылке). */
 (async () => {
 'use strict';
-const D = window.DNEVNIK, V = 27, DAY = 864e5, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], m = $('#m');
+const D = window.DNEVNIK, V = 28, DAY = 864e5, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], m = $('#m');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, one = a => a[Math.random() * a.length | 0];
 const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -253,7 +253,7 @@ function sheet() {
    <div class="tk"><p>5. Объясни шутку. 8 баллов</p>${J.map((c, i) => `<div style="margin:14px 0"><span>${c.r}</span>${sel('e' + i, 'Объяснение ' + (i + 1), jo[i])}</div>`).join('')}</div>
    <div class="row" style="margin-top:26px"><button class="btn" id="ck">Сдать лист</button></div></div><div id="f"></div>`);
   missed = new Set(); $('#ck').onclick = () => { const E = $$('.blank input,.blank select').filter(x => !x.value).length; if (E && !$('#ck').dataset.w) { $('#ck').dataset.w = 1; $('#ck').textContent = 'Всё равно сдать'; return toast('Пустых мест: ' + E + '. За попытку баллы не снимают.'); }
-    let got = 0; const ck = (i, ok, right, p, id) => { const e = $('#' + i); e.disabled = true; if (ok) got += p; e.insertAdjacentHTML('afterend', `<span class="rt">${ok ? '✓' : esc(right)}</span>`); if (id) note(id, ok, 'type'); };
+    let got = 0; const ck = (i, ok, right, p, id) => { const e = $('#' + i); e.disabled = true; if (ok) { got += p; e.classList.add('ok'); } e.insertAdjacentHTML('afterend', `<span class="rt${ok ? ' y' : ''}">${ok ? '✓' : esc(right)}</span>`); if (id) note(id, ok, 'type'); };
     P.forEach((c, i) => ck('a' + i, same($('#a' + i).value, c), c.n, 2, c.id)); U.forEach((c, i) => ck('b' + i, same($('#b' + i).value, c), c.n, 2, c.id)); T.forEach((t, i) => ck('c' + i, $('#c' + i).value === t[2], t[2] + ': ' + t[3], 1));
     O.forEach((c, i) => ck('d' + i, +$('#d' + i).value === so.indexOf(c) + 1, (so.indexOf(c) + 1) + ' (' + c.yrs + ')', 1)); J.forEach((c, i) => ck('e' + i, $('#e' + i).value === c.key, c.key, 4, c.id));
     best('sheet', got / 32); S.five += Math.round(got / 8); save(); $('#ck').remove(); $('#f').innerHTML = `<p class="score">${got} из 32</p><p>${got >= 26 ? 'Отличный лист.' : got >= 16 ? 'Крепкий лист. Прочти красные подписи.' : 'Лист трудный, так и задумано. Прочти красные подписи и загляни в личные дела.'}</p><div class="row"><button class="btn" id="ag">Новый лист</button><button class="btn g" id="hm">В учительскую</button></div>`; $('#ag').onclick = sheet; $('#hm').onclick = home; $('#f').scrollIntoView({ block: 'center' }); };
