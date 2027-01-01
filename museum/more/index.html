@@ -92,13 +92,14 @@ ol.way{margin:6px 0 10px;padding-left:1.6em}ol.way li{margin:5px 0;line-height:1
 .zbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;color:var(--paper);font-size:17px}
 .zsc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}.zsc img{display:block;width:1760px;max-width:none;height:auto;margin:0 auto}
 @media(min-width:1800px){.zsc img{width:100%}}
+.clue{flex:1 1 100%;background:#fff8;border-left:4px solid var(--ok);padding:8px 14px;font-size:18px;line-height:1.45}
 .hid{display:none}
 </style>
 </head>
 <body>
 <header><div class="bar"><a href="../" aria-label="В Музей">← Музей</a><div class="t" id="ttl">Остров, которого нет</div><button id="home" class="hid">Карта рейсов</button><span class="c" id="cnt"></span></div></header>
 <main id="app"></main>
-<script src="data.js?v=4"></script>
+<script src="data.js?v=5"></script>
 <script>
 const D=window.MORE,$=s=>document.querySelector(s),app=$('#app');
 const S={pro:false,fin:false,done:{},name:'',tasks:{},ends:{},end:null};
@@ -150,7 +151,7 @@ function runTask(el,t,done){
   else if(t.k==='sort'){let left=t.it.length;
     box.innerHTML=shuffle(t.it.map((_,i)=>i)).map(i=>`<div class="srow" data-i="${i}"><p>${esc(t.it[i][0])}</p><div>${t.cats.map((c,j)=>`<button class="chip" data-j="${j}">${esc(c)}</button>`).join('')}</div></div>`).join('');
     box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const row=b.closest('.srow'),it=t.it[+row.dataset.i];
-      if(+b.dataset.j===it[1]){b.classList.add('ok');row.classList.add('ok');row.querySelectorAll('.chip').forEach(x=>x.disabled=true);fb.innerHTML='';if(--left===0)fin()}
+      if(+b.dataset.j===it[1]){b.classList.add('ok');row.classList.add('ok');row.querySelectorAll('.chip').forEach(x=>x.disabled=true);fb.innerHTML='';if(it[2])row.insertAdjacentHTML('beforeend',`<div class="clue"><b>Улика.</b> ${esc(it[2])}</div>`);if(--left===0)fin()}
       else{b.classList.add('no');b.disabled=true;fb.innerHTML='<div class="fb no">Не сюда. Попробуй другое место.</div>'}})}
   else if(t.k==='num'){let tr=0;
     box.innerHTML=`<div class="row"><input class="num" type="number" inputmode="numeric" aria-label="Твой ответ, число"><button class="btn" data-go>Проверить</button></div>`;
