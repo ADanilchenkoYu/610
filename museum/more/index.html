@@ -93,7 +93,7 @@ ol.way{margin:6px 0 10px;padding-left:1.6em}ol.way li{margin:5px 0;line-height:1
 <body>
 <header><div class="bar"><a href="../" aria-label="В Музей">← Музей</a><div class="t" id="ttl">Остров, которого нет</div><button id="home" class="hid">Карта рейсов</button><span class="c" id="cnt"></span></div></header>
 <main id="app"></main>
-<script src="data.js?v=3"></script>
+<script src="data.js?v=4"></script>
 <script>
 const D=window.MORE,$=s=>document.querySelector(s),app=$('#app');
 const S={pro:false,fin:false,done:{},name:'',tasks:{},ends:{},end:null};
@@ -140,7 +140,7 @@ function runTask(el,t,done){
     box.innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(t.o[i][0])}</button>`).join('');
     box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=t.o[+b.dataset.i];b.disabled=true;
       if(o[2]){b.classList.add('ok');got++}else b.classList.add('no');
-      fb.innerHTML=`<div class="fb ${o[2]?'':'no'}">${esc(o[1])}</div>`;
+      fb.innerHTML=`<div class="fb ${o[2]?'':'no'}">${esc(o[1])}</div>`;if(o[3])play([o[3]]);
       if(got===need){box.querySelectorAll('.opt').forEach(x=>x.disabled=true);if(t.k==='pick'&&!t.fb)done&&done();else fin()}})}
   else if(t.k==='sort'){let left=t.it.length;
     box.innerHTML=shuffle(t.it.map((_,i)=>i)).map(i=>`<div class="srow" data-i="${i}"><p>${esc(t.it[i][0])}</p><div>${t.cats.map((c,j)=>`<button class="chip" data-j="${j}">${esc(c)}</button>`).join('')}</div></div>`).join('');
@@ -162,12 +162,12 @@ function runTask(el,t,done){
 function runTasks(el,list,done){let i=0;(function step(){if(i>=list.length)return done();const d=document.createElement('div');d.className='task';el.append(d);runTask(d,list[i++],step);if(i>1)d.scrollIntoView({behavior:'smooth',block:'nearest'})})()}
 function voyEnd(r){stop();const e=D.ends[r];S.ends[r]=1;save();head('Конец рейса '+(r+1),true);
   const nx=nextStop();
-  app.innerHTML=`<div class="sheet"><div class="in"><h1>${esc(D.reisy[r][0])}: итог</h1>
+  app.innerHTML=`<div class="sheet"><div class="in"><h1>${esc(D.reisy[r][0])}: итог</h1>${sndBtn(e.snd)}
   <p>${esc(e.turn)}</p>${e.talk.map(x=>say(x[0],x[1])).join('')}${e.odd?`<p class="odd">${esc(e.odd)}</p>`:''}
   <h3 class="th">Волна принесла обрывок письма</h3><div class="scrap">${esc(e.frag)}</div>
   ${say('p','Дайте я прочту! '+e.guess)}<p>Обрывок лёг в рамку на стене. Прочитать письмо пока нельзя, но можно гадать.</p>
   <div class="row"><button class="btn" id="nx">${nx?'Дальше: журнал '+nx:'К двадцать первому журналу'}</button><button class="btn g" id="ls">Лист 610 этого рейса</button><button class="btn g" id="hm">Карта рейсов</button></div></div></div>`;
-  $('#nx').onclick=()=>nx?stopScr(nx):finale();$('#ls').onclick=()=>list(r);$('#hm').onclick=home}
+  play(e.snd);$('#nx').onclick=()=>nx?stopScr(nx):finale();$('#ls').onclick=()=>list(r);$('#hm').onclick=home}
 function list(r){stop();const L=D.listy[r];head('Лист 610',true);
   const bl=(i,j)=>L.blank.some(b=>b[0]===i&&b[1]===j);
   app.innerHTML=`<div class="l610"><p class="lh">Лист после рейса ${r+1}. Без попугая и без подсказок. Имя: ____________________</p>
@@ -255,11 +255,11 @@ function finale(){stop();head('Финал',true);const F=D.final;
       else{b.classList.add('no');b.disabled=true}});
     el.scrollIntoView({behavior:'smooth',block:'nearest'})}
   function sail(){const el=$('#f3');
-    el.innerHTML=`<h3 class="th big">Плавание</h3><p>${esc(F.sail)}</p><p class="say me"><b>Ты.</b> Здесь ничего нет.</p>${sndBtn(['21b','21a'])}${say('m',D.fin[1][1])}${say('p','А я говорил: её на свете нет! Ещё во втором рейсе. Никто не слушает птицу.')}${say('p',D.fin[0][1])}
+    el.innerHTML=`<h3 class="th big">Плавание</h3><p>${esc(F.sail)}</p><p class="say me"><b>Ты.</b> Здесь ничего нет.</p>${sndBtn(['21b','f0p','21a'])}${say('m',D.fin[1][1])}${say('p','А я говорил: её на свете нет! Ещё во втором рейсе. Никто не слушает птицу.')}${say('p',D.fin[0][1])}
     <h3 class="th big">Решение</h3><p>Перо у тебя. На карте стоит остров Табор. Что с ним сделать? Оценки здесь нет: все три решения настоящие.</p><div class="opts">${F.ends.map((e,i)=>`<button class="opt" data-i="${i}">${esc(e[0])}</button>`).join('')}</div>`;
-    play(['21b','21a']);
+    play(['21b','f0p','21a']);
     el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');S.end=i;S.fin=true;save();last(i)})}
-  function last(i){const el=$('#f4'),snd=(i===1?['21e']:[]).concat(['21c','21d']);
+  function last(i){const el=$('#f4'),snd=(F.ends[i][2]?[F.ends[i][2]]:[]).concat(['21c','21d']);
     el.innerHTML=`<div class="fb">${esc(F.ends[i][1])}</div>${sndBtn(snd)}${say('m',D.fin[2][1])}${say('p',D.fin[3][1])}
     <div class="cover"><h2>Судовой журнал № 21</h2><p>Карту подписал младший штурман</p><input id="nm" maxlength="30" placeholder="впиши своё имя" value="${esc(S.name||'')}" aria-label="Твоё имя на обложке"><p>${new Date().getFullYear()} год</p></div>
     <p>${esc(F.last)}</p>
