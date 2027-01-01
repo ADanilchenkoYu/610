@@ -87,6 +87,11 @@ ol.way{margin:6px 0 10px;padding-left:1.6em}ol.way li{margin:5px 0;line-height:1
 .l610{background:#fff;color:#000;padding:28px 32px;margin:18px 0;font:18px/1.5 'PT Serif',serif}.l610 h2{font:700 19px 'PT Serif',serif;margin:22px 0 6px}.l610 table{border-collapse:collapse;width:100%}.l610 td,.l610 th{border:1px solid #000;padding:8px;text-align:left;vertical-align:top;height:44px}
 .l610 .ln{border-bottom:1px solid #000;height:34px;margin:0}.l610 .ln.i{display:inline-block;width:70%;height:24px}.l610 .exc{font-style:italic;border-left:3px solid #000;padding-left:12px}.l610 .lh{border-bottom:2px solid #000;padding-bottom:8px}.l610 details{margin-top:24px}.l610 .btn.g{color:#000;box-shadow:inset 0 0 0 2px #000}
 @media print{header,.np,.l610 details{display:none!important}body{background:#fff}.l610{padding:0;margin:0}main{padding:0;max-width:none}}
+.zoom{display:block;width:100%;border:0;padding:0;background:none;cursor:zoom-in}.zoom img{display:block;width:100%;height:auto}.route .zoom img{border-radius:8px}
+#zo{position:fixed;inset:0;z-index:50;background:#061318f2;display:flex;flex-direction:column}
+.zbar{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;color:var(--paper);font-size:17px}
+.zsc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}.zsc img{display:block;width:1760px;max-width:none;height:auto;margin:0 auto}
+@media(min-width:1800px){.zsc img{width:100%}}
 .hid{display:none}
 </style>
 </head>
@@ -122,12 +127,12 @@ function routeHtml(s){const r=s.route;if(!r)return'';
   const all=r.parts.flatMap(p=>p.s),first=all[0][0],last=all[all.length-1][0];
   const lists=r.parts.map(p=>`${p.l?`<h4>${esc(p.l)}</h4>`:''}<ol class="way">${p.s.map(x=>`<li><b>${esc(x[0])}</b>${x[1]?'. '+esc(x[1]):''}</li>`).join('')}</ol>`).join('');
   return `<div class="route"><h3>Путь корабля</h3>
-  ${s.map?`<a href="karta/${s.map}.jpg" target="_blank" rel="noopener"><img class="map" src="karta/${s.map}.jpg" alt="Карта: ${esc(s.mapn)}" loading="lazy" width="1760" height="990"></a><p class="cap">${esc(s.mapn)}. Нажми на карту, чтобы открыть её крупно.</p>`:''}
+  ${s.map?`<button class="zoom" data-zoom="karta/${s.map}.jpg" aria-label="Открыть карту крупно"><img class="map" src="karta/${s.map}.jpg" alt="Карта: ${esc(s.mapn)}" loading="lazy" width="1760" height="990"></button><p class="cap">${esc(s.mapn)}. Нажми на карту, чтобы рассмотреть её крупно.</p>`:''}
   <p><b>${KIND[r.kind]||''}.</b> Капитан: ${esc(r.cap)}. ${first===last?'Вышли из места «'+esc(first)+'» и туда же вернулись':'От места «'+esc(first)+'» до места «'+esc(last)+'»'}, ${all.length} ${all.length<5?'отметки':'отметок'} на карте, ${kmTxt(r.km)}.</p>
   ${all.length>8?`<details><summary>Весь путь по пунктам</summary>${lists}</details>`:lists}
   <p class="src">Откуда маршрут. ${esc(r.src)}</p></div>`}
 function atlas(){stop();head('Атлас маршрутов',true);
-  app.innerHTML='<h2 class="r">Атлас: девять карт и двадцать кораблей</h2><p class="lead">Берега на картах взяты с точных открытых карт, а потом перерисованы кистью. Линии показывают путь каждого корабля.</p>'+D.maps.map(m=>`<div class="sheet"><a href="karta/${m[0]}.jpg" target="_blank" rel="noopener"><img src="karta/${m[0]}.jpg" alt="Карта: ${esc(m[1])}" loading="lazy" width="1760" height="990"></a><div class="in"><h1>${esc(m[1])}</h1>${m[2].map(n=>{const s=D.stops[n-1];return `<details><summary>${esc(s.t)}, капитан ${esc(s.route.cap)}</summary>${s.route.parts.map(p=>`${p.l?`<h4>${esc(p.l)}</h4>`:''}<ol class="way">${p.s.map(x=>`<li><b>${esc(x[0])}</b>${x[1]?'. '+esc(x[1]):''}</li>`).join('')}</ol>`).join('')}<p class="src">${esc(s.route.src)}</p></details>`}).join('')}</div></div>`).join('')+'<div class="row"><button class="btn g" id="hm">Карта рейсов</button></div>';
+  app.innerHTML='<h2 class="r">Атлас: девять карт и двадцать кораблей</h2><p class="lead">Берега на картах взяты с точных открытых карт, а потом перерисованы кистью. Линии показывают путь каждого корабля.</p>'+D.maps.map(m=>`<div class="sheet"><button class="zoom" data-zoom="karta/${m[0]}.jpg" aria-label="Открыть карту крупно"><img src="karta/${m[0]}.jpg" alt="Карта: ${esc(m[1])}" loading="lazy" width="1760" height="990"></button><div class="in"><h1>${esc(m[1])}</h1>${m[2].map(n=>{const s=D.stops[n-1];return `<details><summary>${esc(s.t)}, капитан ${esc(s.route.cap)}</summary>${s.route.parts.map(p=>`${p.l?`<h4>${esc(p.l)}</h4>`:''}<ol class="way">${p.s.map(x=>`<li><b>${esc(x[0])}</b>${x[1]?'. '+esc(x[1]):''}</li>`).join('')}</ol>`).join('')}<p class="src">${esc(s.route.src)}</p></details>`}).join('')}</div></div>`).join('')+'<div class="row"><button class="btn g" id="hm">Карта рейсов</button></div>';
   $('#hm').onclick=home}
 
 /* задания штурмана */
@@ -269,6 +274,14 @@ function finale(){stop();head('Финал',true);const F=D.final;
     play(snd);$('#nm').oninput=e=>{S.name=e.target.value;save()};$('#hm').onclick=home;el.scrollIntoView({behavior:'smooth',block:'nearest'})}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(b)play(b.dataset.snd.split(','))});
+/* карта крупно: поверх страницы, с кнопкой «Закрыть» */
+let zback=null;
+function zoomOpen(src,from){zback=from;const o=document.createElement('div');o.id='zo';o.setAttribute('role','dialog');o.setAttribute('aria-label','Карта крупно');
+  o.innerHTML=`<div class="zbar"><span>Карту можно двигать и прокручивать</span><button class="btn" id="zx">Закрыть карту</button></div><div class="zsc"><img src="${src}" alt="Карта крупно"></div>`;
+  document.body.append(o);document.body.style.overflow='hidden';$('#zx').focus();$('#zx').onclick=zoomClose;o.onclick=e=>{if(e.target===o||e.target.classList.contains('zsc'))zoomClose()}}
+function zoomClose(){const o=$('#zo');if(!o)return;o.remove();document.body.style.overflow='';if(zback&&document.contains(zback))zback.focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if(b)zoomOpen(b.dataset.zoom,b)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')zoomClose()});
 $('#home').onclick=home;home();
 </script>
 </body>
