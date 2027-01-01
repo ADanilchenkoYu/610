@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e2a33">
+<title>Остров, которого нет</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* IDEA: маяк на рифе Мария-Тереза, попугай Пиастр вписал по небылице в двадцать судовых журналов.
+   METHOD: в каждом журнале найти ложную запись, потом решить, что это было: ошибка, хитрость, выдумка или тайна.
+   STYLE: старинная морская карта, гуашь и тушь; рисунки и голоса ElevenLabs, карты по берегам OpenStreetMap. */
+:root{--bg:#0e2a33;--bg2:#143945;--paper:#f3e9d2;--card:#fbf4e2;--ink:#2a2118;--ink2:#6b5b47;--line:#d8c69c;--acc:#b5532a;--gold:#f0c987;--ok:#2d6a45;--okbg:#dcebd0;--bad:#a8321d;--badbg:#f6d9cb;--par:#20603a}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--paper);font:19px/1.5 'PT Serif',Georgia,serif}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{font-family:'Yeseva One',Georgia,serif;font-weight:400;line-height:1.15;margin:0}
+header{position:sticky;top:0;z-index:10;background:#0a2129;border-bottom:1px solid #ffffff22}
+.bar{max-width:980px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px 16px}
+.bar a,.bar button{color:var(--gold);text-decoration:none;background:none;border:0;padding:8px 4px;min-height:44px}
+.bar .t{flex:1;font:20px 'Yeseva One',serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.bar .c{font-weight:700;white-space:nowrap}
+main{max-width:980px;margin:auto;padding:0 16px 80px}
+.hero{margin:0 -16px;position:relative}.hero img{display:block;width:100%;height:auto}
+.lead{font-size:21px;max-width:38em;margin:18px 0}
+.btn{min-height:52px;border:0;background:var(--acc);color:#fff6e0;padding:10px 28px;font-weight:700;border-radius:8px;font-size:20px}
+.btn.g{background:none;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
+.sheet .btn.g{color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0;align-items:center}
+h2.r{font-size:24px;color:var(--gold);margin:38px 0 12px;padding-bottom:6px;border-bottom:1px solid #ffffff2e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tile{position:relative;border:0;padding:0;background:var(--card);color:var(--ink);text-align:left;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.tile b{display:block;padding:8px 12px 2px;font:19px/1.2 'Yeseva One',serif;font-weight:400}
+.tile small{display:block;padding:0 12px 10px;color:var(--ink2);font-size:15px;line-height:1.3}
+.tile.lock{opacity:.5;cursor:default}.tile.lock img{filter:grayscale(1) brightness(.6)}
+.tile .lamp{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:#0008;border:2px solid #fff8}
+.tile.done .lamp{background:#ffd76a;border-color:#fff;box-shadow:0 0 12px 4px #ffd76acc}
+.sheet{background:var(--card);color:var(--ink);border-radius:12px;overflow:hidden;margin:18px 0;box-shadow:0 8px 28px #0008}
+.sheet>img{display:block;width:100%;height:auto}
+.in{padding:18px 22px 24px}
+.in h1{font-size:clamp(28px,5vw,40px)}.book{color:var(--ink2);margin:4px 0 12px;font-style:italic}
+.say{margin:10px 0;padding:10px 14px;border-left:4px solid var(--acc);background:#fff8}
+.say.p{border-color:var(--par);color:var(--par);font-style:italic}.say b{font-style:normal}
+.snd{border:0;background:var(--bg2);color:var(--gold);border-radius:22px;min-height:44px;padding:4px 18px;font-size:17px;margin:4px 0 8px}
+.q{font-size:22px;font-weight:700;margin:20px 0 10px;line-height:1.3}
+.opts{display:grid;gap:10px}
+.opt{min-height:56px;padding:12px 16px;border:0;background:#fff;text-align:left;line-height:1.35;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font-size:20px}
+.opt:hover:not([disabled]){box-shadow:inset 0 0 0 2px var(--acc)}
+.opt[disabled]{cursor:default;color:inherit}
+.opt.ok{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok)}.opt.no{background:var(--badbg);box-shadow:inset 0 0 0 2px var(--bad)}
+.opt i{font-style:normal;float:right;font-weight:700;margin-left:10px}
+.seals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.seal{min-height:84px;border:0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);padding:10px 12px;text-align:left;line-height:1.25}
+.seal b{display:block;font:21px 'Yeseva One',serif;font-weight:400;color:var(--acc)}.seal small{font-size:15px;color:var(--ink2)}
+.seal:hover:not([disabled]){box-shadow:inset 0 0 0 2px var(--acc)}.seal[disabled]{cursor:default}
+.seal.ok{background:var(--okbg);box-shadow:inset 0 0 0 3px var(--ok)}.seal.no{background:var(--badbg);box-shadow:inset 0 0 0 3px var(--bad)}
+.fb{background:var(--okbg);padding:12px 16px;margin:14px 0;border-radius:8px}.fb.no{background:var(--badbg)}
+.subj{font-size:21px;background:#fff;border-radius:8px;padding:12px 16px;box-shadow:inset 0 0 0 1px var(--line);margin:8px 0 12px}
+details{margin:16px 0}summary{cursor:pointer;font-weight:700;color:var(--acc);min-height:44px;display:flex;align-items:center}
+details img{display:block;width:100%;height:auto;border-radius:8px}
+ul.log{margin:8px 0;padding-left:1.2em}ul.log li{margin:6px 0}
+.cover{background:#3b2417;color:#f4dfb0;border-radius:10px;padding:26px 22px;text-align:center;margin:18px 0;box-shadow:inset 0 0 0 3px #6e4528,inset 0 0 0 6px #23150d}
+.cover h2{font-size:30px}.cover input{margin-top:12px;background:#0003;border:0;border-bottom:2px solid #f4dfb0;color:#f4dfb0;text-align:center;font:24px 'Yeseva One',serif;padding:6px;width:min(100%,360px)}
+.score{font:56px/1 'Yeseva One',serif;color:var(--acc)}
+.hid{display:none}
+</style>
+</head>
+<body>
+<header><div class="bar"><a href="../" aria-label="В Музей">← Музей</a><div class="t" id="ttl">Остров, которого нет</div><button id="home" class="hid">Карта рейсов</button><span class="c" id="cnt"></span></div></header>
+<main id="app"></main>
+<script src="data.js?v=1"></script>
+<script>
+const D=window.MORE,$=s=>document.querySelector(s),app=$('#app');
+const S={pro:false,fin:false,done:{},name:''};
+try{Object.assign(S,JSON.parse(localStorage.getItem('more')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('more',JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const p2=n=>String(n).padStart(2,'0');
+const SEALS=[['osh','Ошибка','не хотел, но сбился'],['hit','Хитрость','сказал неправду нарочно и зачем-то'],['vyd','Выдумка','автор и читатель знают, что это игра'],['tai','Тайна','не соврал, но промолчал'],['net','Без печати','никто не ошибся и не соврал']];
+const SNAME={osh:'Ошибка',hit:'Хитрость',vyd:'Выдумка',tai:'Тайна',net:'Без печати',svo:'Обещание'};
+/* звук: очередь файлов */
+let au=null,queue=[];
+function stop(){queue=[];if(au){au.pause();au=null}}
+function play(list){stop();queue=list.slice();next()}
+function next(){const f=queue.shift();if(!f)return;au=new Audio('audio/'+f+'.mp3');au.onended=next;au.play().catch(()=>{})}
+const sndBtn=(files,label)=>`<button class="snd" data-snd="${files.join(',')}">▶ ${label||'Послушать'}</button>`;
+const say=(who,t)=>`<p class="say ${who==='p'?'p':''}"><b>${who==='p'?'Пиастр':'Мария-Тереза'}.</b> ${esc(t)}</p>`;
+const doneN=()=>Object.keys(S.done).length;
+const nextStop=()=>{for(const s of D.stops)if(!S.done[s.n])return s.n;return 0};
+function head(t,home){$('#ttl').textContent=t;$('#home').classList.toggle('hid',!home);$('#cnt').textContent=doneN()?'Огней: '+doneN()+' из 20':'';window.scrollTo(0,0)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+function home(){stop();head('Остров, которого нет',false);
+  const nx=nextStop(),all=doneN()===20;
+  let h=`<div class="hero"><img src="img/00.jpg" alt="Маяк: смотрительница, попугай и стопка мокрых журналов" width="1600" height="900"></div>
+  <p class="lead">Маяк стоит на рифе посреди океана. Попугай Пиастр вписал по одной небылице в каждый из двадцати судовых журналов. Пока небылица там, корабль не знает, где он. Найди её, поставь печать и зажги огонёк на карте.</p>
+  <div class="row"><button class="btn" id="go">${!S.pro?'Подняться на маяк':all?(S.fin?'Перечитать финал':'Двадцать первый журнал'):'Продолжить: журнал '+nx}</button>${S.pro?'<button class="btn g" id="pro">Пролог</button>':''}</div>`;
+  for(const [name,ns] of D.reisy){h+=`<h2 class="r">${esc(name)}</h2><div class="grid">`;
+    for(const n of ns){const s=D.stops[n-1],dn=!!S.done[n],open=S.pro&&(dn||n===nx);
+      h+=`<button class="tile ${dn?'done':''} ${open?'':'lock'}" data-n="${n}" ${open?'':'disabled'}><span class="lamp"></span><img src="img/${p2(n)}s.jpg" alt="" loading="lazy" width="480" height="270"><b>${esc(s.t)}</b><small>${dn?'Печать: '+SNAME[S.done[n].seal]:open?'Журнал открыт':'Журнал ещё закрыт'}</small></button>`}
+    h+='</div>'}
+  if(doneN())h+=`<div class="row" style="margin-top:40px"><button class="btn g" id="reset">Начать всё сначала</button></div>`;
+  app.innerHTML=h;
+  $('#go').onclick=()=>!S.pro?prolog():all?finale():stopScr(nx);
+  if($('#pro'))$('#pro').onclick=prolog;
+  if($('#reset'))$('#reset').onclick=()=>{if($('#reset').dataset.sure){S.pro=false;S.fin=false;S.done={};save();home()}else{$('#reset').dataset.sure=1;$('#reset').textContent='Точно стереть все огни? Нажми ещё раз'}};
+  app.querySelectorAll('.tile:not(.lock)').forEach(b=>b.onclick=()=>stopScr(+b.dataset.n));
+}
+function prolog(){head('Пролог',true);
+  app.innerHTML=`<div class="sheet"><img src="img/00.jpg" alt="Маяк" width="1600" height="900"><div class="in"><h1>Пролог. Маяк</h1><p class="book">Ночь, шторм. На столе двадцать мокрых журналов.</p>${sndBtn(['00'],'Послушать')}${D.pro.map(x=>say(x[0],x[1])).join('')}
+  <div class="row"><button class="btn" id="go">Открыть первый журнал</button></div></div></div>`;
+  play(['00']);$('#go').onclick=()=>{S.pro=true;save();stopScr(nextStop()||1)}}
+function stopScr(n){const s=D.stops[n-1],k=p2(n),quiet=s.f<0;let tries=0,found=quiet;
+  head('Журнал '+n+' из 20',true);
+  const order=quiet?s.e.map((_,i)=>i):shuffle(s.e.map((_,i)=>i));
+  app.innerHTML=`<div class="sheet"><img src="img/${k}.jpg" alt="${esc(s.t)}" width="1600" height="900"><div class="in"><h1>${esc(s.t)}</h1><p class="book">${esc(s.book)}</p>
+  ${sndBtn([k+'a'])}${say('m',s.a)}
+  <div id="lie">${quiet?`<p class="q">Четыре записи. Все четыре правда.</p><ul class="log">${s.e.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:`<p class="q">В журнале четыре записи. Одна ложная. Какая?</p><div class="opts">${order.map(i=>`<button class="opt" data-i="${i}">${esc(s.e[i])}</button>`).join('')}</div>`}<div id="lfb"></div></div>
+  <div id="after" class="hid"></div></div></div>`;
+  play([k+'a']);
+  const after=$('#after');
+  function reveal(){after.classList.remove('hid');
+    after.innerHTML=`${sndBtn([k+'p',k+'b'])}${say('p',s.p)}${say('m',s.b)}
+    <p class="q">Какую печать поставить?</p><p class="subj">${esc(s.sq)}</p>
+    <div class="seals">${SEALS.map(x=>`<button class="seal" data-s="${x[0]}"><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}${n>=19?`<button class="seal" data-s="svo"><b>Своя печать</b><small>ни одна не подходит, придумаю пятую</small></button>`:''}</div><div id="sfb"></div>`;
+    play([k+'p',k+'b']);
+    after.querySelectorAll('.seal').forEach(b=>b.onclick=()=>{const ok=s.ok.includes(b.dataset.s);
+      after.querySelectorAll('.seal').forEach(x=>{x.disabled=true;if(s.ok.includes(x.dataset.s)&&(s.ok.length<4||x===b))x.classList.add('ok')});
+      if(!ok)b.classList.add('no');
+      const seal=ok?b.dataset.s:s.ok[0];
+      if(!S.done[n])S.done[n]={lie:!quiet&&tries===0,seal:seal,sok:ok};save();
+      $('#cnt').textContent='Огней: '+doneN()+' из 20';
+      const nx=nextStop();
+      $('#sfb').innerHTML=`<div class="fb ${ok?'':'no'}"><b>${ok?'Печать поставлена: '+SNAME[seal]+'.':'Сюда лучше подходит: '+s.ok.map(x=>SNAME[x]).join(' или ')+'.'}</b> ${esc(s.sx)}</div>
+      ${s.map?`<details><summary>Показать на карте: ${esc(s.mapn)}</summary><img src="karta/${s.map}.jpg" alt="Карта: ${esc(s.mapn)}" loading="lazy" width="1760" height="990"></details>`:''}
+      <p>На карте загорелся огонёк: ${esc(s.t)}.</p>
+      <div class="row"><button class="btn" id="nx">${nx?'Следующий журнал':'К двадцать первому журналу'}</button><button class="btn g" id="hm">Карта рейсов</button></div>`;
+      $('#nx').onclick=()=>nx?stopScr(nx):finale();$('#hm').onclick=home;
+      $('#sfb').scrollIntoView({behavior:'smooth',block:'nearest'})})}
+  if(quiet){const b=document.createElement('div');b.className='row';b.innerHTML='<button class="btn" id="rd">Дальше</button>';$('#lie').append(b);$('#rd').onclick=()=>{b.remove();reveal()}}
+  else app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(found)return;const i=+b.dataset.i;
+    if(i===s.f){found=true;b.classList.add('ok');b.insertAdjacentHTML('afterbegin','<i>небылица</i>');app.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      $('#lfb').innerHTML=`<div class="fb"><b>${tries?'Нашлась.':'С первого раза!'}</b> ${esc(s.ex)}</div>`;reveal()}
+    else{tries++;b.classList.add('no');b.disabled=true;b.insertAdjacentHTML('afterbegin','<i>правда</i>');
+      $('#lfb').innerHTML=`<div class="fb no"><b>Это правда.</b> ${tries===1?'Не ищи самое невероятное: Пиастр врёт скромно.':'Ищи дальше: небылица звучит обыкновенно.'}</div>`}});
+}
+function finale(){head('Финал',true);S.fin=true;save();
+  const v=Object.values(S.done),l=v.filter(x=>x.lie).length,so=v.filter(x=>x.sok).length;
+  app.innerHTML=`<div class="sheet"><img src="img/21.jpg" alt="Маяк на рассвете, на карте горят все огни" width="1600" height="900"><div class="in"><h1>Двадцать первый журнал</h1><p class="book">Шторм кончился. На карте горят все огни.</p>
+  ${sndBtn(D.fin.map(x=>x[2]))}${D.fin.map(x=>say(x[0],x[1])).join('')}
+  <div class="cover"><h2>Судовой журнал № 21</h2><p>Младший штурман</p><input id="nm" maxlength="30" placeholder="впиши своё имя" value="${esc(S.name||'')}" aria-label="Твоё имя на обложке"></div>
+  <p><span class="score">${l}</span> из 19 небылиц найдены с первого раза. Печатей поставлено верно: <b>${so} из 20</b>.</p>
+  <p>А какую печать ты поставил бы на сам остров? Расскажи об этом дома вслух и объясни почему.</p>
+  <div class="row"><button class="btn" id="hm">Карта рейсов</button></div></div></div>`;
+  play(D.fin.map(x=>x[2]));$('#nm').oninput=e=>{S.name=e.target.value;save()};$('#hm').onclick=home}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(b)play(b.dataset.snd.split(','))});
+$('#home').onclick=home;home();
+</script>
+</body>
+</html>
