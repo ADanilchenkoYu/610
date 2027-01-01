@@ -100,7 +100,7 @@ ol.way{margin:6px 0 10px;padding-left:1.6em}ol.way li{margin:5px 0;line-height:1
 <body>
 <header><div class="bar"><a href="../" aria-label="В Музей">← Музей</a><div class="t" id="ttl">Остров, которого нет</div><button id="home" class="hid">Карта рейсов</button><span class="c" id="cnt"></span></div></header>
 <main id="app"></main>
-<script src="data.js?v=6"></script>
+<script src="data.js?v=7"></script>
 <script>
 const D=window.MORE,$=s=>document.querySelector(s),app=$('#app');
 const S={pro:false,fin:false,done:{},name:'',tasks:{},ends:{},end:null};
@@ -277,26 +277,39 @@ function finale(){stop();head('Финал',true);const F=D.final;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(b)play(b.dataset.snd.split(','))});
 /* карта крупно: поверх страницы, с кнопкой «Закрыть» */
-let zback=null,zraf=0;
+let zback=null,zraf=0,zaud=null;
 function zoomOpen(src,from,an){zback=from;const o=document.createElement('div');o.id='zo';o.setAttribute('role','dialog');o.setAttribute('aria-label','Карта крупно');
-  o.innerHTML=`<div class="zbar"><span id="zcap" aria-live="polite">${an?'':'Карту можно двигать и прокручивать'}</span><span class="zb">${an?'<button class="btn g" id="zr">Пустить корабль снова</button>':''}<button class="btn" id="zx">Закрыть карту</button></span></div>
-  <div class="zsc"><div class="zwrap ${an?'fit':''}"><img src="${src}" alt="Карта крупно">${an?`<svg viewBox="0 0 2048 1152" aria-hidden="true"><path id="ztr" d="${an.d}" fill="none" stroke="#fff3c4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/><g id="zdots"></g><g id="zsh"><image href="img/${an.ship}.png" x="-95" y="-178" width="190" height="190"/></g></svg>`:''}</div></div>`;
+  o.innerHTML=`<div class="zbar"><span id="zcap" aria-live="polite">${an?'':'Карту можно двигать и прокручивать'}</span><span class="zb">${an&&an.mus?'<button class="btn g" id="zm" aria-pressed="true">Музыка</button>':''}${an?'<button class="btn g" id="zr">Пустить корабль снова</button>':''}<button class="btn" id="zx">Закрыть карту</button></span></div>
+  <div class="zsc"><div class="zwrap ${an?'fit':''}"><img src="${src}" alt="Карта крупно">${an?`<svg viewBox="0 0 2048 1152" aria-hidden="true"><clipPath id="zcl"><rect width="2048" height="1152"/></clipPath><g id="ztr" clip-path="url(#zcl)" fill="none" stroke="#fff3c4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".95"></g><g id="zdots"></g><g id="zmk" style="display:none"><circle r="17" fill="#fff" stroke="#2b1408" stroke-width="4"/><circle r="6" fill="#b3261e"/></g><g id="zsh"><image href="img/${an.ship}.png" x="-95" y="-178" width="190" height="190"/></g></svg>`:''}</div></div>`;
   document.body.append(o);document.body.style.overflow='hidden';$('#zx').focus();$('#zx').onclick=zoomClose;o.onclick=e=>{if(e.target===o||e.target.classList.contains('zsc'))zoomClose()};
-  if(an){sail(an);$('#zr').onclick=()=>sail(an)}}
-function sail(an){cancelAnimationFrame(zraf);const p=$('#ztr'),sh=$('#zsh'),cap=$('#zcap'),dots=$('#zdots'),L=p.getTotalLength();
-  p.style.strokeDasharray=L;dots.innerHTML='';
-  /* где на линии стоит каждая стоянка */
-  const N=600,sm=[];for(let i=0;i<=N;i++){const q=p.getPointAtLength(L*i/N);sm.push([q.x,q.y])}
-  let from=0;const at=an.st.map((s,k)=>{if(k===0)return 0;if(k===an.st.length-1)return L;let bi=from,bd=1e9;for(let i=from;i<=N;i++){const d=Math.hypot(sm[i][0]-s[1],sm[i][1]-s[2]);if(d<bd){bd=d;bi=i}}from=bi;return L*bi/N});
+  if(an){sail(an);zmus(an);$('#zr').onclick=()=>sail(an)}}
+function sail(an){cancelAnimationFrame(zraf);const g=$('#ztr'),sh=$('#zsh'),mk=$('#zmk'),cap=$('#zcap'),dots=$('#zdots');
+  /* линия может состоять из кусков: корабль уходит за край карты и входит с другого */
+  g.innerHTML=an.d.split('M').filter(Boolean).map(x=>`<path d="M${x}"/>`).join('');dots.innerHTML='';
+  const ps=[...g.children];let L=0;const pc=ps.map(p=>{const n=p.getTotalLength(),o={p,a:L,n};L+=n;p.style.strokeDasharray=n;p.style.strokeDashoffset=n;return o});
+  const pt=l=>{let o=pc[pc.length-1];for(const c of pc)if(l<=c.a+c.n){o=c;break}return o.p.getPointAtLength(Math.max(0,Math.min(o.n,l-o.a)))};
+  const k0=an.L?L/an.L:1,walk=(an.walk||[]).map(w=>[w[0]*k0,w[1]*k0]);
+  let at;if(an.st.length&&an.st[0][4]!=null)at=an.st.map(s=>s[4]*k0);
+  else{const N=600,sm=[];for(let i=0;i<=N;i++){const q=pt(L*i/N);sm.push([q.x,q.y])}let from=0;
+    at=an.st.map((s,k)=>{if(k===0)return 0;if(k===an.st.length-1)return L;let bi=from,bd=1e9;for(let i=from;i<=N;i++){const d=Math.hypot(sm[i][0]-s[1],sm[i][1]-s[2]);if(d<bd){bd=d;bi=i}}from=bi;return L*bi/N})}
   const show=k=>{const s=an.st[k];cap.textContent=s[0]+(s[3]?'. '+s[3]:'');dots.insertAdjacentHTML('beforeend',`<circle cx="${s[1]}" cy="${s[2]}" r="13" fill="#ffd76a" stroke="#2b1408" stroke-width="3"><animate attributeName="r" values="4;20;13" dur=".6s" fill="freeze"/></circle>`)};
-  const place=(l,t)=>{const a=p.getPointAtLength(l),b=p.getPointAtLength(Math.min(L,l+6)),c=p.getPointAtLength(Math.max(0,l-6));const dx=b.x-c.x;if(Math.abs(dx)>.5)sh.dataset.f=dx<0?-1:1;
-    sh.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(a.y+Math.sin(t/260)*3).toFixed(1)}) rotate(${(Math.sin(t/420)*4).toFixed(2)}) scale(${sh.dataset.f||1} 1)`);p.style.strokeDashoffset=L-l};
+  const place=(l,t)=>{const a=pt(l),b=pt(Math.min(L,l+6)),c=pt(Math.max(0,l-6));const dx=b.x-c.x;if(Math.abs(dx)>.5&&Math.abs(dx)<40)sh.dataset.f=dx<0?-1:1;
+    const w=walk.some(x=>l>=x[0]&&l<=x[1]);sh.style.display=w?'none':'';mk.style.display=w?'':'none';mk.setAttribute('transform',`translate(${a.x.toFixed(1)} ${a.y.toFixed(1)})`);
+    sh.setAttribute('transform',`translate(${a.x.toFixed(1)} ${(a.y+Math.sin(t/260)*3).toFixed(1)}) rotate(${(Math.sin(t/420)*4).toFixed(2)}) scale(${sh.dataset.f||1} 1)`);
+    for(const c of pc)c.p.style.strokeDashoffset=Math.max(0,c.n-Math.max(0,l-c.a))};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){an.st.forEach((_,k)=>show(k));place(L,0);return}
-  const V=L/22000,PAUSE=1900;let leg=0,l=0,wait=PAUSE,prev=performance.now();sh.dataset.f=1;show(0);place(0,0);
-  (function tick(now){const dt=Math.min(60,now-prev);prev=now;if(!document.contains(p))return;
-    if(wait>0)wait-=dt;else{l=Math.min(at[leg+1],l+V*dt);if(l>=at[leg+1]){leg++;show(leg);wait=PAUSE;if(leg===an.st.length-1){place(l,now);return}}}
-    place(l,now);zraf=requestAnimationFrame(tick)})(prev)}
-function zoomClose(){cancelAnimationFrame(zraf);const o=$('#zo');if(!o)return;o.remove();document.body.style.overflow='';if(zback&&document.contains(zback))zback.focus()}
+  /* цели: каждая стоянка по порядку, потом конец линии */
+  const tg=at.map((x,k)=>[x,k]);if(!tg.length||tg[tg.length-1][0]<L-4)tg.push([L,-1]);
+  const V=L/(an.st.length>12?30000:22000),PAUSE=an.st.length>12?1500:1900;let i=0,l=0,wait=0,prev=performance.now();sh.dataset.f=1;cap.textContent='';
+  while(i<tg.length&&tg[i][0]<=.5){show(tg[i][1]);i++;wait=PAUSE}place(0,0);
+  (function tick(now){const dt=Math.min(60,now-prev);prev=now;if(!document.contains(g))return;
+    if(wait>0)wait-=dt;else if(i<tg.length){l=Math.min(tg[i][0],l+V*dt);if(l>=tg[i][0]){if(tg[i][1]>=0){show(tg[i][1]);wait=PAUSE}i++}}
+    place(l,now);if(i>=tg.length&&wait<=0)return;zraf=requestAnimationFrame(tick)})(prev)}
+/* музыка плавания: тихо, по кругу, с выключателем */
+function zmus(an){const b=$('#zm');if(!b||!an.mus)return;const a=new Audio('audio/'+an.mus+'.mp3');a.loop=true;a.volume=.45;zaud=a;
+  const on=()=>localStorage.getItem('moreMus')!=='0',set=()=>{b.textContent=on()?'Музыка: играет':'Музыка: выключена';b.setAttribute('aria-pressed',on());if(on())a.play().catch(()=>{b.textContent='Включить музыку'});else a.pause()};
+  b.onclick=()=>{if(on()&&a.paused){a.play().then(set).catch(()=>{});return}localStorage.setItem('moreMus',on()?'0':'1');set()};set()}
+function zoomClose(){cancelAnimationFrame(zraf);if(zaud){zaud.pause();zaud=null}const o=$('#zo');if(!o)return;o.remove();document.body.style.overflow='';if(zback&&document.contains(zback))zback.focus()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-zoom]');if(b)zoomOpen(b.dataset.zoom,b,b.dataset.anim?D.anim[b.dataset.anim]:null)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')zoomClose()});
 $('#home').onclick=home;home();
