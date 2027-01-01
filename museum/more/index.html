@@ -265,7 +265,7 @@ function finale(){stop();head('Финал',true);const F=D.final;
     el.innerHTML=`<h3 class="th big">Плавание</h3><p>${esc(F.sail)}</p><p class="say me"><b>Ты.</b> Здесь ничего нет.</p>${sndBtn(['21b','f0p','21a'])}${say('m',D.fin[1][1])}${say('p','А я говорил: её на свете нет! Ещё во втором рейсе. Никто не слушает птицу.')}${say('p',D.fin[0][1])}
     <h3 class="th big">Решение</h3><p>Перо у тебя. На карте стоит остров Табор. Что с ним сделать? Оценки здесь нет: все три решения настоящие.</p><div class="opts">${F.ends.map((e,i)=>`<button class="opt" data-i="${i}">${esc(e[0])}</button>`).join('')}</div>`;
     play(['21b','f0p','21a']);
-    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');S.end=i;S.fin=true;save();last(i)})}
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');S.end=i;S.fin=true;save();try{localStorage.setItem('museum-result',JSON.stringify({q:'more',rate:'ok',missed:[],at:Date.now()}))}catch(e){}last(i)})}
   function last(i){const el=$('#f4'),snd=(F.ends[i][2]?[F.ends[i][2]]:[]).concat(['21c','21d']);
     el.innerHTML=`<div class="fb">${esc(F.ends[i][1])}</div>${sndBtn(snd)}${say('m',D.fin[2][1])}${say('p',D.fin[3][1])}
     <div class="cover"><h2>Судовой журнал № 21</h2><p>Карту подписал младший штурман</p><input id="nm" maxlength="30" placeholder="впиши своё имя" value="${esc(S.name||'')}" aria-label="Твоё имя на обложке"><p>${new Date().getFullYear()} год</p></div>
