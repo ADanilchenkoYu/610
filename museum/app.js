@@ -69,7 +69,7 @@ function testBar() {
   b.querySelector('button').onclick = testEnd; document.body.prepend(b);
 }
 /* сброс с копией: последнюю операцию можно вернуть на этом же устройстве */
-const QLS = { chemodan: 'chemodan', deshifr: 'deshifr', det: 'lit-detektiv', dnevnik: 'dnevnik', ekspress: 'ekspress', kamen: 'kamen', kapel: 'kapel', klassiki: 'klassiki-deti-v1', logika: 'logic-hod', more: 'more', nevsky: 'spb-nevsky', nit: 'nit', opera: 'opera', pamyatniki: 'spb-bronze', puti: 'geo-puti', reka: 'reka', skulptura: 'hellas-night', stihi: 'stihi', stil: 'spb-stil', stroika: 'spb-stroika', voda: 'spb-voda', zony: 'geo-zony' };
+const QLS = { chemodan: 'chemodan', chtenie: 'chtenie', deshifr: 'deshifr', det: 'lit-detektiv', dnevnik: 'dnevnik', ekspress: 'ekspress', kamen: 'kamen', kapel: 'kapel', klassiki: 'klassiki-deti-v1', logika: 'logic-hod', more: 'more', nevsky: 'spb-nevsky', nit: 'nit', opera: 'opera', pamyatniki: 'spb-bronze', puti: 'geo-puti', reka: 'reka', skulptura: 'hellas-night', stihi: 'stihi', stil: 'spb-stil', stroika: 'spb-stroika', voda: 'spb-voda', zony: 'geo-zony' };
 const QLS_ALL = [...Object.values(QLS), 'raek-slov', 'palekh-poslovicy', 'nabornaya-kassa', 'kunstkamera'];
 /* одна память на несколько выпусков: стирается, только если другие выпуски не пройдены */
 const QGR = [['raek-slov', /^fr\d/], ['palekh-poslovicy', /^fed\d/], ['nabornaya-kassa', /^sl\d/], ['kunstkamera', /^kunst-/]];

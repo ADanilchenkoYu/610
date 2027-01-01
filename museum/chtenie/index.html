@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4ecdb">
+<title>Читательский дневник</title>
+<style>
+/* IDEA: прочитанная книга открывается ещё раз, изнутри: ведущий-свидетель, четыре остановки, лист 610, страница в дневнике.
+   STYLE: ленинградская книжная графика: литографский карандаш на кремовой бумаге, охристая подкладка. Рисунки и голос ElevenLabs.
+   Новая книга: папка <id>/ с data.js, img/, audio/ и строка в POLKA. */
+@font-face{font-family:Lora;src:url(../fonts/Lora-Variable.ttf);font-weight:400 700}
+@font-face{font-family:Lora;src:url(../fonts/Lora-Italic-Variable.ttf);font-weight:400 700;font-style:italic}
+:root{--bg:#f4ecdb;--card:#fbf6ea;--ink:#211d19;--ink2:#665b4d;--line:#d9cbb0;--och:#dcb878;--och2:#f0deb9;--acc:#211d19;--ok:#2d7a45;--okbg:#e2f0da;--bad:#9a4a2a;--badbg:#f5e2d3}
+[hidden]{display:none!important}*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 Lora,Georgia,serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #a8691c;outline-offset:2px}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700;text-wrap:balance}h1{font-size:clamp(34px,6vw,58px)}h2{font-size:clamp(27px,4vw,38px)}h3{font-size:22px}
+p{margin:.7em 0}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar{max-width:1040px;margin:auto;display:flex;align-items:center;gap:8px;padding:4px 16px}
+.bar a,.bar button{min-height:44px;display:inline-flex;align-items:center;color:var(--ink);background:none;border:0;padding:0 8px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--och);white-space:nowrap}
+.bar i{flex:1}
+main{max-width:1040px;margin:auto;padding:24px 16px 90px}
+.two{display:grid;grid-template-columns:minmax(240px,5fr) 7fr;gap:36px;align-items:start}
+.pic{width:100%;height:auto;display:block;mix-blend-mode:multiply}
+.stick{position:sticky;top:72px}
+.by{color:var(--ink2);margin:.3em 0 1em}
+.btn{min-height:50px;border:0;background:var(--acc);color:#fff8e8;padding:10px 26px;font-weight:600;border-radius:4px}
+.btn.g{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}.row{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0;align-items:center}
+.say{min-height:44px;border:0;background:var(--och2);border-radius:22px;padding:6px 18px 6px 14px;display:inline-flex;gap:10px;align-items:center}
+.say::before{content:"";border:solid transparent;border-width:7px 0 7px 12px;border-left-color:var(--ink)}
+.say.on::before{width:12px;height:13px;border:solid var(--ink);border-width:0 4px}
+.list{list-style:none;margin:20px 0;padding:0;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
+.list button{width:100%;text-align:left;border:0;background:none;padding:14px 6px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;min-height:60px}
+.list button:hover:not(:disabled){background:var(--och2)}.list button:disabled{color:var(--ink2);cursor:default}
+.list b{font-size:21px}.list span{color:var(--ink2);font-size:17px}.list .st{grid-row:1/3;grid-column:2;align-self:center}.list .done{color:var(--ok);font-weight:600}
+.dots{display:flex;gap:6px;margin:0 0 18px}.dots i{height:6px;flex:1;background:var(--line);border-radius:3px}.dots i.d{background:var(--och)}.dots i.c{background:var(--ink)}
+.q{font-size:22px;line-height:1.42;margin:0 0 18px;white-space:pre-line}
+.forma{color:var(--ink2);margin:0 0 6px;font-size:17px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:12px 16px;margin:0 0 10px;min-height:52px}
+.opt:hover:not(:disabled){border-color:var(--ink)}.opt.sel{border-color:var(--ink);background:var(--och2)}.opt:disabled{cursor:default;color:var(--ink)}
+.ok,.opt.ok{border-color:var(--ok)!important;background:var(--okbg)!important;box-shadow:0 0 0 1.5px var(--ok)}
+.no,.opt.no{border-color:var(--bad);background:var(--badbg)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.chip{background:var(--card);border:1.5px solid var(--line);border-radius:4px;padding:8px 14px;min-height:46px;text-align:left}
+.chip.sel{background:var(--och2);border-color:var(--ink)}.chip.used{opacity:.35}
+.slot{display:inline-block;min-width:110px;min-height:40px;border:0;border-bottom:2px solid var(--ink);background:var(--och2);padding:2px 10px;margin:2px;border-radius:3px 3px 0 0}
+.slot.cur{outline:2px solid #a8691c}
+.mt{display:grid;grid-template-columns:1fr 1.3fr;gap:10px;margin-bottom:10px}.mt>*{margin:0}.mt .l{display:flex;align-items:center;font-weight:600}.mt .r{min-height:52px;border:1.5px dashed #a99878;background:none;border-radius:4px;padding:8px 14px;text-align:left}.mt .r.f{border-style:solid;background:var(--card)}.mt .r.cur{border-color:var(--ink);background:var(--och2)}
+.bin{border:1.5px solid var(--line);background:var(--card);border-radius:4px;padding:10px 14px;margin:0 0 10px;width:100%;text-align:left;min-height:64px;display:block}.bin b{display:block}.bin em{display:inline-block;font-style:normal;background:var(--och2);border:1.5px solid transparent;border-radius:3px;padding:2px 10px;margin:6px 6px 0 0}
+.fb{margin:20px 0 0;padding:16px 20px;background:var(--och2);border-radius:4px}.fb.hint{background:var(--badbg)}.fb h3{margin-bottom:4px}
+.fb .say{background:var(--card)}
+.qt{font-style:italic;margin:14px 0 0;padding-top:12px;border-top:1px solid #c9a868}.qt small{font-style:normal;color:#5d4f38;font-size:16px;display:block}
+label{display:block;margin:16px 0 6px;font-weight:600}input[type=text],textarea{width:100%;background:var(--card);border:1.5px solid #a99878;border-radius:4px;padding:10px 14px;min-height:50px}textarea{min-height:110px;resize:vertical}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.most dt{font-weight:700;margin-top:18px}.most dd{margin:2px 0 0}.most em{display:block;color:var(--ink2)}
+.ent{border-bottom:1px solid var(--line);padding:14px 0}.ent p{margin:.3em 0}.ent .by{margin:0;font-size:17px}
+.sheet{background:#fff;border:1px solid #111;padding:24px 26px;font-family:'Times New Roman',Times,serif}.sheet .opt,.sheet .chip,.sheet .mt .r.f{background:#fff}
+@media(max-width:760px){.two{grid-template-columns:1fr;gap:18px}.stick{position:static}.pic{max-width:420px;margin:auto}.task .pic{max-width:240px}.bar{padding:4px 6px;gap:0;font-size:17px}.bar a,.bar button{padding:0 7px}#bV span{display:none}.mt{grid-template-columns:1fr;gap:4px;margin-bottom:16px}.sheet{padding:16px}}
+@media print{header,.row,.say,.np{display:none!important}body{background:#fff}.two{grid-template-columns:200px 1fr}}
+</style></head><body>
+<header><div class="bar"><a href="../">← Музей</a><i></i><button id="bHome">Книга</button><button id="bDn">Дневник</button><button id="bV" aria-pressed="true">Голос включён</button></div></header>
+<main id="m" aria-live="polite"></main>
+<script src="../sbros.js"></script>
+<script src="guttaperchevyy/data.js?v=1"></script>
+<script>
+const V='1',POLKA=['guttaperchevyy'];
+const $=s=>document.querySelector(s),m=$('#m'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ALL={};try{ALL=JSON.parse(localStorage.getItem('chtenie')||'{}')||{}}catch(e){}
+let K,S;
+const save=()=>{try{localStorage.setItem('chtenie',JSON.stringify(ALL))}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const shufNot=a=>{let r,n=0;do r=shuf(a);while(n++<20&&a.length>1&&r.every((x,i)=>x===a[i]));return r};
+const paras=t=>t.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('');
+const pic=(n,alt='')=>`<img class="pic" src="${K.id}/img/${n}.webp?v=${V}" width="832" height="1040" alt="${esc(alt)}">`;
+/* голос */
+const au=new Audio();let cur=null;
+const stop=()=>{au.pause();cur=null;document.querySelectorAll('.say.on').forEach(b=>mark(b,false))};
+const mark=(b,on)=>{b.classList.toggle('on',on);b.textContent=on?'Остановить':b.dataset.t};
+function play(n){stop();cur=n;au.src=`${K.id}/audio/${n}.mp3?v=${V}`;document.querySelectorAll(`.say[data-a="${n}"]`).forEach(b=>mark(b,true));au.play().catch(()=>{if(cur===n)stop()})}
+au.onended=stop;
+const say=(n,t='Послушать')=>`<button class="say" data-a="${n}" data-t="${t}">${t}</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.say');if(b)cur===b.dataset.a?stop():play(b.dataset.a)});
+const vOn=()=>localStorage.getItem('chtenieGolos')!=='0',auto=n=>{if(vOn())play(n)};
+const vSet=()=>{const b=$('#bV');b.innerHTML='Голос'+(vOn()?'<span>&nbsp;включён</span>':'<span>&nbsp;выключен</span>');b.style.textDecorationLine=vOn()?'underline':'line-through';b.setAttribute('aria-label',vOn()?'Голос включён':'Голос выключен');b.setAttribute('aria-pressed',vOn())};
+$('#bV').onclick=()=>{try{localStorage.setItem('chtenieGolos',vOn()?'0':'1')}catch(e){}if(!vOn())stop();vSet()};vSet();
+function show(h){stop();m.innerHTML=h;scrollTo(0,0);$('#bHome').hidden=$('#bDn').hidden=!K}
+const on=(s,f)=>m.querySelectorAll(s).forEach(x=>x.onclick=()=>f(x));
+const aId=t=>'r'+t.id.replace('.','_');
+const tasksOf=s=>K.tasks.filter(t=>String(t.stop)===String(s));
+const left=s=>tasksOf(s).filter(t=>!S.t[t.id]).length;
+const stopDone=s=>left(s)===0;
+const open=s=>s==='L'?[1,2,3,4].every(stopDone):s==='O'?stopDone('L'):s===1||stopDone(s-1);
+
+function polka(){K=null;
+  show(`<h1>Читательский дневник</h1><p class="by">Книги, в которые можно вернуться после последней страницы.</p>`+POLKA.map(id=>{K=window.KNIGI[id];const h=`<div class="two"><div>${pic('zastavka','Обложка книги')}</div><div><h2>${esc(K.kniga)}</h2><p class="by">${esc(K.avtor)}, ${K.god}</p><div class="row"><button class="btn" data-k="${id}">Открыть книгу</button></div></div></div>`;K=null;return h}).join(''));
+  on('[data-k]',b=>kniga(b.dataset.k))}
+function kniga(id){K=window.KNIGI[id];S=ALL[id]=ALL[id]||{t:{}};S.t=S.t||{};S.z=S.z||{};S.chital?dom():put()}
+function put(){
+  show(`<div class="two"><div class="stick">${pic('vedushchiy',K.vedushchiy.imya+', старый скрипач циркового оркестра')}</div><div><p class="by">Перед чтением</p><h1>Добрый путь</h1><div class="row">${say('put')}</div>${paras(K.dobryy_put)}
+  <div class="row"><button class="btn" id="go">${S.chital?'К остановкам':'Я дочитал книгу до конца'}</button></div>${S.chital?'':'<p class="by">Ещё читаешь? Закрой страницу, Иван Осипович подождёт. Дальше разговор о том, чем всё кончилось.</p>'}</div></div>`);
+  $('#go').onclick=()=>{S.chital=S.chital||new Date().toISOString().slice(0,10);save();dom()}}
+function dom(){
+  const row=(s,b,t,f)=>{const o=open(s),l=s==='O'?0:left(s),n=s==='O'?0:tasksOf(s).length,d=s==='O'?S.fin:!l;
+    return `<li><button data-s="${s}" ${o?'':'disabled'}><b>${esc(b)}</b><span>${esc(t)}</span><span class="st ${d?'done':''}">${d?'пройдено':!o?'позже':s==='O'?'открыто':l<n?(n-l)+' из '+n:'открыто'}</span></button></li>`};
+  show(`<div class="two"><div class="stick">${pic('zastavka','Рисунок к книге')}</div><div><h1>${esc(K.kniga)}</h1><p class="by">${esc(K.avtor)}, ${K.god}</p>
+  <ul class="list">${K.stops.map(s=>row(s.n,s.nazvanie,'Остановка '+s.n+', '+(s.glavy.length>2||s.n>1?'главы ':'глава ')+s.glavy)).join('')}${row('L','Лист как в 610','Пять заданий без подсказок')}${row('O','Последний вопрос','На него нет одного верного ответа')}</ul>
+  <div class="row"><button class="btn g" id="p">Добрый путь</button><button class="btn g" id="d">Мой дневник</button></div></div></div>`);
+  on('[data-s]',b=>{const s=b.dataset.s;s==='O'?vopros():s==='L'?list():ost(+s)});$('#p').onclick=put;$('#d').onclick=dnevnik}
+const PIC={1:['s1a-rezhisser','s1b-metel'],2:['s2a-rechka','s2b-shchenok'],3:['s3a-afishka','s3b-kareta'],4:['s4a-shest','s4b-noch']};
+function ost(n){const s=K.stops[n-1],d=stopDone(n);
+  show(`<div class="two"><div class="stick">${pic(PIC[n][0])}</div><div><p class="by">Остановка ${n}</p><h1>${esc(s.nazvanie)}</h1><div class="row">${say('v'+n)}</div>${paras(s.vstuplenie)}<div class="row"><button class="btn" id="go">${d?'Пройти ещё раз':left(n)<7?'Продолжить':'Начать'}</button>${d?'<button class="btn g" id="k">За кулисы</button>':''}</div></div></div>`);
+  auto('v'+n);const T=tasksOf(n);
+  $('#go').onclick=()=>zad(T,d?0:T.findIndex(t=>!S.t[t.id]),()=>kul(n));if(d)$('#k').onclick=()=>kul(n)}
+function list(){const T=tasksOf('L'),d=stopDone('L');
+  show(`<div class="sheet"><h1>Лист как в 610</h1><p>Здесь нет подсказок и рисунков, как на экзамене. Читай условие до конца. Разбор Иван Осипович даст после каждого ответа.</p><div class="row"><button class="btn" id="go">${d?'Пройти ещё раз':'Начать'}</button></div></div>`);
+  $('#go').onclick=()=>zad(T,d?0:T.findIndex(t=>!S.t[t.id]),()=>vopros())}
+
+/* одно задание. Каждый тип отдаёт {html, wire(ready), check()->bool, mark(final), lock()} */
+const TYPES={
+choice(t){const o=shuf(t.options.map((x,i)=>i));let sel=null;const gone=new Set();
+  return{html:o.map(i=>`<button class="opt" data-i="${i}">${esc(t.options[i])}</button>`).join(''),
+  wire(r){on('.opt',b=>{m.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.i;r(true)})},
+  check:()=>sel===t.correct,
+  again(){const b=m.querySelector(`.opt[data-i="${sel}"]`);b.classList.remove('sel');b.classList.add('no');b.disabled=true;gone.add(sel);sel=null},
+  end(){m.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.remove('sel');if(+b.dataset.i===t.correct)b.classList.add('ok');else if(+b.dataset.i===sel)b.classList.add('no')})}}},
+match(t){const R=shufNot(t.pairs.map((p,i)=>i)),a=t.pairs.map(()=>null);let c=0;
+  const same=(i,j)=>t.pairs[i][1]===t.pairs[j][1];let ended=false,lockd=new Set(),rd;
+  const draw=()=>{$('#w').innerHTML=t.pairs.map((p,i)=>`<div class="mt"><div class="l">${esc(p[0])}</div><button class="r ${a[i]!=null?'f':''} ${c===i&&!ended?'cur':''} ${lockd.has(i)||ended?'ok':''}" data-r="${i}" ${lockd.has(i)||ended?'disabled':''}>${ended?esc(p[1]):a[i]!=null?esc(t.pairs[a[i]][1]):'выбери ниже'}</button></div>`).join('')+(ended?'':`<div class="chips">${R.filter(j=>!a.includes(j)).map(j=>`<button class="chip" data-j="${j}">${esc(t.pairs[j][1])}</button>`).join('')}</div>`);
+    on('.r',b=>{const i=+b.dataset.r;if(a[i]!=null)a[i]=null;c=i;draw()});
+    on('.chip',b=>{if(c<0||a[c]!=null)c=a.indexOf(null);a[c]=+b.dataset.j;c=a.indexOf(null);draw()});rd&&rd(!a.includes(null))};
+  return{html:'<div id="w"></div>',wire(r){rd=r;draw()},check:()=>a.every((j,i)=>same(i,j)),
+  again(){a.forEach((j,i)=>{if(same(i,j))lockd.add(i);else a[i]=null});c=a.indexOf(null);draw()},end(){ended=true;draw()}}},
+order(t){const R=shufNot(t.items.map((x,i)=>i));let a=[],ended=false,keep=0,rd;
+  const draw=()=>{$('#w').innerHTML=(ended?t.items.map((x,i)=>i):a).map((i,n)=>`<button class="opt ${ended||n<keep?'ok':'sel'}" data-a="${n}" ${ended||n<keep?'disabled':''}>${n+1}. ${esc(t.items[i])}</button>`).join('')+(ended?'':`<div class="chips">${R.filter(i=>!a.includes(i)).map(i=>`<button class="chip" data-i="${i}">${esc(t.items[i])}</button>`).join('')}</div>`);
+    on('.chip',b=>{a.push(+b.dataset.i);draw()});on('.opt',b=>{a.splice(+b.dataset.a,1);draw()});rd&&rd(a.length===t.items.length)};
+  return{html:'<div id="w"></div>',wire(r){rd=r;draw()},check:()=>a.every((x,i)=>x===i),again(){keep=a.findIndex((x,i)=>x!==i);a=a.slice(0,keep);draw()},end(){ended=true;draw()}}},
+gap(t){const a=t.answers.map(()=>null);let c=0,ended=false,lockd=new Set(),rd;const B=shuf(t.bank.map((x,i)=>i));
+  const nm=s=>s.toLowerCase().replace(/ё/g,'е');
+  /* слова в наборе стоят в начальной форме, ответ в нужной: сравниваем по основе */
+  const fit=(w,x)=>{w=nm(w);x=nm(x);return w===x||x.startsWith(w.replace(/[аяьй]$/,''))};
+  const draw=()=>{$('#w').innerHTML=`<p class="q">${esc(t.text).replace(/\[(\d)\]/g,(_,n)=>{n-=1;return `<button class="slot ${c===n&&!ended?'cur':''} ${ended||lockd.has(n)?'ok':''}" data-n="${n}" ${ended||lockd.has(n)?'disabled':''}>${ended||lockd.has(n)?esc(t.answers[n]):a[n]!=null?esc(t.bank[a[n]]):'слово '+(n+1)}</button>`})}</p>`+(ended?'':`<div class="chips">${B.filter(i=>!a.includes(i)).map(i=>`<button class="chip" data-i="${i}">${esc(t.bank[i])}</button>`).join('')}</div>`);
+    on('.slot',b=>{c=+b.dataset.n;a[c]=null;draw()});on('.chip',b=>{if(c<0||a[c]!=null)c=a.indexOf(null);if(c<0)return;a[c]=+b.dataset.i;c=a.indexOf(null);draw()});rd&&rd(!a.includes(null))};
+  return{html:'<div id="w"></div>',wire(r){rd=r;draw()},check:()=>a.every((i,n)=>fit(t.bank[i],t.answers[n])),again(){a.forEach((i,n)=>{if(fit(t.bank[i],t.answers[n]))lockd.add(n);else a[n]=null});c=a.indexOf(null);draw()},end(){ended=true;draw()}}},
+sort(t){const R=shuf(t.items.map((x,i)=>i)),a=t.items.map(()=>null);let c=R[0],ended=false,lockd=new Set(),rd;
+  const draw=()=>{const fr=R.filter(i=>a[i]==null);if(a[c]!=null||c==null)c=fr[0];
+    $('#w').innerHTML=(ended?'':`<div class="chips">${fr.map(i=>`<button class="chip ${c===i?'sel':''}" data-i="${i}">${esc(t.items[i][0])}</button>`).join('')}</div>`)+t.bins.map((b,k)=>`<button class="bin" data-b="${k}" ${ended?'disabled':''}><b>${esc(b)}</b>${R.filter(i=>(ended?t.items[i][1]:a[i])===k).map(i=>`<em class="${ended||lockd.has(i)?'ok':''}" data-x="${i}">${esc(t.items[i][0])}</em>`).join('')}</button>`).join('');
+    on('.chip',b=>{c=+b.dataset.i;draw()});
+    m.querySelectorAll('.bin').forEach(b=>b.onclick=e=>{const x=e.target.dataset.x;if(x!=null&&!lockd.has(+x)){a[+x]=null;c=+x}else if(c!=null&&a[c]==null)a[c]=+b.dataset.b;draw()});rd&&rd(!a.includes(null))};
+  return{html:'<div id="w"></div>',wire(r){rd=r;draw()},check:()=>a.every((k,i)=>k===t.items[i][1]),again(){a.forEach((k,i)=>{if(k===t.items[i][1])lockd.add(i);else a[i]=null});draw()},end(){ended=true;draw()}}},
+threewords(t){const st=S.z.tri||['','',''];
+  return{free:true,html:`<label for="w0">Название книги</label><input type="text" id="w0" autocomplete="off"><label>Мои три слова</label><div class="three">${[1,2,3].map(i=>`<input type="text" id="w${i}" aria-label="Слово ${i}" value="${esc(st[i-1])}" autocomplete="off">`).join('')}</div><p class="by" id="wm"></p>`,
+  wire(r){const f=()=>{const v=[0,1,2,3].map(i=>$('#w'+i).value.trim());const bad=v.slice(1).some(x=>/мальчи|цирк/i.test(x));$('#wm').textContent=bad?'Слова «мальчик» и «цирк» брать нельзя, найди похитрее.':'';r(v.every(Boolean)&&!bad)};m.querySelectorAll('input').forEach(i=>i.oninput=f)},
+  check(){S.z.tri=[1,2,3].map(i=>$('#w'+i).value.trim());save();return /гут+ап[еи]рч/i.test($('#w0').value)},
+  again(){$('#w0').classList.add('no')},end(ok){const i=$('#w0');i.value=t.answer;i.className='ok';m.querySelectorAll('input').forEach(x=>x.disabled=true)}}}};
+const OK=['Верно.','Точно.','Да, так и есть.','Верно, ты внимательный читатель.'],NO=['Почти. Смотри, как было.','Здесь легко ошибиться. Давай разберём.','Давай посмотрим в книгу.'];
+function zad(T,i,fin){if(i<0)i=0;if(i>=T.length)return fin();const t=T[i],L=t.stop==='L',w=TYPES[t.type](t);let n=0;
+  const body=`<div class="dots" aria-label="Задание ${i+1} из ${T.length}">${T.map((x,j)=>`<i class="${j<i?'d':j===i?'c':''}"></i>`).join('')}</div><p class="forma">${L?'Задание '+(i+1):esc(t.forma[0].toUpperCase()+t.forma.slice(1))}</p><p class="q">${esc(t.q)}</p>${w.html}<div id="fb"></div><div class="row"><button class="btn" id="ch" disabled>Проверить</button></div>`;
+  show(L?`<div class="sheet">${body}</div>`:`<div class="two task"><div class="stick">${pic(PIC[t.stop][i<4?0:1])}</div><div>${body}</div></div>`);
+  const ch=$('#ch');w.wire(v=>{if(ch.dataset.f!=='1')ch.disabled=!v});
+  ch.onclick=()=>{if(ch.dataset.f==='1')return zad(T,i+1,fin);
+    const ok=w.check();n++;
+    if(!ok&&n===1&&!L){w.again();ch.disabled=true;$('#fb').innerHTML=`<div class="fb hint"><h3>Подсказка</h3>${esc(t.hint)}</div>`;return}
+    w.end(ok);ch.dataset.f='1';ch.disabled=false;ch.textContent=i+1<T.length?'Дальше':'Закончить';
+    if(!S.t[t.id]){S.t[t.id]=ok?(n===1?2:1):-1;save()}
+    const quiet=t.stop===4;
+    $('#fb').innerHTML=`<div class="fb"><h3>${ok?(quiet?'Верно.':OK[Math.random()*OK.length|0]):NO[Math.random()*NO.length|0]}</h3><p>${esc(t.razbor)}</p>${say(aId(t))}${t.quote?`<p class="qt">«${esc(t.quote)}»<small>глава ${esc(t.glava)}</small></p>`:''}</div>`;
+    auto(aId(t))}}
+const KP={k1:['k1-guttapercha','k1'],k2:['avtor','avtor'],k3:['k3-tsirk','k3']};
+function kul(n){const k=K.kulisy.find(x=>x.posle===n),z=S.z['s'+n]||'';
+  const zap=`<label for="z">Одна строчка в дневник</label><p class="by" style="margin:0 0 6px">${['','Что ты заметил в первой главе, чего не видела публика?','Какую вещь Пети ты бы сохранил и почему?','Кто из графских детей тебе ближе и почему?','Что бы ты сказал Эдвардсу?'][n]}</p><textarea id="z">${esc(z)}</textarea><div class="row"><button class="btn" id="go">Записать и идти дальше</button></div>`;
+  show(k?`<div class="two"><div class="stick">${pic(KP[k.id][0])}</div><div><p class="by">За кулисами</p><h1>${esc(k.zagolovok)}</h1><div class="row">${say(KP[k.id][1])}</div>${paras(k.text||K.slovo_ob_avtore)}${zap}</div></div>`
+   :`<div class="two"><div class="stick">${pic('s4b-noch')}</div><div><h1>Четыре остановки позади</h1><p>Посиди минуту. Потом запиши одну строчку.</p>${zap}</div></div>`);
+  if(k)auto(KP[k.id][1]);
+  $('#go').onclick=()=>{S.z['s'+n]=$('#z').value.trim();save();dom()}}
+function vopros(){const O=K.otkrytyy;let c=S.z.kto!=null?S.z.kto:null;
+  show(`<div class="two"><div class="stick">${pic('vedushchiy')}</div><div><p class="by">Последний вопрос</p><h2>${esc(O.q.split('?')[0])}?</h2><p>${esc(O.q.split('? ')[1]||'')}</p><div class="chips">${O.varianty.map((v,i)=>`<button class="chip ${c===i?'sel':''}" data-i="${i}">${esc(v.kto)}</button>`).join('')}</div><label for="o">Потому что</label><textarea id="o">${esc(S.z.poch||'')}</textarea><div class="row"><button class="btn" id="go">Ответить</button></div><div id="r"></div></div></div>`);
+  const f=()=>{$('#go').disabled=c==null||$('#o').value.trim().length<8};f();$('#o').oninput=f;
+  on('.chip',b=>{c=+b.dataset.i;m.querySelectorAll('.chip').forEach(x=>x.classList.toggle('sel',x===b));f()});
+  $('#go').onclick=()=>{S.z.kto=c;S.z.poch=$('#o').value.trim();save();
+    $('#r').innerHTML=`<div class="fb"><p>${esc(O.varianty[c].otvet)}</p>${say('o'+(c+1))}</div><div class="row"><button class="btn" id="f">Что думает Иван Осипович</button></div><p class="by">Можно выбрать другого и поспорить с собой.</p>`;
+    auto('o'+(c+1));$('#r').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'nearest'});$('#f').onclick=final}}
+function final(){if(!S.fin){S.fin=new Date().toISOString().slice(0,10);save();const T=K.tasks,ok=T.filter(t=>S.t[t.id]>0).length;
+    try{localStorage.setItem('museum-result',JSON.stringify(RES(ok,T.length)))}catch(e){}}
+  show(`<div class="two"><div class="stick">${pic('vedushchiy')}</div><div><h1>Вальс доигран</h1><div class="row">${say('final')}</div>${paras(K.otkrytyy.final)}<div class="row"><button class="btn" id="d">Открыть мой дневник</button></div></div></div>`);auto('final');$('#d').onclick=dnevnik}
+function dnevnik(){const z=S.z,e=(t,v)=>v?`<div class="ent"><p class="by">${esc(t)}</p><p>${esc(v)}</p></div>`:'';
+  const h=K.stops.map(s=>e(s.nazvanie,z['s'+s.n])).join('')+e('Мои три слова',z.tri&&z.tri.join(', '))+e('Кто мог спасти Петю',z.kto!=null&&K.otkrytyy.varianty[z.kto].kto[0].toUpperCase()+K.otkrytyy.varianty[z.kto].kto.slice(1)+': '+z.poch);
+  show(`<div class="two"><div class="stick">${pic('zastavka')}</div><div><p class="by">Мой читательский дневник</p><h1>${esc(K.kniga)}</h1><p class="by">${esc(K.avtor)}, ${K.god}${S.chital?'. Прочитано '+S.chital.split('-').reverse().join('.'):''}</p>${h||'<p>Записей ещё нет. Первая появится после первой остановки.</p>'}
+  ${S.fin?`<h2 style="margin-top:34px">Слова, которые стоит запомнить</h2>${K.tsitaty.map(c=>`<p><em>«${esc(c)}»</em></p>`).join('')}<dl class="most"><h2 style="margin-top:34px">Куда пойти</h2>${K.most.kuda.map(x=>`<dt>${esc(x.mesto)}</dt><dd>${esc(x.zachem)}<em>${esc(x.nayti)}</em></dd>`).join('')}<h2 style="margin-top:34px">Что читать дальше</h2>${K.most.knigi.map(x=>`<dt>${esc(x.kniga)}</dt><dd>${esc(x.pochemu)}</dd>`).join('')}</dl>`:''}
+  <div class="row"><button class="btn" id="b">К остановкам</button><button class="btn g" onclick="print()">Напечатать</button></div></div></div>`);$('#b').onclick=()=>S.chital?dom():put()}
+const RES=(ok,n)=>({q:'chtenie',rate:ok/n>=.9?'easy':ok/n>=.6?'ok':'hard',missed:[],at:Date.now()});
+$('#bHome').onclick=()=>K&&(S.chital?dom():put());$('#bDn').onclick=()=>K&&dnevnik();
+POLKA.length===1&&ALL[POLKA[0]]?kniga(POLKA[0]):polka();
+</script></body></html>
