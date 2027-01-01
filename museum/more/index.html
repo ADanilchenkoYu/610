@@ -65,13 +65,18 @@ ul.log{margin:8px 0;padding-left:1.2em}ul.log li{margin:6px 0}
 .cover{background:#3b2417;color:#f4dfb0;border-radius:10px;padding:26px 22px;text-align:center;margin:18px 0;box-shadow:inset 0 0 0 3px #6e4528,inset 0 0 0 6px #23150d}
 .cover h2{font-size:30px}.cover input{margin-top:12px;background:#0003;border:0;border-bottom:2px solid #f4dfb0;color:#f4dfb0;text-align:center;font:24px 'Yeseva One',serif;padding:6px;width:min(100%,360px)}
 .score{font:56px/1 'Yeseva One',serif;color:var(--acc)}
+.route{margin:22px 0 10px;padding-top:14px;border-top:2px solid var(--line)}.route h3{font-size:24px;margin-bottom:10px}
+.route img.map{display:block;width:100%;height:auto;border-radius:8px}.cap{font-size:15px;color:var(--ink2);margin:4px 0 10px}
+h4{font:19px 'Yeseva One',serif;font-weight:400;margin:14px 0 4px;color:var(--acc)}
+ol.way{margin:6px 0 10px;padding-left:1.6em}ol.way li{margin:5px 0;line-height:1.4}
+.src{font-size:15px;color:var(--ink2);line-height:1.4}
 .hid{display:none}
 </style>
 </head>
 <body>
 <header><div class="bar"><a href="../" aria-label="В Музей">← Музей</a><div class="t" id="ttl">Остров, которого нет</div><button id="home" class="hid">Карта рейсов</button><span class="c" id="cnt"></span></div></header>
 <main id="app"></main>
-<script src="data.js?v=1"></script>
+<script src="data.js?v=2"></script>
 <script>
 const D=window.MORE,$=s=>document.querySelector(s),app=$('#app');
 const S={pro:false,fin:false,done:{},name:''};
@@ -91,13 +96,27 @@ const say=(who,t)=>`<p class="say ${who==='p'?'p':''}"><b>${who==='p'?'Пиас�
 const doneN=()=>Object.keys(S.done).length;
 const nextStop=()=>{for(const s of D.stops)if(!S.done[s.n])return s.n;return 0};
 function head(t,home){$('#ttl').textContent=t;$('#home').classList.toggle('hid',!home);$('#cnt').textContent=doneN()?'Огней: '+doneN()+' из 20':'';window.scrollTo(0,0)}
+const KIND={book:'Маршрут из книги',guess:'Маршрут по догадкам учёных',myth:'Маршрут из мифа',real:'Настоящее плавание'};
+const kmTxt=k=>k>=10000?'около '+Math.round(k/1000)+' тысяч километров':'около '+String(k).replace(/(\d)(\d{3})$/,'$1 $2')+' километров';
+function routeHtml(s){const r=s.route;if(!r)return'';
+  if(!r.parts.length)return `<div class="route"><h3>Путь корабля</h3><p>${esc(r.src)}</p></div>`;
+  const all=r.parts.flatMap(p=>p.s),first=all[0][0],last=all[all.length-1][0];
+  const lists=r.parts.map(p=>`${p.l?`<h4>${esc(p.l)}</h4>`:''}<ol class="way">${p.s.map(x=>`<li><b>${esc(x[0])}</b>${x[1]?'. '+esc(x[1]):''}</li>`).join('')}</ol>`).join('');
+  return `<div class="route"><h3>Путь корабля</h3>
+  ${s.map?`<a href="karta/${s.map}.jpg" target="_blank" rel="noopener"><img class="map" src="karta/${s.map}.jpg" alt="Карта: ${esc(s.mapn)}" loading="lazy" width="1760" height="990"></a><p class="cap">${esc(s.mapn)}. Нажми на карту, чтобы открыть её крупно.</p>`:''}
+  <p><b>${KIND[r.kind]||''}.</b> Капитан: ${esc(r.cap)}. ${first===last?'Вышли из места «'+esc(first)+'» и туда же вернулись':'От места «'+esc(first)+'» до места «'+esc(last)+'»'}, ${all.length} ${all.length<5?'отметки':'отметок'} на карте, ${kmTxt(r.km)}.</p>
+  ${all.length>8?`<details><summary>Весь путь по пунктам</summary>${lists}</details>`:lists}
+  <p class="src">Откуда маршрут. ${esc(r.src)}</p></div>`}
+function atlas(){stop();head('Атлас маршрутов',true);
+  app.innerHTML='<h2 class="r">Атлас: девять карт и двадцать кораблей</h2><p class="lead">Берега на картах взяты с точных открытых карт, а потом перерисованы кистью. Линии показывают путь каждого корабля.</p>'+D.maps.map(m=>`<div class="sheet"><a href="karta/${m[0]}.jpg" target="_blank" rel="noopener"><img src="karta/${m[0]}.jpg" alt="Карта: ${esc(m[1])}" loading="lazy" width="1760" height="990"></a><div class="in"><h1>${esc(m[1])}</h1>${m[2].map(n=>{const s=D.stops[n-1];return `<details><summary>${esc(s.t)}, капитан ${esc(s.route.cap)}</summary>${s.route.parts.map(p=>`${p.l?`<h4>${esc(p.l)}</h4>`:''}<ol class="way">${p.s.map(x=>`<li><b>${esc(x[0])}</b>${x[1]?'. '+esc(x[1]):''}</li>`).join('')}</ol>`).join('')}<p class="src">${esc(s.route.src)}</p></details>`}).join('')}</div></div>`).join('')+'<div class="row"><button class="btn g" id="hm">Карта рейсов</button></div>';
+  $('#hm').onclick=home}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function home(){stop();head('Остров, которого нет',false);
   const nx=nextStop(),all=doneN()===20;
   let h=`<div class="hero"><img src="img/00.jpg" alt="Маяк: смотрительница, попугай и стопка мокрых журналов" width="1600" height="900"></div>
   <p class="lead">Маяк стоит на рифе посреди океана. Попугай Пиастр вписал по одной небылице в каждый из двадцати судовых журналов. Пока небылица там, корабль не знает, где он. Найди её, поставь печать и зажги огонёк на карте.</p>
-  <div class="row"><button class="btn" id="go">${!S.pro?'Подняться на маяк':all?(S.fin?'Перечитать финал':'Двадцать первый журнал'):'Продолжить: журнал '+nx}</button>${S.pro?'<button class="btn g" id="pro">Пролог</button>':''}</div>`;
+  <div class="row"><button class="btn" id="go">${!S.pro?'Подняться на маяк':all?(S.fin?'Перечитать финал':'Двадцать первый журнал'):'Продолжить: журнал '+nx}</button>${S.pro?'<button class="btn g" id="pro">Пролог</button>':''}<button class="btn g" id="atl">Атлас маршрутов</button></div>`;
   for(const [name,ns] of D.reisy){h+=`<h2 class="r">${esc(name)}</h2><div class="grid">`;
     for(const n of ns){const s=D.stops[n-1],dn=!!S.done[n],open=S.pro&&(dn||n===nx);
       h+=`<button class="tile ${dn?'done':''} ${open?'':'lock'}" data-n="${n}" ${open?'':'disabled'}><span class="lamp"></span><img src="img/${p2(n)}s.jpg" alt="" loading="lazy" width="480" height="270"><b>${esc(s.t)}</b><small>${dn?'Печать: '+SNAME[S.done[n].seal]:open?'Журнал открыт':'Журнал ещё закрыт'}</small></button>`}
@@ -105,7 +124,7 @@ function home(){stop();head('Остров, которого нет',false);
   if(doneN())h+=`<div class="row" style="margin-top:40px"><button class="btn g" id="reset">Начать всё сначала</button></div>`;
   app.innerHTML=h;
   $('#go').onclick=()=>!S.pro?prolog():all?finale():stopScr(nx);
-  if($('#pro'))$('#pro').onclick=prolog;
+  if($('#pro'))$('#pro').onclick=prolog;$('#atl').onclick=atlas;
   if($('#reset'))$('#reset').onclick=()=>{if($('#reset').dataset.sure){S.pro=false;S.fin=false;S.done={};save();home()}else{$('#reset').dataset.sure=1;$('#reset').textContent='Точно стереть все огни? Нажми ещё раз'}};
   app.querySelectorAll('.tile:not(.lock)').forEach(b=>b.onclick=()=>stopScr(+b.dataset.n));
 }
@@ -135,7 +154,7 @@ function stopScr(n){const s=D.stops[n-1],k=p2(n),quiet=s.f<0;let tries=0,found=q
       $('#cnt').textContent='Огней: '+doneN()+' из 20';
       const nx=nextStop();
       $('#sfb').innerHTML=`<div class="fb ${ok?'':'no'}"><b>${ok?'Печать поставлена: '+SNAME[seal]+'.':'Сюда лучше подходит: '+s.ok.map(x=>SNAME[x]).join(' или ')+'.'}</b> ${esc(s.sx)}</div>
-      ${s.map?`<details><summary>Показать на карте: ${esc(s.mapn)}</summary><img src="karta/${s.map}.jpg" alt="Карта: ${esc(s.mapn)}" loading="lazy" width="1760" height="990"></details>`:''}
+      ${routeHtml(s)}
       <p>На карте загорелся огонёк: ${esc(s.t)}.</p>
       <div class="row"><button class="btn" id="nx">${nx?'Следующий журнал':'К двадцать первому журналу'}</button><button class="btn g" id="hm">Карта рейсов</button></div>`;
       $('#nx').onclick=()=>nx?stopScr(nx):finale();$('#hm').onclick=home;
