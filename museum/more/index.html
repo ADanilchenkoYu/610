@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=PT+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
 /* IDEA: маяк на рифе Мария-Тереза, попугай Пиастр вписал по небылице в двадцать судовых журналов.
-   METHOD: в каждом журнале найти ложную запись, потом решить, что это было: ошибка, хитрость, выдумка или тайна.
+   METHOD: в каждом журнале найти ложную запись, решить, что это было (ошибка, хитрость, выдумка или тайна), выполнить задание штурмана и увезти вещь; после рейса обрывок мокрого письма и лист 610.
    STYLE: старинная морская карта, гуашь и тушь; рисунки и голоса ElevenLabs, карты по берегам OpenStreetMap. */
 :root{--bg:#0e2a33;--bg2:#143945;--paper:#f3e9d2;--card:#fbf4e2;--ink:#2a2118;--ink2:#6b5b47;--line:#d8c69c;--acc:#b5532a;--gold:#f0c987;--ok:#2d6a45;--okbg:#dcebd0;--bad:#a8321d;--badbg:#f6d9cb;--par:#20603a}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -50,7 +50,7 @@ h2.r{font-size:24px;color:var(--gold);margin:38px 0 12px;padding-bottom:6px;bord
 .opt{min-height:56px;padding:12px 16px;border:0;background:#fff;text-align:left;line-height:1.35;border-radius:8px;box-shadow:inset 0 0 0 1px var(--line);font-size:20px}
 .opt:hover:not([disabled]){box-shadow:inset 0 0 0 2px var(--acc)}
 .opt[disabled]{cursor:default;color:inherit}
-.opt.ok{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok)}.opt.no{background:var(--badbg);box-shadow:inset 0 0 0 2px var(--bad)}
+.opt.ok,.opt.ok.no{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok)}.opt.no{background:var(--badbg);box-shadow:inset 0 0 0 2px var(--bad)}
 .opt i{font-style:normal;float:right;font-weight:700;margin-left:10px}
 .seals{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
 .seal{min-height:84px;border:0;border-radius:10px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);padding:10px 12px;text-align:left;line-height:1.25}
@@ -70,16 +70,33 @@ ul.log{margin:8px 0;padding-left:1.2em}ul.log li{margin:6px 0}
 h4{font:19px 'Yeseva One',serif;font-weight:400;margin:14px 0 4px;color:var(--acc)}
 ol.way{margin:6px 0 10px;padding-left:1.6em}ol.way li{margin:5px 0;line-height:1.4}
 .src{font-size:15px;color:var(--ink2);line-height:1.4}
+.th{font-size:22px;color:var(--acc);margin:22px 0 4px}.th.big{font-size:26px;color:var(--ink);border-top:2px solid var(--line);padding-top:16px;margin-top:26px}
+.task{margin-bottom:8px}.opts{display:flex;flex-direction:column}.opt.no{transition:background .2s}
+.srow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.srow p{margin:0;flex:1 1 260px;font-size:20px}.srow>div{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;border:0;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);padding:6px 16px;font-size:17px}.chip:hover:not([disabled]){box-shadow:inset 0 0 0 2px var(--acc)}
+.chip.ok{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok)}.chip.no{background:var(--badbg);opacity:.6}.chip[disabled]{cursor:default;color:inherit}.srow.ok .chip:not(.ok){display:none}
+.num{width:140px;min-height:52px;font-size:24px;padding:6px 12px;border:2px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}.num.ok{border-color:var(--ok);background:var(--okbg)}
+.item{margin:18px 0;padding:14px 18px;border:2px dashed var(--acc);border-radius:10px;background:#fff8}.item small{display:block;color:var(--ink2);font-size:15px}.item b{display:block;font:24px 'Yeseva One',serif;font-weight:400}
+.odd{font-style:italic;border-left:4px solid var(--line);padding:6px 14px;margin:14px 0}.odd b{font-style:normal}
+.scrap{display:inline-block;font:24px 'Yeseva One',serif;color:#3b4a66;background:#e9e3cf;padding:12px 20px;transform:rotate(-1.5deg);box-shadow:2px 3px 8px #0004;filter:blur(.3px);margin:8px 0}
+.frame{display:flex;flex-wrap:wrap;gap:12px;padding:14px;border:6px solid #6b4a2b;background:#2a2118;border-radius:4px;margin:12px 0}.scrap.s{font-size:19px;padding:8px 14px;margin:0}.scrap.s:nth-child(even){transform:rotate(1.2deg)}.scrap.e{opacity:.35}
+.chest{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.chest li{background:#ffffff14;border:1px solid #ffffff2e;border-radius:8px;padding:8px 12px}.chest b{display:block;color:var(--gold);font-weight:400;font-family:'Yeseva One',serif}.chest small{font-size:15px;opacity:.8}
+.lbtn{float:right;border:0;background:none;color:var(--gold);font:17px 'PT Serif',serif;text-decoration:underline;min-height:32px;padding:0 4px}
+.letter{font:italic 22px/1.5 'PT Serif',serif;margin:16px 0;padding:18px 22px;background:#e9e3cf;color:#26324a;border-radius:4px}
+.say.me{border-color:var(--ink2)}
+.l610{background:#fff;color:#000;padding:28px 32px;margin:18px 0;font:18px/1.5 'PT Serif',serif}.l610 h2{font:700 19px 'PT Serif',serif;margin:22px 0 6px}.l610 table{border-collapse:collapse;width:100%}.l610 td,.l610 th{border:1px solid #000;padding:8px;text-align:left;vertical-align:top;height:44px}
+.l610 .ln{border-bottom:1px solid #000;height:34px;margin:0}.l610 .ln.i{display:inline-block;width:70%;height:24px}.l610 .exc{font-style:italic;border-left:3px solid #000;padding-left:12px}.l610 .lh{border-bottom:2px solid #000;padding-bottom:8px}.l610 details{margin-top:24px}.l610 .btn.g{color:#000;box-shadow:inset 0 0 0 2px #000}
+@media print{header,.np,.l610 details{display:none!important}body{background:#fff}.l610{padding:0;margin:0}main{padding:0;max-width:none}}
 .hid{display:none}
 </style>
 </head>
 <body>
 <header><div class="bar"><a href="../" aria-label="В Музей">← Музей</a><div class="t" id="ttl">Остров, которого нет</div><button id="home" class="hid">Карта рейсов</button><span class="c" id="cnt"></span></div></header>
 <main id="app"></main>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 const D=window.MORE,$=s=>document.querySelector(s),app=$('#app');
-const S={pro:false,fin:false,done:{},name:''};
+const S={pro:false,fin:false,done:{},name:'',tasks:{},ends:{},end:null};
 try{Object.assign(S,JSON.parse(localStorage.getItem('more')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('more',JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -93,8 +110,10 @@ function play(list){stop();queue=list.slice();next()}
 function next(){const f=queue.shift();if(!f)return;au=new Audio('audio/'+f+'.mp3');au.onended=next;au.play().catch(()=>{})}
 const sndBtn=(files,label)=>`<button class="snd" data-snd="${files.join(',')}">▶ ${label||'Послушать'}</button>`;
 const say=(who,t)=>`<p class="say ${who==='p'?'p':''}"><b>${who==='p'?'Пиастр':'Мария-Тереза'}.</b> ${esc(t)}</p>`;
-const doneN=()=>Object.keys(S.done).length;
-const nextStop=()=>{for(const s of D.stops)if(!S.done[s.n])return s.n;return 0};
+const isDone=n=>!!S.done[n]&&(!!S.tasks[n]||!D.tasks[n]);
+const doneN=()=>D.stops.filter(s=>isDone(s.n)).length;
+const nextStop=()=>{for(const s of D.stops)if(!isDone(s.n))return s.n;return 0};
+const reisOf=n=>D.reisy.findIndex(r=>r[1].includes(n));
 function head(t,home){$('#ttl').textContent=t;$('#home').classList.toggle('hid',!home);$('#cnt').textContent=doneN()?'Огней: '+doneN()+' из 20':'';window.scrollTo(0,0)}
 const KIND={book:'Маршрут из книги',guess:'Маршрут по догадкам учёных',myth:'Маршрут из мифа',real:'Настоящее плавание'};
 const kmTxt=k=>k>=10000?'около '+Math.round(k/1000)+' тысяч километров':'около '+String(k).replace(/(\d)(\d{3})$/,'$1 $2')+' километров';
@@ -110,6 +129,56 @@ function routeHtml(s){const r=s.route;if(!r)return'';
 function atlas(){stop();head('Атлас маршрутов',true);
   app.innerHTML='<h2 class="r">Атлас: девять карт и двадцать кораблей</h2><p class="lead">Берега на картах взяты с точных открытых карт, а потом перерисованы кистью. Линии показывают путь каждого корабля.</p>'+D.maps.map(m=>`<div class="sheet"><a href="karta/${m[0]}.jpg" target="_blank" rel="noopener"><img src="karta/${m[0]}.jpg" alt="Карта: ${esc(m[1])}" loading="lazy" width="1760" height="990"></a><div class="in"><h1>${esc(m[1])}</h1>${m[2].map(n=>{const s=D.stops[n-1];return `<details><summary>${esc(s.t)}, капитан ${esc(s.route.cap)}</summary>${s.route.parts.map(p=>`${p.l?`<h4>${esc(p.l)}</h4>`:''}<ol class="way">${p.s.map(x=>`<li><b>${esc(x[0])}</b>${x[1]?'. '+esc(x[1]):''}</li>`).join('')}</ol>`).join('')}<p class="src">${esc(s.route.src)}</p></details>`}).join('')}</div></div>`).join('')+'<div class="row"><button class="btn g" id="hm">Карта рейсов</button></div>';
   $('#hm').onclick=home}
+
+/* задания штурмана */
+function runTask(el,t,done){
+  const fin=()=>{if(t.fb)el.insertAdjacentHTML('beforeend',`<div class="fb"><b>Верно.</b> ${esc(t.fb)}</div>`);else if(t.k!=='pick')el.insertAdjacentHTML('beforeend','<div class="fb"><b>Верно.</b></div>');done&&done()};
+  el.innerHTML=`<h3 class="th">${esc(t.t)}</h3><p class="q">${esc(t.q)}</p>`;
+  const box=document.createElement('div');el.append(box);const fb=document.createElement('div');el.append(fb);
+  if(t.k==='pick'||t.k==='multi'){const need=t.k==='pick'?1:t.need;let got=0;box.className='opts';
+    const ord=shuffle(t.o.map((_,i)=>i));
+    box.innerHTML=ord.map(i=>`<button class="opt" data-i="${i}">${esc(t.o[i][0])}</button>`).join('');
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=t.o[+b.dataset.i];b.disabled=true;
+      if(o[2]){b.classList.add('ok');got++}else b.classList.add('no');
+      fb.innerHTML=`<div class="fb ${o[2]?'':'no'}">${esc(o[1])}</div>`;
+      if(got===need){box.querySelectorAll('.opt').forEach(x=>x.disabled=true);if(t.k==='pick'&&!t.fb)done&&done();else fin()}})}
+  else if(t.k==='sort'){let left=t.it.length;
+    box.innerHTML=shuffle(t.it.map((_,i)=>i)).map(i=>`<div class="srow" data-i="${i}"><p>${esc(t.it[i][0])}</p><div>${t.cats.map((c,j)=>`<button class="chip" data-j="${j}">${esc(c)}</button>`).join('')}</div></div>`).join('');
+    box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const row=b.closest('.srow'),it=t.it[+row.dataset.i];
+      if(+b.dataset.j===it[1]){b.classList.add('ok');row.classList.add('ok');row.querySelectorAll('.chip').forEach(x=>x.disabled=true);fb.innerHTML='';if(--left===0)fin()}
+      else{b.classList.add('no');b.disabled=true;fb.innerHTML='<div class="fb no">Не сюда. Попробуй другое место.</div>'}})}
+  else if(t.k==='num'){let tr=0;
+    box.innerHTML=`<div class="row"><input class="num" type="number" inputmode="numeric" aria-label="Твой ответ, число"><button class="btn" data-go>Проверить</button></div>`;
+    const inp=box.querySelector('input'),go=()=>{if(inp.value==='')return;
+      if(+inp.value===t.a){inp.disabled=true;box.querySelector('[data-go]').disabled=true;inp.classList.add('ok');fb.innerHTML='';fin()}
+      else{fb.innerHTML=`<div class="fb no"><b>Пока не сходится.</b> ${esc(t.h[Math.min(tr,t.h.length-1)])}</div>`;tr++}};
+    box.querySelector('[data-go]').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()}}
+  else if(t.k==='order'){let pos=0;box.className='opts';
+    box.innerHTML=shuffle(t.it.map((_,i)=>i)).map(i=>`<button class="opt" data-i="${i}">${esc(t.it[i])}</button>`).join('');
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(+b.dataset.i===pos){pos++;b.disabled=true;b.classList.remove('no');b.classList.add('ok');b.insertAdjacentHTML('afterbegin',`<i>${pos}</i>`);b.style.order=pos;fb.innerHTML='';if(pos===t.it.length)fin()}
+      else{b.classList.add('no');setTimeout(()=>{if(!b.disabled)b.classList.remove('no')},700);fb.innerHTML='<div class="fb no">Эта карточка идёт позже. Что стоит перед ней?</div>'}})}
+}
+function runTasks(el,list,done){let i=0;(function step(){if(i>=list.length)return done();const d=document.createElement('div');d.className='task';el.append(d);runTask(d,list[i++],step);if(i>1)d.scrollIntoView({behavior:'smooth',block:'nearest'})})()}
+function voyEnd(r){stop();const e=D.ends[r];S.ends[r]=1;save();head('Конец рейса '+(r+1),true);
+  const nx=nextStop();
+  app.innerHTML=`<div class="sheet"><div class="in"><h1>${esc(D.reisy[r][0])}: итог</h1>
+  <p>${esc(e.turn)}</p>${e.talk.map(x=>say(x[0],x[1])).join('')}${e.odd?`<p class="odd">${esc(e.odd)}</p>`:''}
+  <h3 class="th">Волна принесла обрывок письма</h3><div class="scrap">${esc(e.frag)}</div>
+  ${say('p','Дайте я прочту! '+e.guess)}<p>Обрывок лёг в рамку на стене. Прочитать письмо пока нельзя, но можно гадать.</p>
+  <div class="row"><button class="btn" id="nx">${nx?'Дальше: журнал '+nx:'К двадцать первому журналу'}</button><button class="btn g" id="ls">Лист 610 этого рейса</button><button class="btn g" id="hm">Карта рейсов</button></div></div></div>`;
+  $('#nx').onclick=()=>nx?stopScr(nx):finale();$('#ls').onclick=()=>list(r);$('#hm').onclick=home}
+function list(r){stop();const L=D.listy[r];head('Лист 610',true);
+  const bl=(i,j)=>L.blank.some(b=>b[0]===i&&b[1]===j);
+  app.innerHTML=`<div class="l610"><p class="lh">Лист после рейса ${r+1}. Без попугая и без подсказок. Имя: ____________________</p>
+  <h2>1. Заполни пустые клетки</h2><table><tr><th>Корабль</th><th>Капитан</th><th>Откуда вышел</th><th>Зачем</th></tr>${L.rows.map((row,i)=>`<tr>${row.map((c,j)=>`<td>${bl(i,j)?'&nbsp;':esc(c)}</td>`).join('')}</tr>`).join('')}</table>
+  <h2>2. Кто лишний и почему?</h2><p>${L.odd.map(esc).join(', ')}.</p><p class="ln"></p>
+  <h2>3. Объясни своими словами</h2>${L.words.map(w=>`<p>${esc(w)}: <span class="ln i"></span></p>`).join('')}
+  <h2>4. Кто рассказывает и где он?</h2><p class="exc">${esc(L.ex)}</p><p class="ln"></p>
+  <h2>5. Задача</h2><p>${esc(L.task)}</p><p class="ln"></p>
+  <details><summary>Ответы для взрослого</summary><ol><li>${L.blank.map(b=>esc(L.rows[b[0]][0]+': '+L.rows[b[0]][b[1]])).join('; ')}.</li><li>${esc(L.oddA)}</li><li>${L.words.map((w,i)=>esc(w+': '+L.wA[i])).join('; ')}.</li><li>${esc(L.exA)}</li><li>${esc(L.taskA)}</li></ol></details>
+  <div class="row np"><button class="btn" id="pr">Напечатать</button><button class="btn g" id="hm">Карта рейсов</button></div></div>`;
+  $('#pr').onclick=()=>window.print();$('#hm').onclick=home}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 function home(){stop();head('Остров, которого нет',false);
@@ -117,21 +186,26 @@ function home(){stop();head('Остров, которого нет',false);
   let h=`<div class="hero"><img src="img/00.jpg" alt="Маяк: смотрительница, попугай и стопка мокрых журналов" width="1600" height="900"></div>
   <p class="lead">Маяк стоит на рифе посреди океана. Попугай Пиастр вписал по одной небылице в каждый из двадцати судовых журналов. Пока небылица там, корабль не знает, где он. Найди её, поставь печать и зажги огонёк на карте.</p>
   <div class="row"><button class="btn" id="go">${!S.pro?'Подняться на маяк':all?(S.fin?'Перечитать финал':'Двадцать первый журнал'):'Продолжить: журнал '+nx}</button>${S.pro?'<button class="btn g" id="pro">Пролог</button>':''}<button class="btn g" id="atl">Атлас маршрутов</button></div>`;
-  for(const [name,ns] of D.reisy){h+=`<h2 class="r">${esc(name)}</h2><div class="grid">`;
-    for(const n of ns){const s=D.stops[n-1],dn=!!S.done[n],open=S.pro&&(dn||n===nx);
+  D.reisy.forEach(([name,ns],ri)=>{h+=`<h2 class="r">${esc(name)}${S.ends[ri]?` <button class="lbtn" data-l="${ri}">Лист 610</button>`:''}</h2><div class="grid">`;
+    for(const n of ns){const s=D.stops[n-1],dn=isDone(n),open=S.pro&&(dn||n===nx);
       h+=`<button class="tile ${dn?'done':''} ${open?'':'lock'}" data-n="${n}" ${open?'':'disabled'}><span class="lamp"></span><img src="img/${p2(n)}s.jpg" alt="" loading="lazy" width="480" height="270"><b>${esc(s.t)}</b><small>${dn?'Печать: '+SNAME[S.done[n].seal]:open?'Журнал открыт':'Журнал ещё закрыт'}</small></button>`}
-    h+='</div>'}
+    h+='</div>'});
+  const fr=D.ends.map((e,i)=>S.ends[i]?`<span class="scrap s">${esc(e.frag)}</span>`:'<span class="scrap s e">?</span>').join('');
+  h+=`<h2 class="r">Мокрое письмо</h2><p>Волна приносит по обрывку в конце каждого рейса. Целиком письмо прочитается только в финале.</p><div class="frame">${fr}</div>`;
+  const items=D.stops.filter(s=>S.tasks[s.n]&&D.tasks[s.n]).map(s=>`<li><b>${esc(D.tasks[s.n].item[0])}</b><small>${esc(s.t)}</small></li>`).join('');
+  h+=`<h2 class="r">Сундук штурмана</h2>${items?`<ul class="chest">${items}</ul>`:'<p>Пока пусто. С каждой стоянки ты увозишь одну вещь.</p>'}`;
   if(doneN())h+=`<div class="row" style="margin-top:40px"><button class="btn g" id="reset">Начать всё сначала</button></div>`;
   app.innerHTML=h;
   $('#go').onclick=()=>!S.pro?prolog():all?finale():stopScr(nx);
   if($('#pro'))$('#pro').onclick=prolog;$('#atl').onclick=atlas;
-  if($('#reset'))$('#reset').onclick=()=>{if($('#reset').dataset.sure){S.pro=false;S.fin=false;S.done={};save();home()}else{$('#reset').dataset.sure=1;$('#reset').textContent='Точно стереть все огни? Нажми ещё раз'}};
+  if($('#reset'))$('#reset').onclick=()=>{if($('#reset').dataset.sure){S.pro=false;S.fin=false;S.done={};S.tasks={};S.ends={};S.end=null;save();home()}else{$('#reset').dataset.sure=1;$('#reset').textContent='Точно стереть все огни? Нажми ещё раз'}};
+  app.querySelectorAll('.lbtn').forEach(b=>b.onclick=()=>list(+b.dataset.l));
   app.querySelectorAll('.tile:not(.lock)').forEach(b=>b.onclick=()=>stopScr(+b.dataset.n));
 }
 function prolog(){head('Пролог',true);
   app.innerHTML=`<div class="sheet"><img src="img/00.jpg" alt="Маяк" width="1600" height="900"><div class="in"><h1>Пролог. Маяк</h1><p class="book">Ночь, шторм. На столе двадцать мокрых журналов.</p>${sndBtn(['00'],'Послушать')}${D.pro.map(x=>say(x[0],x[1])).join('')}
-  <div class="row"><button class="btn" id="go">Открыть первый журнал</button></div></div></div>`;
-  play(['00']);$('#go').onclick=()=>{S.pro=true;save();stopScr(nextStop()||1)}}
+  <div id="pt"></div><div class="row hid" id="gr"><button class="btn" id="go">Открыть первый журнал</button></div></div></div>`;
+  play(['00']);runTask($('#pt'),D.proTask,()=>$('#gr').classList.remove('hid'));$('#go').onclick=()=>{S.pro=true;save();stopScr(nextStop()||1)}}
 function stopScr(n){const s=D.stops[n-1],k=p2(n),quiet=s.f<0;let tries=0,found=quiet;
   head('Журнал '+n+' из 20',true);
   const order=quiet?s.e.map((_,i)=>i):shuffle(s.e.map((_,i)=>i));
@@ -151,13 +225,15 @@ function stopScr(n){const s=D.stops[n-1],k=p2(n),quiet=s.f<0;let tries=0,found=q
       if(!ok)b.classList.add('no');
       const seal=ok?b.dataset.s:s.ok[0];
       if(!S.done[n])S.done[n]={lie:!quiet&&tries===0,seal:seal,sok:ok};save();
-      $('#cnt').textContent='Огней: '+doneN()+' из 20';
-      const nx=nextStop();
+      const T=D.tasks[n],r=reisOf(n),last=D.reisy[r][1].slice(-1)[0]===n;
       $('#sfb').innerHTML=`<div class="fb ${ok?'':'no'}"><b>${ok?'Печать поставлена: '+SNAME[seal]+'.':'Сюда лучше подходит: '+s.ok.map(x=>SNAME[x]).join(' или ')+'.'}</b> ${esc(s.sx)}</div>
-      ${routeHtml(s)}
-      <p>На карте загорелся огонёк: ${esc(s.t)}.</p>
-      <div class="row"><button class="btn" id="nx">${nx?'Следующий журнал':'К двадцать первому журналу'}</button><button class="btn g" id="hm">Карта рейсов</button></div>`;
-      $('#nx').onclick=()=>nx?stopScr(nx):finale();$('#hm').onclick=home;
+      ${routeHtml(s)}<div id="tk"></div><div id="end"></div>`;
+      const fin=()=>{if(T){S.tasks[n]=1;save()}$('#cnt').textContent='Огней: '+doneN()+' из 20';const nx=nextStop();
+        $('#end').innerHTML=`${T?`<div class="item"><small>Вещь в сундук штурмана</small><b>${esc(T.item[0])}</b><span>${esc(T.item[1])}</span></div>`:''}
+        <p>На карте загорелся огонёк: ${esc(s.t)}.</p>${T&&T.dinner?`<p class="odd"><b>Вопрос на ужин.</b> ${esc(T.dinner)}</p>`:''}
+        <div class="row"><button class="btn" id="nx">${last?'Итог рейса':nx?'Следующий журнал':'К двадцать первому журналу'}</button><button class="btn g" id="hm">Карта рейсов</button></div>`;
+        $('#nx').onclick=()=>last?voyEnd(r):nx?stopScr(nx):finale();$('#hm').onclick=home;if(T)$('#end').scrollIntoView({behavior:'smooth',block:'nearest'})};
+      if(T){$('#tk').innerHTML='<h3 class="th big">Задание штурмана</h3>';runTasks($('#tk'),T.tasks,fin)}else fin();
       $('#sfb').scrollIntoView({behavior:'smooth',block:'nearest'})})}
   if(quiet){const b=document.createElement('div');b.className='row';b.innerHTML='<button class="btn" id="rd">Дальше</button>';$('#lie').append(b);$('#rd').onclick=()=>{b.remove();reveal()}}
   else app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(found)return;const i=+b.dataset.i;
@@ -166,15 +242,32 @@ function stopScr(n){const s=D.stops[n-1],k=p2(n),quiet=s.f<0;let tries=0,found=q
     else{tries++;b.classList.add('no');b.disabled=true;b.insertAdjacentHTML('afterbegin','<i>правда</i>');
       $('#lfb').innerHTML=`<div class="fb no"><b>Это правда.</b> ${tries===1?'Не ищи самое невероятное: Пиастр врёт скромно.':'Ищи дальше: небылица звучит обыкновенно.'}</div>`}});
 }
-function finale(){head('Финал',true);S.fin=true;save();
+function finale(){stop();head('Финал',true);const F=D.final;
   const v=Object.values(S.done),l=v.filter(x=>x.lie).length,so=v.filter(x=>x.sok).length;
-  app.innerHTML=`<div class="sheet"><img src="img/21.jpg" alt="Маяк на рассвете, на карте горят все огни" width="1600" height="900"><div class="in"><h1>Двадцать первый журнал</h1><p class="book">Шторм кончился. На карте горят все огни.</p>
-  ${sndBtn(D.fin.map(x=>x[2]))}${D.fin.map(x=>say(x[0],x[1])).join('')}
-  <div class="cover"><h2>Судовой журнал № 21</h2><p>Младший штурман</p><input id="nm" maxlength="30" placeholder="впиши своё имя" value="${esc(S.name||'')}" aria-label="Твоё имя на обложке"></div>
-  <p><span class="score">${l}</span> из 19 небылиц найдены с первого раза. Печатей поставлено верно: <b>${so} из 20</b>.</p>
-  <p>А какую печать ты поставил бы на сам остров? Расскажи об этом дома вслух и объясни почему.</p>
-  <div class="row"><button class="btn" id="hm">Карта рейсов</button></div></div></div>`;
-  play(D.fin.map(x=>x[2]));$('#nm').oninput=e=>{S.name=e.target.value;save()};$('#hm').onclick=home}
+  app.innerHTML=`<div class="sheet"><img src="img/21.jpg" alt="Маяк на рассвете, на карте горят все огни" width="1600" height="900"><div class="in"><h1>Двадцать первый журнал</h1><p class="book">Шторм кончился. На столе остались записка Гранта и пять обрывков мокрого письма.</p><div id="f1"></div><div id="f2"></div><div id="f3"></div><div id="f4"></div></div></div>`;
+  runTasks($('#f1'),[F.a,F.b,F.c],letter);
+  function letter(){const el=$('#f2');let left=F.gaps.length,hn=0;
+    el.innerHTML=`<h3 class="th big">Мокрое письмо</h3><p>Теперь ты умеешь читать размытое. Верни в письмо то, что съела вода.</p><div class="frame">${D.ends.map(e=>`<span class="scrap s">${esc(e.frag)}</span>`).join('')}</div>
+    ${F.gaps.map((g,i)=>`<div class="srow" data-i="${i}"><p>${esc(g[0])}</p><div>${g[1].map((c,j)=>`<button class="chip" data-j="${j}">${esc(c)}</button>`).join('')}</div></div>`).join('')}<div id="lf"></div><div class="row"><button class="btn g" id="hint">Подсказка</button></div>`;
+    $('#hint').onclick=()=>{$('#lf').innerHTML=`<div class="fb">${esc(F.hints[Math.min(hn++,F.hints.length-1)])}</div>`};
+    el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const row=b.closest('.srow'),g=F.gaps[+row.dataset.i];
+      if(+b.dataset.j===g[2]){b.classList.add('ok');row.classList.add('ok');row.querySelectorAll('.chip').forEach(x=>x.disabled=true);if(--left===0){$('#hint').remove();$('#lf').innerHTML=`<blockquote class="letter">${D.letter.map(esc).join('<br>')}</blockquote>`;sail()}}
+      else{b.classList.add('no');b.disabled=true}});
+    el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  function sail(){const el=$('#f3');
+    el.innerHTML=`<h3 class="th big">Плавание</h3><p>${esc(F.sail)}</p><p class="say me"><b>Ты.</b> Здесь ничего нет.</p>${sndBtn(['21b','21a'])}${say('m',D.fin[1][1])}${say('p','А я говорил: её на свете нет! Ещё во втором рейсе. Никто не слушает птицу.')}${say('p',D.fin[0][1])}
+    <h3 class="th big">Решение</h3><p>Перо у тебя. На карте стоит остров Табор. Что с ним сделать? Оценки здесь нет: все три решения настоящие.</p><div class="opts">${F.ends.map((e,i)=>`<button class="opt" data-i="${i}">${esc(e[0])}</button>`).join('')}</div>`;
+    play(['21b','21a']);
+    el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;el.querySelectorAll('.opt').forEach(x=>x.disabled=true);b.classList.add('ok');S.end=i;S.fin=true;save();last(i)})}
+  function last(i){const el=$('#f4'),snd=(i===1?['21e']:[]).concat(['21c','21d']);
+    el.innerHTML=`<div class="fb">${esc(F.ends[i][1])}</div>${sndBtn(snd)}${say('m',D.fin[2][1])}${say('p',D.fin[3][1])}
+    <div class="cover"><h2>Судовой журнал № 21</h2><p>Карту подписал младший штурман</p><input id="nm" maxlength="30" placeholder="впиши своё имя" value="${esc(S.name||'')}" aria-label="Твоё имя на обложке"><p>${new Date().getFullYear()} год</p></div>
+    <p>${esc(F.last)}</p>
+    <p><span class="score">${l}</span> из 19 небылиц найдены с первого раза. Печатей поставлено верно: <b>${so} из 20</b>.</p>
+    <p class="odd"><b>Вопрос на ужин.</b> ${esc(F.dinner)}</p>
+    <div class="row"><button class="btn" id="hm">Карта рейсов</button></div>`;
+    play(snd);$('#nm').oninput=e=>{S.name=e.target.value;save()};$('#hm').onclick=home;el.scrollIntoView({behavior:'smooth',block:'nearest'})}
+}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-snd]');if(b)play(b.dataset.snd.split(','))});
 $('#home').onclick=home;home();
 </script>
